@@ -153,7 +153,7 @@ full turns.
 | S-curve capable | no | yes | yes | yes |
 | Intermediate visible | no | no | **yes** (L layer off) | no |
 | Float identity error | LUT | 0.0024 code | 0.0044 code | **0** |
-| 8-bit identity error | 0.49 code | 0.49 code | 0.49 code | 0.49 code |
+| 8-bit identity error | 0.49 code | 0.49 code | 0.49 code | container only |
 | Negative | **yes** | no | no | no |
 | Editable later in XCF | yes | yes | yes | yes (string) |
 | Extra dependency | none | `lb:lab-dual/compose` | same | none |
