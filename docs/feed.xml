@@ -33,6 +33,15 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 超级色板</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/super-palette.html"/>
+    <id>tag:github.com,2026:plugin-super-palette</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>Photoshop 的色板面板顺手，是因为它一直在那儿。这支做成非模态窗口：
+   给一个基色，铺出同一色系的一整套颜色，点哪一格前景色就变哪一格，画图时
+   摆在旁边随取随用，不用反复开关对话框。</summary>
+  </entry>
+  <entry>
     <title>插件 · 曲线（Curves）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/curves.html"/>
     <id>tag:github.com,2026:plugin-curves</id>

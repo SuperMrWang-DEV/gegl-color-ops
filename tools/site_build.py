@@ -2448,6 +2448,37 @@ PLUGIN_SPECS = [
              desc="观察层：六种一键建好的观察副本（黑白、陡峭曲线、波浪曲线、饱和度、"
                   "阈值、海报化）。用图层滤镜实现，参数随时能改、删掉图层就干净，原图不动。",
              pdb="lb-plugin-observe-* 六个过程，全部零参数"),
+        dict(key="color-scope", ops=[],
+             name="gegl-color-ops-plugin-color-scope.zip",
+             src_dir=os.path.join(ROOT, "plugin", "color-scope"),
+             py="color-scope.py",
+             menu="色彩空间示波器 (Color Scope)",
+             menus="    SuperMrWang → Observe → 色彩空间示波器（Lab 点云）…",
+             desc="色彩空间示波器：把整张图的每个像素搬进 CIELAB，画成一团能转的"
+                  "三维点云——左右是 a*（绿–品红），上下是 L*（明暗），进屏幕深浅的是 "
+                  "b*（蓝–黄）。外面那个歪的虚线框是 sRGB 色域边界：一个 RGB 立方体"
+                  "转到 Lab 里就不再是立方体，所以它本来就该歪。点按深度排序后半透明"
+                  "叠加，密集处自然变亮；再聚类成几团，每团用最接近的中文色名标出"
+                  "它占了画面多少。拖拽旋转、滚轮缩放，满意的角度可以「插入为图层」"
+                  "当素材。",
+             shared=["scope_math.py", "mask_io.py"],
+             pdb="lb-plugin-color-scope(image, drawable, count, view)"),
+        dict(key="super-palette", ops=[],
+             name="gegl-color-ops-plugin-super-palette.zip",
+             src_dir=os.path.join(ROOT, "plugin", "super-palette"),
+             py="super-palette.py",
+             menu="超级色板 (Super Palette)",
+             menus="    SuperMrWang → Color → 超级色板…",
+             desc="超级色板：一个开着不关的取色面板。选一个基色，立刻铺出同一色系的"
+                  "一整套颜色（默认 8 档明度 × 2 档浓淡，共 16 格）；点哪一格，GIMP "
+                  "的前景色就变成哪一格——画笔、填充、渐变全都跟着走。左键设前景色、"
+                  "右键设背景色、Shift+左键复制色值。四种色系（单色 / 类似色 / 互补色 "
+                  "/ 三角色）、四档数量。配色在 Lab 里沿明度走，彩度按色域封顶并跟随"
+                  "基色，所以浅灰蓝出来整排浅灰蓝，不会变成一排荧光蓝。窗口是非模态"
+                  "的：关掉之前一直在，再次点菜单只是把它提到前面。",
+             shared=["palette_math.py", "scope_math.py"],
+             pdb="lb-plugin-super-palette(image, drawable, mode, count,\n"
+                 "    from_foreground, base)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),

@@ -94,18 +94,23 @@ def test_static():
         # Gtk 代码散在 run() 里。
         auto = "run_dialog(procedure, run_mode, config)" in src
         custom = "build_dialog(" in src and "show_dialog(" in src
-        if auto or not custom:
+        # 第三种形态：常驻面板（super-palette）。它不弹「确定/取消」的参数框，
+        # 点色块即时生效，所以既没有 run_dialog 也没有 CANCEL —— 但它同样要
+        # 自己 build 窗口再 show_all，不能算「没有界面」。
+        panel = "build_panel(" in src and "open_panel(" in src
+        if auto or not (custom or panel):
             ok("%s 导入了 lb_dialog" % rel, "import lb_dialog" in src)
-        ok("%s 在 run() 里弹对话框" % rel, auto or custom,
-           "custom" if custom and not auto else "")
-        # 取消时必须返回 CANCEL，否则用户点「取消」照样会跑一遍
+        ok("%s 在 run() 里弹对话框" % rel, auto or custom or panel,
+           "custom" if custom and not auto else ("panel" if panel else ""))
+        # 取消时必须返回 CANCEL，否则用户点「取消」照样会跑一遍。
+        # 常驻面板没有取消语义（点一下就生效，窗口一直开着），豁免。
         ok("%s 取消时返回 CANCEL" % rel,
-           "PDBStatusType.CANCEL" in src)
+           "PDBStatusType.CANCEL" in src or panel)
         # GTK3 的控件默认不可见，`dlg.run()` 只 show 对话框自己、不递归 show 子控件。
         # 自己 new 出来的 Gtk.Dialog 少了 show_all，弹出来就只剩标题栏和
         # 「取消/应用」两个按钮，正文整块空白——参数注册、控件创建全都正常，
         # 回归里也只有把对话框截图出来才看得见。曲线插件空过一版就是这么来的。
-        if "Gtk.Dialog.new()" in src:
+        if "Gtk.Dialog.new()" in src or "Gtk.Window.new(" in src:
             ok("%s 自建的对话框 show_all" % rel, "show_all(" in src,
                "GTK3 不会自动显示子控件")
 

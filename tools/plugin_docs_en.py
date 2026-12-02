@@ -2968,3 +2968,62 @@ PLUGIN_EN["sky-replace"] = dict(
     </div>
   </div>""",
 )
+
+PLUGIN_EN["super-palette"] = dict(
+    lede="""Photoshop's swatches panel is handy because it is always there. This one is a
+   modeless window: give it a base colour, get a whole family of related ones, click a
+   swatch and the foreground colour follows — keep it beside the canvas and grab colours
+   without reopening a dialog.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Three clicks</h3><span class="pill">no confirmation</span></div>
+      <pre><code>left click        foreground (brush / fill / gradient)
+right click       background (eraser, gradient end)
+Shift + click     copy #RRGGBB</code></pre>
+      <p>Then go straight back to the canvas — the panel is <b>modeless</b>. Choosing the
+         menu entry again just raises the existing window instead of opening a second one.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Four families</h3><span class="pill">8 / 16 / 24 / 32</span></div>
+      <p><b>Mono</b> — one hue, rows vary only in chroma: shading and base coats<br>
+         <b>Analogous</b> — neighbouring hues (±16°), a ready-made harmony<br>
+         <b>Complement</b> — base plus its opposite, for warm/cool contrast<br>
+         <b>Triad</b> — 120° apart: main, secondary, accent</p>
+      <p>Columns are the lightness ramp (light on the left), rows are the variants.
+         <b>Take foreground</b> syncs the base to whatever colour you are painting with.</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Why the row reads as one colour</h3><span class="pill">relative chroma + gamut cap</span></div>
+    <div class="dl-grid">
+      <div class="dl">
+        <div class="dl-head"><h3>Lightness in Lab</h3></div>
+        <p>Adding white in RGB shifts the hue — blue turns violet, red darkens towards
+           brown, and you see it the moment you paint a shadow. Lab keeps L*, C* and h
+           independent, so walking L* is a true light-to-dark ramp of the same hue.</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>Chroma capped by the gamut</h3></div>
+        <p>A constant C* over the whole ramp runs into the sRGB boundary at both ends and
+           gets clipped into flat white or black. For every (L*, h) the maximum usable C*
+           is found by bisection, then scaled — the ends narrow naturally, the middle stays
+           saturated.</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>Chroma follows the base</h3></div>
+        <p>Hue-only, full-chroma palettes turn a muted slate blue into a row of neon blues —
+           you no longer recognise it as "the same colour". So the base's relative chroma
+           (C* ÷ the maximum at that lightness) scales the whole row, with a 25% floor so a
+           grey base still shows a hue.</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">The panel is a singleton: the window reference lives on the module, so it
+     survives the procedure returning, and the menu entry calls <code>present()</code> rather
+     than building a second one. Non-interactive calls skip the window and drop a swatch
+     strip straight onto the image (96 px per cell) — which is exactly what the regression
+     samples pixel by pixel. Tests: <code>check_super_palette.py</code> (830 assertions, pure
+     Python) and <code>check_super_palette_gimp.py</code> (22, real GIMP, including the
+     foreground/background round-trip).</p>""",
+)

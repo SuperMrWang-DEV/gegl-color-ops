@@ -2785,6 +2785,7 @@ except ImportError:  # 直接 import 的场合（tools 不在 sys.path）
 # 卡片只放一句（plugins.html 就只剩十块方格），长的都在文章页里。
 
 BRIEF = {
+    "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
     "selection": "右键任意图层，把它转成当前选区：Gray / R / G / B / Alpha，"
@@ -2840,6 +2841,7 @@ TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching",
           "影调": "Tone", "合成": "Composite"}
 
 TITLE_EN = {
+    "super-palette": "Super Palette",
     "curves": "Curves",
     "ai-inpaint": "AI Inpaint",
     "ai-expand": "AI Expand (Outpaint)",
@@ -3018,6 +3020,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "alpha-curves": "Mask", "color-range": "Mask",
         "channel-to-mask": "Mask", "max-min": "Mask",
         "curves": "Color",
+        "super-palette": "Color",
         "export-lut": "Color"}
 
 DEPS = {
@@ -3180,6 +3183,68 @@ PAGES.append(dict(
      <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",
+))
+
+PAGES.append(dict(
+    key='super-palette',
+        slug='super-palette',
+        title='超级色板',
+        tag=('调色', 't-color'),
+        count='常驻取色面板',
+        menu='SuperMrWang → Color → 超级色板…',
+        menus=['SuperMrWang → Color → 超级色板…'],
+        pdb='lb-plugin-super-palette(\n    image, drawable, mode, count, from_foreground, base)',
+        lede="""Photoshop 的色板面板顺手，是因为它一直在那儿。这支做成非模态窗口：
+   给一个基色，铺出同一色系的一整套颜色，点哪一格前景色就变哪一格，画图时
+   摆在旁边随取随用，不用反复开关对话框。""",
+        body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>三个键</h3><span class="pill">不用确认，点了就生效</span></div>
+      <pre><code>左键         前景色（画笔 / 填充 / 渐变）
+右键         背景色（橡皮、渐变末端）
+Shift+左键   复制 #RRGGBB 到剪贴板</code></pre>
+      <p>点完直接回画布继续画，面板不会挡路——它是<b>非模态</b>的。再次点菜单只是
+         把窗口提到前面，不会开出第二个面板。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>四种色系</h3><span class="pill">8 / 16 / 24 / 32 格</span></div>
+      <p><b>单色</b>　同色相，行只改浓淡——画明暗、铺底色最常用<br>
+         <b>类似色</b>　相邻色相（±16°），一整套和谐色<br>
+         <b>互补色</b>　基色 + 补色，做冷暖对比<br>
+         <b>三角色</b>　120° 三等分，主色 / 辅色 / 点缀</p>
+      <p>列是明度阶梯（左亮右暗），行是变体。顶部「取当前前景色」把基色同步成
+         正在用的颜色。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>为什么整排看着是「同一个颜色」</h3><span class="pill">相对彩度 + 色域封顶</span></div>
+    <div class="dl-grid">
+      <div class="dl">
+        <div class="dl-head"><h3>在 Lab 里走明度</h3></div>
+        <p>RGB 里加白会跑色相：蓝加白变紫、红压暗变棕，画阴影时一眼就能看出来。
+           Lab 把明度 L*、彩度 C*、色相 h 拆成三个独立的量，沿 L* 走才是真正的
+           同色系深浅，色相一个字都不动。</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>彩度按色域封顶</h3></div>
+        <p>固定 C* 走一遍明度，亮端暗端会撞出 sRGB 边界、被裁成死白死黑，最后两格
+           糊成一片。这里对每个 (L*, h) 二分求出色域内能取到的最大 C*，再乘比例：
+           两端自然收窄，中间最饱和。</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>彩度跟着基色走</h3></div>
+        <p>只看色相、彩度拉满的话，选一个灰蓝会得到一排荧光蓝——认不出这是「同一个
+           颜色」。所以先算基色的相对彩度（C* ÷ 该明度下的最大 C*），整排等比缩放。
+           灰基色留 25% 下限，免得整排没有色相。</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">面板是单例：窗口引用挂在模块上，插件过程返回后它还活着，再次点菜单
+     <code>present()</code> 而不是新建。非交互调用跳过窗口，直接在图上插一张色板图
+     （每格 96px），回归就是拿它逐像素比对的。回归：
+     <code>check_super_palette.py</code> 830 条（纯 Python）+ 
+     <code>check_super_palette_gimp.py</code> 22 条（真 GIMP，含前景/背景色往返）。</p>""",
 ))
 
 for _p in PAGES:

@@ -44,6 +44,8 @@ SUITES = [
     ("check_curves", "python"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
+    ("check_color_scope", "python"),
+    ("check_super_palette", "python"),
     ("check_plugin_dialogs", "gimp"),
     ("check_retouch", "gimp"),
     ("check_observe", "gimp"),
@@ -63,11 +65,14 @@ SUITES = [
     ("check_sky_replace", "gimp"),
     ("check_ai_inpaint_gimp", "gimp"),
     ("check_retouch_ai_gimp", "gimp"),
+    ("check_color_scope_gimp", "gimp"),
+    ("check_super_palette_gimp", "gimp"),
 ]
 
 # (正则, 语义)。语义有两种：'pass/total' 两个数都要对上，'pass/fail' 只要求
 # 失败数为 0。各脚本的收尾提示是历史包袱，与其统一改一堆脚本，不如在这里认。
 COUNT_RE = [
+    (re.compile(r"OK\s+(\d+)\s+assertions"), "one"),        # 「OK  830 assertions」
     (re.compile(r"(\d+)/(\d+)\s*通过"), "pass/total"),      # 「168/168 通过」
     (re.compile(r"通过\s*(\d+)\s*项，失败\s*(\d+)\s*项"), "pass/fail"),
     (re.compile(r"（(\d+)\s*条断言）"), "one"),              # check_plugin_dialogs
