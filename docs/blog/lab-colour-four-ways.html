@@ -7,7 +7,7 @@
 <meta name="description" content="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-zh="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-en="The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components">
 <meta property="og:title" content="GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框 · 博客" data-title-zh="GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框 · gegl-color-ops 博客" data-title-en="Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve dialog · gegl-color-ops blog">
 <meta property="og:description" content="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-zh="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-en="The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components">
-<link rel="stylesheet" href="../assets/style.css?v=00b514e0ae">
+<link rel="stylesheet" href="../assets/style.css?v=9019b284e2">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -86,11 +86,11 @@ window.addEventListener("DOMContentLoaded", function () {
     <span>约 5 分钟</span><span class="tag">Lab</span><span class="tag">色阶</span><span class="tag">曲线</span><span class="tag">调色</span>
   </div>
   <p class="lede">同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。</p>
-</section><div class="article-layout">
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一共同的底座">共同的底座</a><a href="#二路线①lab-色阶三点映射的极限">① Lab 色阶</a><a href="#三路线②拆图-single把三个分量塞进一张图">② 拆图 single</a><a href="#四路线③拆图-multi多一层换一个可关">③ 拆图 multi</a><a href="#五路线④曲线对话框不拆图直接在算子内部查">④ 曲线对话框</a><a href="#六横向对比">横向对比</a><a href="#七按场景选">按场景选</a><a href="#八视频里怎么演示">视频里怎么演示</a></nav><div class="article-layout">
   <article class="prose">
 <p>在 RGB 里拉曲线，三根线是互相耦合的：你只想提亮，蓝色跟着变；你想压掉偏黄，明度又掉了。CIELAB 把这件事拆开了——<strong>L\* 是感知明度，a 是绿–品红轴，b 是蓝–黄轴</strong>，动 L 只改明暗，动 b 只改冷暖。这是 Lab 调色全部价值的来源。</p>
 <p>但「在 Lab 里调」这句话本身不构成实现。从 GIMP 的菜单到最终像素，中间有四条路可走，我们把这四条都做了出来，也量化了它们各自的代价：</p>
-<div class="table-wrap"><table><thead><tr><th>路线</th><th>菜单</th><th>映射形状</th><th>中间结果</th><th>恒等往返误差（浮点 / 8 位）</th></tr></thead><tbody><tr><td>① Lab 色阶</td><td><code>SuperMrWang → Levels → LAB Levels</code></td><td>三点 + gamma</td><td>不可分步</td><td>查表，量化受图层位深限制</td></tr><tr><td>② 拆图 · single</td><td><code>Retouch → Lab Split (Curves) · single</code></td><td>三条任意曲线</td><td>单个数据层</td><td>0.0024 码 / 0.49 码</td></tr><tr><td>③ 拆图 · multi</td><td><code>Retouch → Lab Split (Curves) · multi</code></td><td>三条任意曲线</td><td>两层可单独关</td><td>0.0044 码 / 0.49 码</td></tr><tr><td>④ 曲线对话框</td><td><code>Curves → LAB Curves</code></td><td>三条任意曲线</td><td>不可分步</td><td>0（算子内浮点直通）</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>菜单</th><th>映射形状</th><th>中间结果</th><th>恒等往返误差（浮点 / 8 位）</th></tr></thead><tbody><tr><td><a href="../ops/lab-levels.html">① Lab 色阶</a></td><td><code>SuperMrWang → Levels → LAB Levels</code></td><td>三点 + gamma</td><td>不可分步</td><td>查表，量化受图层位深限制</td></tr><tr><td><a href="../plugins/lab-split-curves.html">② 拆图 · single</a></td><td><code>Retouch → Lab Split (Curves) · single</code></td><td>三条任意曲线</td><td>单个数据层</td><td>0.0024 码 / 0.49 码</td></tr><tr><td><a href="../plugins/lch-split-curves.html">③ 拆图 · multi</a></td><td><code>Retouch → Lab Split (Curves) · multi</code></td><td>三条任意曲线</td><td>两层可单独关</td><td>0.0044 码 / 0.49 码</td></tr><tr><td><a href="../ops/lab-curves.html">④ 曲线对话框</a></td><td><code>Curves → LAB Curves</code></td><td>三条任意曲线</td><td>不可分步</td><td>0（算子内浮点直通）</td></tr></tbody></table></div>
 <p>下面按「三个分量怎么被送进映射」来拆这四条路，这是它们真正的分野。</p>
 <h2 id="一共同的底座">一、共同的底座</h2>
 <p>四条路都站在同一块地基上：babl 的 <code>CIE Lab alpha float</code>，<strong>D50 白点</strong>，与 GIMP 原生 Lab 工具同一个数值口径。量程是物理量而不是 0–1：</p>
@@ -160,11 +160,11 @@ o_{hi}\, u_{+}^{1/\gamma}, &amp; x \ge 0
     <span>3 min read</span><span class="tag">Lab</span><span class="tag">Levels</span><span class="tag">Curves</span><span class="tag">Grading</span>
   </div>
   <p class="lede">The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components are fed into the mapping. That decides precision, reversibility, and what you actually see in the layers panel.</p>
-</section><div class="article-layout">
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-the-shared-floor">The shared floor</a><a href="#2-route-①-lab-levels-the-limit-of-a-three-point-map">Route ①: Lab Levels</a><a href="#3-route-②-split-single-pack-three-components-into-one-image">Route ②: split single</a><a href="#4-route-③-split-multi-one-more-layer-one-more-switch">Route ③: split multi</a><a href="#5-route-④-the-curve-dialog-no-decompose-look-up-inside-the-op">Route ④: the curve dialog</a><a href="#6-side-by-side">Side by side</a><a href="#7-choosing-by-situation">Choosing by situation</a><a href="#8-order-for-the-video">Order for the video</a></nav><div class="article-layout">
   <article class="prose">
 <p>Pull a curve in RGB and the three channels are coupled: brighten what you meant to brighten and blue shifts; kill a yellow cast and lightness drops with it. CIELAB separates the two — <strong>L\* is perceptual lightness, a is the green–magenta axis, b is the blue–yellow axis</strong>. Move L and only brightness changes; move b and only warmth changes. That decoupling is the entire point of Lab grading.</p>
 <p>But "grade in Lab" is not an implementation. Between GIMP's menu and the final pixel there are four routes, we built all four, and we measured what each one costs:</p>
-<div class="table-wrap"><table><thead><tr><th>Route</th><th>Menu</th><th>Mapping shape</th><th>Intermediate state</th><th>Identity round-trip (float / 8-bit)</th></tr></thead><tbody><tr><td>① Lab Levels</td><td><code>SuperMrWang → Levels → LAB Levels</code></td><td>three points + gamma</td><td>not separable</td><td>LUT; limited by layer depth</td></tr><tr><td>② Split · single</td><td><code>Retouch → Lab Split (Curves) · single</code></td><td>three free curves</td><td>one data layer</td><td>0.0024 code / 0.49 code</td></tr><tr><td>③ Split · multi</td><td><code>Retouch → Lab Split (Curves) · multi</code></td><td>three free curves</td><td>two layers, switchable</td><td>0.0044 code / 0.49 code</td></tr><tr><td>④ Curve dialog</td><td><code>Curves → LAB Curves</code></td><td>three free curves</td><td>not separable</td><td>0 (float, in-op)</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Menu</th><th>Mapping shape</th><th>Intermediate state</th><th>Identity round-trip (float / 8-bit)</th></tr></thead><tbody><tr><td><a href="../ops/lab-levels.html">① Lab Levels</a></td><td><code>SuperMrWang → Levels → LAB Levels</code></td><td>three points + gamma</td><td>not separable</td><td>LUT; limited by layer depth</td></tr><tr><td><a href="../plugins/lab-split-curves.html">② Split · single</a></td><td><code>Retouch → Lab Split (Curves) · single</code></td><td>three free curves</td><td>one data layer</td><td>0.0024 code / 0.49 code</td></tr><tr><td><a href="../plugins/lch-split-curves.html">③ Split · multi</a></td><td><code>Retouch → Lab Split (Curves) · multi</code></td><td>three free curves</td><td>two layers, switchable</td><td>0.0044 code / 0.49 code</td></tr><tr><td><a href="../ops/lab-curves.html">④ Curve dialog</a></td><td><code>Curves → LAB Curves</code></td><td>three free curves</td><td>not separable</td><td>0 (float, in-op)</td></tr></tbody></table></div>
 <p>The real dividing line is how the three components are delivered to the mapping. That is the order below.</p>
 <h2 id="1-the-shared-floor">1. The shared floor</h2>
 <p>All four stand on the same base: babl's <code>CIE Lab alpha float</code>, <strong>D50 white point</strong>, the same numeric contract as GIMP's native Lab tools. The ranges are physical, not 0–1:</p>
@@ -238,7 +238,7 @@ upper: source → L curve → lightness only           mode LCh Lightness</code>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">854052e</span>
+    <span class="muted">1d03536</span>
   </div>
 </footer>
 <script>

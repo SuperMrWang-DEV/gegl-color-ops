@@ -7,7 +7,7 @@
 <meta name="description" content="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-zh="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-en="GIMP&#x27;s own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting wit">
 <meta property="og:title" content="置换滤镜：把焊死的四个旋钮拧开 · 博客" data-title-zh="置换滤镜：把焊死的四个旋钮拧开 · gegl-color-ops 博客" data-title-en="Displacement: unbolting four welded-shut knobs · gegl-color-ops blog">
 <meta property="og:description" content="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-zh="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-en="GIMP&#x27;s own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting wit">
-<link rel="stylesheet" href="../assets/style.css?v=00b514e0ae">
+<link rel="stylesheet" href="../assets/style.css?v=9019b284e2">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -86,7 +86,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <span>约 3 分钟</span><span class="tag">置换</span><span class="tag">gegl:displace</span><span class="tag">扭曲</span>
   </div>
   <p class="lede">GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</p>
-</section><div class="article-layout">
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一位移图为什么必须中性">位移图为什么必须「中性」</a><a href="#二透明处会静默失效">透明处会静默失效</a><a href="#三单位只有像素">单位只有像素</a><a href="#四重采样默认双三次">重采样默认双三次</a><a href="#我们的做法">我们的做法</a><a href="#一个容易忽略的坑画布不能变形">一个容易忽略的坑：画布不能变形</a><a href="#自检">自检</a></nav><div class="article-layout">
   <article class="prose">
 <p>置换（Displace）是那种「一天用不上一次，用上就离不开」的滤镜：水面倒影、玻璃折射、布料褶皱、地形贴图，全靠它。GIMP 里现成有 <code>gegl:displace</code>，能出结果，但每次用它都得绕着走——你得先猜它为什么不按你想的方向动，再去猜它为什么在某个角落整块跳了一下。</p>
 <p>问题不在实现质量，在那个算子的<strong>性格</strong>被一行公式写死了：</p>
@@ -144,7 +144,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <span>2 min read</span><span class="tag">Displace</span><span class="tag">gegl:displace</span><span class="tag">Distort</span>
   </div>
   <p class="lede">GIMP's own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting with the silent failure wherever the map is transparent.</p>
-</section><div class="article-layout">
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-why-the-map-has-to-be-neutral-grey">Why the map has to be neutral grey</a><a href="#2-transparent-areas-fail-silently">Transparent areas fail silently</a><a href="#3-pixels-are-the-only-unit">Pixels are the only unit</a><a href="#4-bicubic-is-the-default-sampler">Bicubic is the default sampler</a><a href="#what-we-did-about-it">What we did about it</a><a href="#an-easy-to-miss-trap-the-canvas-must-not-change-size">An easy-to-miss trap: the canvas must not c…</a><a href="#self-check">Self-check</a></nav><div class="article-layout">
   <article class="prose">
 <p>Displacement is the filter you use once a month and cannot live without on that day: water reflections, glass refraction, cloth folds, terrain textures. GIMP already ships <code>gegl:displace</code>. It produces output, but every use starts with working around it — first guessing why it moves things in a direction you did not ask for, then guessing why some corner of the canvas jumped in one block.</p>
 <p>The problem is not the quality of the implementation. It is that the operator's whole character is fixed by one line:</p>
@@ -206,7 +206,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">854052e</span>
+    <span class="muted">1d03536</span>
   </div>
 </footer>
 <script>

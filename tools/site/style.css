@@ -797,6 +797,36 @@ h2 { font-size: clamp(22px, 2.5vw, 28px); font-weight: 650; margin-top: 84px; }
 .toc a { color: var(--muted); display: inline-block; transition: color .16s ease, transform .16s ease; }
 .toc a:hover { color: var(--accent); text-decoration: none; transform: translateX(2px); }
 
+/* ---- 标题下的「速览」胶囊 ----------------------------------------------------
+ * 侧边目录在 1040px 以下整块收掉（见下面的 @media），窄窗口就只剩滚动——
+ * 这条胶囊补上分节入口。宽屏也留着：它比目录早一眼看到，且不用移鼠标。
+ * 标签在 site_build.jump_block 里已经裁短（去掉编号、逗号后半句），一行能放下。 */
+.jumpnav {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 7px; margin: 24px 0 2px;
+}
+.jumpnav-label {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted); margin-right: 2px;
+}
+.jumpnav a {
+  font-size: 12.5px; line-height: 1.3; padding: 4px 10px;
+  border: 1px solid var(--line-soft); border-radius: 999px;
+  color: var(--muted); background: var(--panel);
+  transition: color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.jumpnav a:hover {
+  color: var(--accent); border-color: var(--accent-soft, var(--accent));
+  text-decoration: none; transform: translateY(-1px);
+}
+
+/* 表格里的第一列常常是「路线 / 算子名」的文档链接：默认没有下划线，在一堆
+ * 正文字里认不出可点。给一条很淡的下划线，hover 时才变强调色。 */
+.prose table a {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+}
+.prose table a:hover { border-bottom-color: var(--accent); text-decoration: none; }
+
 @media (max-width: 1040px) {
   .article-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
   /* 目录收掉以后又回到单栏，正文得重新卡回 46em，否则 1000 屏上一行六十个字 */

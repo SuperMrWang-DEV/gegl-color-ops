@@ -14,10 +14,10 @@ tags: Lab, 色阶, 曲线, 调色
 
 | 路线 | 菜单 | 映射形状 | 中间结果 | 恒等往返误差（浮点 / 8 位） |
 |---|---|---|---|---|
-| ① Lab 色阶 | `SuperMrWang → Levels → LAB Levels` | 三点 + gamma | 不可分步 | 查表，量化受图层位深限制 |
-| ② 拆图 · single | `Retouch → Lab Split (Curves) · single` | 三条任意曲线 | 单个数据层 | 0.0024 码 / 0.49 码 |
-| ③ 拆图 · multi | `Retouch → Lab Split (Curves) · multi` | 三条任意曲线 | 两层可单独关 | 0.0044 码 / 0.49 码 |
-| ④ 曲线对话框 | `Curves → LAB Curves` | 三条任意曲线 | 不可分步 | 0（算子内浮点直通） |
+| [① Lab 色阶](../ops/lab-levels.html) | `SuperMrWang → Levels → LAB Levels` | 三点 + gamma | 不可分步 | 查表，量化受图层位深限制 |
+| [② 拆图 · single](../plugins/lab-split-curves.html) | `Retouch → Lab Split (Curves) · single` | 三条任意曲线 | 单个数据层 | 0.0024 码 / 0.49 码 |
+| [③ 拆图 · multi](../plugins/lch-split-curves.html) | `Retouch → Lab Split (Curves) · multi` | 三条任意曲线 | 两层可单独关 | 0.0044 码 / 0.49 码 |
+| [④ 曲线对话框](../ops/lab-curves.html) | `Curves → LAB Curves` | 三条任意曲线 | 不可分步 | 0（算子内浮点直通） |
 
 下面按「三个分量怎么被送进映射」来拆这四条路，这是它们真正的分野。
 

@@ -1760,6 +1760,36 @@ def build_post(post, prev=None, nxt=None):
   <ul>%s</ul>
 </aside>""" % ("On this page" if lang == "en" else "本页目录", lis)
 
+    def jump_block(items, lang):
+        """标题下面那条「速览」胶囊。
+
+        目录（.toc）在 1040px 以下会被 CSS 收掉，窄窗口 / 手机就完全没法跳转；
+        这条胶囊在所有宽度都显示，是那些尺寸下唯一的分节入口。标签要短：
+        原文标题带「二、」和「，后半句」，直接用会撑成两行。
+        """
+        top = [it for it in items if it[0] == 2]
+        if len(top) < 2:
+            return ""
+        links = []
+        for _lv, anc, tl in top:
+            label = re.sub(r"^[一二三四五六七八九十百]+、\s*", "", tl).strip()
+            label = re.sub(r"^\d+[.、]\s*", "", label).strip()
+            # 「路线①：Lab 色阶」→「① Lab 色阶」：八条挤一行，前缀太占地方
+            label = re.sub(r"^路线\s*", "", label)
+            label = re.sub(r"^([①②③④⑤⑥⑦⑧⑨⑩\d]+)\s*[：:]\s*", r"\1 ", label)
+            # 副标题（「，…」或「——…」，英文用半角）一律砍掉：不砍的话各条
+            # 长短不齐，一行里有的占两倍宽，看着像没做完
+            label = re.split(r"[，,]\s*|\s*——\s*|\s+—\s+", label)[0].strip()
+            # 中文一个字占两个西文字宽，同一个字符上限对英文太狠
+            limit = 44 if sum(c.isascii() for c in label) > len(label) * 0.6 else 22
+            if len(label) > limit:
+                label = label[:limit - 1].rstrip() + "…"
+            links.append('<a href="#%s">%s</a>' % (anc, html.escape(label)))
+        return ('<nav class="jumpnav" aria-label="%s"><span class="jumpnav-label">%s</span>%s</nav>'
+                % ("On this page" if lang == "en" else "本页速览",
+                   "Jump to" if lang == "en" else "速览",
+                   "".join(links)))
+
     def pager(lang):
         en_ = lang == "en"
         back = ('<a class="prev" href="../blog.html"><span>%s</span>%s</a>'
@@ -1796,12 +1826,14 @@ def build_post(post, prev=None, nxt=None):
     def one_lang(lang):
         en_ = lang == "en"
         art = (en_html if en_ else zh_html) + pager(lang)
-        return """%s<div class="article-layout">
+        return """%s%s<div class="article-layout">
   <article class="prose">
 %s
   </article>
   %s
-</div>""" % (head_block(lang), art, toc_block(en_toc if en_ else zh_toc, lang))
+</div>""" % (head_block(lang),
+              jump_block(en_toc if en_ else zh_toc, lang),
+              art, toc_block(en_toc if en_ else zh_toc, lang))
 
     body = ('<div class="l-zh">%s</div>\n<div class="l-en">%s</div>'
             % (one_lang("zh"), one_lang("en")))

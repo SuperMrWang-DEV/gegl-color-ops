@@ -7,7 +7,7 @@
 <meta name="description" content="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-zh="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-en="Add Noise, Reduce Noise and Dust &amp; Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does ">
 <meta property="og:title" content="噪点三件套：加得进去，也取得出来 · 博客" data-title-zh="噪点三件套：加得进去，也取得出来 · gegl-color-ops 博客" data-title-en="The noise trio: easy to add, possible to remove · gegl-color-ops blog">
 <meta property="og:description" content="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-zh="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-en="Add Noise, Reduce Noise and Dust &amp; Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does ">
-<link rel="stylesheet" href="../assets/style.css?v=00b514e0ae">
+<link rel="stylesheet" href="../assets/style.css?v=9019b284e2">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -86,7 +86,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <span>约 3 分钟</span><span class="tag">杂色</span><span class="tag">降噪</span><span class="tag">中值</span>
   </div>
   <p class="lede">添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。</p>
-</section><div class="article-layout">
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一添加杂色随机数必须可复现">添加杂色：随机数必须可复现</a><a href="#二减少杂色只平均像自己的邻居">减少杂色：只平均「像自己」的邻居</a><a href="#三蒙尘与划痕孤点不能自己当选">蒙尘与划痕：孤点不能自己当选</a><a href="#三个算子的顺序">三个算子的顺序</a><a href="#自检">自检</a></nav><div class="article-layout">
   <article class="prose">
 <p>PS 的「滤镜 → 杂色」下面挂着一排：添加杂色、减少杂色、蒙尘与划痕、中间值。听起来是四件不相干的事，其实是两个方向——<strong>加噪</strong>和<strong>去噪</strong>——加上一个「去掉孤立点」的特例。我们按这个划分做了三个算子：<code>lb:add-noise</code>、<code>lb:reduce-noise</code>、<code>lb:dust-scratches</code>。</p>
 <h2 id="一添加杂色随机数必须可复现">一、添加杂色：随机数必须可复现</h2>
@@ -138,7 +138,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <span>2 min read</span><span class="tag">Noise</span><span class="tag">Denoise</span><span class="tag">Median</span>
   </div>
   <p class="lede">Add Noise, Reduce Noise and Dust & Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does denoising smear edges, and does an isolated speck elect itself.</p>
-</section><div class="article-layout">
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-add-noise-the-random-numbers-have-to-be-reproducible">Add Noise: the random numbers have to be re…</a><a href="#2-reduce-noise-average-only-the-neighbours-that-look-alike">Reduce Noise: average only the neighbours t…</a><a href="#3-dust-scratches-the-speck-must-not-elect-itself">Dust &amp; Scratches: the speck must not elect…</a><a href="#ordering-the-three">Ordering the three</a><a href="#self-check">Self-check</a></nav><div class="article-layout">
   <article class="prose">
 <p>Photoshop's Filter → Noise menu holds a row of entries: Add Noise, Reduce Noise, Dust &amp; Scratches, Median. They look like four unrelated tools; they are really two directions — adding noise and removing it — plus one special case for isolated pixels. We built three operators along that split: <code>lb:add-noise</code>, <code>lb:reduce-noise</code>, <code>lb:dust-scratches</code>.</p>
 <h2 id="1-add-noise-the-random-numbers-have-to-be-reproducible">1. Add Noise: the random numbers have to be reproducible</h2>
@@ -194,7 +194,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">854052e</span>
+    <span class="muted">1d03536</span>
   </div>
 </footer>
 <script>
