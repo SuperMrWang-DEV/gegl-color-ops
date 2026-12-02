@@ -3027,3 +3027,83 @@ Shift + click     copy #RRGGBB</code></pre>
      Python) and <code>check_super_palette_gimp.py</code> (22, real GIMP, including the
      foreground/background round-trip).</p>""",
 )
+
+PLUGIN_EN["ring-palette"] = dict(
+    lede="""A hue ring that stays on screen. Angle is hue, radius is chroma — every
+   point on the ring is a colour. Click one and it becomes the base; the panel then
+   lays out a whole family in the same mood and puts that family back on the ring as
+   dots. Drag the ring and the dots travel with it: a different family, same rules.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>On the ring</h3><span class="pill">click / drag / wheel</span></div>
+      <pre><code>click anywhere on the ring   take that colour as the base
+drag the ring                rotate the whole family, every hue shifts
+wheel                        lightness of ring and family
+Shift + wheel                chroma of the whole family
+swatches (left/right/Shift)  foreground / background / copy value</code></pre>
+      <p>Rotation <i>is</i> the family switch: hue is circular (350° and 10° are
+         neighbours), so sliding the dots around has no edge cases. 360° returns
+         exactly what you started with; 42° is a different set.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Five families</h3><span class="pill">8 / 12 / 16 / 24</span></div>
+      <p><b>Macaron</b> — high lightness, low chroma, hue spread all the way round<br>
+         <b>Morandi</b> — mid lightness, very low chroma, greyed throughout<br>
+         <b>Mono</b> — one hue: a diagonal string of beads across the ring<br>
+         <b>Analogous</b> — hues packed into 46°, the most "one family" option<br>
+         <b>Triad</b> — three hues 120° apart: main, secondary, accent</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Why the ring looks like this</h3><span class="pill">polar + relative chroma</span></div>
+    <div class="dl-grid">
+      <div class="dl">
+        <div class="dl-head"><h3>The radius is relative chroma</h3></div>
+        <p>sRGB reaches C*≈100 towards yellow but only 60 towards blue. Using raw C*
+           as the radius would hit the gamut boundary in the yellow sector and look
+           washed out in the blue one. So the radius is C* ÷ the maximum C* available
+           at that (L*, h): the outer edge <i>is</i> the gamut boundary of that hue
+           line, which makes "where the dot sits" and "how saturated it is" the same
+           statement — and a dot can never fall outside the ring.</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>The mapping has a gamma</h3></div>
+        <p>Mapped linearly, grey-white eats half the band and the ring reads as a
+           pastel disc. A 1.6 curve squeezes low chroma into a narrow inner edge, so
+           most of the band actually looks like colour. The radius and the chroma
+           must use the same inverse pair, or dots drift off their own colour.</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>Ring lightness ignores the family</h3></div>
+        <p>Macaron averages L*≈80, where sRGB can only offer half its chroma — the
+           ring would wash out to a pale disc. The ring is a map of hue and chroma, so
+           it is pinned at L*=62 where it is most vivid; how light the family itself is
+           is a separate matter. The wheel lifts or drops both together.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Why dots overlapped, and the fix</h3><span class="pill">staggered layout</span></div>
+    <p>Mono's twelve dots share one hue and their radii all come from chroma, so they
+       pile onto a single ray and merge into a black bar. Drawing positions are
+       therefore computed separately: the group is spread evenly along the radius and
+       alternate dots swing ±6°, turning twelve beads into two staggered columns that
+       can each be clicked. <b>The data does not change</b> — hue, chroma and the
+       colour itself stay as they are; only <code>draw_hue</code> /
+       <code>draw_radius</code> are added for drawing and hit-testing.</p>
+  </div>
+  <p class="note">The ring face is a texture cached by (size, lightness): 180 segments
+     with five radial stops. Dragging never rebuilds it, only the dots — which is the
+     whole reason dragging feels smooth. The window is a modeless singleton: it stays
+     until closed, and the menu entry raises it rather than opening a second one.
+     Non-interactive calls skip the window and drop a swatch strip onto the image
+     (76 px per cell), which is what the regression samples pixel by pixel. Tests:
+     <code>check_ring_palette.py</code> (1294 assertions, pure Python: polar
+     round-trip, rotation consistency, the lightness/chroma/hue bounds of each family,
+     no overlapping dots) and <code>check_ring_palette_gimp.py</code> (23, real GIMP:
+     procedure registered, pixels equal the maths, a 90° rotation really shifts the hue
+     by 90°). The window probe <code>show_ring_gui.py</code> clicks a swatch, clicks
+     the ring and drags 40°, reading back both the foreground colour and the rotation.</p>""",
+)

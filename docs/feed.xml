@@ -33,6 +33,15 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 环形色板</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/ring-palette.html"/>
+    <id>tag:github.com,2026:plugin-ring-palette</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。</summary>
+  </entry>
+  <entry>
     <title>插件 · 超级色板</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/super-palette.html"/>
     <id>tag:github.com,2026:plugin-super-palette</id>

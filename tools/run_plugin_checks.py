@@ -46,6 +46,7 @@ SUITES = [
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),
     ("check_super_palette", "python"),
+    ("check_ring_palette", "python"),
     ("check_plugin_dialogs", "gimp"),
     ("check_retouch", "gimp"),
     ("check_observe", "gimp"),
@@ -67,6 +68,7 @@ SUITES = [
     ("check_retouch_ai_gimp", "gimp"),
     ("check_color_scope_gimp", "gimp"),
     ("check_super_palette_gimp", "gimp"),
+    ("check_ring_palette_gimp", "gimp"),
 ]
 
 # (正则, 语义)。语义有两种：'pass/total' 两个数都要对上，'pass/fail' 只要求

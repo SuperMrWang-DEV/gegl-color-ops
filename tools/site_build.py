@@ -2479,6 +2479,22 @@ PLUGIN_SPECS = [
              shared=["palette_math.py", "scope_math.py"],
              pdb="lb-plugin-super-palette(image, drawable, mode, count,\n"
                  "    from_foreground, base)"),
+        dict(key="ring-palette", ops=[],
+             name="gegl-color-ops-plugin-ring-palette.zip",
+             src_dir=os.path.join(ROOT, "plugin", "ring-palette"),
+             py="ring-palette.py",
+             menu="环形色板 (Ring Palette)",
+             menus="    SuperMrWang → Color → 环形色板…",
+             desc="环形色板：一个常驻的色相环。角度是色相、半径是彩度，环上每一处"
+                  "都是一个颜色。点环上任意位置就取到那个颜色当基色，并铺出一整套"
+                  "同气质的颜色——马卡龙（粉彩全色相）、莫兰迪（灰调）、单色、类似色、"
+                  "三角色。这套颜色会以圆点的形式摆回环上（角度=色相、半径=彩度）；"
+                  "按住环拖动，整套点绕环旋转、色相一起偏移，等于换了一整套色系。"
+                  "环下方是方块取色点，随旋转实时刷新，左键设前景色、右键设背景色。"
+                  "环面按明度缓存成贴图，拖动时一格都不重画，所以拖起来是顺的。",
+             shared=["ring_math.py", "palette_math.py", "scope_math.py"],
+             pdb="lb-plugin-ring-palette(image, drawable, mode, count,\n"
+                 "    rot, chroma, from_foreground, base)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),

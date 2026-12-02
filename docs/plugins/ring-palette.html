@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="环形色板 · Python 插件 · gegl-color-ops" data-title-en="环形色板 · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>环形色板 · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。" data-desc-zh="一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。" data-desc-en="A hue ring that stays on screen. Angle is hue, radius is chroma — every
+   point on the ring is a colour. Click one and ">
+<meta property="og:title" content="环形色板 · Python 插件 · gegl-color-ops" data-title-zh="环形色板 · Python 插件 · gegl-color-ops" data-title-en="环形色板 · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。" data-desc-zh="一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。" data-desc-en="A hue ring that stays on screen. Angle is hue, radius is chroma — every
+   point on the ring is a colour. Click one and ">
+<link rel="stylesheet" href="../assets/style.css?v=9019b284e2">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Color</p>
+  <h1>环形色板</h1>
+  <div class="meta">
+    <code>plugin/ring-palette</code>
+    <span class="tag t-color">调色</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → 环形色板…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-ring-palette(
+    image, drawable, mode, count, rot, chroma, from_foreground, base)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>环上怎么用</h3><span class="pill">点 / 拖 / 滚</span></div>
+      <pre><code>单击环上任意处     取那个颜色当基色（色系跟着重排）
+按住环拖动         整套色系绕环旋转，色相一起偏移
+滚轮               环与色系的明度
+Shift + 滚轮       整套颜色的浓淡
+方块（左键/右键/Shift）  前景色 / 背景色 / 复制色值</code></pre>
+      <p>旋转就是换色系：色相本来就是环形的（350° 和 10° 是邻居），整套点绕圈
+         滑动没有任何边界情况，转 360° 回到原样，转 42° 就是另一套。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>五种色系</h3><span class="pill">8 / 12 / 16 / 24</span></div>
+      <p><b>马卡龙</b>　高明度、低彩度，色相绕满一圈——一整套糖色<br>
+         <b>莫兰迪</b>　中明度、极低彩度，整圈都蒙着一层灰<br>
+         <b>单色</b>　色相不动，只走明度与彩度：环上是一条斜排的珠链<br>
+         <b>类似色</b>　色相挤在 46° 内，最像「一个色系」的一档<br>
+         <b>三角色</b>　三个色相互为 120°，主色 / 辅色 / 点缀</p>
+    </div>
+  </div>
+
+  <div class="dl" id="zh-sec-3">
+    <div class="dl-head"><h3>为什么环是这么画的</h3><span class="pill">极坐标 + 相对彩度</span></div>
+    <div class="dl-grid">
+      <div class="dl" id="zh-sec-4">
+        <div class="dl-head"><h3>半径不是 C*，是「相对彩度」</h3></div>
+        <p>sRGB 在黄方向能给到 C*≈100，在蓝方向只有 60。直接拿 C* 当半径，
+           同一个半径在黄区撞出色域、在蓝区又不够艳。所以半径用
+           C* ÷ 该 (L*, h) 的最大 C*：外圈恒等于「这条色相线的边界」，
+           于是「点落在哪」和「它有多艳」永远是同一件事，点也绝不会滑出环外。</p>
+      </div>
+      <div class="dl" id="zh-sec-5">
+        <div class="dl-head"><h3>半径映射带伽马</h3></div>
+        <p>线性映射时灰白占掉环带一半面积，环看着像一张粉彩饼。用 1.6 的凹曲线，
+           低彩度挤到内圈窄边，环面大部分是「看得出来是颜色」的。半径和彩度必须
+           用同一对数互逆，否则点会从它自己的颜色上滑开。</p>
+      </div>
+      <div class="dl" id="zh-sec-6">
+        <div class="dl-head"><h3>环的明度不跟色系走</h3></div>
+        <p>马卡龙平均 L*≈80，那个明度下 sRGB 能给的彩度只剩一半，环会淡成一张
+           白饼。环是色相 / 彩度的地图，固定用 L*=62 最艳；色系自己要多亮是
+           另一回事。滚轮可以把两者一起提亮或压暗。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dl" id="zh-sec-7">
+    <div class="dl-head"><h3>点为什么会重叠，怎么解决的</h3><span class="pill">交错排版</span></div>
+    <p>单色模式的 12 个点色相完全相同，半径又都是按彩度算的，于是 12 颗珠子挤在
+       一条射线上，叠成一根黑棒。所以绘制位置单独算一份：组内沿半径均匀铺开、
+       相邻两个点左右交错（±6°），十二颗珠子变成两列斜排，每颗都点得到。
+       <b>数据不动</b>——色相、彩度、色值还是原样，只多出 draw_hue / draw_radius
+       两个给画和命中测试用的字段。</p>
+  </div>
+  <p class="note">环面是一张贴图，按 (尺寸, 明度) 缓存：180 段 × 径向 5 个插值点。
+     拖动旋转时环一格都不重画，只重画点——这是拖起来顺的全部原因。窗口是非模态
+     单例，关掉之前一直在，再次点菜单只是把它提到前面。非交互调用跳过窗口，直接在
+     图上插一张色系方块图（每格 76px），回归就是拿它逐像素比对的。回归：
+     <code>check_ring_palette.py</code> 1294 条（纯 Python：极坐标互逆、旋转一致、
+     五种色系的明度彩度色相范围、同色相点不重叠）+ 
+     <code>check_ring_palette_gimp.py</code> 23 条（真 GIMP：过程注册、像素等于配色、
+     旋转后色相确实偏 90°）。真窗口探针 <code>show_ring_gui.py</code> 会点方块、
+     点环、拖 40°，把前景色和旋转角都读回来比对。</p>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>环形色板…</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-ring-palette.zip">下载 环形色板…</a>
+    <p class="muted small">73.6 KB · 校验：<code>SHA256 6f2dfd8686bebade6faa272e72588674…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">环上怎么用</a></li><li><a href="#zh-sec-2">五种色系</a></li><li><a href="#zh-sec-3">为什么环是这么画的</a></li><li><a href="#zh-sec-4">半径不是 C*，是「相对彩度」</a></li><li><a href="#zh-sec-5">半径映射带伽马</a></li><li><a href="#zh-sec-6">环的明度不跟色系走</a></li><li><a href="#zh-sec-7">点为什么会重叠，怎么解决的</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="super-palette.html"><span>上一篇</span>超级色板</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Color</p>
+  <h1>Ring Palette</h1>
+  <div class="meta">
+    <code>plugin/ring-palette</code>
+    <span class="tag t-color">Color</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">A hue ring that stays on screen. Angle is hue, radius is chroma — every
+   point on the ring is a colour. Click one and it becomes the base; the panel then
+   lays out a whole family in the same mood and puts that family back on the ring as
+   dots. Drag the ring and the dots travel with it: a different family, same rules.</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → Ring Palette…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-ring-palette(
+    image, drawable, mode, count, rot, chroma, from_foreground, base)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>On the ring</h3><span class="pill">click / drag / wheel</span></div>
+      <pre><code>click anywhere on the ring   take that colour as the base
+drag the ring                rotate the whole family, every hue shifts
+wheel                        lightness of ring and family
+Shift + wheel                chroma of the whole family
+swatches (left/right/Shift)  foreground / background / copy value</code></pre>
+      <p>Rotation <i>is</i> the family switch: hue is circular (350° and 10° are
+         neighbours), so sliding the dots around has no edge cases. 360° returns
+         exactly what you started with; 42° is a different set.</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Five families</h3><span class="pill">8 / 12 / 16 / 24</span></div>
+      <p><b>Macaron</b> — high lightness, low chroma, hue spread all the way round<br>
+         <b>Morandi</b> — mid lightness, very low chroma, greyed throughout<br>
+         <b>Mono</b> — one hue: a diagonal string of beads across the ring<br>
+         <b>Analogous</b> — hues packed into 46°, the most "one family" option<br>
+         <b>Triad</b> — three hues 120° apart: main, secondary, accent</p>
+    </div>
+  </div>
+
+  <div class="dl" id="en-sec-3">
+    <div class="dl-head"><h3>Why the ring looks like this</h3><span class="pill">polar + relative chroma</span></div>
+    <div class="dl-grid">
+      <div class="dl" id="en-sec-4">
+        <div class="dl-head"><h3>The radius is relative chroma</h3></div>
+        <p>sRGB reaches C*≈100 towards yellow but only 60 towards blue. Using raw C*
+           as the radius would hit the gamut boundary in the yellow sector and look
+           washed out in the blue one. So the radius is C* ÷ the maximum C* available
+           at that (L*, h): the outer edge <i>is</i> the gamut boundary of that hue
+           line, which makes "where the dot sits" and "how saturated it is" the same
+           statement — and a dot can never fall outside the ring.</p>
+      </div>
+      <div class="dl" id="en-sec-5">
+        <div class="dl-head"><h3>The mapping has a gamma</h3></div>
+        <p>Mapped linearly, grey-white eats half the band and the ring reads as a
+           pastel disc. A 1.6 curve squeezes low chroma into a narrow inner edge, so
+           most of the band actually looks like colour. The radius and the chroma
+           must use the same inverse pair, or dots drift off their own colour.</p>
+      </div>
+      <div class="dl" id="en-sec-6">
+        <div class="dl-head"><h3>Ring lightness ignores the family</h3></div>
+        <p>Macaron averages L*≈80, where sRGB can only offer half its chroma — the
+           ring would wash out to a pale disc. The ring is a map of hue and chroma, so
+           it is pinned at L*=62 where it is most vivid; how light the family itself is
+           is a separate matter. The wheel lifts or drops both together.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dl" id="en-sec-7">
+    <div class="dl-head"><h3>Why dots overlapped, and the fix</h3><span class="pill">staggered layout</span></div>
+    <p>Mono's twelve dots share one hue and their radii all come from chroma, so they
+       pile onto a single ray and merge into a black bar. Drawing positions are
+       therefore computed separately: the group is spread evenly along the radius and
+       alternate dots swing ±6°, turning twelve beads into two staggered columns that
+       can each be clicked. <b>The data does not change</b> — hue, chroma and the
+       colour itself stay as they are; only <code>draw_hue</code> /
+       <code>draw_radius</code> are added for drawing and hit-testing.</p>
+  </div>
+  <p class="note">The ring face is a texture cached by (size, lightness): 180 segments
+     with five radial stops. Dragging never rebuilds it, only the dots — which is the
+     whole reason dragging feels smooth. The window is a modeless singleton: it stays
+     until closed, and the menu entry raises it rather than opening a second one.
+     Non-interactive calls skip the window and drop a swatch strip onto the image
+     (76 px per cell), which is what the regression samples pixel by pixel. Tests:
+     <code>check_ring_palette.py</code> (1294 assertions, pure Python: polar
+     round-trip, rotation consistency, the lightness/chroma/hue bounds of each family,
+     no overlapping dots) and <code>check_ring_palette_gimp.py</code> (23, real GIMP:
+     procedure registered, pixels equal the maths, a 90° rotation really shifts the hue
+     by 90°). The window probe <code>show_ring_gui.py</code> clicks a swatch, clicks
+     the ring and drags 40°, reading back both the foreground colour and the rotation.</p>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Ring Palette</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-ring-palette.zip">Download Ring Palette</a>
+    <p class="muted small">73.6 KB · checksum: <code>SHA256 6f2dfd8686bebade6faa272e72588674…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">On the ring</a></li><li><a href="#en-sec-2">Five families</a></li><li><a href="#en-sec-3">Why the ring looks like this</a></li><li><a href="#en-sec-4">The radius is relative chroma</a></li><li><a href="#en-sec-5">The mapping has a gamma</a></li><li><a href="#en-sec-6">Ring lightness ignores the family</a></li><li><a href="#en-sec-7">Why dots overlapped, and the fix</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="super-palette.html"><span>Previous</span>Super Palette</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">20268e1</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

@@ -2785,6 +2785,7 @@ except ImportError:  # 直接 import 的场合（tools 不在 sys.path）
 # 卡片只放一句（plugins.html 就只剩十块方格），长的都在文章页里。
 
 BRIEF = {
+    "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
@@ -2841,6 +2842,7 @@ TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching",
           "影调": "Tone", "合成": "Composite"}
 
 TITLE_EN = {
+    "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves",
     "ai-inpaint": "AI Inpaint",
@@ -3021,6 +3023,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "channel-to-mask": "Mask", "max-min": "Mask",
         "curves": "Color",
         "super-palette": "Color",
+        "ring-palette": "Color",
         "export-lut": "Color"}
 
 DEPS = {
@@ -3246,6 +3249,84 @@ Shift+左键   复制 #RRGGBB 到剪贴板</code></pre>
      <code>check_super_palette.py</code> 830 条（纯 Python）+ 
      <code>check_super_palette_gimp.py</code> 22 条（真 GIMP，含前景/背景色往返）。</p>""",
 ))
+
+PAGES.append(dict(
+    key='ring-palette',
+    slug='ring-palette',
+    title='环形色板',
+    tag=('调色', 't-color'),
+    count='色相环取色',
+    menu='SuperMrWang → Color → 环形色板…',
+    menus=['SuperMrWang → Color → 环形色板…'],
+    pdb='lb-plugin-ring-palette(\n    image, drawable, mode, count, rot, chroma, from_foreground, base)',
+    lede="""一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
+   点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以
+   圆点的形式摆回环上。按住环转一圈，整套点跟着滑动，就是一整套新色系。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>环上怎么用</h3><span class="pill">点 / 拖 / 滚</span></div>
+      <pre><code>单击环上任意处     取那个颜色当基色（色系跟着重排）
+按住环拖动         整套色系绕环旋转，色相一起偏移
+滚轮               环与色系的明度
+Shift + 滚轮       整套颜色的浓淡
+方块（左键/右键/Shift）  前景色 / 背景色 / 复制色值</code></pre>
+      <p>旋转就是换色系：色相本来就是环形的（350° 和 10° 是邻居），整套点绕圈
+         滑动没有任何边界情况，转 360° 回到原样，转 42° 就是另一套。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>五种色系</h3><span class="pill">8 / 12 / 16 / 24</span></div>
+      <p><b>马卡龙</b>　高明度、低彩度，色相绕满一圈——一整套糖色<br>
+         <b>莫兰迪</b>　中明度、极低彩度，整圈都蒙着一层灰<br>
+         <b>单色</b>　色相不动，只走明度与彩度：环上是一条斜排的珠链<br>
+         <b>类似色</b>　色相挤在 46° 内，最像「一个色系」的一档<br>
+         <b>三角色</b>　三个色相互为 120°，主色 / 辅色 / 点缀</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>为什么环是这么画的</h3><span class="pill">极坐标 + 相对彩度</span></div>
+    <div class="dl-grid">
+      <div class="dl">
+        <div class="dl-head"><h3>半径不是 C*，是「相对彩度」</h3></div>
+        <p>sRGB 在黄方向能给到 C*≈100，在蓝方向只有 60。直接拿 C* 当半径，
+           同一个半径在黄区撞出色域、在蓝区又不够艳。所以半径用
+           C* ÷ 该 (L*, h) 的最大 C*：外圈恒等于「这条色相线的边界」，
+           于是「点落在哪」和「它有多艳」永远是同一件事，点也绝不会滑出环外。</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>半径映射带伽马</h3></div>
+        <p>线性映射时灰白占掉环带一半面积，环看着像一张粉彩饼。用 1.6 的凹曲线，
+           低彩度挤到内圈窄边，环面大部分是「看得出来是颜色」的。半径和彩度必须
+           用同一对数互逆，否则点会从它自己的颜色上滑开。</p>
+      </div>
+      <div class="dl">
+        <div class="dl-head"><h3>环的明度不跟色系走</h3></div>
+        <p>马卡龙平均 L*≈80，那个明度下 sRGB 能给的彩度只剩一半，环会淡成一张
+           白饼。环是色相 / 彩度的地图，固定用 L*=62 最艳；色系自己要多亮是
+           另一回事。滚轮可以把两者一起提亮或压暗。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>点为什么会重叠，怎么解决的</h3><span class="pill">交错排版</span></div>
+    <p>单色模式的 12 个点色相完全相同，半径又都是按彩度算的，于是 12 颗珠子挤在
+       一条射线上，叠成一根黑棒。所以绘制位置单独算一份：组内沿半径均匀铺开、
+       相邻两个点左右交错（±6°），十二颗珠子变成两列斜排，每颗都点得到。
+       <b>数据不动</b>——色相、彩度、色值还是原样，只多出 draw_hue / draw_radius
+       两个给画和命中测试用的字段。</p>
+  </div>
+  <p class="note">环面是一张贴图，按 (尺寸, 明度) 缓存：180 段 × 径向 5 个插值点。
+     拖动旋转时环一格都不重画，只重画点——这是拖起来顺的全部原因。窗口是非模态
+     单例，关掉之前一直在，再次点菜单只是把它提到前面。非交互调用跳过窗口，直接在
+     图上插一张色系方块图（每格 76px），回归就是拿它逐像素比对的。回归：
+     <code>check_ring_palette.py</code> 1294 条（纯 Python：极坐标互逆、旋转一致、
+     五种色系的明度彩度色相范围、同色相点不重叠）+ 
+     <code>check_ring_palette_gimp.py</code> 23 条（真 GIMP：过程注册、像素等于配色、
+     旋转后色相确实偏 90°）。真窗口探针 <code>show_ring_gui.py</code> 会点方块、
+     点环、拖 40°，把前景色和旋转角都读回来比对。</p>""",
+))
+
 
 for _p in PAGES:
     _p["brief"] = BRIEF[_p["key"]]
