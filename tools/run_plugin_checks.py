@@ -60,6 +60,7 @@ SUITES = [
     ("check_export_lut_gimp", "gimp"),
     ("check_lens_correction_gimp", "gimp"),
     ("check_clarity_dehaze_gimp", "gimp"),
+    ("check_sky_replace", "gimp"),
     ("check_ai_inpaint_gimp", "gimp"),
     ("check_retouch_ai_gimp", "gimp"),
 ]

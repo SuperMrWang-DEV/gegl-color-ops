@@ -1,243 +1,251 @@
 {
- "ai-dodge-burn": {
-  "en": "what it should look like, where the reference comes from, strength and denoise",
-  "h": 629,
-  "title": "AI 双曲线",
-  "w": 528,
-  "zh": "修成什么样的描述、参考图来源、强度与去噪幅度"
- },
- "ai-expand": {
-  "en": "which sides to grow and by how much, prompt, number of candidates",
-  "h": 417,
-  "title": "AI 扩图",
-  "w": 778,
-  "zh": "扩展方向与像素、提示词、候选数量"
- },
- "ai-frequency-separation": {
-  "en": "what it should look like, where the reference comes from, split radius and denoise",
-  "h": 555,
-  "title": "AI 分频磨皮",
-  "w": 528,
-  "zh": "修成什么样的描述、参考图来源、分离半径与去噪幅度"
- },
- "ai-inpaint": {
-  "en": "prompt, preset, negative prompt, number of candidates",
-  "h": 380,
-  "title": "AI 消除 / 重绘",
-  "w": 864,
-  "zh": "提示词、画什么（预设）、反向提示词、候选数量"
- },
- "ai-neutral-grey": {
-  "en": "what it should look like, AI or local reference, denoise and sampling steps",
-  "h": 592,
-  "title": "AI 中性灰",
-  "w": 528,
-  "zh": "修成什么样的描述、参考图来源（AI / 本地）、去噪幅度与采样步数"
- },
- "ai-upscale": {
-  "en": "upscale model, scale factor, ComfyUI address and timeout",
-  "h": 367,
-  "title": "AI 放大",
-  "w": 528,
-  "zh": "放大模型、倍数、ComfyUI 地址与超时"
- },
- "alpha-curves": {
-  "en": "source channel and starting curve",
-  "h": 281,
-  "title": "Alpha 曲线",
-  "w": 562,
-  "zh": "源通道与初始曲线"
- },
- "channel-to-mask": {
-  "en": "channel name and invert",
-  "h": 255,
-  "title": "通道转蒙版",
-  "w": 528,
-  "zh": "通道名与是否反相"
- },
- "clarity-dehaze": {
-  "en": "two groups, one operator: clarity radius and haze window are both in pixels",
-  "h": 535,
-  "title": "清晰度 / 去朦胧",
-  "w": 1048,
-  "zh": "两组参数一个算子；半径与窗口都按像素给"
- },
- "color-range": {
-  "en": "sample colours to build a selection, with a red overlay preview",
-  "h": 362,
-  "title": "色彩范围",
-  "w": 531,
-  "zh": "按颜色取样建选区，带红色叠加预览"
- },
- "convert": {
-  "en": "selection to channel: the round selection becomes a black-and-white channel",
-  "h": 323,
-  "kind": "effect",
-  "title": "转换",
-  "w": 950,
-  "zh": "选区转通道：圆选区变成一条黑白通道"
- },
- "curves": {
-  "en": "one curve per component in Lab / LCh / HSV / CMYK, with a live preview",
-  "h": 722,
-  "title": "曲线",
-  "w": 1041,
-  "zh": "四个色彩空间（Lab / LCh / HSV / CMYK）各三条曲线，右侧是实时预览"
- },
- "cutout": {
-  "en": "background threshold, seeds per edge, edge shrink and feather, how the background is output",
-  "h": 644,
-  "title": "抠图",
-  "w": 528,
-  "zh": "背景阈值、每条边的种子点数、边缘收缩与羽化、背景怎么输出"
- },
- "dodge-burn": {
-  "en": "strength and grouping; the two curves are edited on the generated layers",
-  "h": 255,
-  "title": "双曲线磨皮（加亮加深）",
-  "w": 528,
-  "zh": "强度、是否收进图层组；两条曲线在生成的两层上改"
- },
- "export-lut": {
-  "en": "pick the LUT size and output path; the stack's operators are listed above",
-  "h": 238,
-  "title": "导出 3D LUT",
-  "w": 560,
-  "zh": "选尺寸、填路径，顶部列出栈里的算子"
- },
- "frequency-separation": {
-  "en": "split radius and grouping; the curves are edited on the two generated layers",
-  "h": 255,
-  "title": "双曲线磨皮（分频）",
-  "w": 528,
-  "zh": "分离半径、是否收进图层组；曲线在生成的两层上改"
- },
- "hsi-split-curves": {
-  "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
-  "h": 218,
-  "title": "HSI 分通道曲线",
-  "w": 528,
-  "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
- },
- "hsl-split-curves": {
-  "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
-  "h": 218,
-  "title": "HSL 分通道曲线",
-  "w": 528,
-  "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
- },
- "hsv-split-curves": {
-  "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
-  "h": 218,
-  "title": "HSV 分通道曲线",
-  "w": 528,
-  "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
- },
- "lab-split-curves": {
-  "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
-  "h": 218,
-  "title": "Lab 分通道曲线",
-  "w": 528,
-  "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
- },
- "layer-style": {
-  "en": "effect list, parameters, live preview",
-  "h": 754,
-  "title": "图层样式",
-  "w": 1080,
-  "zh": "左侧效果列表、右侧参数，实时预览"
- },
- "layer-to-channel": {
-  "en": "channel name, invert and whether the source is kept",
-  "h": 255,
-  "title": "图层转通道",
-  "w": 528,
-  "zh": "通道名、反相与是否保留源图层"
- },
- "layer-to-selection": {
-  "en": "channel, invert and combine mode",
-  "h": 292,
-  "title": "图层转选区",
-  "w": 528,
-  "zh": "通道、反相与合并方式"
- },
- "lch-split-curves": {
-  "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
-  "h": 218,
-  "title": "LCh 分通道曲线",
-  "w": 528,
-  "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
- },
- "lens-correction": {
-  "en": "three tabs, live preview; distortion is the one shown",
-  "h": 480,
-  "title": "镜头校正",
-  "w": 1052,
-  "zh": "三个页签 + 实时预览，图示为畸变页"
- },
- "luminosity": {
-  "en": "eight luminance masks in one go; Lights 1 is shown here",
-  "h": 323,
-  "kind": "effect",
-  "title": "明度蒙版",
-  "w": 950,
-  "zh": "一次生成八条明度蒙版，这里显示其中的 Lights 1"
- },
- "max-min": {
-  "en": "maximum or minimum, radius, square or disc, affect alpha",
-  "h": 485,
-  "title": "最大值 / 最小值",
-  "w": 528,
-  "zh": "取最大还是最小、半径、方形或圆形、是否影响 alpha"
- },
- "mesh-warp": {
-  "en": "drag a node or its handles to bend along Bezier patches",
-  "h": 507,
-  "title": "自由变形",
-  "w": 1090,
-  "zh": "拖节点或它的把手，按 Bezier 面片弯曲"
- },
- "neutral-grey": {
-  "en": "a single option: group the result",
-  "h": 218,
-  "title": "中性灰观察层",
-  "w": 528,
-  "zh": "对话框只有一个选项：是否收进图层组"
- },
- "observe": {
-  "en": "a desaturated copy on top; structure and blemishes read as pure brightness",
-  "h": 323,
-  "kind": "effect",
-  "title": "观察层",
-  "w": 950,
-  "zh": "顶部加一层去色副本，结构和脏点在纯明暗下最清楚"
- },
- "refine": {
-  "en": "preview on the left; radius, smooth, feather and decontaminate on the right",
-  "h": 514,
-  "title": "选择并遮住",
-  "w": 874,
-  "zh": "左侧预览、右侧半径/平滑/羽化/去色边，边缘实时重算"
- },
- "split-channels": {
-  "en": "keep alpha, hide the source, name prefix",
-  "h": 294,
-  "title": "拆通道",
-  "w": 528,
-  "zh": "是否带上 alpha、是否隐藏原图、图层名前缀"
- },
- "vanishing-point": {
-  "en": "mark one perspective plane, then paste or rectify onto it",
-  "h": 637,
-  "title": "消失点",
-  "w": 957,
-  "zh": "在画面上标一个透视平面，再贴图或拉正"
- },
- "warp": {
-  "en": "pin the joints, drag to bend; snapping radius and mesh density",
-  "h": 490,
-  "title": "木偶变形",
-  "w": 924,
-  "zh": "钉住关节再拖动，右侧是吸附半径与网格密度"
- }
+  "ai-dodge-burn": {
+    "en": "what it should look like, where the reference comes from, strength and denoise",
+    "h": 629,
+    "title": "AI 双曲线",
+    "w": 528,
+    "zh": "修成什么样的描述、参考图来源、强度与去噪幅度"
+  },
+  "ai-expand": {
+    "en": "which sides to grow and by how much, prompt, number of candidates",
+    "h": 417,
+    "title": "AI 扩图",
+    "w": 778,
+    "zh": "扩展方向与像素、提示词、候选数量"
+  },
+  "ai-frequency-separation": {
+    "en": "what it should look like, where the reference comes from, split radius and denoise",
+    "h": 555,
+    "title": "AI 分频磨皮",
+    "w": 528,
+    "zh": "修成什么样的描述、参考图来源、分离半径与去噪幅度"
+  },
+  "ai-inpaint": {
+    "en": "prompt, preset, negative prompt, number of candidates",
+    "h": 380,
+    "title": "AI 消除 / 重绘",
+    "w": 864,
+    "zh": "提示词、画什么（预设）、反向提示词、候选数量"
+  },
+  "ai-neutral-grey": {
+    "en": "what it should look like, AI or local reference, denoise and sampling steps",
+    "h": 592,
+    "title": "AI 中性灰",
+    "w": 528,
+    "zh": "修成什么样的描述、参考图来源（AI / 本地）、去噪幅度与采样步数"
+  },
+  "ai-upscale": {
+    "en": "upscale model, scale factor, ComfyUI address and timeout",
+    "h": 367,
+    "title": "AI 放大",
+    "w": 528,
+    "zh": "放大模型、倍数、ComfyUI 地址与超时"
+  },
+  "alpha-curves": {
+    "en": "source channel and starting curve",
+    "h": 281,
+    "title": "Alpha 曲线",
+    "w": 562,
+    "zh": "源通道与初始曲线"
+  },
+  "channel-to-mask": {
+    "en": "channel name and invert",
+    "h": 255,
+    "title": "通道转蒙版",
+    "w": 528,
+    "zh": "通道名与是否反相"
+  },
+  "clarity-dehaze": {
+    "en": "two groups, one operator: clarity radius and haze window are both in pixels",
+    "h": 535,
+    "title": "清晰度 / 去朦胧",
+    "w": 1048,
+    "zh": "两组参数一个算子；半径与窗口都按像素给"
+  },
+  "color-range": {
+    "en": "sample colours to build a selection, with a red overlay preview",
+    "h": 362,
+    "title": "色彩范围",
+    "w": 531,
+    "zh": "按颜色取样建选区，带红色叠加预览"
+  },
+  "convert": {
+    "en": "selection to channel: the round selection becomes a black-and-white channel",
+    "h": 323,
+    "kind": "effect",
+    "title": "转换",
+    "w": 950,
+    "zh": "选区转通道：圆选区变成一条黑白通道"
+  },
+  "curves": {
+    "en": "one curve per component in Lab / LCh / HSV / CMYK, with a live preview",
+    "h": 722,
+    "title": "曲线",
+    "w": 1041,
+    "zh": "四个色彩空间（Lab / LCh / HSV / CMYK）各三条曲线，右侧是实时预览"
+  },
+  "cutout": {
+    "en": "background threshold, seeds per edge, edge shrink and feather, how the background is output",
+    "h": 644,
+    "title": "抠图",
+    "w": 528,
+    "zh": "背景阈值、每条边的种子点数、边缘收缩与羽化、背景怎么输出"
+  },
+  "dodge-burn": {
+    "en": "strength and grouping; the two curves are edited on the generated layers",
+    "h": 255,
+    "title": "双曲线磨皮（加亮加深）",
+    "w": 528,
+    "zh": "强度、是否收进图层组；两条曲线在生成的两层上改"
+  },
+  "export-lut": {
+    "en": "pick the LUT size and output path; the stack's operators are listed above",
+    "h": 238,
+    "title": "导出 3D LUT",
+    "w": 560,
+    "zh": "选尺寸、填路径，顶部列出栈里的算子"
+  },
+  "frequency-separation": {
+    "en": "split radius and grouping; the curves are edited on the two generated layers",
+    "h": 255,
+    "title": "双曲线磨皮（分频）",
+    "w": 528,
+    "zh": "分离半径、是否收进图层组；曲线在生成的两层上改"
+  },
+  "hsi-split-curves": {
+    "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
+    "h": 218,
+    "title": "HSI 分通道曲线",
+    "w": 528,
+    "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
+  },
+  "hsl-split-curves": {
+    "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
+    "h": 218,
+    "title": "HSL 分通道曲线",
+    "w": 528,
+    "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
+  },
+  "hsv-split-curves": {
+    "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
+    "h": 218,
+    "title": "HSV 分通道曲线",
+    "w": 528,
+    "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
+  },
+  "lab-split-curves": {
+    "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
+    "h": 218,
+    "title": "Lab 分通道曲线",
+    "w": 528,
+    "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
+  },
+  "layer-style": {
+    "en": "effect list, parameters, live preview",
+    "h": 754,
+    "title": "图层样式",
+    "w": 1080,
+    "zh": "左侧效果列表、右侧参数，实时预览"
+  },
+  "layer-to-channel": {
+    "en": "channel name, invert and whether the source is kept",
+    "h": 255,
+    "title": "图层转通道",
+    "w": 528,
+    "zh": "通道名、反相与是否保留源图层"
+  },
+  "layer-to-selection": {
+    "en": "channel, invert and combine mode",
+    "h": 292,
+    "title": "图层转选区",
+    "w": 528,
+    "zh": "通道、反相与合并方式"
+  },
+  "lch-split-curves": {
+    "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
+    "h": 218,
+    "title": "LCh 分通道曲线",
+    "w": 528,
+    "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
+  },
+  "lens-correction": {
+    "en": "three tabs, live preview; distortion is the one shown",
+    "h": 480,
+    "title": "镜头校正",
+    "w": 1052,
+    "zh": "三个页签 + 实时预览，图示为畸变页"
+  },
+  "luminosity": {
+    "en": "eight luminance masks in one go; Lights 1 is shown here",
+    "h": 323,
+    "kind": "effect",
+    "title": "明度蒙版",
+    "w": 950,
+    "zh": "一次生成八条明度蒙版，这里显示其中的 Lights 1"
+  },
+  "max-min": {
+    "en": "maximum or minimum, radius, square or disc, affect alpha",
+    "h": 485,
+    "title": "最大值 / 最小值",
+    "w": 528,
+    "zh": "取最大还是最小、半径、方形或圆形、是否影响 alpha"
+  },
+  "mesh-warp": {
+    "en": "drag a node or its handles to bend along Bezier patches",
+    "h": 507,
+    "title": "自由变形",
+    "w": 1090,
+    "zh": "拖节点或它的把手，按 Bezier 面片弯曲"
+  },
+  "neutral-grey": {
+    "en": "a single option: group the result",
+    "h": 218,
+    "title": "中性灰观察层",
+    "w": 528,
+    "zh": "对话框只有一个选项：是否收进图层组"
+  },
+  "observe": {
+    "en": "a desaturated copy on top; structure and blemishes read as pure brightness",
+    "h": 323,
+    "kind": "effect",
+    "title": "观察层",
+    "w": 950,
+    "zh": "顶部加一层去色副本，结构和脏点在纯明暗下最清楚"
+  },
+  "refine": {
+    "en": "preview on the left; radius, smooth, feather and decontaminate on the right",
+    "h": 514,
+    "title": "选择并遮住",
+    "w": 874,
+    "zh": "左侧预览、右侧半径/平滑/羽化/去色边，边缘实时重算"
+  },
+  "split-channels": {
+    "en": "keep alpha, hide the source, name prefix",
+    "h": 294,
+    "title": "拆通道",
+    "w": 528,
+    "zh": "是否带上 alpha、是否隐藏原图、图层名前缀"
+  },
+  "vanishing-point": {
+    "en": "mark one perspective plane, then paste or rectify onto it",
+    "h": 637,
+    "title": "消失点",
+    "w": 957,
+    "zh": "在画面上标一个透视平面，再贴图或拉正"
+  },
+  "warp": {
+    "en": "pin the joints, drag to bend; snapping radius and mesh density",
+    "h": 490,
+    "title": "木偶变形",
+    "w": 924,
+    "zh": "钉住关节再拖动，右侧是吸附半径与网格密度"
+  },
+  "sky-replace": {
+    "kind": "effect",
+    "en": "left: the shot as taken; right: new sky, decontaminated edges, matched tone, relit foreground",
+    "h": 323,
+    "title": "一键换天",
+    "w": 950,
+    "zh": "左原图、右换天：边缘去污 + 影调匹配 + 前景重打光"
+  }
 }

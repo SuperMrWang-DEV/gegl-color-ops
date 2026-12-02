@@ -2868,3 +2868,103 @@ PLUGIN_EN["clarity-dehaze"] = dict(
        estimating them.</p>
   </div>""",
 )
+
+PLUGIN_EN["sky-replace"] = dict(
+    lede="""Pick a new sky and the rest is handled: flood-fill the sky from the
+   top edge, drop the new one in, match its tone, then fix the three places a
+   composite gives itself away — the <b>edge halo</b>, the <b>tone</b>, and the
+   <b>light on the foreground</b>. The mask is saved as a channel, so a brush
+   fixes whatever the fill got wrong.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Why a sky replacement looks fake</h3><span class="pill">three things, not one</span></div>
+      <p><b>① Edges:</b> the pixels along a treeline are
+         <code>C = α·fg + (1−α)·old sky</code>. Paste a new sky over them and the
+         old sky's colour is still in there — that is the bright or grey rim.</p>
+      <p><b>② Tone:</b> the new sky's brightness and contrast do not match the
+         scene, so it reads as paper laid on top.</p>
+      <p><b>③ Light:</b> the sky is a sunset and the foreground is still lit by
+         cold noon light. Not a single pixel of the new sky touches the
+         foreground — that is the most fundamental reason a composite looks
+         pasted.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>What it does about them</h3><span class="pill">one slider each</span></div>
+      <p><b>Edge decontamination:</b> walk inward along the alpha gradient —
+         toward the solid foreground — take the most opaque colour there as the
+         real foreground colour, and blend it back by α. The ring <b>outside</b>
+         the mask gets the same treatment: after a 1 px shrink, what shows
+         through is exactly the anti-aliased blend pixel.</p>
+      <p><b>Tone matching:</b> a gamma curve to match the mean, then pull the
+         standard deviation half way toward the old sky's. Half way on purpose —
+         all the way flattens the new sky's own layering.</p>
+      <p><b>Foreground relight:</b> a Multiply (darken) or Screen (lighten) layer
+         in the new sky's average colour, masked so it fades with distance from
+         the skyline. Only the band near the horizon is affected.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Finding the sky</h3><span class="pill">many starts, not one threshold</span></div>
+      <p>Nine seeds along the top edge, then a tolerance flood fill. There is a
+         counter-intuitive trap here: <b>the tolerance has to be estimated from
+         the top edge only</b>. Skies are usually a strong vertical gradient
+         (deep blue to pale blue); if you estimate the tolerance from samples
+         down the whole column, it climbs to a value that swallows the grass —
+         measured 0.06 → 0.32 while the distance between grass and the top-edge
+         blue is only 0.19, and the ground gets replaced along with the sky.</p>
+      <p>So the vertical gradient is handled by <b>more starting points</b>
+         instead: sample down 11 columns every 6% of the height, keep a point
+         only if it is sky-like (saturated blue, or blue relative to its own
+         brightness, or low-saturation and bright), and stop at the first
+         non-sky sample. Each start covers its own short stretch; together they
+         cover the sky.</p>
+      <p>There is also a <b>leak guard</b>: 100% coverage of the top row can
+         still be the result of a fill that ran all the way into the ground. If
+         the bottom edge is largely selected, is not sky-like, and differs
+         clearly from the top-edge colour, the fill is judged a leak — it retries
+         with a tighter tolerance and, failing that, reports an error instead of
+         replacing the lawn.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Parameters</h3><span class="pill">defaults are usable</span></div>
+      <p><b>Threshold / auto:</b> auto uses the top-edge samples only (90th
+         percentile, clamped to 0.06–0.32).<br>
+         <b>Edge shift:</b> positive shrinks (kills the halo), negative grows
+         (recovers leftovers). Default shrink 1 px.<br>
+         <b>Feather:</b> 2 px.<br>
+         <b>Tone / contrast match:</b> mean plus standard deviation.<br>
+         <b>Decontamination:</b> 0.7 by default, 8-bit layers only — trimming a
+         one-pixel rim is not worth dropping a 16-bit image to 8.<br>
+         <b>Relight:</b> 0 off, auto decides direction; Multiply / Screen can be
+         forced.<br>
+         <b>Sky scale / shift:</b> 100% covers the canvas; larger crops in and
+         makes the clouds bigger.</p>
+      <p>Output: the sky layer with its mask, a relight layer when needed, and a
+         <b>Sky Mask</b> channel — paint on the channel and the mask follows.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>No AI segmentation, and why</h3><span class="pill">the cost side</span></div>
+      <p>A U²-Net sky segmentation model (<code>skyseg</code>, what Photoshop's
+         Sensei does) is genuinely better than a flood fill, especially on
+         overcast white skies. It also needs <code>onnxruntime</code> plus tens of
+         megabytes of weights; GIMP 3.2's Python cannot even import numpy without
+         a manual install, shipping a model in the plug-in zip is not realistic,
+         and routing through ComfyUI means asking the user to install nodes. So
+         the effort here went into the <b>last two stages</b> — edges, tone,
+         light — which is where the difference between "a composite" and "a
+         photograph" actually lives.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>What it cannot do</h3><span class="pill">honestly</span></div>
+      <p>Water reflections (Photoshop does not do them either), telling an
+         overcast white sky from haze, and the slivers of sky between leaves (a
+         flood fill cannot enter them — paint them into the channel by hand).
+         All three need semantics, not pixels.</p>
+    </div>
+  </div>""",
+)

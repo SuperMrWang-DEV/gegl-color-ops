@@ -54,15 +54,15 @@ gegl-color-ops/
 ├── plugin/alpha-curves/      # Python 插件：通道 → Alpha + 一条可编辑的 alpha 曲线（菜单 Mask）
 ├── plugin/lens-correction/   # Python 插件：镜头校正（畸变 k1/k2 + 暗角 + 横向色差，一次重采样）
 ├── plugin/clarity-dehaze/    # Python 插件：清晰度 / 去朦胧（中频对比 + 暗通道先验，一个算子两个滑块）
-├── plugin/sky-replace/       # Python 插件：一键换天（源码保留，.disabled 暂不安装）
+├── plugin/sky-replace/       # Python 插件：一键换天（泛洪认天空 + 边缘去污 + 影调匹配 + 前景重打光）
 ├── dist/                 # 编好的模块，给不想编译的人直接下载（windows-x64 / linux-x64）
 ├── tools/                # 测试图生成、逐算子冒烟、对照表、文件头重排、注释双语化
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 三十四个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 三十五个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  三十四个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  三十五个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
@@ -86,7 +86,7 @@ gegl-color-ops/
 Python 插件走另一条线，两种取法都行：
 
 - **整包（推荐）**：[`gegl-color-ops-plugins-windows-x64.zip`](docs/download/) /
-  [`gegl-color-ops-plugins-linux-x64.zip`](docs/download/)——11 个 `.py` 全在里面，
+  [`gegl-color-ops-plugins-linux-x64.zip`](docs/download/)——三十五个 `.py` 全在里面，
   连同它们依赖的模块。
 - **单装**：`docs/download/gegl-color-ops-plugin-<名字>.zip`，一个插件一个包。
 
@@ -527,36 +527,6 @@ alpha 都有回滚。与算子版本的区别是**一次性应用**——想随�
 原图不被改、8bit/浮点各自对账、用 `lb:color-lookup` 贴回后差几个码）。
 对话框截图 `tools/shot_export_lut.py` → `tools/site/plugin-shots/export-lut/`。
 
-### Python 插件：plugin/sky-replace（暂不发布）
-
-> 源码保留在仓库里，目录带 `.disabled` 标记，install-plugin.sh 不会安装；
-> 站点与下载包也暂不放出。想启用：删除 `plugin/sky-replace/.disabled`
-> 再跑 `./install-plugin.sh`。
-
-**一键换天**。选中照片图层 + 指定一张天空图，一次点击完成：
-
-1. 从图像顶边三个种子点做泛洪选择（GIMP 3 的采样阈值/判据走
-   context，插件用 context_push/pop 避免污染用户设置），把连通的
-   天空选出来；经典算法，无需 AI 模型，蓝天/晴天照片效果好；
-2. 选区按参数收缩/羽化（`edge` 正=收缩、负=扩张，默认收 1px
-   收掉前景光晕）；顶行覆盖率 <60% 时报错提示而非静默输出；
-3. 天空图按 cover 方式缩放、居中裁切，插到照片图层**正上方**
-   （插下方会被不透明照片完全盖住）；
-4. 亮度匹配：两张天空区直方图均值的 gamma 关系（注意 GIMP levels
-   的 gamma>1 是提亮，曲线 = in^(1/γ)），把新天空亮度拉到与原
-   天空一致，可在对话框关掉；
-5. 选区转成天空图层的图层蒙版，前景自然露出；
-6. 可选存为 `Sky Mask` 通道：对分割不满意时，用 lb:color-mask-select
-   等蒙版算子手工精修，再用 Layer to Selection 重新生成选区合成。
-
-菜单位置 **SuperMrWang → Blend → Sky Replace**；批处理参数
-`sky-file`/`threshold`(0..0.5)/`edge`/`feather`/`match-brightness`/
-`save-mask-channel`。
-
-回归：`tools/check_sky_replace.py`（13 条断言：分层、蒙版、合成像素、
-亮度匹配、开关行为、报错路径；直方图期望值按 255·enc_srgb(v) 刻度
-换算，跑在 gimp-console 的 python-fu-eval 里）。
-
 ### Python 插件：plugin/observe（观察层六种）
 
 修图前先看清问题，比什么都省时间。六种观察层各一个菜单项，
@@ -818,10 +788,38 @@ Camera Raw 里最常拖的两个滑块，GIMP 3 一个都没有（`gegl:unsharp-
 `gegl_buffer_copy` 恒等快路径 0.20 s（几乎全是图层复制）。清晰度是三遍盒式模糊，
 去朦胧是单调队列 min filter，都是 O(N)，窗口变大不变慢。
 
-回归 `tools/check_clarity_dehaze_gimp.py` 24 项（恒等逐字节、纯色不动、条纹对比
+回归 `tools/check_clarity_dehaze_gimp.py` 29 项（恒等逐字节、纯色不动、条纹对比
 升降、硬边相对过冲、中间调增益 > 暗部、合成雾图反解 MAE 40 → 14、纯雾不爆、
 负强度加雾、饱和补偿、极端参数、性能）。对话框截图 `tools/shot_clarity_dehaze.py`
 → `tools/site/plugin-shots/clarity-dehaze/`。
+
+### Python 插件：plugin/sky-replace（一键换天）
+
+换天在工业界被拆成三段：**分割**、**边缘**、**合成**。分割只是第一段，真正决定
+像不像合成的是后两段。
+
+1. **分割**：顶边等分取 9 个种子做容差泛洪。两个坑：
+   - **容差只能按顶边算**。天空从上到下往往是纵向渐变，若把整列采样并进容差估计，
+     容差会从 0.06 被抬到 0.32，而草地与顶边蓝天的距离才 0.19 → 换天把地面也换了。
+     竖向渐变改用**多起点**接：11 列 × 每 6% 图高采一点，过「像天空」判据才当种子，
+     踩到非天空立刻停。
+   - **漏选保护**：顶行覆盖率 100% 也可能是一路漏到地面的结果。底边被大片选中、
+     颜色不像天空、且与顶边明显不同色 → 判漏，换更紧的容差重来，仍不行就报错。
+2. **边缘去污**：沿 alpha 减小的方向取最实心的前景色，按 α 掺回去。蒙版**外**那一圈
+   也按满强度替换——选区收缩 1 px 后露出来的正是抗锯齿的混合像素，不处理就是沿轮廓
+   一条亮蓝虚线。只对 8-bit 图做（不为修一圈边把 16-bit 砍成 8-bit）。
+3. **合成**：亮度按均值算幂次曲线、对比度把标准差往原天空拉一半；再插一层
+   Multiply / Screen 的**前景重打光**，蒙版按离天际线的距离衰减。重打光取的是天空
+   **调色前**的平均色——取调色后那份，两头一平均就判「亮度没差」，自动重打光永远
+   不触发。
+
+两个 GIMP 3 的坑写在代码注释里：`gimp-drawable-levels` 的端点是**线性光**刻度、
+`gimp-drawable-histogram` 报的是图层编码（u8 即 sRGB），混着用会把天空压成一块
+175 的平灰；所以影调匹配改成在图层自己的域里算 256 点 LUT。
+
+回归 `tools/check_sky_replace.py` 39 项（分层/蒙版/通道、亮度与对比度匹配、地面与楼体
+不变、去污真的降蓝味且远处不动、重打光分层与衰减、闭运算、天空缩放与平移、漏选保护、
+纯函数断言）。样图 `tools/shot_sky_replace.py` → `tools/site/plugin-shots/sky-replace/`。
 
 ### Python 插件：plugin/lens-correction（镜头校正 / 畸变 + 暗角 + 色差）
 

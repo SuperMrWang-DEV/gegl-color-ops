@@ -23,7 +23,7 @@ mkdir -p "$DST/plug-ins"
 # 已废弃、但仍可能残留在用户插件目录里的旧目录：直接移出，避免它抢先注册
 # 过程名（旧 layer-to-mask 会占住 lb-plugin-layer-to-selection，导致新插件
 # 注册失败、菜单少一项）。
-RETIRED="gray-mask layer-to-mask sky-replace"
+RETIRED="gray-mask layer-to-mask"
 mkdir -p "$DST/_retired-plugins"
 for NAME in $RETIRED; do
   if [ -d "$DST/plug-ins/$NAME" ]; then
@@ -91,6 +91,7 @@ echo "                             AI Upscale（超分放大 2~4 倍，需 upsca
 echo "                             AI Environment（手选 ComfyUI 目录 / 自动启动 / 一键装 / 看模型清单）"
 echo "    SuperMrWang → Retouch    HSV·HSL·Lab·LCh·HSI Split + 高低频/双曲线/中性灰磨皮"
 echo "                             再各加一个「（AI 预修）」入口：结构 + 预修一起给"
+echo "    SuperMrWang → Blend      一键换天（泛洪认天空 + 边缘去污 + 影调匹配 + 前景重打光）"
 echo "    图层右键 → SuperMrWang → Convert / Mask / Retouch   与上面同样的分组，只留单层能用的"
 echo "    通道右键 → SuperMrWang → Convert / Mask             以通道为源的那几项，点的哪条就用哪条"
-echo "  （gray-mask 已被 layer-to-* 取代，标记停用；sky-replace 同样停用）"
+echo "  （gray-mask 已被 layer-to-* 取代，标记停用）"

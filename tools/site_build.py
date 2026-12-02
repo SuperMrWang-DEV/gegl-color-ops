@@ -2286,7 +2286,6 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
 
 # 每个 Python 插件：一个 .py 加上它内部依赖的算子模块。清单放在模块级，
 # 是因为主页的「插件整包」也要用它，不能再抄一遍。
-# sky-replace 源码保留但带 .disabled，暂不发布。
 PLUGIN_SPECS = [
         dict(key="selection", ops=[],
              name="gegl-color-ops-plugin-layer-to-selection.zip",
@@ -2698,6 +2697,21 @@ PLUGIN_SPECS = [
                   "再解回无雾画面）。两组参数落在同一个算子里，先去雾再清晰度，"
                   "预览与成品是同一段代码。",
              pdb="lb-plugin-clarity-dehaze(image, drawables, settings, output)"),
+        dict(key="sky-replace", ops=[],
+             name="gegl-color-ops-plugin-sky-replace.zip",
+             src_dir=os.path.join(ROOT, "plugin", "sky-replace"),
+             py="sky-replace.py", menu="一键换天（Sky Replace）",
+             menus="    SuperMrWang → Blend → 一键换天…\n"
+                   "    图层右键 → SuperMrWang → Blend → 一键换天…",
+             desc="一键换天：从顶边泛洪认出天空，换上一张新天空，再把三处"
+                  "最容易露馅的地方补上——边缘去污（沿 alpha 梯度取实心前景色，"
+                  "洗掉旧天空留在树梢的一圈亮边）、影调匹配（均值 + 对比度）、"
+                  "前景重打光（按离天际线的距离给前景加一层色偏）。天空蒙版存成"
+                  "通道，随时拿画笔修。",
+             pdb="lb-plugin-sky-replace(image, drawables, sky-file, threshold, "
+                 "edge, feather, match-brightness, save-mask-channel, "
+                 "auto-threshold, decontaminate, match-contrast, relight, "
+                 "relight-mode, sky-scale, sky-shift-x, sky-shift-y)"),
 ]
 
 

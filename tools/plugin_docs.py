@@ -1684,6 +1684,90 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     ),
 
     dict(
+        key='sky-replace',
+        slug='sky-replace',
+        title='一键换天',
+        tag=('合成', 't-blend'),
+        count='分割 + 去污 + 重打光',
+        menu='SuperMrWang → Blend → 一键换天…',
+        menus=['SuperMrWang → Blend → 一键换天…',
+               '图层右键 → SuperMrWang → Blend → 一键换天…'],
+        pdb='lb-plugin-sky-replace(image, drawables, sky-file, threshold, edge, '
+            'feather, match-brightness, save-mask-channel, auto-threshold, '
+            'decontaminate, match-contrast, relight, relight-mode, sky-scale, '
+            'sky-shift-x, sky-shift-y)',
+        lede="""选一张新天空，剩下的交给它：从顶边泛洪认出天空，换上、
+   配上影调，再补上最容易露馅的三处——<b>边缘去污</b>、<b>影调匹配</b>、
+   <b>前景重打光</b>。天空蒙版存成通道，随时拿画笔改。""",
+        body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>为什么换天一眼假</h3><span class="pill">三处，不是一处</span></div>
+      <p><b>① 边缘：</b>树梢、电线、屋檐上的像素本来就是
+         <code>C = α·前景 + (1−α)·旧天空</code>，直接叠上新天空，那圈旧天空的颜色
+         还留在里面——这就是那圈亮边 / 灰边。</p>
+      <p><b>② 影调：</b>新天空的亮度和对比度和原图对不上，看着像贴上去的纸片。</p>
+      <p><b>③ 光：</b>天空换成了落日，前景还是正午的冷白光。新天空一个像素都没
+         照到前景上，这是「贴纸感」最根本的原因。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>它怎么处理这三处</h3><span class="pill">各有各的滑杆</span></div>
+      <p><b>边缘去污：</b>沿 alpha 减小的方向（往前景里）走几个像素，取最实心的
+         颜色当作真正的前景色，再按 α 掺回去。蒙版<b>外</b>那一圈也一并处理——
+         选区收缩 1 px 之后露出来的正是抗锯齿的混合像素。</p>
+      <p><b>影调匹配：</b>先按均值算一条幂次曲线，再把标准差往原天空那边拉一半。
+         只拉一半是有意的：拉满会把新天空自己的层次压掉。</p>
+      <p><b>前景重打光：</b>按新天空的平均色生成一层 Multiply（变暗）或 Screen
+         （提亮），蒙版沿天际线向内衰减，所以只有靠近天际线的一带受影响。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>天空怎么认</h3><span class="pill">多起点，不是单阈值</span></div>
+      <p>从顶边等分取 9 个种子做容差泛洪。这里有个反直觉的坑：<b>容差只能按顶边算</b>。
+         天空从上到下往往是明显的纵向渐变（深蓝→浅蓝），如果拿整列采样去估容差，
+         容差会被抬到能把草地一起吞掉的水平（实测 0.06 → 0.32，草地与顶边蓝天的
+         距离才 0.19，换天把地面也换了）。</p>
+      <p>所以竖向渐变靠<b>多起点</b>接：沿 11 列向下每隔 6% 图高采一个点，确认
+         「像天空」才当种子（<code>b−r</code> 饱和蓝、或蓝度相对亮度足够强、或
+         低饱和够亮），踩到非天空就停。每个起点只负责自己那一小段，拼起来是整片。</p>
+      <p>再加一道<b>漏选保护</b>：顶行覆盖率 100% 也可能是一路漏到地面的结果。
+         底边被大片选中、颜色又不像天空、且和顶边明显不同色 → 判漏，换更紧的
+         容差重来，还不行就报错，而不是把草地一起换掉。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>参数</h3><span class="pill">默认值能直接用</span></div>
+      <p><b>容差 / 自动容差：</b>自动时只用顶边样本（90 分位，夹在 0.06–0.32）。<br>
+         <b>边缘位移：</b>正数收缩（压光晕）、负数外扩（补残留）。默认收缩 1 px。<br>
+         <b>羽化：</b>默认 2 px。<br>
+         <b>影调匹配 / 对比度：</b>均值 + 标准差。<br>
+         <b>去污强度：</b>默认 0.7，8-bit 图层才做（16-bit 图不为修一圈边把精度砍掉）。<br>
+         <b>重打光：</b>0 关、自动判方向；也可强制 Multiply / Screen。<br>
+         <b>天空缩放 / 平移：</b>100% 是铺满画布，放大裁得更狠、云更大。</p>
+      <p>输出三件东西：天空图层（带蒙版）、前景重打光层（需要时）、以及一个
+         <b>Sky Mask</b> 通道——不满意的地方直接拿画笔在通道上改，蒙版跟着变。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>没做 AI 分割，为什么</h3><span class="pill">成本账</span></div>
+      <p>U²-Net 系的天空分割（<code>skyseg</code>、PS Sensei 那一套）确实比泛洪准，
+         尤其阴天白云。但它要求 <code>onnxruntime</code> + 几十 MB 模型：GIMP 3.2 的
+         Python 里连 numpy 都要手装，插件包里塞模型不现实，走 ComfyUI 又要用户自己
+         装节点。所以这一版把功夫花在<b>后两段</b>（边缘、影调、光）——那才是
+         「像不像合成」的分水岭。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>做不到的</h3><span class="pill">老实说</span></div>
+      <p>水面倒影（PS 自己也不做）、阴天整片灰白天空与雾霾的区分、树叶缝隙里的
+         小块天空（泛洪进不去，得用画笔补通道）。这三件都需要语义信息，不是纯
+         像素算法能解决的。</p>
+    </div>
+  </div>""",
+    ),
+
+    dict(
         key='lens-correction',
         slug='lens-correction',
         title='镜头校正',
@@ -2732,6 +2816,8 @@ BRIEF = {
                        "红蓝各挪几个像素修紫边，一次重采样。",
     "clarity-dehaze": "清晰度推中频局部对比、去朦胧用暗通道先验反解大气散射，"
                       "两组参数一个算子。",
+    "sky-replace": "顶边泛洪认天空，换上新天空后补边缘去污、影调匹配、前景重打光；"
+                   "蒙版存成通道随时改。",
     "alpha-curves": "把颜色通道写进 alpha，再接一条三个控制点的平滑曲线："
                     "挂上去先拉满，往下拖即成形状。",
     "color-range": "色彩范围的定制对话框：选什么颜色，下面就只显示那种颜色的参数，"
@@ -2751,7 +2837,7 @@ TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching",
           "选区": "Selection",
           "通道": "Channels", "蒙版": "Mask", "转换": "Convert", "AI": "AI",
           "观察": "Inspect", "变形": "Distort", "图层": "Layer",
-          "影调": "Tone"}
+          "影调": "Tone", "合成": "Composite"}
 
 TITLE_EN = {
     "curves": "Curves",
@@ -2771,6 +2857,7 @@ TITLE_EN = {
     "mesh-warp": "Free Transform (Mesh)",
     "lens-correction": "Lens Correction",
     "clarity-dehaze": "Clarity & Dehaze",
+    "sky-replace": "Sky Replace",
     "vanishing-point": "Vanishing Point",
     "luminosity": "Luminosity Masks",
     "alpha-curves": "Alpha Curves",
@@ -2822,6 +2909,9 @@ BRIEF_EN = {
                        "blue shift a few pixels to kill fringes — one resample.",
     "clarity-dehaze": "Mid-frequency local contrast and dark-channel dehazing: the "
                       "two Camera Raw sliders that fix flat, hazy pictures.",
+    "sky-replace": "Flood-fill the sky from the top edge, drop a new one in, then "
+                   "fix the three places that give a composite away: the halo, the "
+                   "tone, and the light on the foreground.",
     "vanishing-point": "Mark a perspective plane on the picture: the grid "
                      "converges to the vanishing points, and you can paste "
                      "into it or rectify it flat.",
@@ -2887,6 +2977,10 @@ DEPS_NOTE_EN = {
     "split": "No dependency on this project's operators: the layer is read "
              "once and sliced per component; only GIMP's own channel PDB is "
              "used.",
+    "sky-replace": "No dependency on this project's operators: the whole thing is "
+                   "flood fill, channel I/O and layer work through GIMP's own PDB. "
+                   "It does need <code>sky_math.py</code> and <code>mask_io.py</code> "
+                   "from <code>plugin/_shared/</code> — the zip already carries them.",
     "clarity-dehaze": "Uses this project's own <code>lb:clarity-dehaze</code> "
                       "operator (GIMP 3 ships nothing equivalent — "
                       "<code>gegl:unsharp-mask</code> is high-frequency "
@@ -2919,6 +3013,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "mesh-warp": "Distort",
         "lens-correction": "Distort",
         "clarity-dehaze": "Color",
+        "sky-replace": "Blend",
         "vanishing-point": "Distort",
         "alpha-curves": "Mask", "color-range": "Mask",
         "channel-to-mask": "Mask", "max-min": "Mask",
@@ -2935,6 +3030,7 @@ DEPS = {
     "mesh-warp": [],
     "lens-correction": ["lb:lens-correction"],
     "clarity-dehaze": ["lb:clarity-dehaze"],
+    "sky-replace": [],
     "vanishing-point": [],
     "hsv": ["lb:hsv-dual", "lb:hsv-compose", "gimp:curves"],
     "lch": ["lb:lch-dual", "lb:lch-compose", "gimp:curves"],
@@ -2999,6 +3095,10 @@ DEPS_NOTE = {
     "ai-grey": "不依赖任何算子模块：只往缓冲区写像素，用 GIMP 自己的柔光模式。"
                "但要 <code>plugin/_shared/retouch_prep.py</code> 与 "
                "<code>retouch_math.py</code>——下载包里已经带上了。",
+    "sky-replace": "不依赖任何自研算子：分割走 GIMP 自己的相似选区，蒙版与通道读写"
+                   "也全用 GIMP 的 PDB。但要 <code>plugin/_shared/</code> 里的 "
+                   "<code>sky_math.py</code>、<code>mask_io.py</code>——"
+                   "下载包里已经带上了。",
     "clarity-dehaze": "用本项目自己的算子 <code>lb:clarity-dehaze</code>"
                       "（GIMP 3 没有清晰度 / 去朦胧的等价物；"
                       "<code>gegl:unsharp-mask</code> 是高频锐化，不是中频对比）。"
