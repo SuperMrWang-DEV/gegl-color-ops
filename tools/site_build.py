@@ -50,7 +50,9 @@ import set_menu_group as SMG                   # noqa: E402  分组只有这一�
 import run_plugin_checks as RPC                # noqa: E402  断言条数的唯一来源
 
 REPO = "https://github.com/SuperMrWang-DEV/gegl-color-ops"
-SITE = "https://superMrwang-dev.github.io/gegl-color-ops"  # GitHub Pages
+SITE = os.environ.get(
+    "SITE_URL", "https://superMrwang-dev.github.io/gegl-color-ops"
+).rstrip("/")  # 镜像站/国内托管用 SITE_URL 覆盖；默认仍是 GitHub Pages
 RAW = REPO + "/raw/main/dist/windows-x64"
 LIN_RAW = REPO + "/raw/main/dist/linux-x64"
 # macOS 的 .dylib 由另一台机器推到 dist/mac 分支；合并进 main 之后这里的直链才有效
