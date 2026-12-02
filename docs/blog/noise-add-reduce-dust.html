@@ -119,7 +119,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <h2 id="自检">自检</h2>
 <p><code>python tools/check_noise_sharpen.py</code> 23 项，覆盖三个算子：</p>
 <ul><li>数量 / 强度为 0 时逐位恒等；</li><li>同种子两次运行逐位相同，换种子结果不同；</li><li>单色时三通道扰动相等；</li><li>叠加噪点后均值不漂移（±3 码以内）；</li><li>降噪把噪点标准差压到一半以下、均值不漂移、硬边不动；</li><li>孤立亮点被抹掉、纯色图不变；</li><li>三个算子的 alpha 全部原样透传。</li></ul>
-<p>菜单在 <code>SuperMrWang → Noise</code> 下，三项排在一起。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a></nav>
+<p>菜单在 <code>SuperMrWang → Noise</code> 下，三项排在一起。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a><a class="next" href="lab-colour-four-ways.html"><span>较新</span>GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</a></nav>
   </article>
   <aside class="toc">
   <p class="toc-title">本页目录</p>
@@ -171,7 +171,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <h2 id="self-check">Self-check</h2>
 <p><code>python tools/check_noise_sharpen.py</code> runs 23 assertions across the three operators:</p>
 <ul><li>amount / strength zero is a bit-exact identity;</li><li>the same seed twice is bit-identical, a different seed differs;</li><li>monochrome mode gives all three channels the same perturbation;</li><li>the mean does not drift after adding noise (within ±3 code values);</li><li>denoising halves the noise standard deviation, leaves the mean alone, and does not move a hard edge;</li><li>an isolated bright speck is removed and a flat image is unchanged;</li><li>alpha passes through untouched in all three.</li></ul>
-<p>The menu entries sit together under <code>SuperMrWang → Noise</code>.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a></nav>
+<p>The menu entries sit together under <code>SuperMrWang → Noise</code>.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a><a class="next" href="lab-colour-four-ways.html"><span>Newer</span>Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve dialog</a></nav>
   </article>
   <aside class="toc">
   <p class="toc-title">On this page</p>
@@ -194,7 +194,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">14b2723</span>
+    <span class="muted">1a32c2d</span>
   </div>
 </footer>
 <script>

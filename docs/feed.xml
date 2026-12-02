@@ -2,8 +2,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>gegl-color-ops · 博客、算子与插件</title>
   <link href="https://superMrwang-dev.github.io/gegl-color-ops/"/>
-  <updated>2026-11-19T00:00:00Z</updated>
+  <updated>2026-12-02T00:00:00Z</updated>
   <id>tag:github.com,2026:gegl-color-ops</id>
+  <entry>
+    <title>博客 · GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/lab-colour-four-ways.html"/>
+    <id>tag:github.com,2026:post-lab-colour-four-ways</id>
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary>同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。</summary>
+  </entry>
   <entry>
     <title>博客 · 噪点三件套：加得进去，也取得出来</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/noise-add-reduce-dust.html"/>

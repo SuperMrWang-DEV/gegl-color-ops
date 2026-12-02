@@ -176,9 +176,14 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <p class="eyebrow">03 · NOTES</p>
     <h2><span class="l-zh">博客</span><span class="l-en">Blog</span></h2>
     <p class="teaser-sub"><span class="l-zh">算法背后的取舍，中英双版</span><span class="l-en">The trade-offs behind the maths, in both languages</span></p>
-    <a class="teaser-all" href="blog.html"><span class="l-zh">全部 3 篇</span><span class="l-en">All 3 posts</span> <span aria-hidden="true">→</span></a>
+    <a class="teaser-all" href="blog.html"><span class="l-zh">全部 4 篇</span><span class="l-en">All 4 posts</span> <span aria-hidden="true">→</span></a>
   </div>
   <div class="teaser-grid">
+    <a class="teaser-card" href="blog/lab-colour-four-ways.html">
+      <time datetime="2026-12-02">2026.12.02</time>
+      <h3><span class="l-zh">GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</span><span class="l-en">Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve dialog</span></h3>
+      <p><span class="l-zh">同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。</span><span class="l-en">The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components are fed into the mapping. That decides precision, reversibility, and what you actually see in the layers panel.</span></p>
+    </a>
     <a class="teaser-card" href="blog/noise-add-reduce-dust.html">
       <time datetime="2026-11-19">2026.11.19</time>
       <h3><span class="l-zh">噪点三件套：加得进去，也取得出来</span><span class="l-en">The noise trio: easy to add, possible to remove</span></h3>
@@ -188,11 +193,6 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
       <time datetime="2026-11-18">2026.11.18</time>
       <h3><span class="l-zh">锐化为什么会长白边，以及怎么让它不长</span><span class="l-en">Why sharpening grows white fringes, and how to stop it</span></h3>
       <p><span class="l-zh">USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</span><span class="l-en">Unsharp masking is just adding the difference back, and the bill is overshoot. Photoshop pays it with fading and deconvolution; we pay it with something cheaper — clamping the result to the neighbourhood extremes.</span></p>
-    </a>
-    <a class="teaser-card" href="blog/displace-four-welded-knobs.html">
-      <time datetime="2026-11-17">2026.11.17</time>
-      <h3><span class="l-zh">置换滤镜：把焊死的四个旋钮拧开</span><span class="l-en">Displacement: unbolting four welded-shut knobs</span></h3>
-      <p><span class="l-zh">GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</span><span class="l-en">GIMP&#x27;s own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting with the silent failure wherever the map is transparent.</span></p>
     </a>
   </div>
 </section><section class="provenance home-prov" id="provenance">
@@ -234,7 +234,7 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">14b2723</span>
+    <span class="muted">1a32c2d</span>
   </div>
 </footer>
 <script>
