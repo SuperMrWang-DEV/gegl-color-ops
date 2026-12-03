@@ -630,7 +630,7 @@ class SuperPalettePlugin(Gimp.PlugIn):
             False, Gegl.Color.new("#3E6B8A"), GObject.ParamFlags.READWRITE)
 
         procedure.set_menu_label(_("超级色板…"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color")
+        procedure.add_menu_path("<Image>/SuperMrWang/Tools")
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         procedure.set_documentation(
             _("超级色板：常驻取色面板。选一个基色，铺出一整套同色系颜色 —— "

@@ -2835,7 +2835,7 @@ BRIEF = {
                "就完事，不弹参数框；另加一条路径 / 矢量图层转位图。",
 }
 
-TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching",
+TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具": "Tools",
           "选区": "Selection",
           "通道": "Channels", "蒙版": "Mask", "转换": "Convert", "AI": "AI",
           "观察": "Inspect", "变形": "Distort", "图层": "Layer",
@@ -2946,7 +2946,7 @@ BRIEF_EN = {
 
 AREA_EN = {"图层转换": "Convert", "Mask": "Mask", "Retouch 修饰": "Retouch",
            "Layer": "Layer",
-           "AI": "AI", "Color": "Color"}
+           "AI": "AI", "Color": "Color", "Tools": "Tools"}
 
 DEPS_NOTE_EN = {
     "ai-inpaint": "No operator modules and nothing to compile: the pixels are painted "
@@ -3022,8 +3022,8 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "alpha-curves": "Mask", "color-range": "Mask",
         "channel-to-mask": "Mask", "max-min": "Mask",
         "curves": "Color",
-        "super-palette": "Color",
-        "ring-palette": "Color",
+        "super-palette": "Tools",
+        "ring-palette": "Tools",
         "export-lut": "Color"}
 
 DEPS = {
@@ -3192,10 +3192,10 @@ PAGES.append(dict(
     key='super-palette',
         slug='super-palette',
         title='超级色板',
-        tag=('调色', 't-color'),
+        tag=('工具', 't-tool'),
         count='常驻取色面板',
-        menu='SuperMrWang → Color → 超级色板…',
-        menus=['SuperMrWang → Color → 超级色板…'],
+        menu='SuperMrWang → Tools → 超级色板…',
+        menus=['SuperMrWang → Tools → 超级色板…'],
         pdb='lb-plugin-super-palette(\n    image, drawable, mode, count, from_foreground, base)',
         lede="""Photoshop 的色板面板顺手，是因为它一直在那儿。这支做成非模态窗口：
    给一个基色，铺出同一色系的一整套颜色，点哪一格前景色就变哪一格，画图时
@@ -3254,10 +3254,10 @@ PAGES.append(dict(
     key='ring-palette',
     slug='ring-palette',
     title='环形色板',
-    tag=('调色', 't-color'),
+    tag=('工具', 't-tool'),
     count='色相环取色',
-    menu='SuperMrWang → Color → 环形色板…',
-    menus=['SuperMrWang → Color → 环形色板…'],
+    menu='SuperMrWang → Tools → 环形色板…',
+    menus=['SuperMrWang → Tools → 环形色板…'],
     pdb='lb-plugin-ring-palette(\n    image, drawable, mode, count, rot, chroma, from_foreground, base)',
     lede="""一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色：
    点哪里就取哪个颜色当基色，它顺手铺出一整套同气质的颜色，再把这套颜色以

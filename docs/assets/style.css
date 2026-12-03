@@ -573,6 +573,7 @@ h2 { font-size: clamp(22px, 2.5vw, 28px); font-weight: 650; margin-top: 84px; }
 .t-sharpen { background: color-mix(in srgb, #06b6d4 9%, transparent); color: #0e7490; border-color: color-mix(in srgb, #06b6d4 26%, transparent); }
 .t-noise { background: color-mix(in srgb, #8b5cf6 9%, transparent); color: #6d28d9; border-color: color-mix(in srgb, #8b5cf6 26%, transparent); }
 .t-distort { background: color-mix(in srgb, #ec4899 9%, transparent); color: #be185d; border-color: color-mix(in srgb, #ec4899 24%, transparent); }
+.t-tool { background: color-mix(in srgb, #0ea5e9 9%, transparent); color: #0369a1; border-color: color-mix(in srgb, #0ea5e9 24%, transparent); }
 
 @media (prefers-color-scheme: dark) {
   .t-levels { color: #7dd3fc; }
@@ -583,6 +584,7 @@ h2 { font-size: clamp(22px, 2.5vw, 28px); font-weight: 650; margin-top: 84px; }
   .t-sharpen { color: #67e8f9; }
   .t-noise { color: #c4b5fd; }
   .t-distort { color: #f9a8d4; }
+  .t-tool { color: #7dd3fc; }
   .badge.warn { color: #fbbf24; }
   .slow-note b { color: #fbbf24; }
   .badge.wip { color: #7dd3fc; }

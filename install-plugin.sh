@@ -78,9 +78,7 @@ echo "    SuperMrWang → Blend      应用图像 / 计算"
 echo "    SuperMrWang → Layer      图层样式（投影/内阴影/外发光/内发光/斜面浮雕/光泽/三种叠加/描边，
                              结果是一组可编辑图层，投影在外、内阴影在内；
                              对话框底部「Style code」可复制/粘贴整份样式到别的图层）"
-echo "    SuperMrWang → Color      清晰度 / 去朦胧（中频对比 + 暗通道去雾，一个算子两个滑块）
-                              超级色板（常驻取色面板：基色 → 整套同色系，点一下换前景色）
-                              环形色板（色相环取色，整套颜色摆回环上，拖动旋转换色系）"
+echo "    SuperMrWang → Color      清晰度 / 去朦胧（中频对比 + 暗通道去雾，一个算子两个滑块）"
 echo "    SuperMrWang → Distort    镜头校正（畸变 k1/k2 + 暗角 + 横向色差，一次重采样，四角自动兜住）
                               Displace（按位移图重采样）/ 木偶变形（放钉子拖动，MLS 网格变形）
                              自由变形（贝塞尔网格 + 把手：拖交点改形状，拖把手弯网格线，Alt+点击加分割线）
@@ -91,6 +89,8 @@ echo "                             AI Inpaint (Advanced)（全参数，含底模
 echo "                             AI Expand（扩画布，扩出来的那圈让 AI 画满）"
 echo "                             AI Upscale（超分放大 2~4 倍，需 upscale_models 里有权重）"
 echo "                             AI Environment（手选 ComfyUI 目录 / 自动启动 / 一键装 / 看模型清单）"
+echo "    SuperMrWang → Tools      超级色板（常驻取色面板：基色 → 整套同色系，点一下换前景色）
+                              环形色板（色相环取色：环管色相，明度/饱和度两根滑块）"
 echo "    SuperMrWang → Retouch    HSV·HSL·Lab·LCh·HSI Split + 高低频/双曲线/中性灰磨皮"
 echo "                             再各加一个「（AI 预修）」入口：结构 + 预修一起给"
 echo "    SuperMrWang → Blend      一键换天（泛洪认天空 + 边缘去污 + 影调匹配 + 前景重打光）"

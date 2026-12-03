@@ -1037,7 +1037,7 @@ class RingPalettePlugin(Gimp.PlugIn):
             False, Gegl.Color.new("#3E6B8A"), GObject.ParamFlags.READWRITE)
 
         procedure.set_menu_label(_("环形色板…"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color")
+        procedure.add_menu_path("<Image>/SuperMrWang/Tools")
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         procedure.set_documentation(
             _("环形色板：一个常驻的色相环。角度是色相、半径是彩度，环上每一处"

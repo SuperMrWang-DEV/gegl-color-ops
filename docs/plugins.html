@@ -7,7 +7,7 @@
 <meta name="description" content="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-zh="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-en="37 compile-free GIMP 3 plug-ins: layer to selection or channel, HSV / LCh / HSL / Lab / HSI component curves, frequency separation, dodge &amp; burn, neutral grey, AI inpaint.">
 <meta property="og:title" content="Python 插件 · gegl-color-ops" data-title-zh="Python 插件 · gegl-color-ops" data-title-en="Python plug-ins · gegl-color-ops">
 <meta property="og:description" content="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-zh="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-en="37 compile-free GIMP 3 plug-ins: layer to selection or channel, HSV / LCh / HSL / Lab / HSI component curves, frequency separation, dodge &amp; burn, neutral grey, AI inpaint.">
-<link rel="stylesheet" href="assets/style.css?v=9019b284e2">
+<link rel="stylesheet" href="assets/style.css?v=6f5e0f013c">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="feed.xml">
 <script>
 (function () {
@@ -124,7 +124,7 @@
     </tbody>
   </table></div>
 <h2 id="g-color" class="plug-group"><span class="tag t-color"><span class="l-zh">Color</span><span class="l-en">Color</span></span>
-    <span class="count"><span class="l-zh">5 个</span><span class="l-en">5</span></span></h2>
+    <span class="count"><span class="l-zh">3 个</span><span class="l-en">3</span></span></h2>
   <p class="group-desc"><span class="l-zh">把调好的颜色做出来、再带出这个工程：四个空间的任意曲线，清晰度 / 去朦胧这两个中频与去雾滑块，以及把整条滤镜栈烘成一张 .cube 的那一步。</span><span class="l-en">Build the grade, then take it out of the project: arbitrary curves in four spaces, the clarity and dehaze sliders, and the step that bakes a whole filter stack into one .cube.</span></p>
   <div class="table-wrap"><table class="op-table plug-table">
     <thead><tr><th><span class="l-zh">插件</span><span class="l-en">Plug-in</span></th><th>PDB</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead>
@@ -132,8 +132,16 @@
     <tr><td><a href="plugins/clarity-dehaze.html"><b><span class="l-zh">清晰度 / 去朦胧</span><span class="l-en">Clarity &amp; Dehaze</span></b></a></td><td><code>lb-plugin-clarity-dehaze</code></td><td class="nowrap"><span class="l-zh">影调</span><span class="l-en">Tone</span></td><td><span class="l-zh">清晰度推中频局部对比、去朦胧用暗通道先验反解大气散射，两组参数一个算子。</span><span class="l-en">Mid-frequency local contrast and dark-channel dehazing: the two Camera Raw sliders that fix flat, hazy pictures.</span></td></tr>
 <tr><td><a href="plugins/export-lut.html"><b><span class="l-zh">导出 3D LUT</span><span class="l-en">Export 3D LUT</span></b></a></td><td><code>lb-plugin-export-lut</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">把图层上挂着的一串非破坏滤镜整个烘成一个 .cube：给视频、给别的图、给别的软件，17³ / 33³ / 65³ 三档精度。</span><span class="l-en">Bakes the layer's whole non-destructive filter stack into one .cube — for video, for other images, for other software.</span></td></tr>
 <tr><td><a href="plugins/curves.html"><b><span class="l-zh">曲线（Curves）</span><span class="l-en">Curves</span></b></a></td><td><code>lb-plugin-curves-lab</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。</span><span class="l-en">四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。</span></td></tr>
-<tr><td><a href="plugins/super-palette.html"><b><span class="l-zh">超级色板</span><span class="l-en">Super Palette</span></b></a></td><td><code>lb-plugin-super-palette</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span><span class="l-en">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span></td></tr>
-<tr><td><a href="plugins/ring-palette.html"><b><span class="l-zh">环形色板</span><span class="l-en">Ring Palette</span></b></a></td><td><code>lb-plugin-ring-palette</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span><span class="l-en">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span></td></tr>
+    </tbody>
+  </table></div>
+<h2 id="g-tools" class="plug-group"><span class="tag t-tool"><span class="l-zh">工具</span><span class="l-en">Tools</span></span>
+    <span class="count"><span class="l-zh">2 个</span><span class="l-en">2</span></span></h2>
+  <p class="group-desc"><span class="l-zh">不属于某个像素算子、但要一直开着的那几支：取色面板摆在画布旁边，点一下就换前景色。</span><span class="l-en">The ones that are not a pixel operator but want to stay open: colour panels parked next to the canvas, one click to change the foreground colour.</span></p>
+  <div class="table-wrap"><table class="op-table plug-table">
+    <thead><tr><th><span class="l-zh">插件</span><span class="l-en">Plug-in</span></th><th>PDB</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead>
+    <tbody>
+    <tr><td><a href="plugins/super-palette.html"><b><span class="l-zh">超级色板</span><span class="l-en">Super Palette</span></b></a></td><td><code>lb-plugin-super-palette</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span><span class="l-en">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span></td></tr>
+<tr><td><a href="plugins/ring-palette.html"><b><span class="l-zh">环形色板</span><span class="l-en">Ring Palette</span></b></a></td><td><code>lb-plugin-ring-palette</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span><span class="l-en">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span></td></tr>
     </tbody>
   </table></div>
   <p class="note"><span class="l-zh">安装：<code>bash install-plugin.sh</code> 一次装齐，或从各自的页面单独下某一个 <code>.zip</code>；细节见 <a href="guide.html">安装指南</a>。</span><span class="l-en">Install: <code>bash install-plugin.sh</code> puts them all in place, or download a single <code>.zip</code> from its own page — details in the <a href="guide.html">install guide</a>.</span></p>
@@ -150,7 +158,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">3daa20e</span>
+    <span class="muted">783d8e4</span>
   </div>
 </footer>
 <script>

@@ -2468,7 +2468,7 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "super-palette"),
              py="super-palette.py",
              menu="超级色板 (Super Palette)",
-             menus="    SuperMrWang → Color → 超级色板…",
+             menus="    SuperMrWang → Tools → 超级色板…",
              desc="超级色板：一个开着不关的取色面板。选一个基色，立刻铺出同一色系的"
                   "一整套颜色（默认 8 档明度 × 2 档浓淡，共 16 格）；点哪一格，GIMP "
                   "的前景色就变成哪一格——画笔、填充、渐变全都跟着走。左键设前景色、"
@@ -2484,7 +2484,7 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "ring-palette"),
              py="ring-palette.py",
              menu="环形色板 (Ring Palette)",
-             menus="    SuperMrWang → Color → 环形色板…",
+             menus="    SuperMrWang → Tools → 环形色板…",
              desc="环形色板：一个常驻的色相环。角度是色相、半径是彩度，环上每一处"
                   "都是一个颜色。点环上任意位置就取到那个颜色当基色，并铺出一整套"
                   "同气质的颜色——马卡龙（粉彩全色相）、莫兰迪（灰调）、单色、类似色、"
@@ -3115,6 +3115,7 @@ def build_plugins(version, stats=None):
     mask = [p for p in PD.PAGES if p["area"] == "Mask"]
     distort = [p for p in PD.PAGES if p["area"] == "Distort"]
     color = [p for p in PD.PAGES if p["area"] == "Color"]
+    tools = [p for p in PD.PAGES if p["area"] == "Tools"]
 
     n_plug = len(PD.PAGES)
 
@@ -3149,6 +3150,7 @@ def build_plugins(version, stats=None):
 {mask}
 {distort}
 {color}
+{tools}
   <p class="note">{note}</p>
 </div>""".format(
         home=t("首页", "Home"), plugs=t("Python 插件", "Python plug-ins"),
@@ -3207,7 +3209,14 @@ def build_plugins(version, stats=None):
                     desc_en="Build the grade, then take it out of the project: arbitrary "
                             "curves in four spaces, the clarity and dehaze sliders, and "
                             "the step that bakes a whole filter stack into "
-                            "one .cube."))
+                            "one .cube."),
+        tools=group("tools", "工具", "t-tool",
+                    "不属于某个像素算子、但要一直开着的那几支：取色面板摆在画布旁边，"
+                    "点一下就换前景色。",
+                    tools, tag_en="Tools",
+                    desc_en="The ones that are not a pixel operator but want to stay "
+                            "open: colour panels parked next to the canvas, one click "
+                            "to change the foreground colour."))
 
     return page("Python 插件 · gegl-color-ops", body,
                 desc="GIMP 3 Python 插件：图层转选区 / Alpha 通道，"
