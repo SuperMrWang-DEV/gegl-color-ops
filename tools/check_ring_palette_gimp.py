@@ -222,6 +222,102 @@ def check_context_roundtrip():
 
     ck(mod.RING_LIGHT > 50.0, '环面明度应是一个中明度常量')
 
+def _module():
+    """把已装插件当普通模块拉进来（不去 new Gimp.PlugIn，那会 abort）。"""
+    import importlib.util
+    path = os.path.join(PLUGIN_ROOT, 'ring-palette', 'ring-palette.py')
+    spec = importlib.util.spec_from_file_location('lb_ring_palette_ui', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _widgets(widget, cls, out):
+    from gi.repository import Gtk
+    if isinstance(widget, cls):
+        out.append(widget)
+    if isinstance(widget, Gtk.Container):
+        for ch in widget.get_children():
+            _widgets(ch, cls, out)
+    return out
+
+
+def _mean_lch(family):
+    ls = [PM.lch_of(it['rgb'])[0] for it in family]
+    cs = [PM.lch_of(it['rgb'])[1] for it in family]
+    return sum(ls) / len(ls), sum(cs) / len(cs)
+
+
+def check_panel_sliders():
+    """两根滑杆：明度、饱和度。环管色相，这两根管另外两轴。
+
+    这里测的是**接线**：滑块动 → state 动 → 整套颜色重算 → 滑块被写回来。
+    配色本身在 check_ring_palette.py 里测，不重复。
+
+    断言放在 _slider_asserts() 里、外面套 try/finally 销毁窗口：断言失败时如果
+    窗口还活着，python-fu 会直接 fatal（GIMP 报 "Plug-in crashed"），失败原因
+    就被当成崩溃了，看不出是哪条断言。
+    """
+    mod = _module()
+    win = mod.build_panel((62, 107, 138), 'macaron', 12)
+    try:
+        _slider_asserts(mod, win)
+    finally:
+        win.destroy()
+
+
+def _slider_asserts(mod, win):
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+
+    state = mod._PANEL['state']
+    scales = _widgets(win, Gtk.Scale, [])
+    ck(len(scales) == 2,
+       '面板该有两根滑杆（明度 / 饱和度），实际 %d 根' % len(scales))
+    light, sat = scales
+
+    ck(abs(light.get_value() - 0.0) < 1e-6, '明度滑块初值应为 0（不偏移）')
+    ck(abs(sat.get_value() - 1.0) < 1e-6, '饱和度滑块初值应为 ×1.00')
+    ck(abs(light.get_adjustment().get_lower() - mod.LIGHT_MIN) < 1e-6 and
+       abs(light.get_adjustment().get_upper() - mod.LIGHT_MAX) < 1e-6,
+       '明度滑块的行程应与 LIGHT_MIN/LIGHT_MAX 一致')
+    ck(abs(sat.get_adjustment().get_lower() - mod.CHROMA_MIN) < 1e-6 and
+       abs(sat.get_adjustment().get_upper() - mod.CHROMA_MAX) < 1e-6,
+       '饱和度滑块的行程应与 CHROMA_MIN/CHROMA_MAX 一致')
+
+    l0, c0 = _mean_lch(state['family'])
+
+    light.set_value(18.0)
+    l1, _c1 = _mean_lch(state['family'])
+    ck(abs(state['light_shift'] - 18.0) < 1e-6,
+       '拖明度滑块应写进 state，实际 %.2f' % state['light_shift'])
+    ck(l1 > l0 + 4.0,
+       '明度 +18 后整套颜色应变亮（%.1f → %.1f）' % (l0, l1))
+
+    light.set_value(mod.LIGHT_MIN - 5.0)     # 越界由滑块自己夹住
+    ck(state['light_shift'] >= mod.LIGHT_MIN - 1e-6,
+       '明度滑块不该给出低于下限的值')
+    light.set_value(0.0)
+
+    sat.set_value(0.60)
+    _l2, c2 = _mean_lch(state['family'])
+    ck(abs(state['chroma'] - 0.60) < 1e-6, '拖饱和度滑块应写进 state')
+    ck(c2 < c0 * 0.8,
+       '饱和度 ×0.60 后整套颜色应明显更灰（%.1f → %.1f）' % (c0, c2))
+
+    # 先把两根滑杆都拖离原位，再点复位 —— 否则「滑块回到 0 / ×1.00」这条
+    # 断言本来就是真的（它们没动过），等于什么都没验。
+    light.set_value(20.0)
+    for btn in _widgets(win, Gtk.Button, []):
+        if btn.get_label() == '复位':
+            btn.clicked()
+            break
+    ck(abs(light.get_value()) < 1e-6 and abs(sat.get_value() - 1.0) < 1e-6,
+       '复位后两根滑杆都应回到 0 / ×1.00（实际 %.1f / %.2f）'
+       % (light.get_value(), sat.get_value()))
+    ck(abs(state['light_shift']) < 1e-6 and abs(state['chroma'] - 1.0) < 1e-6,
+       '复位后 state 也该回中')
+
 
 def main():
     check_registered()
@@ -229,6 +325,7 @@ def main():
     check_rotation()
     check_modes()
     check_context_roundtrip()
+    check_panel_sliders()
     print('GIMP-CHECK OK  %d assertions' % _ok)
 
 

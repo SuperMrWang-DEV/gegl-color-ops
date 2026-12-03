@@ -12,6 +12,13 @@
            按住环拖，整套点绕环滑动，色相一起 +Δ，颜色实时重算。因为色相
            本来就是环形的（350° 和 10° 是邻居），旋转不产生任何边界情况。
 
+ 三根轴各就各位
+           环只有两维（角度 = 色相、半径 = 彩度），「整套颜色」还剩明度、
+           饱和度两轴。以前这两轴只有滚轮（饱和度还得按住 Shift），藏得深、
+           也看不见当前值。现在环下面是两根滑块：**明度**（±，0 = 这套色系
+           本来的明度）和**饱和度**（×，1.00 = 原样）。滑块与滚轮写的是同一
+           份 state，所以滚一下滑块会跟着动，反之亦然。
+
  为什么环的半径是「相对彩度」
            sRGB 在黄方向能到 C*≈100，在蓝方向只有 60。直接用 C* 当半径，
            同一个半径在黄区撞出色域、在蓝区又不够艳。用 C* ÷ 该 (L*,h) 的
@@ -59,8 +66,10 @@ DOT = 5.2               # 色系点半径
 SQUARE = 60             # 底部方块边长（会按宽度微调）
 SQ_GAP = 5
 COLS = 6                # 方块条列数
-LIGHT_STEP = 3.0        # 滚轮一下改多少 L*
+LIGHT_STEP = 3.0        # 滚轮 / 方向键一下改多少 L*
 CHROMA_STEP = 1.07      # Shift+滚轮一下乘多少
+LIGHT_MIN, LIGHT_MAX = -34.0, 22.0      # 明度滑块的行程（= 以前滚轮的夹取范围）
+CHROMA_MIN, CHROMA_MAX = 0.45, 1.70     # 饱和度滑块的行程（同上）
 DRAG_SLOP = 4.0         # 超过这个位移才算「拖动旋转」，否则算「点选」
 
 # 非交互烘焙用的尺寸
@@ -74,7 +83,10 @@ _FONT = 'Microsoft YaHei'
 _RING_CACHE = {}
 
 # 单例
-_PANEL = {'win': None}
+_PANEL = {'win': None, 'loop': None, 'closed_at': 0.0}
+
+# 窗口刚关掉这段时间内又被调起，判定为「关闭前一秒排队进来的那次点击」
+STALE_AFTER_CLOSE = 0.5
 
 
 # ---- 小工具 -----------------------------------------------------------------
@@ -493,6 +505,40 @@ def build_panel(base_rgb, mode='macaron', count=None):
     save_btn.set_tooltip_text(_("把这套颜色存成 GIMP 色板，本次会话可见。"))
     row2.pack_end(save_btn, False, False, 0)
 
+    # -- 明度 / 饱和度行 ---------------------------------------------------
+    # 环只管色相（角度）；「整套颜色」还有另外两轴。以前明度、饱和度只有滚轮
+    # （饱和度还得按住 Shift），藏得深、也看不见当前值。两个滑块把它们摆到
+    # 明面上：位置即状态，拖到哪算到哪；滚轮照旧，两边互相同步。
+    # 各占一行而不是并排：并排时两个数值挤在中间，"0" 紧贴「饱和」两个字，
+    # 一眼读不出哪个数属于哪根滑杆。
+    def _slider_row(caption, lo, hi, step, fmt, tip):
+        row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        root.pack_start(row, False, False, 0)
+        cap = Gtk.Label.new(caption)
+        cap.set_size_request(34, -1)
+        cap.set_xalign(0.0)
+        row.pack_start(cap, False, False, 0)
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,
+                                         lo, hi, step)
+        scale.set_draw_value(True)
+        scale.set_value_pos(Gtk.PositionType.RIGHT)
+        scale.set_digits(0 if step >= 1.0 else 2)
+        scale.connect('format-value', lambda sc, v, f=fmt: f % v)
+        scale.set_tooltip_text(tip)
+        row.pack_start(scale, True, True, 0)
+        return scale
+
+    light_scale = _slider_row(
+        _("明度"), LIGHT_MIN, LIGHT_MAX, 1.0, "%+.0f",
+        _("整套颜色的明度：往右更亮、往左更暗（0 = 这套色系本来的明度）。"
+          "环面跟着一起变 —— 环是色相/彩度的地图，明度换了地图也换。"
+          "注意明度越高，sRGB 能给出的彩度越少，拖到最右会发白。"))
+
+    sat_scale = _slider_row(
+        _("饱和"), CHROMA_MIN, CHROMA_MAX, 0.01, "×%.2f",
+        _("整套颜色的彩度：小于 1 更灰，大于 1 更艳。到色域边界就上不去了 —— "
+          "色相不变，只是能给出多少彩度会随明度变。"))
+
     # -- 环 ----------------------------------------------------------------
     ring_area = Gtk.DrawingArea.new()
     ring_area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
@@ -523,8 +569,9 @@ def build_panel(base_rgb, mode='macaron', count=None):
     root.pack_start(toast, False, False, 0)
 
     hint = Gtk.Label.new(
-        _("环上单击取基色 · 按住拖动旋转整套色系 · 滚轮改明度 · "
-          "Shift+滚轮改浓淡\n方块：左键前景色 · 右键背景色 · Shift+左键复制色值"))
+        _("环上单击取基色 · 按住拖动旋转整套色系（环管色相）\n"
+          "滑块：明度 / 饱和度 · 滚轮同样可用（Shift+滚轮 = 饱和度）\n"
+          "方块：左键前景色 · 右键背景色 · Shift+左键复制色值"))
     hint.set_xalign(0.0)
     hint.set_line_wrap(True)
     hint.set_max_width_chars(50)
@@ -572,15 +619,30 @@ def build_panel(base_rgb, mode='macaron', count=None):
         except Exception:
             pass
 
+    def sync_sliders():
+        """把 state 里的值写回滑块。滚轮 / 复位 / 换色系都会走到这里。"""
+        state['guard'] = True
+        light_scale.set_value(state['light_shift'])
+        sat_scale.set_value(state['chroma'])
+        state['guard'] = False
+
     def rebuild(reset_rot=False):
         if reset_rot:
             state['rot'] = 0.0
+        before = len(state['family'])
         state['family'] = RM.build(
             state['base'], state['mode'], state['count'],
             rot=state['rot'], chroma=state['chroma'],
             light_shift=state['light_shift'])
         state['chosen'] = -1
-        relayout()
+        # 拖滑块时色数没变、窗口尺寸也不会变，这时候还调 relayout() 会
+        # 一遍遍 win.resize(1, 1) 重算自然尺寸，拖动会抖。只在真的换数量时重排。
+        if len(state['family']) != before:
+            relayout()
+        else:
+            ring_area.queue_draw()
+            sw_area.queue_draw()
+        sync_sliders()
         refresh_status()
 
     def set_base(rgb, quiet=False):
@@ -717,14 +779,28 @@ def build_panel(base_rgb, mode='macaron', count=None):
             return False
         if ev.state & _Gdk.ModifierType.SHIFT_MASK:
             value = state['chroma'] * (CHROMA_STEP ** step)
-            state['chroma'] = max(0.45, min(1.70, value))
-            show_toast(_("浓淡 ×%.2f") % state['chroma'], 1.2)
+            state['chroma'] = max(CHROMA_MIN, min(CHROMA_MAX, value))
+            show_toast(_("饱和度 ×%.2f") % state['chroma'], 1.2)
         else:
-            state['light_shift'] = max(-34.0, min(22.0,
-                                                  state['light_shift'] + LIGHT_STEP * step))
+            state['light_shift'] = max(LIGHT_MIN, min(
+                LIGHT_MAX, state['light_shift'] + LIGHT_STEP * step))
             show_toast(_("明度 %+.0f") % state['light_shift'], 1.2)
         rebuild()
         return True
+
+    def on_light_scale(widget):
+        if state['guard']:
+            return
+        state['light_shift'] = float(widget.get_value())
+        show_toast(_("明度 %+.0f") % state['light_shift'], 1.0)
+        rebuild()
+
+    def on_sat_scale(widget):
+        if state['guard']:
+            return
+        state['chroma'] = float(widget.get_value())
+        show_toast(_("饱和度 ×%.2f") % state['chroma'], 1.0)
+        rebuild()
 
     def on_swatch_press(_area, ev):
         idx = hit_swatch(ev.x, ev.y)
@@ -808,6 +884,8 @@ def build_panel(base_rgb, mode='macaron', count=None):
     sw_area.connect('motion-notify-event', on_swatch_motion)
     sw_area.connect('leave-notify-event', on_leave)
     sw_area.connect('button-press-event', on_swatch_press)
+    light_scale.connect('value-changed', on_light_scale)
+    sat_scale.connect('value-changed', on_sat_scale)
     mode_box.connect('changed', on_mode)
     count_box.connect('changed', on_count)
     picker.connect('color-set', on_pick)
@@ -820,6 +898,7 @@ def build_panel(base_rgb, mode='macaron', count=None):
     count_box.set_active_id(str(state['count']))
     state['guard'] = False
     set_base(state['base'], quiet=True)
+    sync_sliders()
     relayout()
     refresh_status()
 
@@ -832,8 +911,17 @@ def build_panel(base_rgb, mode='macaron', count=None):
 
 
 def open_panel(image=None, drawable=None, base_rgb=None, mode='macaron',
-               count=None):
-    """单例打开。已经开着就提到前面 —— 再次点菜单不该多出第二个面板。"""
+               count=None, block=False):
+    """单例打开。已经开着就提到前面 —— 再次点菜单不该多出第二个面板。
+
+    **block=True 是给插件用的，而且必须是 True。** GIMP 3 每个插件是独立
+    进程，run() 一返回 GIMP 就把进程收掉：窗口不再收事件、不再重绘，随即
+    整块消失 —— 用户看到的就是「闪一下就没了」。所以面板要在 run() 里活着：
+    show_all() 之后进一个嵌套主循环，窗口销毁时退出，run() 才返回。
+
+    嵌套循环期间 PDB 仍然通（读/写前景色、建色板都验过），因为 libgimp 的
+    协议收发走默认主上下文，正好被这个循环驱动。
+    """
     win = _PANEL.get('win')
     if win is not None:
         try:
@@ -844,16 +932,36 @@ def open_panel(image=None, drawable=None, base_rgb=None, mode='macaron',
             pass
         _PANEL['win'] = None
 
+    # 关掉面板那一瞬间如果菜单又被点过，GIMP 会把那次调用排在 run() 后面；
+    # 循环一退出它就立刻再调一次 —— 于是「关掉→自己弹回来」。极短时间内
+    # 进来的调用一律当排队的那次，不理会。
+    if time.monotonic() - _PANEL.get('closed_at', 0.0) < STALE_AFTER_CLOSE:
+        return None
+
     if base_rgb is None:
         try:
             base_rgb = current_foreground_rgb8()
         except Exception:
             base_rgb = (62, 107, 138)
     win = build_panel(base_rgb, mode=mode, count=count)
-    win.connect('destroy', lambda *_a: _PANEL.update(win=None))
+
+    def _gone(*_a):
+        _PANEL['win'] = None
+        _PANEL['closed_at'] = time.monotonic()
+
+    win.connect('destroy', _gone)
     _PANEL['win'] = win
     win.show_all()
     win.present()
+
+    if block:
+        loop = GLib.MainLoop()
+        win.connect('destroy', lambda *_a: loop.quit())
+        _PANEL['loop'] = loop
+        try:
+            loop.run()
+        finally:
+            _PANEL['loop'] = None
     return win
 
 
@@ -979,7 +1087,8 @@ class RingPalettePlugin(Gimp.PlugIn):
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.SUCCESS, GLib.Error())
 
-            open_panel(image, None, base_rgb=base, mode=mode, count=count)
+            open_panel(image, None, base_rgb=base, mode=mode, count=count,
+                       block=True)
             return procedure.new_return_values(
                 Gimp.PDBStatusType.SUCCESS, GLib.Error())
         except Exception as exc:

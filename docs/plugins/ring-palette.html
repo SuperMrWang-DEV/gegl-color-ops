@@ -76,14 +76,17 @@
 </dl>
   <div class="dl-grid">
     <div class="dl" id="zh-sec-1">
-      <div class="dl-head"><h3>环上怎么用</h3><span class="pill">点 / 拖 / 滚</span></div>
+      <div class="dl-head"><h3>环上怎么用</h3><span class="pill">点 / 拖 / 滑</span></div>
       <pre><code>单击环上任意处     取那个颜色当基色（色系跟着重排）
-按住环拖动         整套色系绕环旋转，色相一起偏移
-滚轮               环与色系的明度
-Shift + 滚轮       整套颜色的浓淡
+按住环拖动         整套色系绕环旋转，色相一起偏移（环 = 色相）
+明度滑块           整套颜色的明度（0 是这套色系本来的明度）
+饱和滑块           ×0.45…×1.70，往左更灰、往右更艳
+滚轮 / Shift+滚轮  明度 / 饱和度（和滑块同一根轴，两边互相同步）
 方块（左键/右键/Shift）  前景色 / 背景色 / 复制色值</code></pre>
-      <p>旋转就是换色系：色相本来就是环形的（350° 和 10° 是邻居），整套点绕圈
-         滑动没有任何边界情况，转 360° 回到原样，转 42° 就是另一套。</p>
+      <p>环管色相，两根滑块管明度和饱和度 —— 三根轴各就各位，而且滑块把当前值
+         摆在明面上，不用靠「滚了几下」去猜。旋转就是换色系：色相本来就是环形
+         的（350° 和 10° 是邻居），整套点绕圈滑动没有任何边界情况，转 360°
+         回到原样，转 42° 就是另一套。</p>
     </div>
     <div class="dl" id="zh-sec-2">
       <div class="dl-head"><h3>五种色系</h3><span class="pill">8 / 12 / 16 / 24</span></div>
@@ -144,7 +147,7 @@ Shift + 滚轮       整套颜色的浓淡
     <div class="dl-head"><h3>环形色板…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-ring-palette.zip">下载 环形色板…</a>
-    <p class="muted small">73.6 KB · 校验：<code>SHA256 6f2dfd8686bebade6faa272e72588674…</code></p>
+    <p class="muted small">75.6 KB · 校验：<code>SHA256 475a84c07ed376f961c154964c825d4f…</code></p>
   </div>
 </section>
 
@@ -193,11 +196,12 @@ Shift + 滚轮       整套颜色的浓淡
 </dl>
   <div class="dl-grid">
     <div class="dl" id="en-sec-1">
-      <div class="dl-head"><h3>On the ring</h3><span class="pill">click / drag / wheel</span></div>
+      <div class="dl-head"><h3>On the ring</h3><span class="pill">click / drag / slide</span></div>
       <pre><code>click anywhere on the ring   take that colour as the base
-drag the ring                rotate the whole family, every hue shifts
-wheel                        lightness of ring and family
-Shift + wheel                chroma of the whole family
+drag the ring                rotate the whole family (the ring is hue)
+lightness slider             lightness of the whole family (0 = as designed)
+chroma slider                x0.45..x1.70 — left greyer, right punchier
+wheel / Shift + wheel        same two axes, sliders and wheel stay in sync
 swatches (left/right/Shift)  foreground / background / copy value</code></pre>
       <p>Rotation <i>is</i> the family switch: hue is circular (350° and 10° are
          neighbours), so sliding the dots around has no edge cases. 360° returns
@@ -271,7 +275,7 @@ swatches (left/right/Shift)  foreground / background / copy value</code></pre>
     <div class="dl-head"><h3>Ring Palette</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-ring-palette.zip">Download Ring Palette</a>
-    <p class="muted small">73.6 KB · checksum: <code>SHA256 6f2dfd8686bebade6faa272e72588674…</code></p>
+    <p class="muted small">75.6 KB · checksum: <code>SHA256 475a84c07ed376f961c154964c825d4f…</code></p>
   </div>
 </section>
 
@@ -306,7 +310,7 @@ swatches (left/right/Shift)  foreground / background / copy value</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">20268e1</span>
+    <span class="muted">3daa20e</span>
   </div>
 </footer>
 <script>

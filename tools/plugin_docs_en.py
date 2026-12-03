@@ -3035,11 +3035,12 @@ PLUGIN_EN["ring-palette"] = dict(
    dots. Drag the ring and the dots travel with it: a different family, same rules.""",
     body="""  <div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>On the ring</h3><span class="pill">click / drag / wheel</span></div>
+      <div class="dl-head"><h3>On the ring</h3><span class="pill">click / drag / slide</span></div>
       <pre><code>click anywhere on the ring   take that colour as the base
-drag the ring                rotate the whole family, every hue shifts
-wheel                        lightness of ring and family
-Shift + wheel                chroma of the whole family
+drag the ring                rotate the whole family (the ring is hue)
+lightness slider             lightness of the whole family (0 = as designed)
+chroma slider                x0.45..x1.70 — left greyer, right punchier
+wheel / Shift + wheel        same two axes, sliders and wheel stay in sync
 swatches (left/right/Shift)  foreground / background / copy value</code></pre>
       <p>Rotation <i>is</i> the family switch: hue is circular (350° and 10° are
          neighbours), so sliding the dots around has no edge cases. 360° returns

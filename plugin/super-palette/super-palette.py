@@ -71,7 +71,11 @@ BAKE_GAP = 6
 BAKE_BG = (26, 28, 32)
 
 # 单例：窗口关了要能重新打开，所以只能挂在模块上
-_PANEL = {'win': None}
+_PANEL = {'win': None, 'loop': None, 'closed_at': 0.0}
+
+# 窗口刚关掉这段时间内又被调起，判定为「关闭前一秒排队进来的那次点击」。
+# 详见 open_panel() 里的注释。
+STALE_AFTER_CLOSE = 0.5
 
 
 # ---- 绘制 -------------------------------------------------------------------
@@ -510,8 +514,20 @@ def build_panel(base_rgb, mode='mono', count=16):
 
 
 def open_panel(image=None, drawable=None, base_rgb=None, mode='mono',
-               count=16):
-    """单例打开。已经开着就提到前面 —— 再次点菜单不该多出第二个面板。"""
+               count=16, block=False):
+    """单例打开。已经开着就提到前面 —— 再次点菜单不该多出第二个面板。
+
+    **block=True 是给插件用的，而且必须是 True。**
+    GIMP 3 里每个插件是独立进程，`run()` 一返回，GIMP 就把这个进程收掉：
+    窗口不再收事件、不再重绘，紧接着整块消失 —— 用户看到的就是「闪一下
+    就没了」。所以面板必须在 run() 里活着：show_all() 之后进一个嵌套主
+    循环，窗口被销毁时退出，run() 才返回。
+
+    嵌套循环期间 PDB 照样通（读前景色、设前景色、建色板都验证过），因为
+    libgimp 的协议收发就走默认主上下文，被这个循环一并驱动。
+
+    窗口是独立的，GIMP 主界面不会因为这里阻塞 —— 两个进程。
+    """
     win = _PANEL.get('win')
     if win is not None:
         try:
@@ -522,16 +538,36 @@ def open_panel(image=None, drawable=None, base_rgb=None, mode='mono',
             pass
         _PANEL['win'] = None
 
+    # 面板关掉的那一瞬间，如果菜单被点过，GIMP 会把那次调用排在 run() 后面；
+    # 等我们的循环退出、run() 返回，它立刻又调一次 —— 于是「关掉→自己弹回来」。
+    # 关掉后极短时间内进来的调用一律当排队的那次，直接不理会。
+    if time.monotonic() - _PANEL.get('closed_at', 0.0) < STALE_AFTER_CLOSE:
+        return None
+
     if base_rgb is None:
         try:
             base_rgb = current_foreground_rgb8()
         except Exception:
             base_rgb = (62, 107, 138)
     win = build_panel(base_rgb, mode=mode, count=count)
-    win.connect('destroy', lambda *_a: _PANEL.update(win=None))
+
+    def _gone(*_a):
+        _PANEL['win'] = None
+        _PANEL['closed_at'] = time.monotonic()
+
+    win.connect('destroy', _gone)
     _PANEL['win'] = win
     win.show_all()
     win.present()
+
+    if block:
+        loop = GLib.MainLoop()
+        win.connect('destroy', lambda *_a: loop.quit())
+        _PANEL['loop'] = loop
+        try:
+            loop.run()
+        finally:
+            _PANEL['loop'] = None
     return win
 
 
@@ -634,7 +670,8 @@ class SuperPalettePlugin(Gimp.PlugIn):
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.SUCCESS, GLib.Error())
 
-            open_panel(image, None, base_rgb=base, mode=mode, count=count)
+            open_panel(image, None, base_rgb=base, mode=mode, count=count,
+                       block=True)
             return procedure.new_return_values(
                 Gimp.PDBStatusType.SUCCESS, GLib.Error())
         except Exception as exc:

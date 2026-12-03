@@ -113,6 +113,17 @@ def test_static():
         if "Gtk.Dialog.new()" in src or "Gtk.Window.new(" in src:
             ok("%s 自建的对话框 show_all" % rel, "show_all(" in src,
                "GTK3 不会自动显示子控件")
+        # 常驻面板必须在 run() 里**阻塞**。GIMP 3 每个插件是独立进程，
+        # run() 一返回 GIMP 就把它收掉：窗口不再收事件、不再重绘，随后整块
+        # 消失（用户看到的「闪一下就没了」）。一个 Gtk.Window + show_all +
+        # 立刻 return 的写法在进程内探针里完全正常，只有真的从菜单点开才炸，
+        # 所以这条只能靠源码断言守。
+        if panel:
+            ok("%s 面板在 run() 里进入嵌套主循环" % rel,
+               "GLib.MainLoop()" in src and "loop.run()" in src,
+               "不然 run() 一返回插件进程就被收掉，窗口闪退")
+            ok("%s 面板以 block=True 打开" % rel, "block=True)" in src,
+               "open_panel 默认不阻塞，插件必须显式要")
 
 
 def test_runtime():
