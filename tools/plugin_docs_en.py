@@ -1292,8 +1292,8 @@ PLUGIN_EN["refine"] = dict(
        All six steps in <b>1.03 s</b> (radius 2 / smooth 1 / feather 1 / contrast 35 /
        decontaminate 60): half-transparent pixels dropped from 400 k to 13 k, the pale
        haze on the edge was cleaned up, and 23 416 edge pixels changed colour. On the
-       preview side (520 px long edge) a slider drag re-renders in under
-       <b>150 ms</b>.</p>
+       preview side (600 px long edge) a slider drag re-renders in about
+       <b>200 ms</b>.</p>
     <p>The working size defaults to 1600 px on the long edge. GIMP 3's Python has
        <b>no numpy</b>, so blurs are written by hand with prefix sums: 1600×1067 takes
        one to two seconds, more takes longer. 0 means full resolution — 24 MP starts at
@@ -2169,8 +2169,8 @@ PLUGIN_EN["vanishing-point"] = dict(
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Measured</h3></div>
-      <p>1600×2400 with 16 faces: <b>1.54 s</b>. Preview at a 560 px long edge, 16 faces:
-         <b>172 ms</b> per redraw, which keeps up with dragging. All faces share one
+      <p>1600×2400 with 16 faces: <b>1.54 s</b>. Preview at a 720 px long edge, 16 faces:
+         about <b>0.28 s</b> per redraw, which keeps up with dragging. All faces share one
          destination buffer (<code>arr</code> / <code>sarr</code> are built once), otherwise
          every face rebuilds 17 MB.</p>
     </div>
@@ -2214,7 +2214,8 @@ PLUGIN_EN["vanishing-point"] = dict(
          <b>635 ms</b>, rectify <b>356 ms</b>. Slower than puppet warp because the whole
          plane is resampled — but only the plane's bounding box is touched, which halves the
          work compared with a full-frame perspective transform.</p>
-      <p>The preview runs at a <b>560 px long edge</b>, about <b>75 ms</b> per redraw, which
+      <p>The preview runs at a <b>720 px long-edge cap</b> (sized by
+         <code>preview_geom</code> from the screen), about <b>80 ms</b> per redraw, which
          keeps up with the drag. The pure-Python path is roughly 4× slower (one second at
          1200×900) and only runs when numpy is missing.</p>
     </div>
@@ -3108,3 +3109,122 @@ swatches (left/right/Shift)  foreground / background / copy value</code></pre>
      by 90°). The window probe <code>show_ring_gui.py</code> clicks a swatch, clicks
      the ring and drags 40°, reading back both the foreground colour and the rotation.</p>""",
 )
+
+PLUGIN_EN["cmyk-primary-correction"] = dict(
+    lede="""The classic Selective Color: nine ranges — red, yellow, green, cyan, blue,
+   magenta, white, neutral, black — each keeping its own set of cyan / magenta / yellow /
+   black values, all acting at once. The operator <code>lb:cmyk-primary-correction</code>
+   already models that faithfully with 36 separate properties; what it lacked was the
+   dialog. GIMP's automatic parameter box lays all 36 sliders out in one column, three
+   times the height of the original, so changing one colour means scrolling half a screen.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Nine ranges, one at a time</h3><span class="pill">like the original</span></div>
+      <p>Switching ranges only swaps the set you are editing; every other range keeps acting
+         as long as it is non-zero. That is what separates it from Hue/Saturation: it does
+         not replace colours inside a hue band, it adds and subtracts ink.</p>
+      <ul class="deps">
+        <li><b>Cool the reds</b> — +cyan, −magenta on the red range</li>
+        <li><b>Densify shadows</b> — +black on the black range, easier to control than a curve</li>
+        <li><b>Neutralise greys</b> — the neutral range without touching the whole image</li>
+        <li><b>Protect highlights</b> — −black on the white range; +black goes muddy</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why the old dialog was that tall</h3></div>
+      <p>The operator has 36 properties and GIMP's generic box gives each one a row: 36
+         sliders plus an “Absolute” checkbox. Everything is there, but nobody wants to scroll
+         three screens to change one colour.</p>
+      <p>This plug-in does not rewrite the operator, it supplies the dialog: a 3×3 swatch
+         grid for the range and four sliders underneath, the same shape as the original.
+         Ranges you have touched carry a dot in the corner.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Four sliders, two modes</h3><span class="pill">parameters</span></div>
+      <ul class="deps">
+        <li><b>Cyan / Magenta / Yellow / Black</b> — −100…+100, zero leaves the pixel alone</li>
+        <li><b>Relative</b> — a percentage of the ink already there; the original default</li>
+        <li><b>Absolute</b> — a straight percentage step, better for large moves</li>
+      </ul>
+      <p>Each range remembers its own values: switch away and back, nothing is lost. Sliders
+         and the numeric field stay in sync both ways; drag the field vertically or type.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Preview and result</h3></div>
+      <p>The left side shows the current range applied, at a 460 px long edge. While
+         dragging, a 340 px draft comes first and a full-size pass follows 220 ms after you
+         stop — the same two-stage preview as the curves dialog.</p>
+      <p>The result is a <b>live filter</b>: pixels stay untouched and re-opening the dialog
+         reads all nine sets back. Regression:
+         <code>check_cmyk_primary.py</code>, 26 checks — an all-zero state is byte-identical
+         to the source, +cyan on the reds leaves the greys alone, sliders and fields stay in
+         sync, the state string round-trips, and a live filter reads back.</p>
+    </div>
+  </div>""",
+)
+
+PLUGIN_EN["hue-saturation"] = dict(
+    lede="""The classic Hue/Saturation: one global hue / saturation / lightness set plus
+   six hue ranges — red, yellow, green, cyan, blue, magenta — each keeping its own values,
+   all acting at once. The operator <code>lb:hue-saturation</code> already models that with
+   twenty-one adjustments and twenty-four range boundaries; what it lacked was the dialog.
+   GIMP's generic box lays them all out in one very long column.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Seven sets, one at a time</h3><span class="pill">like the original</span></div>
+      <p>A row of swatches on top: master plus red / yellow / green / cyan / blue / magenta.
+         Switching only swaps the set you are editing; every other range keeps acting as
+         long as it is non-zero. Ranges you have touched carry a dot in the corner, so you
+         can see at a glance which of the seven are doing something.</p>
+      <ul class="deps">
+        <li><b>Lift saturation everywhere</b> — +saturation on the master set</li>
+        <li><b>One patch only</b> — the green range alone, leaving the sky untouched</li>
+        <li><b>Take yellow out of skin</b> — rotate the red range, drop saturation a little</li>
+        <li><b>Unify a cool look</b> — +lightness on the blue range, shadows stop clogging</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Three sliders</h3></div>
+      <p><b>Hue</b> −180…+180 degrees, rotating around the wheel; <b>saturation</b> and
+         <b>lightness</b> ±100, added to the value already there. Sliders and the numeric
+         field stay in sync both ways; drag the field vertically or type into it.</p>
+      <p>Near-neutral pixels are skipped for the hue term, so greys never pick up a tint.
+         That is a decision inside the operator, not something the dialog hides.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Two bands, four triangles</h3><span class="pill">same structure as the original</span></div>
+      <p>The top band is the original hue, the bottom band is the result — both sampled
+         point by point with the same formula the operation uses: rotate the red range by 20
+         degrees and the 0-degree stretch turns orange; drop the blue range 55 in saturation
+         and the 240-degree stretch goes grey.</p>
+      <p>The four triangles in between <i>are</i> the range: the <b>solid inner</b> pair
+         marks where the effect is at full strength, the <b>translucent outer</b> pair marks
+         where it has faded to zero, one pair on each side. Drag them directly. Only the
+         selected range shows its triangles; the master set has no range.</p>
+      <p>The bottom band folds in saturation and lightness, so it fades and darkens as you
+         drag — the parameter's effect is readable without looking at the preview first.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Boundaries and result</h3></div>
+      <p>The default is 15/45 — the classic red band 345–15 / 315–45: full strength within
+         15 degrees, then a 30-degree ramp down to zero. Neighbouring ranges meet at the
+         midpoint (30 degrees) with 0.5 each, so they join seamlessly.</p>
+      <p>Boundaries may be widened until ranges <b>overlap</b>: inside the overlap both
+         ranges apply and their weights add up. Deliberately not normalised — that is what
+         the original does, and normalising would thin the overlap and change the colour.</p>
+      <p>The result is a <b>live filter</b>: pixels stay untouched and re-opening the dialog
+         reads all seven sets back. Regression:
+         <code>check_hue_saturation_ui.py</code>, 44 checks — an all-zero state is
+         byte-identical to the source, rotating the red range leaves greys alone, sliders and
+         fields stay in sync, switching ranges loses nothing, boundaries round-trip, the band
+         samples match the operator, and the old parameter string still loads.</p>
+    </div>
+  </div>""",
+)
+

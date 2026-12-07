@@ -235,7 +235,7 @@ class AlphaCurvesPlugin(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
-        procedure.set_menu_label(_("Alpha Curves"))
+        procedure.set_menu_label(_("Alpha Curves (UI)"))
         procedure.add_menu_path("<Image>/SuperMrWang/Mask")
         procedure.add_menu_path("<Layers>/SuperMrWang/Mask")
 

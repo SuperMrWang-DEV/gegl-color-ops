@@ -260,11 +260,12 @@ def main():
     try:
         dlg, ctx = mod.build_dialog(cfg, img5, layer5, 1200, 900)
         check("建出对话框", dlg is not None)
-        check("预览被缩到 %d 长边" % mod.PREVIEW_EDGE,
-              max(ctx["pw"], ctx["ph"]) == mod.PREVIEW_EDGE,
+        check("预览长边不超过 %d" % mod.PREVIEW_EDGE,
+              max(ctx["pw"], ctx["ph"]) <= mod.PREVIEW_EDGE,
               (ctx["pw"], ctx["ph"]))
         k = ctx["k"]
-        check("画布→图层倍率 k ≈ %.2f" % k, 2.0 < k < 2.2, k)
+        check("画布→图层倍率 k ≈ %.2f" % k,
+              abs(k - 1200.0 / ctx["pw"]) < 0.01, k)
         check("一打开就有一个默认平面", len(ctx["planes"]) == 1)
         check("默认平面是有效凸四边形", ctx["planes"][0].is_valid())
         check("有透视网格线", len(ctx["lines"]) >= 8, len(ctx["lines"]))

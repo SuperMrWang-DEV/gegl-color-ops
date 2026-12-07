@@ -52,6 +52,7 @@ ops = [
   # 曲线家族：四条任意曲线，共用 common/curve.h 的单调三次插值
   ['lab-curves',              'lab-curves',              'lab-curves.c'],
   ['lch-curves',              'lch-curves',              'lch-curves.c'],
+  ['lch-pull',                'lch-pull',                'lch-pull.c'],
   ['hsv-curves',              'hsv-curves',              'hsv-curves.c'],
   ['cmyk-curves',             'cmyk-curves',             'cmyk-curves.c'],
   ['exposure',                'lb-exposure',             'lb-exposure.c'],

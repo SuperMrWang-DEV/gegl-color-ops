@@ -312,7 +312,7 @@ class HsiSplitPlugin(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
-        procedure.set_menu_label(_("HSI Split (Curves) · %s") % _("single"))
+        procedure.set_menu_label(_("HSI Split (Curves, UI) · %s") % _("single"))
         procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
         procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
 

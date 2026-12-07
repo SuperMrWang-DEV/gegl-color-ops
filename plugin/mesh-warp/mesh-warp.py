@@ -54,6 +54,8 @@ for _cand in (_os.path.join(_here, '_shared'),
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 
+import lb_style as ST                          # noqa: E402
+
 try:
     from lb_i18n import _          # noqa: F811
 except Exception:                  # helper 不在：保持可用，只是不翻译
@@ -287,8 +289,8 @@ def build_dialog(config, image, drawable, w, h):
     dlg.set_resizable(False)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
-    outer.set_border_width(10)
     dlg.get_content_area().add(outer)
+    ST.skin_panel(dlg, outer)
 
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
     frame = Gtk.Frame.new()
@@ -950,7 +952,7 @@ class MeshWarpPlugin(Gimp.PlugIn):
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*")
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        procedure.set_menu_label(_("Free Transform (Mesh)"))
+        procedure.set_menu_label(_("Free Transform (Mesh, UI)"))
         procedure.set_documentation(
             _("Warp a layer with a Bezier grid: drag the grid points, bend the "
               "lines with their handles, see it live"),

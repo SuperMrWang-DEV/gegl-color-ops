@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="色相 / 饱和度（Hue/Saturation，UI） · Python 插件 · gegl-color-ops" data-title-en="色相 / 饱和度（Hue/Saturation，UI） · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色相 / 饱和度（Hue/Saturation，UI） · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       lb:hue-saturation 把这套行为还原得很完整——二十一个调整" data-desc-zh="PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       lb:hue-saturation 把这套行为还原得很完整——二十一个调整" data-desc-en="The classic Hue/Saturation: one global hue / saturation / lightness set plus
+   six hue ranges — red, yellow, green, cya">
+<meta property="og:title" content="色相 / 饱和度（Hue/Saturation，UI） · Python 插件 · gegl-color-ops" data-title-zh="色相 / 饱和度（Hue/Saturation，UI） · Python 插件 · gegl-color-ops" data-title-en="色相 / 饱和度（Hue/Saturation，UI） · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       lb:hue-saturation 把这套行为还原得很完整——二十一个调整" data-desc-zh="PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       lb:hue-saturation 把这套行为还原得很完整——二十一个调整" data-desc-en="The classic Hue/Saturation: one global hue / saturation / lightness set plus
+   six hue ranges — red, yellow, green, cya">
+<link rel="stylesheet" href="../assets/style.css?v=6f5e0f013c">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Color</p>
+  <h1>色相 / 饱和度（Hue/Saturation，UI）</h1>
+  <div class="meta">
+    <code>plugin/hue-saturation</code>
+    <span class="tag t-color">调色</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       <code>lb:hue-saturation</code> 把这套行为还原得很完整——二十一个调整值
+       加二十四个范围边界——缺的只是界面：自动参数框会把它一次全摊开，纵向是
+       原版对话框的好几倍。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → 色相/饱和度（UI）</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-hue-saturation(image, drawable, params, output)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p>
+      <ul class="deps"><li><code>lb:hue-saturation</code></li></ul></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>七组，一次只看一组</h3><span class="pill">像原版</span></div>
+      <p>顶上一排色块：全图 + 红 / 黄 / 绿 / 青 / 蓝 / 洋红。切组只换你正在改的那一套，
+         别的组只要非零，就一直在起作用。改过的格子右上角有个小点——七组里哪几组
+         动过，一眼就看到。</p>
+      <ul class="deps">
+        <li><b>只提饱和</b> · 全图 +饱和度，不动色相</li>
+        <li><b>单拎一片</b> · 只动绿组，草地变而不碰天空</li>
+        <li><b>肤色去黄</b> · 红组转色相 + 微降饱和</li>
+        <li><b>统一冷调</b> · 蓝组加明度，暗部不发死</li>
+      </ul>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>三个滑块</h3></div>
+      <p><b>色相</b> −180…+180 度，转色环；<b>饱和度</b>、<b>明度</b> 各 −100…+100，
+         在原值上加减。滑块和右边的数值框双向同步，数值框可以按住上下拖，也可以
+         直接输。</p>
+      <p>中性灰（饱和度≈0）不参与色相偏移，灰阶不会被染色——这是算子里的判断，
+         不是界面在遮掩。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>两条色带 + 四个三角</h3><span class="pill">和原版同一个结构</span></div>
+      <p>上带是原色相，下带是调完的结果——两条都是逐点算出来的，和出图用的是同一套
+         公式：红组转 20 度，0 度那一段就偏橙；蓝组降 55 的饱和，240 度那一段就发灰。</p>
+      <p>中间四个三角就是范围：<b>实心内三角</b>是「完全受影响」的起止，<b>半透明
+         外三角</b>是羽化到 0 的边界，左右各一对，可以直接拖。选中哪一组就显示哪一组
+         的三角；全图没有范围，不画。</p>
+      <p>下带把饱和度和明度也算进去，所以拉滑块时带子会跟着褪色、变暗——参数改了
+         什么，不用先去点预览。</p>
+    </div>
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>边界与结果</h3></div>
+      <p>默认 15/45，就是原版红组的 345–15 / 315–45：内 15 度满权重，再往外 30 度
+         线性降到 0。相邻两组在中点（30 度）各拿 0.5，正好接上。</p>
+      <p>边界可以拉宽到<b>重叠</b>：重叠那一段两套调整同时生效，权重直接相加，
+         不归一化——这是原版的行为，归一化会把重叠处摊薄，颜色就对不上了。</p>
+      <p>结果是图层上的<b>活滤镜</b>，原像素不动，重开对话框把七组读回来接着改。
+         回归 <code>check_hue_saturation_ui.py</code> 44 项：全零逐字节等于原图、
+         红组转色相只动红区、滑块与数值框同步、切组不丢值、边界命中与往返、
+         色带取样与算子同源、旧参数串还能读。</p>
+    </div>
+  </div>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>色相/饱和度（UI）</h3><span class="pill">含 1 个模块 · 免编译</span></div>
+    <p>包里有一个 <code>.py</code>、1 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-hue-saturation.zip">下载 色相/饱和度（UI）</a>
+    <p class="muted small">116.7 KB · 校验：<code>SHA256 025bc7a13cdff9c8691bcd7741483ae9…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">七组，一次只看一组</a></li><li><a href="#zh-sec-2">三个滑块</a></li><li><a href="#zh-sec-3">两条色带 + 四个三角</a></li><li><a href="#zh-sec-4">边界与结果</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="cmyk-primary-correction.html"><span>上一篇</span>可选颜色（Selective Color，UI）</a><a class="next" href="super-palette.html"><span>下一篇</span>超级色板</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Color</p>
+  <h1>Hue/Saturation (UI)</h1>
+  <div class="meta">
+    <code>plugin/hue-saturation</code>
+    <span class="tag t-color">Color</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">The classic Hue/Saturation: one global hue / saturation / lightness set plus
+   six hue ranges — red, yellow, green, cyan, blue, magenta — each keeping its own values,
+   all acting at once. The operator <code>lb:hue-saturation</code> already models that with
+   twenty-one adjustments and twenty-four range boundaries; what it lacked was the dialog.
+   GIMP's generic box lays them all out in one very long column.</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → Hue/Saturation (UI)</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-hue-saturation(image, drawable, params, output)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p>
+      <ul class="deps"><li><code>lb:hue-saturation</code></li></ul></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>Seven sets, one at a time</h3><span class="pill">like the original</span></div>
+      <p>A row of swatches on top: master plus red / yellow / green / cyan / blue / magenta.
+         Switching only swaps the set you are editing; every other range keeps acting as
+         long as it is non-zero. Ranges you have touched carry a dot in the corner, so you
+         can see at a glance which of the seven are doing something.</p>
+      <ul class="deps">
+        <li><b>Lift saturation everywhere</b> — +saturation on the master set</li>
+        <li><b>One patch only</b> — the green range alone, leaving the sky untouched</li>
+        <li><b>Take yellow out of skin</b> — rotate the red range, drop saturation a little</li>
+        <li><b>Unify a cool look</b> — +lightness on the blue range, shadows stop clogging</li>
+      </ul>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Three sliders</h3></div>
+      <p><b>Hue</b> −180…+180 degrees, rotating around the wheel; <b>saturation</b> and
+         <b>lightness</b> ±100, added to the value already there. Sliders and the numeric
+         field stay in sync both ways; drag the field vertically or type into it.</p>
+      <p>Near-neutral pixels are skipped for the hue term, so greys never pick up a tint.
+         That is a decision inside the operator, not something the dialog hides.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Two bands, four triangles</h3><span class="pill">same structure as the original</span></div>
+      <p>The top band is the original hue, the bottom band is the result — both sampled
+         point by point with the same formula the operation uses: rotate the red range by 20
+         degrees and the 0-degree stretch turns orange; drop the blue range 55 in saturation
+         and the 240-degree stretch goes grey.</p>
+      <p>The four triangles in between <i>are</i> the range: the <b>solid inner</b> pair
+         marks where the effect is at full strength, the <b>translucent outer</b> pair marks
+         where it has faded to zero, one pair on each side. Drag them directly. Only the
+         selected range shows its triangles; the master set has no range.</p>
+      <p>The bottom band folds in saturation and lightness, so it fades and darkens as you
+         drag — the parameter's effect is readable without looking at the preview first.</p>
+    </div>
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>Boundaries and result</h3></div>
+      <p>The default is 15/45 — the classic red band 345–15 / 315–45: full strength within
+         15 degrees, then a 30-degree ramp down to zero. Neighbouring ranges meet at the
+         midpoint (30 degrees) with 0.5 each, so they join seamlessly.</p>
+      <p>Boundaries may be widened until ranges <b>overlap</b>: inside the overlap both
+         ranges apply and their weights add up. Deliberately not normalised — that is what
+         the original does, and normalising would thin the overlap and change the colour.</p>
+      <p>The result is a <b>live filter</b>: pixels stay untouched and re-opening the dialog
+         reads all seven sets back. Regression:
+         <code>check_hue_saturation_ui.py</code>, 44 checks — an all-zero state is
+         byte-identical to the source, rotating the red range leaves greys alone, sliders and
+         fields stay in sync, switching ranges loses nothing, boundaries round-trip, the band
+         samples match the operator, and the old parameter string still loads.</p>
+    </div>
+  </div>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Hue/Saturation (UI)</h3><span class="pill">1 modules included · no compile</span></div>
+    <p>The archive holds one <code>.py</code>, 1 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-hue-saturation.zip">Download Hue/Saturation (UI)</a>
+    <p class="muted small">116.7 KB · checksum: <code>SHA256 025bc7a13cdff9c8691bcd7741483ae9…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">Seven sets, one at a time</a></li><li><a href="#en-sec-2">Three sliders</a></li><li><a href="#en-sec-3">Two bands, four triangles</a></li><li><a href="#en-sec-4">Boundaries and result</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="cmyk-primary-correction.html"><span>Previous</span>Selective Color (UI)</a><a class="next" href="super-palette.html"><span>Next</span>Super Palette</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">4db66d7</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

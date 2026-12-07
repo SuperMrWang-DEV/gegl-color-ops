@@ -2352,9 +2352,9 @@ PLUGIN_SPECS = [
         dict(key="hsv", ops=["hsv-dual", "hsv-compose"],
              name="gegl-color-ops-plugin-hsv-split-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "hsv-split-curves"),
-             py="hsv-split-curves.py", menu="HSV Split (Curves)",
-             menus="    SuperMrWang → Retouch → HSV Split (Curves) · single\n"
-                   "    SuperMrWang → Retouch → HSV Split (Curves) · multi\n"
+             py="hsv-split-curves.py", menu="HSV Split (Curves, UI)",
+             menus="    SuperMrWang → Retouch → HSV Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Retouch → HSV Split (Curves, UI) · multi\n"
                    "    图层右键 → SuperMrWang → Retouch → 同上两条",
              desc="HSV Split (Curves)：在 HSV 空间里调曲线。一张数据图同时携带"
                   "S、V、H（红=S、绿=V、蓝=H/360），三条曲线各管一个分量，再由"
@@ -2364,9 +2364,9 @@ PLUGIN_SPECS = [
         dict(key="lch", ops=["lch-dual", "lch-compose"],
              name="gegl-color-ops-plugin-lch-split-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "lch-split-curves"),
-             py="lch-split-curves.py", menu="LCh Split (Curves)",
-             menus="    SuperMrWang → Retouch → LCh Split (Curves) · single\n"
-                   "    SuperMrWang → Retouch → LCh Split (Curves) · multi\n"
+             py="lch-split-curves.py", menu="LCh Split (Curves, UI)",
+             menus="    SuperMrWang → Retouch → LCh Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Retouch → LCh Split (Curves, UI) · multi\n"
                    "    图层右键 → SuperMrWang → Retouch → 同上两条",
              desc="LCh Split (Curves)：在 CIE LCh 里调曲线。一张数据图同时携带"
                   "L*、C*、h（红=L/100、绿=C/140、蓝=h/360），三条曲线各管一个"
@@ -2376,9 +2376,9 @@ PLUGIN_SPECS = [
         dict(key="hsl", ops=["hsl-dual", "hsl-compose"],
              name="gegl-color-ops-plugin-hsl-split-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "hsl-split-curves"),
-             py="hsl-split-curves.py", menu="HSL Split (Curves)",
-             menus="    SuperMrWang → Retouch → HSL Split (Curves) · single\n"
-                   "    SuperMrWang → Retouch → HSL Split (Curves) · multi\n"
+             py="hsl-split-curves.py", menu="HSL Split (Curves, UI)",
+             menus="    SuperMrWang → Retouch → HSL Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Retouch → HSL Split (Curves, UI) · multi\n"
                    "    图层右键 → SuperMrWang → Retouch → 同上两条",
              desc="HSL Split (Curves)：在 HSL 空间里调曲线。GIMP 没有 HSL 分量混合"
                   "模式，插件用 lb:hsl-dual / lb:hsl-compose 把 S、L、H 打包进一张"
@@ -2389,9 +2389,9 @@ PLUGIN_SPECS = [
         dict(key="lab", ops=["lab-dual", "lab-compose"],
              name="gegl-color-ops-plugin-lab-split-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "lab-split-curves"),
-             py="lab-split-curves.py", menu="Lab Split (Curves)",
-             menus="    SuperMrWang → Retouch → Lab Split (Curves) · single\n"
-                   "    SuperMrWang → Retouch → Lab Split (Curves) · multi\n"
+             py="lab-split-curves.py", menu="Lab Split (Curves, UI)",
+             menus="    SuperMrWang → Retouch → Lab Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Retouch → Lab Split (Curves, UI) · multi\n"
                    "    图层右键 → SuperMrWang → Retouch → 同上两条",
              desc="Lab Split (Curves)：在 CIE Lab 空间里调曲线。一张数据图同时携带"
                   "a、b、L*（红=a、绿=b、蓝=L*/100），三条曲线各管一个分量，再由"
@@ -2401,9 +2401,9 @@ PLUGIN_SPECS = [
         dict(key="hsi", ops=["hsi-dual", "hsi-compose"],
              name="gegl-color-ops-plugin-hsi-split-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "hsi-split-curves"),
-             py="hsi-split-curves.py", menu="HSI Split (Curves)",
-             menus="    SuperMrWang → Retouch → HSI Split (Curves) · single\n"
-                   "    图层右键 → SuperMrWang → Retouch → HSI Split (Curves)",
+             py="hsi-split-curves.py", menu="HSI Split (Curves, UI)",
+             menus="    SuperMrWang → Retouch → HSI Split (Curves, UI) · single\n"
+                   "    图层右键 → SuperMrWang → Retouch → HSI Split (Curves, UI)",
              desc="HSI Split (Curves)：在 HSI 空间里调曲线。HSI 的 I 是 (R+G+B)/3，"
                   "GIMP 的六条分量模式一条也对不上；插件用 lb:hsi-dual / "
                   "lb:hsi-compose 把 S、I、色相挤进一张数据图（红=S、绿=I、蓝=H/360），"
@@ -2495,6 +2495,34 @@ PLUGIN_SPECS = [
              shared=["ring_math.py", "palette_math.py", "scope_math.py"],
              pdb="lb-plugin-ring-palette(image, drawable, mode, count,\n"
                  "    rot, chroma, from_foreground, base)"),
+        dict(key="cmyk-primary", ops=["cmyk-primary-correction"],
+             name="gegl-color-ops-plugin-cmyk-primary-correction.zip",
+             src_dir=os.path.join(ROOT, "plugin", "cmyk-primary-correction"),
+             py="cmyk-primary-correction.py",
+             menu="可选颜色 (Selective Color, UI)",
+             menus="    SuperMrWang → Color → 可选颜色（UI）",
+             desc="可选颜色：红 / 黄 / 绿 / 青 / 蓝 / 洋红 / 白 / 中性 / 黑九组色域"
+                  "各记一套青色 / 洋红 / 黄色 / 黑色，九组同时作用，切换组不丢值。"
+                  "3×3 色块选色带（改过的格子右上角有个小点），下面四个滑块 "
+                  "−100…+100，右侧数值框双向同步；相对 / 绝对两种模式。"
+                  "结果是可重编辑的活滤镜，重开对话框把九组读回来接着改。",
+             shared=["lb_style.py", "mask_io.py"],
+             pdb="lb-plugin-cmyk-primary-correction(image, drawable, params, output)"),
+        dict(key="hue-saturation", ops=["hue-saturation"],
+             name="gegl-color-ops-plugin-hue-saturation.zip",
+             src_dir=os.path.join(ROOT, "plugin", "hue-saturation"),
+             py="hue-saturation.py",
+             menu="色相/饱和度 (Hue/Saturation, UI)",
+             menus="    SuperMrWang → Color → 色相/饱和度（UI）",
+             desc="色相 / 饱和度：全图一套色相 / 饱和度 / 明度，红 / 黄 / 绿 / 青 / "
+                  "蓝 / 洋红六个色环区间各记一套，七组同时作用。顶上一排色块选组，"
+                  "三个滑块（色相 ±180 度、饱和度与明度 ±100）与数值框双向同步。"
+                  "底部两条色带：上带原色相、下带调完的结果；中间四个三角定影响范围"
+                  "——实心内三角是完全受影响的起止，空心外三角是羽化边界，左右各一对，"
+                  "可以直接拖。默认 15/45，相邻组在中点各 0.5 接上，重叠处两套调整相加。"
+                  "结果是可重编辑的活滤镜。",
+             shared=["lb_style.py", "mask_io.py"],
+             pdb="lb-plugin-hue-saturation(image, drawable, params, output)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),
@@ -2584,12 +2612,12 @@ PLUGIN_SPECS = [
              pdb="lb-plugin-refine-mask(image, drawables, radius, smart, smooth,\n"
                  "    feather, contrast, shift, decontaminate, output, work-size)"),
         dict(key="curves", ops=["lab-curves", "lch-curves", "hsv-curves",
-                                "cmyk-curves"],
+                                "cmyk-curves", "lch-pull"],
              name="gegl-color-ops-plugin-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "curves"),
              py="curves.py",
-             menu="曲线 (Curves)",
-             menus="    SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves…",
+             menu="曲线 (Curves, UI)",
+             menus="    SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…",
              desc="曲线：四个空间各一条任意曲线，自绘编辑器可直接在图上加点、拖点、"
                   "右键删点，预览随拖动实时更新。像素计算全在 GEGL 算子那一侧，"
                   "所以对话框画出来的曲线和最终结果必然是同一条。色相分量是"
@@ -2602,8 +2630,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-puppet-warp.zip",
              src_dir=os.path.join(ROOT, "plugin", "puppet-warp"),
              py="puppet-warp.py",
-             menu="木偶变形 (Puppet Warp)",
-             menus="    SuperMrWang → Distort → 木偶变形（网格变形）…",
+             menu="木偶变形 (Puppet Warp, UI)",
+             menus="    SuperMrWang → Distort → 木偶变形（网格变形，UI）…",
              desc="木偶变形：在图层上点钉子、拖钉子把内容拽过去，钉子之间平滑过渡，"
                   "影响半径之外一个字节都不重采样。刚性（MLS 相似）/ 自由（MLS 仿射）"
                   "/ ARAP 三档——ARAP 大角度弯折不压扁，要 numpy。带网格叠加与实时预览；"
@@ -2615,8 +2643,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-mesh-warp.zip",
              src_dir=os.path.join(ROOT, "plugin", "mesh-warp"),
              py="mesh-warp.py",
-             menu="自由变形 (Free Transform)",
-             menus="    SuperMrWang → Distort → 自由变形（网格 + 把手）…",
+             menu="自由变形 (Free Transform, UI)",
+             menus="    SuperMrWang → Distort → 自由变形（网格 + 把手，UI）…",
              desc="自由变形：图层上盖一张贝塞尔网格，拖交点改形状；选中交点会露出"
                   "两个把手，拖把手把网格线弯成曲线，鼓包、收腰、翻边这类直线格子"
                   "做不到的形状都能出来。格数横竖分开设（各 1～12），实时预览，网格能用参数"
@@ -2696,9 +2724,9 @@ PLUGIN_SPECS = [
         dict(key="alpha-curves", ops=["channel-range-to-alpha"],
              name="gegl-color-ops-plugin-alpha-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "alpha-curves"),
-             py="alpha-curves.py", menu="Alpha Curves（透明通道曲线）",
-             menus="    SuperMrWang → Mask → Alpha Curves\n"
-                   "    图层右键 → SuperMrWang → Retouch → Alpha Curves",
+             py="alpha-curves.py", menu="Alpha Curves（透明通道曲线，UI）",
+             menus="    SuperMrWang → Mask → Alpha Curves (UI)\n"
+                   "    图层右键 → SuperMrWang → Retouch → Alpha Curves (UI)",
              desc="Alpha Curves：先把选定颜色通道写进 alpha，再接一条可以随便"
                   "画的曲线（gimp:curves，通道 = Alpha）。两条都是非破坏滤镜，"
                   "梯形、S 形、任意起伏都行。",
@@ -2706,9 +2734,9 @@ PLUGIN_SPECS = [
         dict(key="color-range", ops=["color-mask-select"],
              name="gegl-color-ops-plugin-color-range.zip",
              src_dir=os.path.join(ROOT, "plugin", "color-range"),
-             py="color-range.py", menu="Color Range（色彩范围）",
-             menus="    SuperMrWang → Mask → Color Range\n"
-                   "    图层右键 → SuperMrWang → Color Range",
+             py="color-range.py", menu="Color Range（色彩范围，UI）",
+             menus="    SuperMrWang → Mask → Color Range (UI)\n"
+                   "    图层右键 → SuperMrWang → Color Range (UI)",
              desc="Color Range：色彩范围的定制对话框。选哪种颜色就只显示那种颜色"
                   "的参数，高光 192 / 阴影 64 / 中间调 64–192 各自归位；"
                   "红色叠加实时预览，确定后蒙版写进 alpha。",
@@ -2737,9 +2765,9 @@ PLUGIN_SPECS = [
         dict(key="max-min", ops=["max-min"],
              name="gegl-color-ops-plugin-max-min.zip",
              src_dir=os.path.join(ROOT, "plugin", "max-min"),
-             py="max-min.py", menu="最大值 / 最小值（Maximum / Minimum）",
-             menus="    SuperMrWang → Mask → 最大值 / 最小值\n"
-                   "    图层右键 → SuperMrWang → Mask → 最大值 / 最小值",
+             py="max-min.py", menu="最大值 / 最小值（Maximum / Minimum，UI）",
+             menus="    SuperMrWang → Mask → 最大值 / 最小值（UI）\n"
+                   "    图层右键 → SuperMrWang → Mask → 最大值 / 最小值（UI）",
              desc="最大 / 最小值：形态学的膨胀与腐蚀，Photoshop「最大值 / 最小值」"
                   "滤镜的等价物。最大值扩边、去暗点；最小值收边、去亮点。"
                   "半径 1–100、方形或圆盘可选，alpha 默认不动。图层上是非破坏滤镜，"
@@ -2759,9 +2787,9 @@ PLUGIN_SPECS = [
         dict(key="lens-correction", ops=["lens-correction"],
              name="gegl-color-ops-plugin-lens-correction.zip",
              src_dir=os.path.join(ROOT, "plugin", "lens-correction"),
-             py="lens-correction.py", menu="镜头校正（Lens Correction）",
-             menus="    SuperMrWang → Distort → 镜头校正…\n"
-                   "    图层右键 → SuperMrWang → Distort → 镜头校正…",
+             py="lens-correction.py", menu="镜头校正（Lens Correction，UI）",
+             menus="    SuperMrWang → Distort → 镜头校正（UI）…\n"
+                   "    图层右键 → SuperMrWang → Distort → 镜头校正（UI）…",
              desc="镜头校正：PS「滤镜 → 镜头校正」里最常动的三项。k1 / k2 两个"
                   "径向系数修桶形 / 枕形畸变，暗角按强度 / 起始半径 / 羽化压边，"
                   "红蓝通道各按像素挪一点修横向色差——一次重采样全解决，"
@@ -2770,9 +2798,9 @@ PLUGIN_SPECS = [
         dict(key="clarity-dehaze", ops=["clarity-dehaze"],
              name="gegl-color-ops-plugin-clarity-dehaze.zip",
              src_dir=os.path.join(ROOT, "plugin", "clarity-dehaze"),
-             py="clarity-dehaze.py", menu="清晰度 / 去朦胧（Clarity & Dehaze）",
-             menus="    SuperMrWang → Color → 清晰度 / 去朦胧…\n"
-                   "    图层右键 → SuperMrWang → Color → 清晰度 / 去朦胧…",
+             py="clarity-dehaze.py", menu="清晰度 / 去朦胧（Clarity & Dehaze，UI）",
+             menus="    SuperMrWang → Color → 清晰度 / 去朦胧（UI）…\n"
+                   "    图层右键 → SuperMrWang → Color → 清晰度 / 去朦胧（UI）…",
              desc="清晰度推中频局部对比（不是锐化：不动像素级细节，边缘用 tanh "
                   "压住过冲），去朦胧用暗通道先验反解大气散射（估透射率与大气光，"
                   "再解回无雾画面）。两组参数落在同一个算子里，先去雾再清晰度，"

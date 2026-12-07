@@ -1,0 +1,585 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""===========================================================================
+ SuperMrWang · 对话框皮肤 / dialog skin
+ ---------------------------------------------------------------------------
+ purpose   把插件弹窗从「系统表单」收拾成「面板」。整个工程只有一处定义，
+           所有弹窗共用同一份 CSS、同一套控件工厂，外观不会各走各的。
+
+           分两路：
+           1) 自绘对话框（curves / blend / color-scope / …）直接调 card()、
+              sect()、label()、num() 拼界面；
+           2) 自动生成的参数框（GimpUi.ProcedureDialog）调
+              skin_procedure_dialog()，在它 fill() 之后做一次「贴皮」——
+              把参数控件收进一张卡片、统一数值框与按钮，不改控件本身。
+
+ design    参照 hexsian 的 gimp-mesh-warp：他一行 CSS 都没写好看，来自
+           「一块大画布 + 少量成组的原生控件」，细节全在 Cairo 里画。这里
+           反过来用最小代价买最大效果——先用布局减控件，再用 CSS 收边角，
+           而不是给每个控件刷漆。
+
+           颜色一律取 @theme_fg_color 的 alpha，浅色主题下不会翻车（写死
+           #2b2b2b 在浅色主题里就是一块脏斑）。
+ ==========================================================================="""
+
+import math as _math
+
+_CSS_DONE = []
+
+_CSS = """
+.lb-card {
+  background-color: alpha(@theme_fg_color, 0.055);
+  border: 1px solid alpha(@theme_fg_color, 0.090);
+  border-radius: 10px;
+  padding: 12px;
+}
+.lb-hint { font-size: 11px; color: alpha(@theme_fg_color, 0.68); }
+.lb-dim  { color: alpha(@theme_fg_color, 0.62); }
+
+entry.lb-num {
+  min-height: 22px; border-radius: 7px; padding: 2px 4px;
+  background-color: alpha(@theme_fg_color, 0.05);
+  border: 1px solid alpha(@theme_fg_color, 0.10);
+  font-size: 12px; font-weight: 600;
+}
+entry.lb-num:focus { border-color: @theme_selected_bg_color; }
+
+button.lb-ghost {
+  padding: 3px 10px; min-height: 20px; border-radius: 6px;
+  background-image: none; box-shadow: none;
+  background-color: alpha(@theme_fg_color, 0.06);
+  border: 1px solid alpha(@theme_fg_color, 0.10);
+}
+button.lb-ghost:hover { background-color: alpha(@theme_fg_color, 0.11); }
+
+/* ---- 对话框内部：这里动的是「所有弹窗」，所以前缀要收在 .lb-dialog 里，
+   免得同样的选择器把 GIMP 主界面的按钮一起改了。 ------------------- */
+.lb-dialog button {
+  background-image: none; box-shadow: none;
+  background-color: alpha(@theme_fg_color, 0.07);
+  border: 1px solid alpha(@theme_fg_color, 0.12);
+  color: @theme_fg_color;
+  border-radius: 7px; padding: 3px 12px; min-height: 22px;
+}
+.lb-dialog button:hover { background-color: alpha(@theme_fg_color, 0.13); }
+.lb-dialog button:active { background-color: alpha(@theme_fg_color, 0.18); }
+.lb-dialog button:disabled {
+  background-color: transparent;
+  border-color: alpha(@theme_fg_color, 0.07);
+  color: alpha(@theme_fg_color, 0.40);
+}
+.lb-dialog button.lb-primary {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+  border-color: transparent;
+}
+.lb-dialog button.lb-primary:hover {
+  background-color: shade(@theme_selected_bg_color, 1.08);
+}
+
+.lb-dialog entry {
+  min-height: 20px; padding: 2px 6px; border-radius: 7px;
+}
+.lb-dialog spinbutton { min-height: 24px; border-radius: 7px; }
+.lb-dialog spinbutton entry { min-height: 20px; font-size: 12px; font-weight: 600; }
+
+/* 勾选/单选行不要那条通栏底：GIMP 主题给它们在 hover 时铺一层浅色，
+   一行行排下来像三条横幅 */
+.lb-dialog checkbutton, .lb-dialog radiobutton {
+  background-image: none; background-color: transparent;
+  box-shadow: none; border: none; padding: 1px 0; min-height: 0;
+}
+.lb-dialog checkbutton label, .lb-dialog radiobutton label { background: none; }
+/* 单选组的外框收成一条细线，别用「凹槽」质感 */
+.lb-dialog frame > border { border-radius: 8px; border-color: alpha(@theme_fg_color, 0.10); }
+
+/* 参数标签压暗一档，值保持原亮度——一行里就有了主次 */
+.lb-card > box > label,
+.lb-card > .horizontal > label {
+  color: alpha(@theme_fg_color, 0.72);
+  font-size: 12px;
+}
+"""
+
+
+def install_css():
+    """样式表只挂一次：add_provider_for_screen 是累加的，重开对话框时
+    再挂一遍就会越叠越厚，最后同一段 CSS 被应用十几次。"""
+    if _CSS_DONE:
+        return
+    import gi
+    gi.require_version('Gtk', '3.0')
+    gi.require_version('Gdk', '3.0')
+    from gi.repository import Gtk, Gdk
+    _CSS_DONE.append(True)
+    try:
+        prov = Gtk.CssProvider()
+        prov.load_from_data(_CSS.encode('utf-8'))
+        scr = Gdk.Screen.get_default()
+        if scr is not None:
+            Gtk.StyleContext.add_provider_for_screen(
+                scr, prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    except Exception:
+        # 解析失败不该让对话框打不开：退回原生观感而已
+        _CSS_DONE.clear()
+
+
+# ---- Cairo 小工具 -----------------------------------------------------------
+
+GRAPH_BG = (0.105, 0.105, 0.118)
+
+
+def round_path(cr, x, y, w, h, r):
+    r = min(r, w / 2.0, h / 2.0)
+    cr.new_sub_path()
+    cr.arc(x + w - r, y + r, r, -_math.pi / 2.0, 0.0)
+    cr.arc(x + w - r, y + h - r, r, 0.0, _math.pi / 2.0)
+    cr.arc(x + r, y + h - r, r, _math.pi / 2.0, _math.pi)
+    cr.arc(x + r, y + r, r, _math.pi, 1.5 * _math.pi)
+    cr.close_path()
+
+
+# ---- 控件工厂 ---------------------------------------------------------------
+
+def label(text, bold=False, dim=False, xalign=0.0, cls=None):
+    """带点层次的标签。GTK 里没有现成的「小节标题」样式，用 Pango 标记最省事。"""
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk, GLib
+    lbl = Gtk.Label.new()
+    esc = GLib.markup_escape_text(text)
+    if bold:
+        lbl.set_markup("<b>%s</b>" % esc)
+    elif dim:
+        lbl.set_markup("<span size='small' alpha='62%%'>%s</span>" % esc)
+    else:
+        lbl.set_text(text)
+    lbl.set_xalign(xalign)
+    if cls:
+        lbl.get_style_context().add_class(cls)
+    return lbl
+
+
+def sect(text):
+    """小节标题：小号、加粗、加字距、压到 55% 亮度。
+
+    它正是「表单」和「面板」的分界线——每组控件有了名字，才不再是十几个
+    散落的数值框。
+    """
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk, GLib
+    lbl = Gtk.Label.new()
+    lbl.set_markup("<span size='small' weight='bold' letter_spacing='1200' "
+                   "alpha='55%%'>%s</span>"
+                   % GLib.markup_escape_text(text.upper()))
+    lbl.set_xalign(0.0)
+    return lbl
+
+
+def card(spacing=10):
+    """一块卡片。CSS 负责底色/圆角/内边距，这里只负责有这个名字。"""
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+    box = Gtk.Box.new(Gtk.Orientation.VERTICAL, spacing)
+    box.get_style_context().add_class('lb-card')
+    return box
+
+
+def ghost(button):
+    """把按钮刷成低调样式（用于 Reset / Clear / Defaults 这类次要动作）。"""
+    button.get_style_context().add_class('lb-ghost')
+    return button
+
+
+_NUMFIELD = []
+
+
+def num_cls():
+    """自定义数值框。
+
+    为什么不用 Gtk.SpinButton：它内部那对 −/+ 是主题自己画的，CSS 选择器
+    碰不到（试过 `spinbutton.lb-num button`，完全不匹配），于是每个框左边
+    一大块空白、数字贴左，四个框排一排就像计算器键盘。换成 Gtk.Entry 自己
+    做一个：数字居中、滚轮 / ↑↓ / 按住上下拖都能改，双击可以直接输。
+    """
+    if _NUMFIELD:
+        return _NUMFIELD[0]
+
+    import gi
+    gi.require_version('Gtk', '3.0')
+    gi.require_version('Gdk', '3.0')
+    from gi.repository import Gtk, Gdk
+
+    class NumField(Gtk.Entry):
+        __gtype_name__ = 'LbNumField'
+
+        def __init__(self, lo, hi, step, val, width=3):
+            Gtk.Entry.__init__(self)
+            self._lo, self._hi = float(lo), float(hi)
+            self._step = float(step) or 1.0
+            self._val = min(max(float(val), self._lo), self._hi)
+            self._busy = False
+            self._drag = None
+            self._on_change = None
+            self.set_width_chars(width)
+            self.set_max_width_chars(width + 1)
+            self.set_alignment(0.5)
+            self.get_style_context().add_class('lb-num')
+            self._sync()
+            self.connect('changed', self._on_typed)
+            self.connect('activate', self._on_commit)
+            self.connect('focus-out-event', self._on_focus_out)
+            self.connect('scroll-event', self._on_scroll)
+            self.connect('key-press-event', self._on_key)
+            self.connect('button-press-event', self._on_press)
+            self.connect('motion-notify-event', self._on_motion)
+            self.connect('button-release-event', self._on_release)
+
+        # -- 值 -------------------------------------------------------------
+        def _fmt(self, v):
+            if abs(self._step - round(self._step)) < 1e-9:
+                return "%d" % int(round(v))
+            return ("%.2f" % v).rstrip('0').rstrip('.')
+
+        def _sync(self):
+            self._busy = True
+            self.set_text(self._fmt(self._val))
+            self._busy = False
+
+        def _apply(self, v, notify=True):
+            v = min(max(float(v), self._lo), self._hi)
+            changed = abs(v - self._val) > 1e-9
+            self._val = v
+            self._sync()
+            if changed and notify and self._on_change is not None:
+                self._on_change()
+            return changed
+
+        def get_value(self):
+            return self._val
+
+        def set_value(self, v):
+            self._apply(float(v))
+
+        # -- 输入 -----------------------------------------------------------
+        def _on_typed(self, _w):
+            if self._busy:
+                return
+            try:
+                self._val = min(max(float(self.get_text().replace(',', '.')),
+                                    self._lo), self._hi)
+            except ValueError:
+                return                      # 输了一半（"-" / ""）先不管
+            if self._on_change is not None:
+                self._on_change()
+
+        def _on_commit(self, *_a):
+            self._sync()                    # 回车 / 失焦时把越界值写回正常格式
+            return False
+
+        def _on_focus_out(self, *_a):
+            self._sync()
+            return False
+
+        # -- 滚轮 / 方向键 ---------------------------------------------------
+        def _bump(self, n):
+            self._apply(self._val + n * self._step)
+
+        def _on_scroll(self, _w, ev):
+            if ev.direction == Gdk.ScrollDirection.UP:
+                self._bump(1)
+            elif ev.direction == Gdk.ScrollDirection.DOWN:
+                self._bump(-1)
+            else:
+                return False
+            return True
+
+        def _on_key(self, _w, ev):
+            if ev.keyval in (Gdk.KEY_Up, Gdk.KEY_KP_Up):
+                self._bump(1)
+                return True
+            if ev.keyval in (Gdk.KEY_Down, Gdk.KEY_KP_Down):
+                self._bump(-1)
+                return True
+            return False
+
+        # -- 按住上下拖 -----------------------------------------------------
+        def _on_press(self, _w, ev):
+            if ev.button != 1:
+                return False
+            self._drag = (ev.y_root, self._val, False)
+            return False                    # 不吃掉，单击仍能选中/输入
+
+        def _on_motion(self, w, ev):
+            if self._drag is None:
+                return False
+            y0, v0, active = self._drag
+            dy = y0 - ev.y_root
+            if not active and abs(dy) < 5:
+                return False
+            self._drag = (y0, v0, True)
+            try:
+                w.set_cursor(Gdk.Cursor.new_from_name(w.get_display(),
+                                                      "ns-resize"))
+            except Exception:
+                pass
+            mult = 5 if ev.state & Gdk.ModifierType.SHIFT_MASK else 1
+            self._apply(v0 + int(round(dy / 4.0)) * self._step * mult)
+            return True                     # 拖动时不要再顺带选中文字
+
+        def _on_release(self, w, _ev):
+            was = self._drag is not None and self._drag[2]
+            self._drag = None
+            if was:
+                try:
+                    w.set_cursor(Gdk.Cursor.new_from_name(w.get_display(),
+                                                          "text"))
+                except Exception:
+                    pass
+            return False
+
+    _NUMFIELD.append(NumField)
+    return NumField
+
+
+def num(lo, hi, step, val, width=3):
+    """造一个数值框。"""
+    return num_cls()(lo, hi, step, val, width)
+
+
+# ---- 自动生成的参数框：贴皮 -------------------------------------------------
+
+# 内部属性：GIMP 的上下文参数（run-mode / image / drawables）和插件之间传
+# 状态的串。它们不是给用户填的——露在参数框里，用户看到的是一个
+# 「Run interactively」下拉和一条 30 字符的空文本框，第一印象就成了乱。
+HIDDEN_PARAMS = {
+    'run-mode', 'image', 'drawables', 'procedure',
+    'curves', 'limit', 'settings', 'mesh', 'pins', 'planes', 'stairs',
+    'style', 'view', 'control-points', 'params',
+}
+
+
+def _GTypeNone():
+    import gi
+    gi.require_version('GObject', '2.0')
+    from gi.repository import GObject
+    return GObject.TYPE_NONE
+
+
+def hide_internal_params(dlg, config, extra=()):
+    """把内部属性从参数框里摘掉。
+
+    extra 是调用方额外要藏的属性名（个别插件的串想藏但不在通用表里）。
+    失败就当没这回事——藏错一个参数的代价，比整个对话框打不开小得多。
+    """
+    names = set(HIDDEN_PARAMS) | set(extra or ())
+    try:
+        props = [p.get_name() for p in config.list_properties()]
+    except Exception:
+        return
+    for name in props:
+        if name not in names:
+            continue
+        try:
+            w = dlg.get_widget(name, _GTypeNone())
+        except Exception:
+            continue
+        if w is None:
+            continue
+        try:
+            w.hide()
+        except Exception:
+            pass
+        try:
+            # no_show_all 防止后面的 show_all 又把它翻出来
+            w.set_no_show_all(True)
+        except Exception:
+            pass
+
+
+def _is_action_box(w):
+    try:
+        return 'dialog-action-box' in w.get_style_context().list_classes()
+    except Exception:
+        return False
+
+
+def _is_settings_box(w):
+    """Load/Save Settings 那一行（两个按钮的 GtkButtonBox）。"""
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+    return isinstance(w, Gtk.ButtonBox)
+
+
+def skin_procedure_dialog(dlg, label_width=104):
+    """给 GimpUi.ProcedureDialog 贴一层皮。
+
+    结构是固定的（GIMP 3.2 实测）：内容区是竖排 GtkBox，每个参数一个
+    `GimpLabelXxxWidget`，最后是 Load/Save Settings 的按钮行，动作区
+    单独一个带 `dialog-action-box` 类的盒子。
+
+    做法：把参数控件原样搬进一张卡片（不重建、不改它们的配置绑定），
+    再把标签压到统一宽度、动作按钮分主次。控件本身一个都没换，所以
+    ProcedureDialog 自己的取值/回写逻辑完全不受影响。
+    """
+    install_css()
+    _mark_dialog(dlg)
+
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+
+    body = dlg.get_content_area()
+    if body is None:
+        return False
+
+    params = [c for c in body.get_children()
+              if not _is_action_box(c) and not _is_settings_box(c)]
+    if not params:
+        return False
+
+    for child in params:
+        body.remove(child)
+
+    box = card(8)
+    for child in params:
+        # 复选框/单选按钮不能 hexpand：一铺满整行，GIMP 主题会给它画一条
+        # 通栏底色，三行勾选排下来像三条横幅。
+        if isinstance(child, Gtk.ToggleButton):
+            child.set_hexpand(False)
+            child.set_halign(Gtk.Align.START)
+        else:
+            child.set_hexpand(True)
+        box.add(child)
+        # 标签统一宽度：不然「提示词」和「数量」两行的控件左边缘差出一截
+        try:
+            first = child.get_children()[0]
+            if isinstance(first, Gtk.Label):
+                first.set_size_request(label_width, -1)
+                first.set_xalign(0.0)
+        except Exception:
+            pass
+    body.pack_start(box, False, False, 0)
+    box.show()
+    # 注意：这里**不能**逐个 child.show()。隐藏掉的内部参数带着
+    # no_show_all，直接 show() 会把它又翻出来；让原 visible 标志决定。
+
+    _style_action_buttons(dlg)
+    return True
+
+
+def _walk_buttons(w):
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+    out = []
+    stack = [w]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, Gtk.Button):
+            out.append(cur)
+        if isinstance(cur, Gtk.Container):
+            stack.extend(cur.get_children())
+    return out
+
+
+def _mark_dialog(dlg):
+    """给对话框打上 .lb-dialog：CSS 里凡是「改外观」的规则都收在这个前缀里，
+    免得同一条选择器把 GIMP 主窗口的按钮也一起改了。"""
+    try:
+        dlg.get_style_context().add_class('lb-dialog')
+    except Exception:
+        pass
+
+
+def _style_action_buttons(dlg):
+    """动作区按钮分主次：带 `default` 类的那个实心，其余 ghost。
+
+    两个坑：
+    · 不能按文字判断——按钮名随界面语言变（OK / 确定 / 应用…）；
+    · 也不能按 get_receives_default()——GIMP 把动作区里的按钮**全都**设成
+      receives_default=True，六个按钮会一起变成实心蓝块。
+    """
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+    try:
+        cand = dlg.get_action_area().get_children()
+    except Exception:
+        cand = []
+    for btn in cand:
+        try:
+            if not isinstance(btn, Gtk.Button):
+                continue
+            ctx = btn.get_style_context()
+            ctx.add_class('lb-primary' if ctx.has_class('default')
+                          else 'lb-ghost')
+        except Exception:
+            pass
+
+
+def skin_panel(dlg, panel, pad=12):
+    """把对话框的主面板本身变成一张卡片（横向双栏的那种布局用这个）。
+
+    这四个工具（color-scope / mesh-warp / puppet-warp / vanishing-point）
+    本来就只往 content_area 里塞一个 Box，所以不用 reparent，直接刷 class：
+    少一次容器搬运，少一处能出错的地方。
+    """
+    install_css()
+    _mark_dialog(dlg)
+    body = dlg.get_content_area()
+    try:
+        body.set_border_width(pad)
+        if panel is not body:
+            panel.set_border_width(0)
+    except Exception:
+        pass
+    try:
+        panel.get_style_context().add_class('lb-card')
+    except Exception:
+        pass
+    _style_action_buttons(dlg)
+    return True
+
+
+def skin_dialog(dlg, content=None, pad=14, spacing=10):
+    """给手搭的 Gtk.Dialog 贴皮（blend / color-scope / layer-style 这些）。
+
+    content 是对话框里那块主控件（通常是个 Gtk.Grid 或 Box）。它会被收进
+    一张卡片里——控件和信号一个都不动，只是换个父容器。
+
+    动作区按「有没有 grab_default」分主次。GimpUi 的按钮文字随语言变，
+    所以不按文字判断。
+    """
+    install_css()
+    _mark_dialog(dlg)
+
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+
+    body = dlg.get_content_area()
+    body.set_border_width(pad)
+
+    if content is not None:
+        try:
+            if content.get_parent() is body:
+                body.remove(content)
+            holder = card(spacing)
+            holder.add(content)
+            body.pack_start(holder, False, False, 0)
+            holder.show_all()
+        except Exception:
+            pass
+
+    try:
+        area = dlg.get_action_area()
+        cand = area.get_children()
+    except Exception:
+        cand = _walk_buttons(dlg)
+
+    _style_action_buttons(dlg)
+    return True

@@ -926,8 +926,8 @@ msgid "One alpha curve"
 msgstr "一条 Alpha 曲线"
 
 #: plugin/alpha-curves/alpha-curves.py:223
-msgid "Alpha Curves"
-msgstr "Alpha Curves（透明通道曲线）"
+msgid "Alpha Curves (UI)"
+msgstr "Alpha Curves（透明通道曲线，UI）"
 
 #: plugin/alpha-curves/alpha-curves.py:228
 msgid "Attaches an editable curve to alpha: first writes the chosen colour channel into alpha, then chains a gimp:curves with channel = Alpha. Both are non-destructive filters and the curve can take any shape, which is far more flexible than the four sliders of Range to Alpha."
@@ -1042,8 +1042,8 @@ msgstr "图层组没有像素：请选一个栅格图层"
 #: plugin/color-range/color-range.py:180
 #: plugin/color-range/color-range.py:205
 #: plugin/color-range/color-range.py:470
-msgid "Color Range"
-msgstr "Color Range（色彩范围）"
+msgid "Color Range (UI)"
+msgstr "Color Range（色彩范围，UI）"
 
 #: plugin/color-range/color-range.py:213
 msgid "Cancel"
@@ -1545,8 +1545,8 @@ msgid "channel"
 msgstr "通道"
 
 #: plugin/max-min/max-min.py:206
-msgid "Maximum / Minimum..."
-msgstr "最大值 / 最小值…"
+msgid "Maximum / Minimum (UI)..."
+msgstr "最大值 / 最小值（UI）…"
 
 #: plugin/max-min/max-min.py:211
 msgid "Morphological maximum (dilate) and minimum (erode): each pixel takes the largest or smallest value in its neighbourhood. Maximum grows the edges and removes dark specks; minimum shrinks them and removes bright specks. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
@@ -1609,24 +1609,24 @@ msgid "multi"
 msgstr "多层"
 
 #: plugin/hsi-split-curves/hsi-split-curves.py:313
-msgid "HSI Split (Curves) · %s"
-msgstr "HSI 分量曲线 · %s"
+msgid "HSI Split (Curves, UI) · %s"
+msgstr "HSI 分量曲线（UI） · %s"
 
 #: plugin/hsl-split-curves/hsl-split-curves.py:530
-msgid "HSL Split (Curves) · %s"
-msgstr "HSL 分量曲线 · %s"
+msgid "HSL Split (Curves, UI) · %s"
+msgstr "HSL 分量曲线（UI） · %s"
 
 #: plugin/hsv-split-curves/hsv-split-curves.py:539
-msgid "HSV Split (Curves) · %s"
-msgstr "HSV 分量曲线 · %s"
+msgid "HSV Split (Curves, UI) · %s"
+msgstr "HSV 分量曲线（UI） · %s"
 
 #: plugin/lab-split-curves/lab-split-curves.py:587
-msgid "Lab Split (Curves) · %s"
-msgstr "Lab 分量曲线 · %s"
+msgid "Lab Split (Curves, UI) · %s"
+msgstr "Lab 分量曲线（UI） · %s"
 
 #: plugin/lch-split-curves/lch-split-curves.py:716
-msgid "LCh Split (Curves) · %s"
-msgstr "LCh 分量曲线 · %s"
+msgid "LCh Split (Curves, UI) · %s"
+msgstr "LCh 分量曲线（UI） · %s"
 #: ops/apply-image/apply-image.c:72
 #: ops/calculations/calculations.c:75
 #: ops/displace/displace.c:52

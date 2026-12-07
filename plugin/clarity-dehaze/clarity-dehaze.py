@@ -450,7 +450,7 @@ class ClarityDehazePlugin(Gimp.PlugIn):
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*, GRAY*")
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        procedure.set_menu_label(_("清晰度 / 去朦胧…"))
+        procedure.set_menu_label(_("清晰度 / 去朦胧（UI）…"))
         procedure.set_documentation(
             _("Mid-frequency local contrast and dark-channel dehazing"),
             _("Clarity opens up mid-frequency texture without touching fine "

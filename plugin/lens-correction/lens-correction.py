@@ -496,7 +496,7 @@ class LensCorrectionPlugin(Gimp.PlugIn):
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*, GRAY*")
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        procedure.set_menu_label(_("镜头校正…"))
+        procedure.set_menu_label(_("镜头校正（UI）…"))
         procedure.set_documentation(
             _("Barrel / pincushion distortion, vignetting and lateral "
               "chromatic aberration in one pass"),

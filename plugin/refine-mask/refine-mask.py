@@ -44,6 +44,8 @@ for _cand in (_os.path.join(_here, '_shared'),
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 
+import lb_style as ST                          # noqa: E402
+
 try:
     from lb_i18n import _          # noqa: F811
 except Exception:                  # helper 不在：保持可用，只是不翻译
@@ -56,7 +58,7 @@ import mask_io as MI                  # noqa: E402
 
 PROC = 'lb-plugin-refine-mask'
 CHANNEL_NAME = "Refined Mask"
-PREVIEW_EDGE = 520
+PREVIEW_EDGE = 600     # 预览长边：边缘效果要看细节，520 在 900 宽的窗口里偏小
 STRIP_ROWS = 512
 
 OUTPUT_SELECTION = "selection"
@@ -365,11 +367,11 @@ def build_dialog(config, image, drawable, w, h, mask):
     dlg.set_default_response(Gtk.ResponseType.OK)
 
     area = dlg.get_content_area()
-    area.set_border_width(10)
     area.set_spacing(6)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     area.add(outer)
+    ST.skin_panel(dlg, outer)
 
     # ---- 左：预览 ----
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)

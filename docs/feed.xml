@@ -51,7 +51,29 @@
    摆在旁边随取随用，不用反复开关对话框。</summary>
   </entry>
   <entry>
-    <title>插件 · 曲线（Curves）</title>
+    <title>插件 · 色相 / 饱和度（Hue/Saturation，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hue-saturation.html"/>
+    <id>tag:github.com,2026:plugin-hue-saturation</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       lb:hue-saturation 把这套行为还原得很完整——二十一个调整值
+       加二十四个范围边界——缺的只是界面：自动参数框会把它一次全摊开，纵向是
+       原版对话框的好几倍。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 可选颜色（Selective Color，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/cmyk-primary-correction.html"/>
+    <id>tag:github.com,2026:plugin-cmyk-primary-correction</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>PS 的「可选颜色」：红、黄、绿、青、蓝、洋红、白、中性、黑九组色域，各自
+       记一套青色 / 洋红 / 黄色 / 黑色，九组同时作用。算子
+       lb:cmyk-primary-correction 把这套行为还原得很完整——36 个独立
+       属性，九个色带各存一套——缺的只是界面：GIMP 的自动参数框会把它一次全摊开，
+       九个色带 × 四个滑块，纵向是</summary>
+  </entry>
+  <entry>
+    <title>插件 · 曲线（Curves，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/curves.html"/>
     <id>tag:github.com,2026:plugin-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -79,7 +101,7 @@
    跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的图层**。</summary>
   </entry>
   <entry>
-    <title>插件 · 最大 / 最小值（Max / Min）</title>
+    <title>插件 · 最大 / 最小值（Max / Min，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/max-min.html"/>
     <id>tag:github.com,2026:plugin-max-min</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -110,7 +132,7 @@
        还能顺手反相。和 Layer to Channel 正好是一对反向操作。</summary>
   </entry>
   <entry>
-    <title>插件 · Color Range（色彩范围）</title>
+    <title>插件 · Color Range（色彩范围，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/color-range.html"/>
     <id>tag:github.com,2026:plugin-color-range</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -121,7 +143,7 @@
        选阴影是 64，选中间调是上下限 64 / 192。</summary>
   </entry>
   <entry>
-    <title>插件 · Alpha Curves（透明通道曲线）</title>
+    <title>插件 · Alpha Curves（透明通道曲线，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/alpha-curves.html"/>
     <id>tag:github.com,2026:plugin-alpha-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -169,7 +191,7 @@
    平面**折成一级级台阶**，同一张图沿台阶连续铺上去。</summary>
   </entry>
   <entry>
-    <title>插件 · 镜头校正</title>
+    <title>插件 · 镜头校正（UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/lens-correction.html"/>
     <id>tag:github.com,2026:plugin-lens-correction</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -187,7 +209,7 @@
    前景重打光。天空蒙版存成通道，随时拿画笔改。</summary>
   </entry>
   <entry>
-    <title>插件 · 清晰度 / 去朦胧</title>
+    <title>插件 · 清晰度 / 去朦胧（UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/clarity-dehaze.html"/>
     <id>tag:github.com,2026:plugin-clarity-dehaze</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -196,7 +218,7 @@
    同一个算子里，先去雾再清晰度，一次算出。</summary>
   </entry>
   <entry>
-    <title>插件 · 自由变形</title>
+    <title>插件 · 自由变形（UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/mesh-warp.html"/>
     <id>tag:github.com,2026:plugin-mesh-warp</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -205,7 +227,7 @@
    鼓包、收腰、翻边这些直线格子做不到的形状，就靠这一步。</summary>
   </entry>
   <entry>
-    <title>插件 · 木偶变形</title>
+    <title>插件 · 木偶变形（UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/warp.html"/>
     <id>tag:github.com,2026:plugin-warp</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -296,7 +318,7 @@
     <summary>把一张脸拆成影调与细节两层：低频管大块明暗与肤色过渡，高频管毛孔、痘印、细纹。调低频等于重新铺光，调高频等于控制质感，两者互不干扰——这是影楼修图里最老也最稳的一套结构。</summary>
   </entry>
   <entry>
-    <title>插件 · HSI Split (Curves)</title>
+    <title>插件 · HSI Split (Curves, UI)</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hsi-split-curves.html"/>
     <id>tag:github.com,2026:plugin-hsi-split-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -305,7 +327,7 @@
        合进同一层：红=S、绿=I、蓝=色相，三条曲线各管一个分量。</summary>
   </entry>
   <entry>
-    <title>插件 · Lab Split (Curves)</title>
+    <title>插件 · Lab Split (Curves, UI)</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/lab-split-curves.html"/>
     <id>tag:github.com,2026:plugin-lab-split-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -314,7 +336,7 @@
        三条曲线各管一个通道。</summary>
   </entry>
   <entry>
-    <title>插件 · HSL Split (Curves)</title>
+    <title>插件 · HSL Split (Curves, UI)</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hsl-split-curves.html"/>
     <id>tag:github.com,2026:plugin-hsl-split-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -323,7 +345,7 @@
        一张数据图，三条曲线各管一个分量。</summary>
   </entry>
   <entry>
-    <title>插件 · LCh Split (Curves)</title>
+    <title>插件 · LCh Split (Curves, UI)</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/lch-split-curves.html"/>
     <id>tag:github.com,2026:plugin-lch-split-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>
@@ -332,7 +354,7 @@
        (L, C, h) 之后，调彩度不动色相、调色相不动彩度。</summary>
   </entry>
   <entry>
-    <title>插件 · HSV Split (Curves)</title>
+    <title>插件 · HSV Split (Curves, UI)</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hsv-split-curves.html"/>
     <id>tag:github.com,2026:plugin-hsv-split-curves</id>
     <updated>2026-11-17T00:00:00Z</updated>

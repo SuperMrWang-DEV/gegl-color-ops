@@ -24,6 +24,8 @@
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ============================================================================"""
 
+import math
+
 MAX_POINTS = 32
 LUT_N = 1024
 
@@ -38,6 +40,12 @@ SPACES = {
              'parts': [('H', True), ('S', False), ('V', False)]},
     'cmyk': {'op': 'lb:cmyk-curves', 'title': 'CMYK Curves',
              'parts': [('C', False), ('M', False), ('Y', False), ('K', False)]},
+    # 三条曲线的横轴都是**色相**（不是各自的量），纵轴都是偏移（0.5 = 不动）。
+    # 三个都标 ring：默认是水平中线，跟色相那条的约定一致。
+    # 与 'lch' 的区别：那里第 i 条曲线查第 i 个分量自己，这里三条查同一个
+    # 色相。所以是另一个算子，不能混用。
+    'lchpull': {'op': 'lb:lch-pull', 'title': 'LCh Pull',
+                'parts': [('L', True), ('C', True), ('h', True)]},
 }
 
 
@@ -209,3 +217,125 @@ def parse_set(space, text):
     for name in parts:
         out[name] = got.get(name) or default_points(rings[name])
     return out
+
+
+# ---- 牵引（吸管取色 → 三条曲线）/ eyedropper pull → three curves -----------
+#
+# 一条"牵引"就是五个数：h0 色相中心、sigma 窗口半宽（度）、dL 明度偏移
+# （L* 单位）、dC 彩度相对变化（%）、dh 色相旋转（度）。窗口是高斯，按
+# **环形**距离衰减，所以跨过 0°/360° 的牵引也能正确落到两侧，曲线在接缝
+# 处天然连续（t=0 和 t=1 的权重相等）。
+#
+# 三个跨度必须与 ops/lch-pull/lch-pull.c 里的 PULL_*_SPAN 一致：
+#   L*: 曲线纵轴 0.5 → 偏移 0，满格 1.0 → +50 L*      （span 100）
+#   C : 0.5 → ×1.0，满格上/下 → ×1.8 / ×0.2           （span 1.6）
+#   h : 0.5 → 0°，满格上/下 → ±180°                    （span 360）
+
+PULL_L_SPAN = 100.0
+PULL_C_SPAN = 1.6
+PULL_H_SPAN = 360.0
+PULL_SAMPLES = 25          # 每 15° 一个控制点，正好 25 个（上限 32）
+
+
+def hue_distance(a, b):
+    """两个色相角之间的最短环形距离（度，0…180）。"""
+    d = abs((a - b) % 360.0)
+    return 360.0 - d if d > 180.0 else d
+
+
+def pull_weight(hue, h0, sigma):
+    """高斯窗口。sigma 是半宽（度），必须 > 0。"""
+    if sigma <= 1e-6:
+        return 1.0 if hue_distance(hue, h0) < 1e-6 else 0.0
+    d = hue_distance(hue, h0) / sigma
+    return math.exp(-0.5 * d * d)
+
+
+def pull_curves(pulls, samples=PULL_SAMPLES):
+    """[牵引] → {'L': [...], 'C': [...], 'h': [...]} 三条曲线的控制点。
+
+    空列表返回三条恒等（水平中线 0.5），也就是"什么都不动"。
+    """
+    pts = {'L': [], 'C': [], 'h': []}
+    for i in range(samples):
+        t = i / float(samples - 1)
+        hue = t * 360.0
+        dl = dc = dh = 0.0
+        for (h0, sigma, p_l, p_c, p_h) in pulls:
+            w = pull_weight(hue, h0, sigma)
+            dl += p_l * w
+            dc += p_c * w
+            dh += p_h * w
+        pts['L'].append((t, _clamp01(0.5 + dl / PULL_L_SPAN)))
+        pts['C'].append((t, _clamp01(0.5 + (dc / 100.0) / PULL_C_SPAN)))
+        pts['h'].append((t, _clamp01(0.5 + dh / PULL_H_SPAN)))
+    return pts
+
+
+# ---- 参数化门槛（只管 lchpull 空间）-----------------------------------------
+#
+# 三条曲线说的是「这个色相怎么变」，门槛说的是「这个色相里哪些像素才准变」：
+# 彩度区间 × 明度区间，各自带柔化宽度。默认值（彩度 6…150、柔化 5）正好
+# 退化成算子里原来那道「中性灰豁免」，所以旧参数的结果不变。
+#
+# 串格式与曲线一致，四段极简的 `名 值 值 值`，用 | 分隔：
+#     c 6 150 5|l 0 100 0
+# 只写一段也可以，缺的段用默认值补，这样手写配置不至于被拒。
+# 名字 → 算子属性名。顺序也是界面上从左到右的顺序。
+
+LIMIT_KEYS = [
+    ('c', ('chroma-low', 'chroma-high', 'chroma-feather')),
+    ('l', ('light-low', 'light-high', 'light-feather')),
+]
+
+LIMIT_DEFAULT = {
+    'chroma-low': 6.0,
+    'chroma-high': 150.0,
+    'chroma-feather': 5.0,
+    'light-low': 0.0,
+    'light-high': 100.0,
+    'light-feather': 0.0,
+}
+
+
+def parse_limit(text):
+    """串 → {算子属性名: 浮点}，缺的/坏的值回落到默认。"""
+    out = dict(LIMIT_DEFAULT)
+    names = dict((k, v) for k, v in LIMIT_KEYS)
+    for seg in (text or '').split('|'):
+        seg = seg.strip()
+        if not seg:
+            continue
+        bits = seg.replace(',', ' ').split()
+        if not bits or bits[0] not in names:
+            continue
+        vals = bits[1:4]
+        for i, prop in enumerate(names[bits[0]]):
+            if i < len(vals):
+                try:
+                    out[prop] = float(vals[i])
+                except ValueError:
+                    pass
+    return out
+
+
+def format_limit(vals):
+    """{算子属性名: 浮点} → 串。整数值不带小数点，读起来短一点。"""
+    def num(v):
+        return ('%d' % int(round(v))) if abs(v - round(v)) < 1e-9 else '%.1f' % v
+
+    segs = []
+    for key, props in LIMIT_KEYS:
+        try:
+            segs.append('%s %s' % (key, ' '.join(num(float(vals[p]))
+                                                 for p in props)))
+        except KeyError:
+            segs.append('%s %s' % (key, ' '.join(num(LIMIT_DEFAULT[p])
+                                                 for p in props)))
+    return '|'.join(segs)
+
+
+def limit_is_identity(vals):
+    """门槛是否等于「全都放行」。界面用它把 hint 从「有门槛」切回默认说明。"""
+    return all(abs(float(vals.get(k, LIMIT_DEFAULT[k])) - LIMIT_DEFAULT[k]) < 1e-9
+               for k in LIMIT_DEFAULT)

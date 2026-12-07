@@ -60,6 +60,8 @@ for _cand in (_os.path.join(_here, '_shared'),
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 
+import lb_style as ST                          # noqa: E402
+
 try:
     from lb_i18n import _          # noqa: F811
 except Exception:                  # helper 不在：保持可用，只是不翻译
@@ -70,10 +72,16 @@ import perspective as PERSP            # noqa: E402
 import scene3d as S3D                  # noqa: E402
 import mask_io as MI                   # noqa: E402
 
+try:
+    import preview_geom as PG         # 预览尺寸按屏幕余量算，不再写死 560
+except Exception:
+    PG = None
+
 PROC = 'lb-plugin-vanishing-point'
-# 预览长边。透视贴图只算平面外接框那一块，比自由变形（整幅重采样）便宜，
-# 560 长边大约 40–80 ms。
-PREVIEW_EDGE = 560
+# 预览长边。透视贴图会把整块画面光栅化（像素量随边长平方涨），所以不能像
+# 木偶变形那样一路放到 960：560 约 75 ms，720 约 125 ms，再大拖角点就黏手。
+# 尺寸本身交给 preview_geom 按屏幕算，只在这里封顶。
+PREVIEW_EDGE = 720
 CORNER_HIT = 11       # 角点点击半径（画布像素）
 EDGE_HIT = 10         # 边中点小三角的点击半径
 MODE_PASTE = 'paste'
@@ -255,7 +263,12 @@ def build_dialog(config, image, drawable, w, h):
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gtk, Gdk
 
-    pw, ph, prgba = MI.read_drawable_rgba(drawable, PREVIEW_EDGE)
+    if PG is not None:
+        tw, th = PG.preview_size(w, h, native=True, edge_cap=PREVIEW_EDGE)
+        pw, ph, prgba = MI.read_drawable_rgba(drawable, max(tw, th),
+                                             exact=(tw, th))
+    else:
+        pw, ph, prgba = MI.read_drawable_rgba(drawable, PREVIEW_EDGE)
     k = float(w) / max(pw, 1)
 
     dlg = Gtk.Dialog.new()
@@ -266,8 +279,8 @@ def build_dialog(config, image, drawable, w, h):
     dlg.set_resizable(False)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
-    outer.set_border_width(10)
     dlg.get_content_area().add(outer)
+    ST.skin_panel(dlg, outer)
 
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
     frame = Gtk.Frame.new()

@@ -715,7 +715,7 @@ class LchSplitPlugin(Gimp.PlugIn):
 
         multi = name.endswith('-multi')
         procedure.set_menu_label(
-            _("LCh Split (Curves) · %s") % (_("multi") if multi else _("single")))
+            _("LCh Split (Curves, UI) · %s") % (_("multi") if multi else _("single")))
         procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
         procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
 

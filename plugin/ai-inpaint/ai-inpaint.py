@@ -85,6 +85,8 @@ for _cand in (_os.path.join(_here, '_shared'),
               _os.path.normpath(_os.path.join(_here, '..', '_shared'))):
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
+
+import lb_style as ST                          # noqa: E402
 try:
     from lb_i18n import _          # noqa: F811
 except Exception:                  # helper 不在：保持可用，只是不翻译
@@ -979,8 +981,8 @@ def run_env_dialog(server=""):
     dlg.add_button(_("Refresh"), 4)
 
     box = dlg.get_content_area()
-    box.set_border_width(12)
     box.set_spacing(8)
+    ST.skin_panel(dlg, box, pad=14)
 
     hint = Gtk.Label.new("")
     hint.set_halign(Gtk.Align.START)

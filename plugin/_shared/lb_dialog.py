@@ -83,6 +83,13 @@ def run_dialog(procedure, run_mode, config, title=None):
         except Exception:
             pass
         dialog.fill()
+        # 贴皮：先藏掉不该给用户看的属性，再把剩下的收进一张卡片。
+        try:
+            import lb_style
+            lb_style.hide_internal_params(dialog, config)
+            lb_style.skin_procedure_dialog(dialog)
+        except Exception:
+            pass
         accepted = bool(dialog.run())
         dialog.destroy()
         return accepted

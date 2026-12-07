@@ -586,7 +586,7 @@ class LabSplitPlugin(Gimp.PlugIn):
 
         multi = name.endswith('-multi')
         procedure.set_menu_label(
-            _("Lab Split (Curves) · %s") % (_("multi") if multi else _("single")))
+            _("Lab Split (Curves, UI) · %s") % (_("multi") if multi else _("single")))
         procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
         procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
 

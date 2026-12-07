@@ -178,6 +178,67 @@ def test_runtime():
        "实际 %d，未装 %d，零参数 %d" % (registered, skipped, no_args))
 
 
+def test_skin():
+    """所有弹窗共用一套皮：卡片、隐藏内部参数、按钮分主次。
+
+    静态部分守「每个自建对话框都调了贴皮」，否则以后新加的插件又会退回
+    裸 GTK 表单；动态部分在真对话框上验三件事——.lb-dialog 打上了没、
+    参数是不是收进了一张卡、run-mode/image 这类内部属性藏了没。
+    """
+    sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
+    import lb_style
+
+    for name, path, src in plugin_sources():
+        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        if "run_dialog(procedure, run_mode, config)" in src:
+            continue          # 自动参数框由 lb_dialog 统一贴皮
+        if "Gtk.Dialog.new()" in src:
+            # 两种贴法都算：套 skin_dialog/skin_panel（整块内容收进卡片），
+            # 或者自己用 lb_style.card() 拼（curves 这种多栏布局）。只看
+            # 「有没有用共享皮肤」，不规定用哪个函数。
+            ok("%s 自建的对话框贴皮" % rel,
+               ("skin_dialog(" in src or "skin_panel(" in src
+                or ("import lb_style" in src and "card(" in src)),
+               "不贴皮就退回裸 GTK 表单")
+
+    helper_path = os.path.join(ROOT, "plugin", "_shared", "lb_dialog.py")
+    helper = open(helper_path, encoding="utf-8").read()
+    ok("lb_dialog 统一贴皮", "skin_procedure_dialog(" in helper)
+    ok("lb_dialog 隐藏内部参数", "hide_internal_params(" in helper)
+
+    # 动态：挑一个参数最简单的已装过程，量一下皮有没有真的落上去
+    pdb = Gimp.get_pdb()
+    proc = pdb.lookup_procedure("lb-plugin-split-channels")
+    if proc is None:
+        print("（没装 split-channels，跳过贴皮动态检查）")
+        return
+    cfg = proc.create_config()
+    dlg = GimpUi.ProcedureDialog.new(proc, cfg, "skin")
+    dlg.fill()
+    lb_style.hide_internal_params(dlg, cfg)
+    lb_style.skin_procedure_dialog(dlg)
+    ok("对话框带 lb-dialog", dlg.get_style_context().has_class("lb-dialog"))
+
+    def has_card(w):
+        try:
+            if w.get_style_context().has_class("lb-card"):
+                return True
+        except Exception:
+            pass
+        if hasattr(w, "get_children"):
+            return any(has_card(c) for c in w.get_children())
+        return False
+
+    ok("参数收进卡片", has_card(dlg.get_content_area()))
+    for name in ("run-mode", "image"):
+        try:
+            w = dlg.get_widget(name, GObject.TYPE_NONE)
+        except Exception:
+            w = None
+        ok("%s 已隐藏" % name, w is not None and not w.get_visible())
+    dlg.destroy()
+
+
 def test_helper():
     """助手自身的语义：非交互模式绝不弹框，空参数不弹空框。"""
     sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
@@ -191,6 +252,7 @@ def test_helper():
 def main():
     test_helper()
     test_static()
+    test_skin()
     test_runtime()
     if FAIL:
         print("\n失败 %d 条：" % len(FAIL))

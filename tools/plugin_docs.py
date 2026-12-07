@@ -170,12 +170,12 @@ PAGES = [
     dict(
         key='hsv',
         slug='hsv-split-curves',
-        title='HSV Split (Curves)',
+        title='HSV Split (Curves, UI)',
         tag=('曲线', 't-color'),
         count='H / S / V',
-        menu='SuperMrWang → Retouch → HSV Split (Curves) · single',
-        menus=['SuperMrWang → Retouch → HSV Split (Curves) · single',
-               'SuperMrWang → Retouch → HSV Split (Curves) · multi',
+        menu='SuperMrWang → Retouch → HSV Split (Curves, UI) · single',
+        menus=['SuperMrWang → Retouch → HSV Split (Curves, UI) · single',
+               'SuperMrWang → Retouch → HSV Split (Curves, UI) · multi',
                '图层右键 → SuperMrWang → Retouch → 同上两条'],
         pdb='lb-plugin-hsv-split-curves(image, drawables, group)\n'
             'lb-plugin-hsv-split-curves-multi(image, drawables, group)',
@@ -233,12 +233,12 @@ multi    HSV split            组 · 穿透（带 alpha 时组上还有蒙版）
     dict(
         key='lch',
         slug='lch-split-curves',
-        title='LCh Split (Curves)',
+        title='LCh Split (Curves, UI)',
         tag=('曲线', 't-blend'),
         count='L / C / h',
-        menu='SuperMrWang → Retouch → LCh Split (Curves) · single',
-        menus=['SuperMrWang → Retouch → LCh Split (Curves) · single',
-               'SuperMrWang → Retouch → LCh Split (Curves) · multi',
+        menu='SuperMrWang → Retouch → LCh Split (Curves, UI) · single',
+        menus=['SuperMrWang → Retouch → LCh Split (Curves, UI) · single',
+               'SuperMrWang → Retouch → LCh Split (Curves, UI) · multi',
                '图层右键 → SuperMrWang → Retouch → 同上两条'],
         pdb='lb-plugin-lch-split-curves(image, drawables, group)\n'
             'lb-plugin-lch-split-curves-multi(image, drawables, group)',
@@ -289,12 +289,12 @@ multi    LCh split            组 · 穿透（带 alpha 时组上还有蒙版）
     dict(
         key='hsl',
         slug='hsl-split-curves',
-        title='HSL Split (Curves)',
+        title='HSL Split (Curves, UI)',
         tag=('曲线', 't-color'),
         count='H / S / L',
-        menu='SuperMrWang → Retouch → HSL Split (Curves) · single',
-        menus=['SuperMrWang → Retouch → HSL Split (Curves) · single',
-               'SuperMrWang → Retouch → HSL Split (Curves) · multi',
+        menu='SuperMrWang → Retouch → HSL Split (Curves, UI) · single',
+        menus=['SuperMrWang → Retouch → HSL Split (Curves, UI) · single',
+               'SuperMrWang → Retouch → HSL Split (Curves, UI) · multi',
                '图层右键 → SuperMrWang → Retouch → 同上两条'],
         pdb='lb-plugin-hsl-split-curves(image, drawables, group)\n'
             'lb-plugin-hsl-split-curves-multi(image, drawables, group)',
@@ -344,12 +344,12 @@ multi    HSL split            组 · 穿透（带 alpha 时组上还有蒙版）
     dict(
         key='lab',
         slug='lab-split-curves',
-        title='Lab Split (Curves)',
+        title='Lab Split (Curves, UI)',
         tag=('曲线', 't-blend'),
         count='L / a / b',
-        menu='SuperMrWang → Retouch → Lab Split (Curves) · single',
-        menus=['SuperMrWang → Retouch → Lab Split (Curves) · single',
-               'SuperMrWang → Retouch → Lab Split (Curves) · multi',
+        menu='SuperMrWang → Retouch → Lab Split (Curves, UI) · single',
+        menus=['SuperMrWang → Retouch → Lab Split (Curves, UI) · single',
+               'SuperMrWang → Retouch → Lab Split (Curves, UI) · multi',
                '图层右键 → SuperMrWang → Retouch → 同上两条'],
         pdb='lb-plugin-lab-split-curves(image, drawables, group)\n'
             'lb-plugin-lab-split-curves-multi(image, drawables, group)',
@@ -399,12 +399,12 @@ multi    Lab split            组 · 穿透（带 alpha 时组上还有蒙版）
     dict(
         key='hsi',
         slug='hsi-split-curves',
-        title='HSI Split (Curves)',
+        title='HSI Split (Curves, UI)',
         tag=('曲线', 't-color'),
         count='H / S / I',
-        menu='SuperMrWang → Retouch → HSI Split (Curves) · single',
-        menus=['SuperMrWang → Retouch → HSI Split (Curves) · single',
-               '图层右键 → SuperMrWang → Retouch → HSI Split (Curves) · single'],
+        menu='SuperMrWang → Retouch → HSI Split (Curves, UI) · single',
+        menus=['SuperMrWang → Retouch → HSI Split (Curves, UI) · single',
+               '图层右键 → SuperMrWang → Retouch → HSI Split (Curves, UI) · single'],
         pdb='lb-plugin-hsi-split-curves(image, drawables, group)',
         lede="""HSI 的 I 是 (R+G+B)/3，色相又用余弦定义——GIMP 的六条分量
        模式一条也对不上，连「借 HSV 色相换角」都会把 I 带走 22 码。于是三个分量
@@ -1293,7 +1293,7 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     <p>拿 SDXL 生成、RMBG-2.0 抠好的一张卷发人像当输入（alpha 就是蒙版）：
        <b>1.03 秒</b>跑完六项（半径 2 / 平滑 1 / 羽化 1 / 对比度 35 / 去色边 60），
        半透明像素从 40 万降到 1.3 万，边缘的浅色雾被收干净，23416 个边缘像素
-       换了颜色。预览那一侧是 520 长边，拖滑杆到重画通常 <b>150 毫秒</b>。</p>
+       换了颜色。预览那一侧是 600 长边，拖滑杆到重画通常 <b>200 毫秒</b>上下。</p>
     <p>工作尺寸默认 1600 长边。GIMP 3 的 Python 里<b>没有 numpy</b>，模糊只能
        手写前缀和；1600×1067 跑一遍约 1~2 秒，再大就要等了。0 表示按原分辨率算，
        2400 万像素大概 10 秒起步。</p>
@@ -1324,11 +1324,11 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='warp',
         slug='warp',
-        title='木偶变形',
+        title='木偶变形（UI）',
         tag=('变形', 't-distort'),
         count='钉子在画布上拖',
-        menu='SuperMrWang → Distort → 木偶变形（网格变形）…',
-        menus=['SuperMrWang → Distort → 木偶变形（网格变形）…'],
+        menu='SuperMrWang → Distort → 木偶变形（网格变形，UI）…',
+        menus=['SuperMrWang → Distort → 木偶变形（网格变形，UI）…'],
         pdb='lb-plugin-puppet-warp(image, drawables, pins, mode, radius, output)',
         lede="""姿势差一点、胳膊短一截、杯子被拍歪了——这些都不该开液化一格一格推。
    在图层上点几个钉子，拖住钉子把内容拽过去，钉子之间平滑地跟着走，
@@ -1410,11 +1410,11 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='mesh-warp',
         slug='mesh-warp',
-        title='自由变形',
+        title='自由变形（UI）',
         tag=('变形', 't-distort'),
         count='网格 + 把手',
-        menu='SuperMrWang → Distort → 自由变形（网格 + 把手）…',
-        menus=['SuperMrWang → Distort → 自由变形（网格 + 把手）…'],
+        menu='SuperMrWang → Distort → 自由变形（网格 + 把手，UI）…',
+        menus=['SuperMrWang → Distort → 自由变形（网格 + 把手，UI）…'],
         pdb='lb-plugin-mesh-warp(image, drawables, mesh, output)',
         lede="""木偶变形是「拖内容」，这一支是「给内容套一张自由曲面」：图层上盖一张
    网格，拖交点改形状；选中交点会露出两个把手，拖把手能把网格线弯成曲线——
@@ -1571,12 +1571,12 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='clarity-dehaze',
         slug='clarity-dehaze',
-        title='清晰度 / 去朦胧',
+        title='清晰度 / 去朦胧（UI）',
         tag=('影调', 't-tone'),
         count='两个滑块一个算子',
-        menu='SuperMrWang → Color → 清晰度 / 去朦胧…',
-        menus=['SuperMrWang → Color → 清晰度 / 去朦胧…',
-               '图层右键 → SuperMrWang → Color → 清晰度 / 去朦胧…'],
+        menu='SuperMrWang → Color → 清晰度 / 去朦胧（UI）…',
+        menus=['SuperMrWang → Color → 清晰度 / 去朦胧（UI）…',
+               '图层右键 → SuperMrWang → Color → 清晰度 / 去朦胧（UI）…'],
         pdb='lb-plugin-clarity-dehaze(image, drawables, settings, output)',
         lede="""Camera Raw「基本」面板上最常拖的两个滑块：<b>清晰度</b>（中频局部
    对比，不是锐化）与<b>去朦胧</b>（暗通道先验反解大气散射）。两组参数落在
@@ -1770,12 +1770,12 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='lens-correction',
         slug='lens-correction',
-        title='镜头校正',
+        title='镜头校正（UI）',
         tag=('变形', 't-distort'),
         count='三项一次重采样',
-        menu='SuperMrWang → Distort → 镜头校正…',
-        menus=['SuperMrWang → Distort → 镜头校正…',
-               '图层右键 → SuperMrWang → Distort → 镜头校正…'],
+        menu='SuperMrWang → Distort → 镜头校正（UI）…',
+        menus=['SuperMrWang → Distort → 镜头校正（UI）…',
+               '图层右键 → SuperMrWang → Distort → 镜头校正（UI）…'],
         pdb='lb-plugin-lens-correction(image, drawables, settings, output)',
         lede="""PS「滤镜 → 镜头校正」里真正会动的三项：<b>桶形 / 枕形畸变</b>、
    <b>暗角</b>、<b>横向色差</b>。分开做要重采样三遍、画质掉三轮；这里一个算子
@@ -1956,7 +1956,7 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     </div>
     <div class="dl">
       <div class="dl-head"><h3>实测</h3></div>
-      <p>1600×2400、16 面片：<b>1.54 s</b>；预览 560 长边 16 面片 <b>172 ms/帧</b>，
+      <p>1600×2400、16 面片：<b>1.54 s</b>；预览 720 长边 16 面片约 <b>0.28 s/帧</b>，
          拖动跟得上。所有面片共用一块目标缓冲（numpy 里 <code>arr</code> /
          <code>sarr</code> 各只建一次），否则每贴一块面片就要重建 17 MB。</p>
     </div>
@@ -1992,8 +1992,9 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
       <p>768×1024 图层：贴图 <b>127 ms</b>、拉正 <b>71 ms</b>。1600×2400：
          贴图 <b>635 ms</b>、拉正 <b>356 ms</b>。比木偶变形慢，因为整块平面都要重采样；
          但只算平面的外接框，比「整幅透视」省一半。</p>
-      <p>预览按 <b>560 长边</b>跑，一次约 <b>75 ms</b>，拖动跟得上手。纯 Python 那条路
-         大概慢 4 倍（1200×900 一秒钟），只在没装 numpy 时用。</p>
+      <p>预览按 <b>720 长边</b>上限跑（尺寸交给 <code>preview_geom</code> 按屏幕算），
+         一次约 <b>80 ms</b>，拖动跟得上手。纯 Python 那条路大概慢 4 倍
+         （1200×900 一秒钟），只在没装 numpy 时用。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>和 PS 的差异</h3></div>
@@ -2187,13 +2188,13 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='alpha-curves',
         slug='alpha-curves',
-        title='Alpha Curves（透明通道曲线）',
+        title='Alpha Curves（透明通道曲线，UI）',
         tag=('蒙版', 't-mask'),
         count='α',
         area='Mask',
-        menu='SuperMrWang → Mask → Alpha Curves',
-        menus=['SuperMrWang → Mask → Alpha Curves',
-               '图层右键 → SuperMrWang → Mask → Alpha Curves'],
+        menu='SuperMrWang → Mask → Alpha Curves (UI)',
+        menus=['SuperMrWang → Mask → Alpha Curves (UI)',
+               '图层右键 → SuperMrWang → Mask → Alpha Curves (UI)'],
         pdb='lb-plugin-alpha-curves(image, drawables, channel, shape)',
         lede="""GIMP 的曲线工具本来就有 Alpha 通道，但那条曲线只能调「已经存在的
        透明度」——它不知道红通道是多少。要按颜色通道决定透明度，得先把通道搬进
@@ -2249,13 +2250,13 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='color-range',
         slug='color-range',
-        title='Color Range（色彩范围）',
+        title='Color Range（色彩范围，UI）',
         tag=('蒙版', 't-mask'),
         count='▤',
         area='Mask',
-        menu='SuperMrWang → Mask → Color Range',
-        menus=['SuperMrWang → Mask → Color Range',
-               '图层右键 → SuperMrWang → Mask → Color Range'],
+        menu='SuperMrWang → Mask → Color Range (UI)',
+        menus=['SuperMrWang → Mask → Color Range (UI)',
+               '图层右键 → SuperMrWang → Mask → Color Range (UI)'],
         pdb='lb-plugin-color-range(image, drawables)',
         lede="""GEGL 的算子参数是静态的：<code>lb:color-mask-select</code> 里高光、
        阴影、中间调各有一组限值，GIMP 的通用对话框会把四根 0–255 的滑杆
@@ -2468,15 +2469,15 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     dict(
         key='max-min',
         slug='max-min',
-        title='最大 / 最小值（Max / Min）',
+        title='最大 / 最小值（Max / Min，UI）',
         tag=('蒙版', 't-mask'),
         count='2 个方向',
         area='Mask',
-        menu='SuperMrWang → Mask → 最大值 / 最小值',
-        menus=['SuperMrWang → Mask → 最大值 / 最小值',
-               '图层右键 → SuperMrWang → Mask → 最大值 / 最小值'],
-        menus_en=['SuperMrWang → Mask → Maximum / Minimum',
-                  'Layer right-click → SuperMrWang → Mask → Maximum / Minimum'],
+        menu='SuperMrWang → Mask → 最大值 / 最小值（UI）',
+        menus=['SuperMrWang → Mask → 最大值 / 最小值（UI）',
+               '图层右键 → SuperMrWang → Mask → 最大值 / 最小值（UI）'],
+        menus_en=['SuperMrWang → Mask → Maximum / Minimum (UI)',
+                  'Layer right-click → SuperMrWang → Mask → Maximum / Minimum (UI)'],
         pdb='lb-plugin-max-min(image, drawables, mode, radius, shape, affect-alpha)',
         lede="""Photoshop 的「最大值 / 最小值」滤镜：每个像素取邻域内的最大或最小值。
        最大值把亮区往外推、吞掉暗处的小点；最小值收亮区、啃掉残留的白边。
@@ -2785,6 +2786,8 @@ except ImportError:  # 直接 import 的场合（tools 不在 sys.path）
 # 卡片只放一句（plugins.html 就只剩十块方格），长的都在文章页里。
 
 BRIEF = {
+    "cmyk-primary-correction": "PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。",
+    "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
@@ -2842,9 +2845,11 @@ TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具
           "影调": "Tone", "合成": "Composite"}
 
 TITLE_EN = {
+    "cmyk-primary-correction": "Selective Color (UI)",
+    "hue-saturation": "Hue/Saturation (UI)",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
-    "curves": "Curves",
+    "curves": "Curves (UI)",
     "ai-inpaint": "AI Inpaint",
     "ai-expand": "AI Expand (Outpaint)",
     "ai-upscale": "AI Upscale",
@@ -2857,23 +2862,24 @@ TITLE_EN = {
     "observe": "Inspection Layers",
     "cutout": "Cut Out / Remove Background",
     "refine": "Select and Mask",
-    "warp": "Puppet Warp",
-    "mesh-warp": "Free Transform (Mesh)",
-    "lens-correction": "Lens Correction",
-    "clarity-dehaze": "Clarity & Dehaze",
+    "warp": "Puppet Warp (UI)",
+    "mesh-warp": "Free Transform (Mesh, UI)",
+    "lens-correction": "Lens Correction (UI)",
+    "clarity-dehaze": "Clarity & Dehaze (UI)",
     "sky-replace": "Sky Replace",
     "vanishing-point": "Vanishing Point",
     "luminosity": "Luminosity Masks",
-    "alpha-curves": "Alpha Curves",
-    "color-range": "Color Range",
+    "alpha-curves": "Alpha Curves (UI)",
+    "color-range": "Color Range (UI)",
     "channel-to-mask": "Channel to Mask",
-    "max-min": "Max / Min",
+    "max-min": "Max / Min (UI)",
     "convert": "Convert",
     "layer-style": "Layer Style",
     "export-lut": "Export 3D LUT",
 }
 
 BRIEF_EN = {
+    "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "selection": "Right-click any layer and turn it into the current selection: "
@@ -3007,6 +3013,8 @@ DEPS_NOTE_EN = {
 
 AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层转换",
         "convert": "图层转换",
+        "cmyk-primary-correction": "Color",
+        "hue-saturation": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
         "ai-expand": "AI",
@@ -3027,6 +3035,8 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "export-lut": "Color"}
 
 DEPS = {
+    "cmyk-primary-correction": ["lb:cmyk-primary-correction"],
+    "hue-saturation": ["lb:hue-saturation"],
     "ai-inpaint": [],
     "ai-expand": [],
     "ai-upscale": [],
@@ -3122,12 +3132,12 @@ DEPS_NOTE = {
 PAGES.append(dict(
     key='curves',
     slug='curves',
-    title='曲线（Curves）',
+    title='曲线（Curves，UI）',
     tag=('调色', 't-curves'),
     count='四个空间',
-    menu='SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves…',
-    menus=['SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves…'],
-    menus_en=['SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves…'],
+    menu='SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…',
+    menus=['SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…'],
+    menus_en=['SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…'],
     pdb='lb-plugin-curves-lab(image, drawable, curves, output)',
     lede="""色阶只有三个点，曲线是任意形状——所以曲线才是调色的第一入口。本项目已经有
        六个色彩空间的<b>色阶</b>家族，却一条<b>曲线</b>都没有：这是这套算子最明显的缺口。
@@ -3186,6 +3196,129 @@ PAGES.append(dict(
      <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",
+))
+
+PAGES.append(dict(
+    key='cmyk-primary-correction',
+    slug='cmyk-primary-correction',
+    title='可选颜色（Selective Color，UI）',
+    tag=('调色', 't-color'),
+    count='九组 C/M/Y/K',
+    area='Color',
+    menu='SuperMrWang → Color → 可选颜色（UI）',
+    menus=['SuperMrWang → Color → 可选颜色（UI）'],
+    menus_en=['SuperMrWang → Color → Selective Color (UI)'],
+    pdb='lb-plugin-cmyk-primary-correction(image, drawable, params, output)',
+    lede="""PS 的「可选颜色」：红、黄、绿、青、蓝、洋红、白、中性、黑九组色域，各自
+       记一套青色 / 洋红 / 黄色 / 黑色，九组同时作用。算子
+       <code>lb:cmyk-primary-correction</code> 把这套行为还原得很完整——36 个独立
+       属性，九个色带各存一套——缺的只是界面：GIMP 的自动参数框会把它一次全摊开，
+       九个色带 × 四个滑块，纵向是原版对话框的三倍多，改一个颜色要滚半屏。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>九个色带，一次只看一组</h3><span class="pill">像原版</span></div>
+      <p>切色带只换你正在改的那一套；别的组只要非零，就一直在起作用。这正是它和
+         「色相 / 饱和度」的区别——不是按色相选区做替换，而是往 CMYK 油墨上加减。</p>
+      <ul class="deps">
+        <li><b>加青压红</b> · 红色组 +青、−洋红，皮肤里的红往冷走</li>
+        <li><b>加黑压暗部</b> · 黑色组 +黑，暗部密度上来，比拉曲线好控</li>
+        <li><b>校中性色</b> · 动灰面而不动整幅色阶</li>
+        <li><b>护住高光</b> · 白色组 −黑提亮，+黑就发脏</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么原来那么长</h3></div>
+      <p>GEGL 算子有 36 个属性，GIMP 的自动参数框一条属性一行，全部铺开就是 36 个
+         滑块加一个「绝对模式」勾选。功能是全的，但没人愿意改一个颜色滚三屏。</p>
+      <p>这个插件不重写算子，只补界面：3×3 色块选色带，下面四个滑块，和原版同一个
+         形状。改过的格子右上角有个小点，一眼看出哪几组动过。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>四个滑块，两种模式</h3><span class="pill">参数</span></div>
+      <ul class="deps">
+        <li><b>青色 / 洋红 / 黄色 / 黑色</b> · −100…+100，0 是不动</li>
+        <li><b>相对</b> · 按原有墨量的百分比增减，原版默认</li>
+        <li><b>绝对</b> · 直接按百分比加减，适合一次改很多</li>
+      </ul>
+      <p>九组各自记忆：切走再切回来，值还在。滑块和右边的数值框双向同步，数值框可以
+         按住上下拖，也可以直接输。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>预览与结果</h3></div>
+      <p>左边是这一组改完的样子，预览长边 460。拖动时先出 340 px 草稿，停手 220 ms
+         后补全尺寸——两级预览和曲线对话框同一套，先糊后清，手不粘。</p>
+      <p>结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框把九组读回来接着改。
+         回归 <code>check_cmyk_primary.py</code> 26 项：九组全零逐字节等于原图、红组
+         加青只动红区、滑块与数值框同步、状态串往返、重开读回。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='hue-saturation',
+    slug='hue-saturation',
+    title='色相 / 饱和度（Hue/Saturation，UI）',
+    tag=('调色', 't-color'),
+    count='全图 + 六色环',
+    area='Color',
+    menu='SuperMrWang → Color → 色相/饱和度（UI）',
+    menus=['SuperMrWang → Color → 色相/饱和度（UI）'],
+    menus_en=['SuperMrWang → Color → Hue/Saturation (UI)'],
+    pdb='lb-plugin-hue-saturation(image, drawable, params, output)',
+    lede="""PS 的「色相 / 饱和度」：全图一套色相 / 饱和度 / 明度，另外红、黄、绿、
+       青、蓝、洋红六个色环区间各记一套，七组同时作用。算子
+       <code>lb:hue-saturation</code> 把这套行为还原得很完整——二十一个调整值
+       加二十四个范围边界——缺的只是界面：自动参数框会把它一次全摊开，纵向是
+       原版对话框的好几倍。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>七组，一次只看一组</h3><span class="pill">像原版</span></div>
+      <p>顶上一排色块：全图 + 红 / 黄 / 绿 / 青 / 蓝 / 洋红。切组只换你正在改的那一套，
+         别的组只要非零，就一直在起作用。改过的格子右上角有个小点——七组里哪几组
+         动过，一眼就看到。</p>
+      <ul class="deps">
+        <li><b>只提饱和</b> · 全图 +饱和度，不动色相</li>
+        <li><b>单拎一片</b> · 只动绿组，草地变而不碰天空</li>
+        <li><b>肤色去黄</b> · 红组转色相 + 微降饱和</li>
+        <li><b>统一冷调</b> · 蓝组加明度，暗部不发死</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>三个滑块</h3></div>
+      <p><b>色相</b> −180…+180 度，转色环；<b>饱和度</b>、<b>明度</b> 各 −100…+100，
+         在原值上加减。滑块和右边的数值框双向同步，数值框可以按住上下拖，也可以
+         直接输。</p>
+      <p>中性灰（饱和度≈0）不参与色相偏移，灰阶不会被染色——这是算子里的判断，
+         不是界面在遮掩。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>两条色带 + 四个三角</h3><span class="pill">和原版同一个结构</span></div>
+      <p>上带是原色相，下带是调完的结果——两条都是逐点算出来的，和出图用的是同一套
+         公式：红组转 20 度，0 度那一段就偏橙；蓝组降 55 的饱和，240 度那一段就发灰。</p>
+      <p>中间四个三角就是范围：<b>实心内三角</b>是「完全受影响」的起止，<b>半透明
+         外三角</b>是羽化到 0 的边界，左右各一对，可以直接拖。选中哪一组就显示哪一组
+         的三角；全图没有范围，不画。</p>
+      <p>下带把饱和度和明度也算进去，所以拉滑块时带子会跟着褪色、变暗——参数改了
+         什么，不用先去点预览。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>边界与结果</h3></div>
+      <p>默认 15/45，就是原版红组的 345–15 / 315–45：内 15 度满权重，再往外 30 度
+         线性降到 0。相邻两组在中点（30 度）各拿 0.5，正好接上。</p>
+      <p>边界可以拉宽到<b>重叠</b>：重叠那一段两套调整同时生效，权重直接相加，
+         不归一化——这是原版的行为，归一化会把重叠处摊薄，颜色就对不上了。</p>
+      <p>结果是图层上的<b>活滤镜</b>，原像素不动，重开对话框把七组读回来接着改。
+         回归 <code>check_hue_saturation_ui.py</code> 44 项：全零逐字节等于原图、
+         红组转色相只动红区、滑块与数值框同步、切组不丢值、边界命中与往返、
+         色带取样与算子同源、旧参数串还能读。</p>
+    </div>
+  </div>""",
 ))
 
 PAGES.append(dict(

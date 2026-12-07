@@ -6,12 +6,13 @@
  * purpose    全局或按红/黄/绿/青/蓝/品红六个色相区间调整色相、饱和度、明度
  *            Adjust hue, saturation and lightness globally, or inside six hue
  *            ranges (red, yellow, green, cyan, blue, magenta).
- * algorithm  RGB → HSL → 偏移 H/S/L → RGB；六区间按三角色相权重混合，overlap
- *            控制区间互相渗透的宽度；无彩像素跳过，避免灰阶染色
- *            RGB -> HSL, add the H/S/L offsets, back to RGB. The six ranges
- *            are blended with triangular hue weights, and 'overlap' sets how
- *            far each range bleeds into its neighbours. Achromatic pixels are
- *            skipped so greys are never tinted.
+ * algorithm  RGB → HSL → 偏移 H/S/L → RGB；六区间各由内/外两对边界围成
+ *            梯形权重（内部全量、外侧羽化到 0），重叠处直接相加；无彩像素
+ *            跳过，避免灰阶染色
+ *            RGB -> HSL, add the H/S/L offsets, back to RGB. Each of the six
+ *            ranges is a trapezoid between an inner pair of boundaries (full
+ *            strength) and an outer pair (faded to zero); overlaps add up.
+ *            Achromatic pixels are skipped so greys are never tinted.
  * type       GeglOperationPointFilter（逐像素 / per-pixel）
  * reference  GIMP 内置「色相-饱和度」（HSL 空间重写）
  *            GIMP Hue-Saturation dialog, reimplemented in HSL space
@@ -41,13 +42,6 @@ property_double (lightness, _("Lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
 
-property_double (overlap, _("Range overlap"), 0.0)
-   description (_("How far each of the six hue ranges reaches into its neighbours: "
-                  "0 = the ranges tile the hue circle exactly and each centre gets its "
-                  "full setting, 1 = wide soft blending that also dilutes the peak strength"))
-   value_range (0.0, 1.0)
-   ui_range    (0.0, 1.0)
-
 property_double (red_hue, _("Red hue"), 0.0)
    description (_("Hue shift applied to the red range, in degrees"))
    value_range (-180.0, 180.0)
@@ -60,6 +54,20 @@ property_double (red_saturation, _("Red saturation"), 0.0)
 property_double (red_lightness, _("Red lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
+/* 每个色带有四个边界，就是原版对话框里骑在两条色带之间的四个三角：
+ * in_* 是「完全受影响」的内三角，out_* 是羽化到零的外三角，单位是相对
+ * 色带中心的角度。默认 15/45 就是原版红组的 345–15 / 315–45。
+ * Four boundaries per band: the inner pair (full strength) and the outer
+ * pair (fade to zero), in degrees from the band centre. 15/45 is the
+ * classic red band 345–15 / 315–45. */
+property_double (red_in_l, _("Red inner left"), 15.0)
+   value_range (0.0, 180.0)
+property_double (red_in_r, _("Red inner right"), 15.0)
+   value_range (0.0, 180.0)
+property_double (red_out_l, _("Red outer left"), 45.0)
+   value_range (0.0, 180.0)
+property_double (red_out_r, _("Red outer right"), 45.0)
+   value_range (0.0, 180.0)
 
 property_double (yellow_hue, _("Yellow hue"), 0.0)
    description (_("Hue shift applied to the yellow range, in degrees"))
@@ -73,6 +81,14 @@ property_double (yellow_saturation, _("Yellow saturation"), 0.0)
 property_double (yellow_lightness, _("Yellow lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
+property_double (yellow_in_l, _("Yellow inner left"), 15.0)
+   value_range (0.0, 180.0)
+property_double (yellow_in_r, _("Yellow inner right"), 15.0)
+   value_range (0.0, 180.0)
+property_double (yellow_out_l, _("Yellow outer left"), 45.0)
+   value_range (0.0, 180.0)
+property_double (yellow_out_r, _("Yellow outer right"), 45.0)
+   value_range (0.0, 180.0)
 
 property_double (green_hue, _("Green hue"), 0.0)
    description (_("Hue shift applied to the green range, in degrees"))
@@ -86,6 +102,14 @@ property_double (green_saturation, _("Green saturation"), 0.0)
 property_double (green_lightness, _("Green lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
+property_double (green_in_l, _("Green inner left"), 15.0)
+   value_range (0.0, 180.0)
+property_double (green_in_r, _("Green inner right"), 15.0)
+   value_range (0.0, 180.0)
+property_double (green_out_l, _("Green outer left"), 45.0)
+   value_range (0.0, 180.0)
+property_double (green_out_r, _("Green outer right"), 45.0)
+   value_range (0.0, 180.0)
 
 property_double (cyan_hue, _("Cyan hue"), 0.0)
    description (_("Hue shift applied to the cyan range, in degrees"))
@@ -99,6 +123,14 @@ property_double (cyan_saturation, _("Cyan saturation"), 0.0)
 property_double (cyan_lightness, _("Cyan lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
+property_double (cyan_in_l, _("Cyan inner left"), 15.0)
+   value_range (0.0, 180.0)
+property_double (cyan_in_r, _("Cyan inner right"), 15.0)
+   value_range (0.0, 180.0)
+property_double (cyan_out_l, _("Cyan outer left"), 45.0)
+   value_range (0.0, 180.0)
+property_double (cyan_out_r, _("Cyan outer right"), 45.0)
+   value_range (0.0, 180.0)
 
 property_double (blue_hue, _("Blue hue"), 0.0)
    description (_("Hue shift applied to the blue range, in degrees"))
@@ -112,6 +144,14 @@ property_double (blue_saturation, _("Blue saturation"), 0.0)
 property_double (blue_lightness, _("Blue lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
+property_double (blue_in_l, _("Blue inner left"), 15.0)
+   value_range (0.0, 180.0)
+property_double (blue_in_r, _("Blue inner right"), 15.0)
+   value_range (0.0, 180.0)
+property_double (blue_out_l, _("Blue outer left"), 45.0)
+   value_range (0.0, 180.0)
+property_double (blue_out_r, _("Blue outer right"), 45.0)
+   value_range (0.0, 180.0)
 
 property_double (magenta_hue, _("Magenta hue"), 0.0)
    description (_("Hue shift applied to the magenta range, in degrees"))
@@ -125,6 +165,14 @@ property_double (magenta_saturation, _("Magenta saturation"), 0.0)
 property_double (magenta_lightness, _("Magenta lightness"), 0.0)
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
+property_double (magenta_in_l, _("Magenta inner left"), 15.0)
+   value_range (0.0, 180.0)
+property_double (magenta_in_r, _("Magenta inner right"), 15.0)
+   value_range (0.0, 180.0)
+property_double (magenta_out_l, _("Magenta outer left"), 45.0)
+   value_range (0.0, 180.0)
+property_double (magenta_out_r, _("Magenta outer right"), 45.0)
+   value_range (0.0, 180.0)
 
 #else
 
@@ -216,42 +264,46 @@ hsl_to_rgb (gfloat h, gfloat s, gfloat l,
   }
 }
 
-/* 六个色相区间的三角权重，归一化后之和为 1。half_width 以度为单位，取 60
- * 以上即可完整覆盖整个色环
- * Triangular weights for the six hue ranges, normalised to sum to 1.
- * half_width is in degrees; 60 or more guarantees full coverage of the hue
- * circle. */
-static inline void
-hue_weights (gfloat hue, gfloat half_width, gfloat w[6])
+/* 一个色带的权重：内外两对三角围出来的梯形。
+ *   |d| <= in            1（完全受影响）
+ *   in < |d| < out       线性降到 0（羽化）
+ *   |d| >= out           0
+ * d 是相对色带中心的角度差，先折算到 (−180, 180]，色带跨 0° 时才对。
+ *
+ * One band's weight: the trapezoid between the inner and outer triangles.
+ * in = full strength, out = faded to zero. d is the signed angle from the
+ * band centre, wrapped to (−180, 180] so bands crossing 0° work.
+ *
+ * 注意：**不归一化**。原版权图里相邻色带可以重叠，重叠处两套调整同时
+ * 生效；归一化会把重叠处的效果按比例摊薄，跟原版对不上。
+ * Note: deliberately NOT normalised. Neighbouring bands may overlap in the
+ * classic editor and both apply there; normalising would thin the overlap. */
+static inline gfloat
+band_weight (gfloat hue, gfloat centre,
+             gfloat in_l, gfloat in_r, gfloat out_l, gfloat out_r)
 {
-  gfloat sum = 0.0f;
-  gint   i;
+  gfloat d = hue - centre;
 
-  for (i = 0; i < 6; i++)
+  if (d > 180.0f)
+    d -= 360.0f;
+  else if (d < -180.0f)
+    d += 360.0f;
+
+  if (d < 0.0f)
     {
-      gfloat d = fabsf (hue - (gfloat) i * 60.0f);
-
-      if (d > 180.0f)
-        d = 360.0f - d;
-
-      w[i] = MAX (0.0f, 1.0f - d / half_width);
-      sum += w[i];
+      d = -d;
+      if (d <= in_l)
+        return 1.0f;
+      if (d >= out_l)
+        return 0.0f;
+      return (out_l - d) / MAX (1.0e-3f, out_l - in_l);
     }
 
-  if (sum > 1.0e-6f)
-    {
-      gfloat inv = 1.0f / sum;
-      for (i = 0; i < 6; i++)
-        w[i] *= inv;
-    }
-  else
-    {
-      /* 退化兜底：归到最近的区间
-       * degenerate fallback: snap to the nearest range */
-      gint nearest = (gint) (wrap_degrees (hue + 30.0f) / 60.0f) % 6;
-      for (i = 0; i < 6; i++)
-        w[i] = (i == nearest) ? 1.0f : 0.0f;
-    }
+  if (d <= in_r)
+    return 1.0f;
+  if (d >= out_r)
+    return 0.0f;
+  return (out_r - d) / MAX (1.0e-3f, out_r - in_r);
 }
 
 /* ---- 算子定义 / operation ---------------------------------------------- */
@@ -298,11 +350,21 @@ process (GeglOperation       *operation,
                                 (gfloat) o->green_lightness, (gfloat) o->cyan_lightness,
                                 (gfloat) o->blue_lightness, (gfloat) o->magenta_lightness };
 
-  /* half_width 取 60° 时六个区间刚好无缝铺满色环；overlap 让它们变宽，相邻
-   * 区间互相渗透
-   * half_width 60deg makes the six ranges tile the hue circle exactly;
-   * overlap widens them so neighbours blend into each other. */
-  const gfloat half_width = 60.0f * (1.0f + (gfloat) o->overlap);
+  /* 四个边界：内左、内右、外左、外右。六个色带中心就是 0/60/…/300。
+   * Four boundaries per band (inner/outer × left/right); band centres are
+   * 0/60/…/300. */
+  const gfloat range_in_l[6] = { (gfloat) o->red_in_l,  (gfloat) o->yellow_in_l,
+                                 (gfloat) o->green_in_l, (gfloat) o->cyan_in_l,
+                                 (gfloat) o->blue_in_l, (gfloat) o->magenta_in_l };
+  const gfloat range_in_r[6] = { (gfloat) o->red_in_r,  (gfloat) o->yellow_in_r,
+                                 (gfloat) o->green_in_r, (gfloat) o->cyan_in_r,
+                                 (gfloat) o->blue_in_r, (gfloat) o->magenta_in_r };
+  const gfloat range_out_l[6] = { (gfloat) o->red_out_l,  (gfloat) o->yellow_out_l,
+                                  (gfloat) o->green_out_l, (gfloat) o->cyan_out_l,
+                                  (gfloat) o->blue_out_l, (gfloat) o->magenta_out_l };
+  const gfloat range_out_r[6] = { (gfloat) o->red_out_r,  (gfloat) o->yellow_out_r,
+                                  (gfloat) o->green_out_r, (gfloat) o->cyan_out_r,
+                                  (gfloat) o->blue_out_r, (gfloat) o->magenta_out_r };
 
   gboolean per_range = FALSE;
   gboolean identity  = (master_hue == 0.0f && master_sat == 0.0f && master_lig == 0.0f);
@@ -337,7 +399,10 @@ process (GeglOperation       *operation,
         {
           gfloat w[6];
 
-          hue_weights (h, half_width, w);
+          for (k = 0; k < 6; k++)
+            w[k] = band_weight (h, (gfloat) k * 60.0f,
+                                range_in_l[k], range_in_r[k],
+                                range_out_l[k], range_out_r[k]);
 
           for (k = 0; k < 6; k++)
             {

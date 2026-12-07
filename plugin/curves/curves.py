@@ -3,9 +3,24 @@
 """===========================================================================
  SuperMrWang · 曲线 / Curves
  ---------------------------------------------------------------------------
- 菜单     SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves…
- 过程     lb-curves-lab / lb-curves-lch / lb-curves-hsv / lb-curves-cmyk
+ 菜单     SuperMrWang → Curves → LAB / LCh / HSV / CMYK / LCh Pull…
+ 过程     lb-plugin-curves-lab / -lch / -hsv / -cmyk / -lchpull
  算子     lb:lab-curves / lb:lch-curves / lb:hsv-curves / lb:cmyk-curves
+          / lb:lch-pull
+
+ LCh Pull 是同一个对话框的第五个空间，但曲线的含义不同：那个空间的三条
+ 曲线横轴**都是色相**，纵轴是偏移（0.5 = 不动），所以它上面多一行「牵引」
+ ——在色相条上点一个中心、填三个位移和一个窗口宽度，点「加入」就把一个
+ 高斯窗口同时写进三条曲线。曲线仍然是可编辑的结果，牵引只是写入方式。
+ 再下一行是「限制」：彩度区间 × 明度区间，各自带柔化，决定哪些像素准变。
+ 曲线管「这个色相怎么变」，限制管「这个色相里谁准变」，两件事分开。
+
+ LCh Pull is the fifth space of the same dialog, but its three curves share
+ ONE x axis (hue) and their y axis is an offset. That space therefore gets an
+ extra "Pull" row: pick a hue centre, set three offsets and a window width,
+ click Add, and one Gaussian lands on all three curves at once. Under it sits
+ a "Limit" row — a chroma range and a lightness range with feathers — which
+ decides which pixels are allowed to change at all.
 
  对话框是曲线的编辑界面，算子才是干活的那一层。对话框只做三件事：把控制点
  画出来、让用户拖、把结果写成算子认的字符串挂到图层滤镜栈上。像素计算一行
@@ -27,6 +42,7 @@
  license  GPL-3.0-or-later，见工程根目录 LICENSE
  ============================================================================"""
 
+import math as _math
 import os as _os
 import sys as _sys
 
@@ -55,8 +71,13 @@ PROCS = [
     ('lb-plugin-curves-lch', 'lch'),
     ('lb-plugin-curves-hsv', 'hsv'),
     ('lb-plugin-curves-cmyk', 'cmyk'),
+    ('lb-plugin-curves-lchpull', 'lchpull'),
 ]
 PROC2SPACE = dict(PROCS)
+
+PULL_SPACE = 'lchpull'     # 带「吸管牵引」的那个空间 / the space with pulls
+PULL_STRIP_W = 340         # 色相条宽度 / hue strip width
+PULL_STRIP_H = 24
 
 OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
@@ -65,7 +86,9 @@ PREVIEW_EDGE = 560     # 预览长边：和曲线画布同高，横图约 560×3
 GRAPH = 380            # 曲线画布边长：曲线要能看出过冲和折点的位置
 GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会被框裁掉半个圆
 HIT = 12               # 抓点的半径（px）
-DEBOUNCE_MS = 70       # 拖动时预览的去抖间隔
+DEBOUNCE_MS = 45       # 拖动时预览的去抖间隔（越大越省，越小越跟手）
+DRAG_EDGE = 300        # 拖动中的预览长边：面积只有 560 的 0.29，出图快约 3.5 倍
+FULL_DELAY_MS = 220    # 停手多久之后补一张全尺寸预览
 
 
 # ---- 图层与滤镜 -------------------------------------------------------------
@@ -90,13 +113,20 @@ def load_curves(drawable, op):
         return None
 
 
-def apply_curves(drawable, op, curves_str, output=OUTPUT_FILTER):
-    """把曲线串写到滤镜栈上。output=replace 时顺便烘焙进像素。"""
+def apply_curves(drawable, op, curves_str, output=OUTPUT_FILTER, limit=None):
+    """把曲线串写到滤镜栈上。output=replace 时顺便烘焙进像素。
+
+    limit 是 {算子属性名: 浮点}（只有 lchpull 有），一次写进同一份配置里——
+    门槛和曲线必须同进同退，否则重开对话框时曲线还在、门槛丢了。
+    """
     filt = find_filter(drawable, op)
     fresh = filt is None
     if fresh:
         filt = Gimp.DrawableFilter.new(drawable, op, _("Curves"))
-    filt.get_config().set_property('curves', curves_str)
+    cfg = filt.get_config()
+    cfg.set_property('curves', curves_str)
+    for key, val in (limit or {}).items():
+        cfg.set_property(key, float(val))
     filt.update()
     if fresh:
         drawable.append_filter(filt)
@@ -106,17 +136,36 @@ def apply_curves(drawable, op, curves_str, output=OUTPUT_FILTER):
     return filt
 
 
+def load_limit(drawable, op):
+    """从图层上已有的滤镜读回门槛。读不到就返回默认值。"""
+    filt = find_filter(drawable, op)
+    out = dict(CM.LIMIT_DEFAULT)
+    if filt is None:
+        return out
+    cfg = filt.get_config()
+    for key in out:
+        try:
+            out[key] = float(cfg.get_property(key))
+        except Exception:
+            pass
+    return out
+
+
 def _fit(w, h, edge):
     if w >= h:
         return max(1, edge), max(1, int(round(h * edge / float(w))))
     return max(1, int(round(w * edge / float(h)))), max(1, edge)
 
 
-def preview_rgba(image, drawable, op, curves_str, edge=PREVIEW_EDGE):
+def preview_rgba(image, drawable, op, curves_str, edge=PREVIEW_EDGE,
+                 limit=None):
     """复制图层 → 挂滤镜 → 烘焙 → 读像素 → 删副本。
 
     滤镜是显示层，不烘焙读到的还是原像素，所以 merge_filter 这一步不能省。
     整段关掉 undo：临时图层不该出现在用户的历史里。
+
+    limit 必须一起写：只把曲线挂上去、门槛留默认的话，预览和「应用」出来的
+    结果会不一样——这正是最容易被忽略的那类不一致。
     """
     pw, ph = _fit(drawable.get_width(), drawable.get_height(), edge)
     tmp = None
@@ -132,7 +181,10 @@ def preview_rgba(image, drawable, op, curves_str, edge=PREVIEW_EDGE):
             except Exception:
                 pass
         filt = Gimp.DrawableFilter.new(tmp, op, "curves preview")
-        filt.get_config().set_property('curves', curves_str)
+        cfg = filt.get_config()
+        cfg.set_property('curves', curves_str)
+        for key, val in (limit or {}).items():
+            cfg.set_property(key, float(val))
         filt.update()
         tmp.append_filter(filt)
         try:
@@ -156,27 +208,114 @@ def _pixbuf(rgba, w, h):
         w, h, w * 4)
 
 
+# ---- 视觉层 -----------------------------------------------------------------
+#
+# 卡片、小节标题、数值框、Cairo 圆角全在 _shared/lb_style.py 里，整个工程
+# 共用一份。这里只做转发，调用点保持原名，别的空间不用改。
+
+import lb_style as ST                          # noqa: E402
+
+
+def _install_css(*_a, **_kw):
+    ST.install_css()
+
+
+_round_path = ST.round_path
+GRAPH_BG = ST.GRAPH_BG
+
+
+def _label(*a, **kw):
+    return ST.label(*a, **kw)
+
+
+def _sect(text):
+    return ST.sect(text)
+
+
+def _card(_Gtk, spacing=10):
+    return ST.card(spacing)
+
+
+def _spin(_Gtk, lo, hi, step, val, width=3):
+    return ST.num(lo, hi, step, val, width)
+
+
 # ---- 自绘：一张曲线 ---------------------------------------------------------
 
+def _hue_rgb(h):
+    """色相角 → RGB（S=0.82、L=0.55），只给色相条和刻度上色用。"""
+    h = h % 360.0
+    s, l = 0.82, 0.55
+    c = (1.0 - abs(2.0 * l - 1.0)) * s
+    x = c * (1.0 - abs((h / 60.0) % 2.0 - 1.0))
+    m = l - c / 2.0
+    if h < 60.0:
+        r, g, b = c, x, 0.0
+    elif h < 120.0:
+        r, g, b = x, c, 0.0
+    elif h < 180.0:
+        r, g, b = 0.0, c, x
+    elif h < 240.0:
+        r, g, b = 0.0, x, c
+    elif h < 300.0:
+        r, g, b = x, 0.0, c
+    else:
+        r, g, b = c, 0.0, x
+    return (r + m, g + m, b + m)
+
+
 def _grid(cr, s, ring):
-    cr.set_source_rgb(0.20, 0.20, 0.20)
-    cr.paint()
+    """底板 + 网格。原来是一整块 0.20 的平灰，现在收成圆角面板 + 细边，
+    和外面的卡片对得上；色相空间再沿底边标出度数。"""
+    _round_path(cr, 0, 0, s, s, 8.0)
+    cr.set_source_rgb(*GRAPH_BG)
+    cr.fill()
+
+    cr.save()
+    _round_path(cr, 0, 0, s, s, 8.0)
+    cr.clip()
+
     cr.set_line_width(1.0)
     for i in range(1, 4):
-        cr.set_source_rgba(1, 1, 1, 0.10)
+        cr.set_source_rgba(1, 1, 1, 0.065)
         cr.move_to(i * s / 4.0, 0); cr.line_to(i * s / 4.0, s)
         cr.move_to(0, i * s / 4.0); cr.line_to(s, i * s / 4.0)
         cr.stroke()
 
     # 参考线：普通分量画对角线；色相画中轴（0.5 = 不偏）
-    cr.set_source_rgba(1, 1, 1, 0.28)
-    cr.set_dash([4, 4])
+    cr.set_source_rgba(1, 1, 1, 0.22)
+    cr.set_dash([3, 5])
     if ring:
         cr.move_to(0, s * 0.5); cr.line_to(s, s * 0.5)
     else:
         cr.move_to(0, s); cr.line_to(s, 0)
     cr.stroke()
     cr.set_dash([])
+
+    # 色相空间：底边一条色相带 + 每 60° 一格刻度（0 红 / 120 绿 / 240 蓝）
+    if ring:
+        # 往里缩 3px：贴着圆角画会被裁成锯齿
+        hh, m = 7.0, 3.0
+        span = max(1.0, s - 2 * m)
+        for px in range(int(m), int(s - m)):
+            r, g, b = _hue_rgb((px - m) * 360.0 / span)
+            cr.set_source_rgba(r, g, b, 0.85)
+            cr.rectangle(px, s - hh - m, 1, hh)
+            cr.fill()
+        cr.set_source_rgba(1, 1, 1, 0.45)
+        cr.set_line_width(1.0)
+        for k in range(7):
+            x = m + span * k / 6.0
+            cr.move_to(x, s - hh - m); cr.line_to(x, s - hh - m - 4)
+            cr.stroke()
+
+    cr.restore()
+
+    # 细边：让面板和卡片之间有个交代，不然边缘糊在一起
+    _round_path(cr, 0.5, 0.5, s - 1.0, s - 1.0, 8.0)
+    cr.set_line_width(1.0)
+    cr.set_source_rgba(1, 1, 1, 0.10)
+    cr.stroke()
 
 
 def _curve_path(cr, s, lut):
@@ -190,38 +329,255 @@ def _curve_path(cr, s, lut):
 def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25)):
     _grid(cr, s, ring)
 
+    _curve_path(cr, s, lut)
+    cr.set_line_width(6.0)
+    cr.set_source_rgba(accent[0], accent[1], accent[2], 0.15)
+    cr.stroke_preserve()
     cr.set_line_width(2.0)
     cr.set_source_rgb(*accent)
-    _curve_path(cr, s, lut)
     cr.stroke()
 
-    for i, (x, y) in enumerate(points):
-        cx, cy = x * s, s - y * s
-        cr.set_source_rgb(0.12, 0.12, 0.12)
-        cr.arc(cx, cy, 5.0, 0, 6.2832)
+    # 控制点：实心点 + 一圈同色描边，比空心中空圆环在深底上更清楚，
+    # 也不会因为点密就连成一串珠子
+    for cx, cy in ((x * s, s - y * s) for x, y in points):
+        cr.arc(cx, cy, 4.2, 0, 6.2832)
+        cr.set_source_rgb(0.09, 0.09, 0.10)
         cr.fill_preserve()
-        cr.set_source_rgb(*accent)
-        cr.set_line_width(2.0)
+        cr.set_line_width(1.6)
+        cr.set_source_rgba(accent[0], accent[1], accent[2], 0.95)
         cr.stroke()
 
 
-def _label(text, bold=False, dim=False, xalign=0.0):
-    """带点层次的标签。GTK 里没有现成的「小节标题」样式，用 Pango 标记最省事。"""
-    gi.require_version('Gtk', '3.0')
-    from gi.repository import Gtk, GLib
-    lbl = Gtk.Label.new()
-    esc = GLib.markup_escape_text(text)
-    if bold:
-        lbl.set_markup("<b>%s</b>" % esc)
-    elif dim:
-        lbl.set_markup("<small><span alpha='62%%'>%s</span></small>" % esc)
-    else:
-        lbl.set_text(text)
-    lbl.set_xalign(xalign)
-    return lbl
+def _pull_row(Gtk, Gdk, state, pull, on_change):
+    """吸管牵引：色相条 + ΔL / ΔC / Δh + 窗口宽度 + 加入 / 清除。
+
+    牵引进到 pull['list']，每次都从列表**重算**三条曲线（不是往上叠），
+    所以连点两次"加入"不会累加，清除也能一次归零。
+
+    排成两行而不是一行：色相条要够长才点得准，四个数值框要够松才看得清，
+    挤在一行里只能二选一。两行之后每行只有一个视觉任务，扫一眼就知道
+    「先选色相，再定三个位移」。
+    """
+    card = _card(Gtk, 10)
+    card.add(_sect(_("Pull")))
+
+    line1 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
+    line1.set_valign(Gtk.Align.CENTER)
+
+    strip = Gtk.DrawingArea.new()
+    strip.set_size_request(PULL_STRIP_W, PULL_STRIP_H)
+    strip.set_valign(Gtk.Align.CENTER)
+    strip.set_tooltip_text(_("Click to pick the hue centre of the pull"))
+    strip.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
+                     Gdk.EventMask.POINTER_MOTION_MASK)
+
+    hue_lbl = _label("", bold=True, cls='lb-big')
+    hue_lbl.set_width_chars(5)
+    hue_lbl.set_xalign(0.0)
+
+    def draw_strip(area, cr):
+        w = area.get_allocated_width()
+        h = area.get_allocated_height()
+        # 每段单独 fill：cairo 的 fill 用的是"当前"颜色填整条累积路径，
+        # 攒完 180 段再一次 fill，整条会被最后一段的颜色盖成单色。
+        cr.save()
+        _round_path(cr, 0, 0, w, h, 5.0)
+        cr.clip()
+        n = 180
+        for i in range(n):
+            cr.set_source_rgb(*_hue_rgb(i * 360.0 / n))
+            cr.rectangle(w * i / float(n), 0, w / float(n) + 1.5, h)
+            cr.fill()
+        # 选中位置压一道暗影，让标记线在浅黄上也立得住
+        x = w * (pull['h0'] / 360.0)
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.22)
+        cr.rectangle(x - 5.0, 0, 10.0, h)
+        cr.fill()
+        cr.restore()
+
+        # 标记：细白线 + 顶部小三角，比原来一根竖线更像"游标"
+        cr.save()
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.35)
+        cr.rectangle(x - 1.5, 0, 3.0, h)
+        cr.fill()
+        cr.set_source_rgb(1.0, 1.0, 1.0)
+        cr.rectangle(x - 0.5, 0, 1.0, h)
+        cr.fill()
+        cr.move_to(x, h * 0.42)
+        cr.line_to(x - 4.0, 1.0)
+        cr.line_to(x + 4.0, 1.0)
+        cr.close_path()
+        cr.fill()
+        cr.restore()
+
+        # 圆角 + 细边，跟卡片同一套语言
+        _round_path(cr, 0.5, 0.5, w - 1.0, h - 1.0, 5.0)
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.35)
+        cr.set_line_width(1.0)
+        cr.stroke()
+        return False
+
+    def pick(area, ev):
+        w = max(1, area.get_allocated_width())
+        pull['h0'] = min(max(ev.x / float(w), 0.0), 1.0) * 360.0
+        hue_lbl.set_text("%d°" % int(round(pull['h0'])))
+        area.queue_draw()
+        return True
+
+    strip.connect('draw', draw_strip)
+    strip.connect('button-press-event', pick)
+
+    def on_realize(area):
+        win = area.get_window()
+        if win is not None:
+            win.set_cursor(Gdk.Cursor.new_from_name(
+                Gdk.Display.get_default(), "crosshair"))
+
+    # 十字光标只在 realize 时设一次：挂在 motion 上等于每次移动都造一个
+    # Gdk.Cursor 对象，拖色相条时会白白吃 CPU
+    strip.connect('realize', on_realize)
+    line1.add(strip)
+    line1.add(hue_lbl)
+
+    tail = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
+    tail.set_hexpand(True)
+    tail.set_halign(Gtk.Align.END)      # 盒子会撑开，但子控件默认仍贴左
+    line1.add(tail)
+
+    line2 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 22)
+    fields = (('dL', "ΔL", -50, 50, 1, _("Lightness shift in L* units")),
+              ('dC', "ΔC%", -80, 80, 5,
+               _("Chroma change in percent, relative to the pixel's own "
+                 "chroma")),
+              ('dh', "Δh°", -60, 60, 5, _("Hue rotation in degrees")),
+              ('sigma', "σ°", 5, 90, 5,
+               _("Half-width of the Gaussian window, in degrees of hue")))
+    for key, text, lo, hi, step, tip in fields:
+        cell = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 7)
+        cell.set_valign(Gtk.Align.CENTER)
+        cell.add(_label(text, dim=True, xalign=0.0))
+        sp = _spin(Gtk, lo, hi, step, pull[key], width=3)
+        sp.set_tooltip_text(tip)
+        cell.add(sp)
+        line2.add(cell)
+        pull['spins'][key] = sp
+
+    def rebuild():
+        pts = CM.pull_curves(pull['list'])
+        for name in ('L', 'C', 'h'):
+            state[name] = pts[name]
+        on_change()
+
+    def on_add(_btn):
+        hue_lbl.set_text("%d°" % int(round(pull['h0'])))
+        for k in ('dL', 'dC', 'dh', 'sigma'):
+            pull[k] = pull['spins'][k].get_value()
+        pull['list'].append((pull['h0'], pull['sigma'],
+                             pull['dL'], pull['dC'], pull['dh']))
+        rebuild()
+
+    def on_clear(_btn):
+        pull['list'] = []
+        rebuild()
+
+    add = Gtk.Button.new_with_label(_("Add"))
+    add.set_tooltip_text(_("Write the window into all three curves"))
+    add.get_style_context().add_class('suggested-action')
+    add.connect('clicked', on_add)
+
+    clear = Gtk.Button.new_with_label(_("Clear"))
+    clear.get_style_context().add_class('lb-ghost')
+    clear.connect('clicked', on_clear)
+
+    tail.add(_label(_("one window → L · C · h"), dim=True, xalign=1.0))
+    tail.add(add)
+    tail.add(Gtk.Separator.new(Gtk.Orientation.VERTICAL))
+    tail.add(clear)
+
+    card.add(line1)
+    card.add(line2)
+
+    # 给回归脚本留个抓手：能按名字点到按钮和数值框，不必去猜控件树
+    pull['add'], pull['clear'], pull['box'] = add, clear, card
+
+    hue_lbl.set_text("%d°" % int(round(pull['h0'])))
+    return card
 
 
-# ---- 对话框 -----------------------------------------------------------------
+def _limit_row(Gtk, pull, on_change):
+    """参数化门槛：彩度区间 × 明度区间，各自带柔化宽度。
+
+    曲线说「这个色相怎么变」，这一行说「这个色相里哪些像素准变」。默认值
+    （彩度 6…150 / 柔化 5、明度 0…100 / 柔化 0）就是「除了中性灰都放行」，
+    跟算子原来的行为一致。
+    """
+    card = _card(Gtk, 10)
+    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    head.add(_sect(_("Limit")))
+    note = _label(_("only pixels inside these ranges are touched"),
+                  dim=True, xalign=0.0)
+    head.add(note)
+    gap = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 0)
+    gap.set_hexpand(True)
+    head.add(gap)
+
+    def on_defaults(_btn):
+        for prop, val in CM.LIMIT_DEFAULT.items():
+            pull['limit'][prop] = val
+            if prop in pull['limit_spins']:
+                pull['limit_spins'][prop].set_value(val)   # 会回调 on_spin
+        on_change()
+
+    defaults = Gtk.Button.new_with_label(_("Defaults"))
+    defaults.get_style_context().add_class('lb-ghost')
+    defaults.set_tooltip_text(_("Back to 6–150 / 0–100: the neutral greys "
+                                "are skipped, everything else is free"))
+    defaults.connect('clicked', on_defaults)
+    head.add(defaults)
+    card.add(head)
+
+    def on_spin(*_a):
+        for prop, sp in pull['limit_spins'].items():
+            pull['limit'][prop] = sp.get_value()
+        on_change()
+
+    # 两行三列，而不是一行六个框：一行排下来，「哪个是哪个」全靠 ± 和 –
+    # 两个小符号区分，读起来费力。分两行之后彩度和明度各占一行，
+    # 列还对得齐，扫一眼就知道每一格的含义。
+    grid = Gtk.Grid.new()
+    grid.set_row_spacing(8)
+    grid.set_column_spacing(6)
+
+    tips = (_("Lower end of the range the pull applies to"),
+            _("Upper end of the range the pull applies to"),
+            _("Fade width outside the range; 0 is a hard edge"))
+
+    for r, (key, text, lo, hi) in enumerate(
+            (('c', _("Chroma"), 0.0, 150.0),
+             ('l', _("Lightness"), 0.0, 100.0))):
+        name = _label(text, dim=True, xalign=0.0)
+        name.set_size_request(84, -1)
+        grid.attach(name, 0, r, 1, 1)
+
+        props = dict(CM.LIMIT_KEYS)[key]
+        for i, prop in enumerate(props):
+            col = 1 + i * 2
+            if i:                       # 第 2、3 个框前面各加一个符号
+                mark = _label("–" if i == 1 else "±", dim=True)
+                mark.set_tooltip_text(tips[2] if i == 2 else "")
+                grid.attach(mark, col - 1, r, 1, 1)
+            sp = _spin(Gtk, lo, hi, 1, pull['limit'][prop], width=3)
+            sp.set_tooltip_text(tips[i])
+            sp._on_change = on_spin
+            pull['limit_spins'][prop] = sp
+            grid.attach(sp, col, r, 1, 1)
+
+    card.add(grid)
+
+    # 给回归脚本留抓手
+    pull['limit_box'] = card
+    return card
+
 
 def build_dialog(procedure, config, image, drawable, space):
     """建出对话框但**不 run()**：无头回归直接调 ctx['refresh']() 验证预览变了。"""
@@ -236,83 +592,115 @@ def build_dialog(procedure, config, image, drawable, space):
     text = load_curves(drawable, op) or (config.get_property('curves') or '')
     state = CM.parse_set(space, text)
 
+    # 牵引的状态。spins 由 _pull_row 填，list 里每条是
+    # (h0, sigma, dL, dC, dh)，曲线永远是从这个列表重算出来的。
+    # limit 是参数化门槛的当前值（算子属性名 → 浮点），limit_spins 由
+    # _limit_row 填。
+    lv = dict(CM.LIMIT_DEFAULT)
+    if space == PULL_SPACE:
+        if find_filter(drawable, op) is not None:
+            lv = load_limit(drawable, op)      # 重开对话框：接着上次的门槛改
+        else:
+            lv = CM.parse_limit(config.get_property('limit') or '')
+    pull = {'h0': 55.0, 'sigma': 25.0, 'dL': 0.0, 'dC': 20.0, 'dh': -10.0,
+            'list': [], 'spins': {}, 'limit': lv, 'limit_spins': {}}
+
+    _install_css(Gtk, Gdk)
+
     dlg = Gtk.Dialog.new()
     dlg.set_title(_(CM.SPACES[space]['title']))
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
     dlg.set_resizable(False)
+    # 和别的弹窗同一套皮：.lb-dialog 让按钮/输入框的规则生效
+    dlg.get_style_context().add_class('lb-dialog')
+    ST._style_action_buttons(dlg)
 
-    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 14)
+    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    top = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 18)
+    top = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(top)
 
-    # 左：预览
-    left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
+    # 左：预览卡片。标题和尺寸放在卡片头上，图本身不再套一层 Gtk.Frame
+    # ——Frame 在深色主题里是"凹槽"质感，跟旁边的卡片打架。
+    left = _card(Gtk, 8)
     head_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    plabel = _label(_("Preview"), bold=True)
-    plabel.set_hexpand(True)
-    head_row.add(plabel)
-    head_row.add(_label("%d × %d" % (drawable.get_width(),
-                                     drawable.get_height()), dim=True,
-                        xalign=1.0))
+    head_row.add(_sect(_("Preview")))
+    size_lbl = _label("%d × %d" % (drawable.get_width(),
+                                   drawable.get_height()),
+                      dim=True, xalign=1.0)
+    size_lbl.set_hexpand(True)
+    head_row.add(size_lbl)
     left.add(head_row)
 
-    pframe = Gtk.Frame.new()
-    pframe.set_border_width(3)
     parea = Gtk.DrawingArea.new()
     pw, ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
     parea.set_size_request(pw, ph)
-    pframe.add(parea)
-    left.add(pframe)
+    left.add(parea)
     top.add(left)
 
-    # 中间：一道竖线，把「看图」和「调曲线」分开
-    top.add(Gtk.Separator.new(Gtk.Orientation.VERTICAL))
-
-    # 右：曲线画布
-    right = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
+    # 右：曲线卡片。通道选择器挪到卡片头上，跟预览卡的标题同一高度；
+    # 画布是正方形，多出来的高度靠整列居中吸收，而不是把画布拉成长条
+    # （拉长会让曲线只剩中间一小块，四周全是暗边）。
+    right = _card(Gtk, 8)
     right.set_hexpand(True)
-    right.set_valign(Gtk.Align.CENTER)
     top.add(right)
 
     chan_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    chan_row.add(_label(_("Channel"), bold=True))
+    chan_row.add(_sect(_("Curves")))
+    gap = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 0)
+    gap.set_hexpand(True)
+    chan_row.add(gap)
     combo = Gtk.ComboBoxText.new()
     for name, ring in parts:
-        combo.append(name, name + (_("  (hue shift)") if ring else ""))
+        if space == PULL_SPACE:
+            # 这个空间三条曲线的横轴都是色相，标「按色相」才不会误解成
+            # 「查自己的值」
+            suffix = _("  (by hue)")
+        else:
+            suffix = _("  (hue shift)") if ring else ""
+        combo.append(name, name + suffix)
     combo.set_active(0)
-    combo.set_hexpand(True)
+    # 给个下限：LAB 的通道名只有一个字母「L」，不限宽时下拉会缩成一小截
+    combo.set_size_request(150, -1)
     chan_row.add(combo)
 
     reset = Gtk.Button.new_with_label(_("Reset"))
+    reset.get_style_context().add_class('lb-ghost')
+    reset.set_tooltip_text(_("Reset this channel to a straight line"))
     chan_row.add(reset)
     right.add(chan_row)
 
-    gframe = Gtk.Frame.new()
-    gframe.set_border_width(3)
     garea = Gtk.DrawingArea.new()
-    # 画布是正方形，尺寸固定；多出来的高度靠整列居中吸收，而不是把画布拉成长条
-    # （拉长会让曲线在图里只剩中间一小块，四周全是暗边）。竖图时左栏更高，
-    # 右列居中即可，不会在画布下面留一大块空白。
     garea.set_size_request(GRAPH, GRAPH)
     garea.set_can_focus(True)
     garea.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
                      Gdk.EventMask.BUTTON_RELEASE_MASK |
                      Gdk.EventMask.POINTER_MOTION_MASK)
-    gframe.add(garea)
-    right.add(gframe)
+    right.add(garea)
 
-    # 底栏：左侧提示，右侧输出方式。拉到全宽，两栏的视觉高度才对得齐
+    # 牵引与门槛：各占一张卡。它们一次写三条曲线 / 决定谁准变，逻辑上都
+    # 不属于"某一个通道"，所以放在两栏下面单独成区，而不是塞进曲线卡里。
+    if space == PULL_SPACE:
+        outer.add(_pull_row(Gtk, Gdk, state, pull,
+                            lambda: (redraw_graph(), schedule())))
+        outer.add(_limit_row(Gtk, pull, lambda: schedule()))
+
+    # 底栏：左侧提示，右侧输出方式
     outer.add(Gtk.Separator.new(Gtk.Orientation.HORIZONTAL))
     bottom = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(bottom)
 
-    hint = _label(_("Click to add a point · drag to bend · right-click "
-                    "a point to remove it"), dim=True)
+    if space == PULL_SPACE:
+        hint = _label(_("Pick a hue, drag the three offsets, Add — the window "
+                        "lands on all three curves at once and you can keep "
+                        "editing them by hand"), dim=True, cls='lb-hint')
+    else:
+        hint = _label(_("Click to add a point · drag to bend · right-click "
+                        "a point to remove it"), dim=True, cls='lb-hint')
     hint.set_hexpand(True)
     hint.set_line_wrap(True)
     hint.set_max_width_chars(56)
@@ -320,20 +708,23 @@ def build_dialog(procedure, config, image, drawable, space):
     bottom.add(hint)
 
     out_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    out_row.add(_label(_("Output"), bold=True))
+    out_row.set_valign(Gtk.Align.CENTER)
+    out_row.add(_label(_("Output"), dim=True))
     combo_out = Gtk.ComboBoxText.new()
     combo_out.append(OUTPUT_FILTER, _("Live filter (re-editable)"))
     combo_out.append(OUTPUT_REPLACE, _("Bake into this layer"))
     combo_out.set_active_id(config.get_property('output') or OUTPUT_FILTER)
-    combo_out.set_size_request(240, -1)
+    combo_out.set_size_request(230, -1)
     out_row.add(combo_out)
     bottom.add(out_row)
 
     ctx = {
         'dlg': dlg, 'state': state, 'space': space, 'op': op,
-        'chan': 0, 'drag': None, 'pending': False,
+        'chan': 0, 'drag': None, 'pending': False, 'upgrade': False, 'edge': PREVIEW_EDGE,
         'pixbuf': None, 'parea': parea, 'garea': garea,
         'combo': combo, 'combo_out': combo_out, 'config': config,
+        'pull': pull,
+        'limit': lambda: (dict(pull['limit']) if space == PULL_SPACE else None),
         'text': lambda: CM.format_set(
             {n: state[n] for n, _r in parts}),
     }
@@ -348,15 +739,31 @@ def build_dialog(procedure, config, image, drawable, space):
     def refresh_preview():
         ctx['pending'] = False
         try:
-            w, h, rgba = preview_rgba(image, drawable, op, ctx['text']())
+            w, h, rgba = preview_rgba(image, drawable, op, ctx['text'](),
+                                      edge=ctx['edge'], limit=ctx['limit']())
             ctx['pixbuf'] = _pixbuf(rgba, w, h)
         except Exception as exc:
             Gimp.message("curves preview: %s" % exc)
             return False
         parea.queue_draw()
+        # 拖动中先出一张低清图，停手后再补一张全尺寸的——和 hexsian 的
+        # draft solve 同一个套路：帧率靠降分辨率买，精度最后补。
+        if ctx['edge'] < PREVIEW_EDGE and not ctx['upgrade']:
+            ctx['upgrade'] = True
+            GLib.timeout_add(FULL_DELAY_MS, upgrade_preview)
+        return False
+
+    def upgrade_preview():
+        ctx['upgrade'] = False
+        if ctx['pending']:
+            return False                    # 用户又动了，交给那一趟出图
+        ctx['edge'] = PREVIEW_EDGE
+        refresh_preview()
         return False
 
     def schedule():
+        # 每次改动都先按拖动分辨率出图
+        ctx['edge'] = DRAG_EDGE
         if ctx['pending']:
             return
         ctx['pending'] = True
@@ -379,14 +786,19 @@ def build_dialog(procedure, config, image, drawable, space):
         return False
 
     def on_draw_preview(_area, cr):
-        # 底色跟曲线画布一致，图比画布小时留边而不是露出窗口灰
-        cr.set_source_rgb(0.20, 0.20, 0.20)
-        cr.paint()
+        # 底色和曲线画布用同一块板：两个取景框看起来才是一对
+        w = _area.get_allocated_width()
+        h = _area.get_allocated_height()
+        _round_path(cr, 0, 0, w, h, 8.0)
+        cr.set_source_rgb(*GRAPH_BG)
+        cr.fill()
+
         pb = ctx['pixbuf']
         if pb is not None:
             from gi.repository import Gdk
-            w, h = _area.get_allocated_width(), _area.get_allocated_height()
             cr.save()
+            _round_path(cr, 0, 0, w, h, 8.0)
+            cr.clip()
             cr.translate((w - pb.get_width()) / 2.0,
                          (h - pb.get_height()) / 2.0)
             Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0)
@@ -490,13 +902,16 @@ def show_dialog(procedure, config, image, drawable, space):
         pass
     ok = bool(dlg.run())
     text = ctx['text']()
+    lim = ctx['limit']()
     output = ctx['combo_out'].get_active_id() or OUTPUT_FILTER
     dlg.destroy()
     if not ok:
-        return False, None, None
+        return False, None, None, None
     config.set_property('curves', text)
     config.set_property('output', output)
-    return True, text, output
+    if lim is not None:
+        config.set_property('limit', CM.format_limit(lim))
+    return True, text, output, (CM.format_limit(lim) if lim is not None else '')
 
 
 # ---- 过程注册 ---------------------------------------------------------------
@@ -517,6 +932,13 @@ def _add_arguments(procedure):
     procedure.add_choice_argument(
         "output", _("Output"), _("Where the result goes"),
         out, OUTPUT_FILTER, GObject.ParamFlags.READWRITE)
+    procedure.add_string_argument(
+        "limit", _("Limit"),
+        _("Only used by LCh Pull: the parametric gate that decides which "
+          "pixels may change, as \"c 6 150 5|l 0 100 0\" — a chroma range and "
+          "a lightness range, each with a feather width. An empty string "
+          "means the default (everything except near-neutral pixels)."),
+        "", GObject.ParamFlags.READWRITE)
 
 
 class CurvesPlugin(Gimp.PlugIn):
@@ -536,7 +958,9 @@ class CurvesPlugin(Gimp.PlugIn):
         procedure.set_image_types("RGB*")
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
         title = _(CM.SPACES[space]['title'])
-        procedure.set_menu_label(title)
+        # 菜单名带 UI：同一套算子也能被脚本直接调用（lb:lab-curves 等），
+        # 不加后缀在 PDB 浏览器和菜单里会是两个一模一样的功能名。
+        procedure.set_menu_label('%s (UI)' % title)
         procedure.set_documentation(
             _("Free-form curves per component in the %s space" % space.upper()),
             _("Drag the curve to remap one component; the picture updates as "
@@ -558,20 +982,23 @@ class CurvesPlugin(Gimp.PlugIn):
         op = CM.SPACES[space]['op']
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
-                ok, text, output = show_dialog(procedure, config, image,
-                                               drawable, space)
+                ok, text, output, limit = show_dialog(procedure, config, image,
+                                                      drawable, space)
                 if not ok:
                     return procedure.new_return_values(
                         Gimp.PDBStatusType.CANCEL, None)
             else:
                 text = config.get_property('curves') or ''
                 output = config.get_property('output') or OUTPUT_FILTER
+                limit = config.get_property('limit') or ''
 
             if not (text or '').strip():
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.SUCCESS, GLib.Error())
 
-            apply_curves(drawable, op, text, output)
+            apply_curves(drawable, op, text, output,
+                         limit=(CM.parse_limit(limit)
+                                if space == PULL_SPACE else None))
             return procedure.new_return_values(
                 Gimp.PDBStatusType.SUCCESS, GLib.Error())
         except Exception as exc:

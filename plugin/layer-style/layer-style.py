@@ -49,6 +49,8 @@ for _cand in (_os.path.join(_here, '_shared'),
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 
+import lb_style as ST                          # noqa: E402
+
 try:
     from lb_i18n import _          # noqa: F811
 except Exception:                  # helper 不在：保持可用，只是不翻译
@@ -446,7 +448,7 @@ def build_dialog(config, image, drawable, w, h):
 
     dlg = Gtk.Dialog.new()
     dlg.set_title(_("Layer Style"))
-    dlg.set_default_size(1080, 720)
+    dlg.set_default_size(1160, 720)
     dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("Apply"), Gtk.ResponseType.OK)
     try:
@@ -455,8 +457,8 @@ def build_dialog(config, image, drawable, w, h):
         pass
 
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
-    outer.set_border_width(8)
     dlg.get_content_area().pack_start(outer, True, True, 0)
+    ST.skin_panel(dlg, outer)
 
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
     outer.pack_start(body, True, True, 0)
@@ -477,7 +479,10 @@ def build_dialog(config, image, drawable, w, h):
     mid = Gtk.Box.new(Gtk.Orientation.VERTICAL, 4)
     body.pack_start(mid, True, True, 0)
     area = Gtk.DrawingArea.new()
-    area.set_size_request(420, 340)
+    # 按预览像素 1:1 摆。原来写死 420×340 又让它 expand：窗口高 720 时这一格
+    # 被拉成 454×596，560 长边的图缩到 454×302 缩在中间，上下两空条。
+    area.set_size_request(pw, ph)
+    area.set_valign(Gtk.Align.CENTER)
     mid.pack_start(area, True, True, 0)
     note = Gtk.Label.new("")
     note.set_xalign(0.0)

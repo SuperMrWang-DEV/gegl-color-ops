@@ -205,7 +205,7 @@ class MaxMinPlugin(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
-        procedure.set_menu_label(_("Maximum / Minimum..."))
+        procedure.set_menu_label(_("Maximum / Minimum (UI)..."))
         procedure.add_menu_path("<Image>/SuperMrWang/Mask")
         procedure.add_menu_path("<Layers>/SuperMrWang/Mask")
 

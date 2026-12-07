@@ -561,18 +561,20 @@ def _mask_widgets(grid, row, title, current_image):
 
 
 def _run_dialog(title, build, collect):
+    import lb_style as ST
     dlg = Gtk.Dialog.new()
     dlg.set_title(title)
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     ok = dlg.add_button(_("_OK"), Gtk.ResponseType.OK)
     ok.grab_default()
     box = dlg.get_content_area()
-    box.set_border_width(10)
     grid = Gtk.Grid.new()
     grid.set_column_spacing(8)
     grid.set_row_spacing(6)
     box.add(grid)
     widgets = build(grid)
+    # 贴皮：整块 grid 收进一张卡片，按钮分主次（控件与取值逻辑不动）
+    ST.skin_dialog(dlg, grid)
     grid.show_all()
     resp = dlg.run()
     dlg.destroy()

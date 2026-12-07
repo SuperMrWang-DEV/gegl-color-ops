@@ -7,29 +7,38 @@
 
 - **主控**：`hue`（度数 ±180）、`saturation`（±1，加法）、`lightness`（±1，加法）
 - **六个色相区间**（红/黄/绿/青/蓝/品红，中心各相隔 60°）各自拥有独立的
-  `*-hue / *-saturation / *-lightness`，按三角形权重与主控叠加
-- **`overlap`**（0–1）：区间宽度 = 60° × (1 + overlap)。默认 0 = 六个区间恰好铺满色环、
-  区间中心获得 100% 设定；调大则相邻区间互相渗透（柔和但峰值强度按权重比例稀释）
+  `*-hue / *-saturation / *-lightness`，按梯形权重与主控叠加
+- **每个区间四个边界**：`*-in-l / *-in-r / *-out-l / *-out-r`（度，相对该区间
+  中心）。内边界以内权重 1（完全受影响），内外之间线性羽化到 0，外边界以外
+  不受影响。默认 15/45，等于经典编辑器里红组的 345–15 / 315–45
+- **重叠相加，不归一化**：相邻区间的羽化可以叠在一起，重叠处两套调整同时
+  生效（和经典编辑器一致），所以权重和允许大于 1
 - 灰阶像素（S < 1e-5）不染色：色相/饱和度调整被跳过，仅应用明度
 - 全零参数时直接 memcpy 透传（含 alpha），HDR 超范围值按 [0,1] 截断后计算
 
 ## 算法
 
-在 HSL 上逐像素：六个色相区间各有一套增量，按三角权重混合后与主控叠加。
+在 HSL 上逐像素：六个色相区间各有一套增量，按梯形权重与主控叠加。
 
 ```math
-w_k(h) = \max\!\left(0,\ 1-\frac{\lvert h-c_k\rvert_{\text{circ}}}{60°\,(1+o)}\right),
-\qquad c_k = 60°\,k,\quad k = 0..5
+w_k(h) =
+\begin{cases}
+1, & \lvert d\rvert \le \text{in} \\
+\dfrac{\text{out}-\lvert d\rvert}{\text{out}-\text{in}}, & \text{in} < \lvert d\rvert < \text{out} \\
+0, & \lvert d\rvert \ge \text{out}
+\end{cases},
+\qquad d = \operatorname{wrap}_{180}(h - c_k),\quad c_k = 60°\,k
 ```
 
 ```math
-\hat w_k = \frac{w_k}{\sum_{j=0}^{5} w_j},\qquad
-H \mathrel{+}= \text{hue} + \sum_k \hat w_k\,\text{hue}_k,\quad
-S \mathrel{+}= \sum_k \hat w_k\,\text{sat}_k,\quad
-L \mathrel{+}= \sum_k \hat w_k\,\text{light}_k
+H \mathrel{+}= \text{hue} + \sum_k w_k\,\text{hue}_k,\quad
+S \mathrel{+}= \sum_k w_k\,\text{sat}_k,\quad
+L \mathrel{+}= \sum_k w_k\,\text{light}_k
 ```
 
-- $o$ 是 `overlap`：区间半宽 $60°(1+o)$，为 0 时六块刚好铺满色环、区间中心拿满权重；
+- in / out 左右各自独立，所以跨 0° 的红组也能分别调两边；
+- 权重**不归一化**：15/45 的默认边界下，相邻区间在中点（30°）各拿 0.5，
+  合起来正好是 1，与「六块铺满」等价；边界拉宽则重叠区两套调整叠加；
 - 灰阶（$S<10^{-5}$）跳过色相与饱和度，只加明度，避免灰被染色；
 - 全零参数直接透传。
 

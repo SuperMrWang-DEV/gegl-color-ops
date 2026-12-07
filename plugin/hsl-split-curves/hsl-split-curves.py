@@ -529,7 +529,7 @@ class HslSplitPlugin(Gimp.PlugIn):
 
         multi = name.endswith('-multi')
         procedure.set_menu_label(
-            _("HSL Split (Curves) · %s") % (_("multi") if multi else _("single")))
+            _("HSL Split (Curves, UI) · %s") % (_("multi") if multi else _("single")))
         procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
         procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
 

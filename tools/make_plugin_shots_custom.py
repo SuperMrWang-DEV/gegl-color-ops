@@ -150,22 +150,22 @@ def main():
     def ls():
         m = load("lb_ls_shot", os.path.join(ROOT, "plugin", "layer-style",
                                             "layer-style.py"))
-        return m.build_dialog(Cfg(), img, layer, 520, 347)[0]
+        return m.build_dialog(Cfg(), img, layer, 960, 640)[0]
 
     def warp():
         m = load("lb_warp_shot", os.path.join(ROOT, "plugin", "puppet-warp",
                                               "puppet-warp.py"))
-        return m.build_dialog(Cfg(), img, layer, 560, 373)[0]
+        return m.build_dialog(Cfg(), img, layer, 960, 640)[0]
 
     def mesh():
         m = load("lb_mesh_shot", os.path.join(ROOT, "plugin", "mesh-warp",
                                               "mesh-warp.py"))
-        return m.build_dialog(Cfg(), img, layer, 560, 373)[0]
+        return m.build_dialog(Cfg(), img, layer, 960, 640)[0]
 
     def vp():
         m = load("lb_vp_shot", os.path.join(ROOT, "plugin", "vanishing-point",
                                             "vanishing-point.py"))
-        return m.build_dialog(Cfg(), img, layer, 560, 373)[0]
+        return m.build_dialog(Cfg(), img, layer, 960, 640)[0]
 
     def cr():
         m = load("lb_cr_shot", os.path.join(ROOT, "plugin", "color-range",

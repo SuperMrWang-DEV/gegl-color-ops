@@ -48,6 +48,8 @@ for _cand in (os.path.join(_HERE, '..', '_shared'),
     if os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.insert(0, _cand)
 
+import lb_style as ST                          # noqa: E402
+
 import scope_math as SM                              # noqa: E402
 from lb_i18n import _                                # noqa: E402
 import mask_io as MI                                 # noqa: E402
@@ -513,8 +515,8 @@ def build_dialog(config, image, drawable, w, h):
     dlg.set_resizable(False)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
-    outer.set_border_width(10)
     dlg.get_content_area().add(outer)
+    ST.skin_panel(dlg, outer)
 
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
     frame = Gtk.Frame.new()
