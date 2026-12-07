@@ -255,8 +255,8 @@ class FrequencySeparationPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Frequency Separation"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Classic")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Classic")
 
         procedure.set_documentation(
             _("Frequency Separation: creates a low-frequency layer (gaussian blur, carries tone and colour) and a high-frequency layer (grain merge, carries detail and texture) in one go; with identity settings the composite is the original. Smooth colour on the low layer and retouch detail on the high layer without disturbing each other."),

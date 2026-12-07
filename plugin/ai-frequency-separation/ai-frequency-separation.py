@@ -172,8 +172,8 @@ class AiFrequencySeparationPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(PROC_LABEL)
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/AI")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/AI")
         procedure.set_documentation(
             _("Frequency Separation (AI prep): builds the usual low/high frequency "
               "pair, but the pixels come from a reference that was already retouched "

@@ -583,8 +583,8 @@ class BlackWhitePlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Black & White (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
 
         procedure.set_documentation(
             _("Six hue sliders (red, yellow, green, cyan, blue, magenta) weight "

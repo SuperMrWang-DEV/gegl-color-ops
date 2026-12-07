@@ -474,8 +474,8 @@ class ClarityDehazePlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Color")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

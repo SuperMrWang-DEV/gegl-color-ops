@@ -67,11 +67,27 @@ GROUPS = {
 # 只影响 GIMP 菜单路径；站点分组仍走 GROUPS 的一级组名，两边互不干扰。
 # Python 插件（RGB 曲线本体、五个 split-curves）另在各自 add_menu_path 里改。
 SUBMENU = {
+    # 曲线家族：按色彩空间
     "lab-curves":  "Curves/Lab",
     "lch-curves":  "Curves/LCh",
     "lch-pull":    "Curves/LCh",
     "hsv-curves":  "Curves/HSV",
     "cmyk-curves": "Curves/CMYK",
+    # Color 家族 19 项太挤，按「找算子时的念头」再分一级。
+    # Hue = 改某个颜色本身；Grade = 调整整幅的色调平衡；Look = 套一个风格。
+    "hue-saturation":      "Color/Hue",
+    "hue-saturation-basic":"Color/Hue",
+    "hue-range-basic":     "Color/Hue",
+    "colorize-hsl":        "Color/Hue",
+    "hsl-bands":           "Color/Hue",
+    "vibrance":            "Color/Hue",
+    "vibrance-hyper":      "Color/Hue",
+    "color-balance":       "Color/Grade",
+    "color-grading":       "Color/Grade",
+    "color-temperature-tint": "Color/Grade",
+    "match-color":         "Color/Grade",
+    "clarity-dehaze":      "Color/Look",
+    "cmyk-primary-correction": "Color/Look",
 }
 
 # 匹配已有的 menu-path 值（带或不带 /Colors 前缀，可带两级分组后缀）

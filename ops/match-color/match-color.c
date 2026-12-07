@@ -949,7 +949,7 @@ gegl_op_class_init (GeglOpClass *klass)
                          "behaviour), the full 3x3 linear Monge-Kantorovich "
                          "map, or MKL plus histogram matching; plus "
                          "luminance, color intensity, fade and neutralize."),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Color",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Color/Grade",
     "gimp:menu-label", _("Match Color"),
     NULL);
 }

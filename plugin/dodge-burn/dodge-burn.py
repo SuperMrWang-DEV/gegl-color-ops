@@ -256,8 +256,8 @@ class DodgeBurnPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Dodge & Burn"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Classic")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Classic")
 
         procedure.set_documentation(
             _("Dodge & Burn: creates a dodge and a burn curve layer, both with a fully black mask. Paint with a soft white brush on a mask and only what you paint gets lighter or darker; everywhere else stays pixel-identical to the original."),

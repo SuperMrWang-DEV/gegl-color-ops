@@ -629,7 +629,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "description",     _("Mid-frequency local contrast plus dark-channel "
                          "dehazing: the two Camera Raw sliders that fix flat, "
                          "hazy pictures."),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Color",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Color/Look",
     "gimp:menu-label", _("Clarity & Dehaze"),
     NULL);
 }

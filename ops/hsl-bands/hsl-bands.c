@@ -429,7 +429,7 @@ gegl_op_class_init(GeglOpClass *klass)
     "title",           _("HSL 8 Bands"),
     "description",     _("Eight hue bands (red orange yellow green cyan blue purple "
                          "magenta), each with its own H/S/L shift, RAW editor style"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Color",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Color/Hue",
     "gimp:menu-label", _("HSL 8 Bands"),
     NULL);
 }

@@ -86,7 +86,7 @@ GROUP_DESC = {
     "Component": "把分量打包成一张数据图、再解回来：HSL / Lab / HSI 各自成对的 "
                  "dual + compose，加上灰度→分量的单通道编码。分量曲线插件就架在这组上。",
     "Tone":  "明暗与影调：曝光、亮度/对比度、阴影-高光、黑白转换。色阶都在上面的 Levels 组。",
-    "Color": "调整颜色的方向与浓度：色相饱和度、色彩平衡、白平衡、自然饱和度、可选颜色、匹配颜色。",
+    "Color": "调整颜色的方向与浓度：色相饱和度、色彩平衡、白平衡、自然饱和度、可选颜色、匹配颜色；菜单按 Hue / Grade / Look 分三级。",
     "Blend": "把两层或多路通道混起来：应用图像、计算、通道混合器、XYZ 正片叠底、颜色查找、灰度转分量。",
     "Mask":  "按颜色或数值区间取蒙版：色彩范围、通道区间到 alpha。",
     "Sharpen": "把边缘加陡：PS「锐化 → USM 锐化」的等价物，外加可调的光晕抑制，"
@@ -115,7 +115,7 @@ GROUP_DESC_EN = {
                  "gray-to-component. The component-curve plug-ins sit on top.",
     "Tone":  "Light and dark: exposure, brightness/contrast, shadows–highlights, "
              "black & white. The levels family lives in the Levels group above.",
-    "Color": "Steer hue and intensity: hue/saturation, colour balance, white balance, "
+    "Color": "Steer hue and intensity (menu: Hue / Grade / Look): hue/saturation, colour balance, white balance, "
              "vibrance, selective colour, match colour.",
     "Blend": "Mix two layers or several channels: apply image, calculations, channel "
              "mixer, XYZ multiply, colour lookup, gray to component.",
@@ -2431,8 +2431,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-frequency-separation.zip",
              src_dir=os.path.join(ROOT, "plugin", "frequency-separation"),
              py="frequency-separation.py", menu="高低频磨皮 (Frequency Separation)",
-             menus="    SuperMrWang → Retouch → 高低频磨皮\n"
-                   "    图层右键 → SuperMrWang → Retouch → 高低频磨皮",
+             menus="    SuperMrWang → Retouch → Classic → 高低频磨皮\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 高低频磨皮",
              desc="高低频磨皮：一次生成低频（高斯模糊，管影调与颜色）与高频"
                   "（颗粒合并 + 高通，管细节与质感）两层，恒等时合成就是原图。"
                   "在低频层抹平色块、在高频层修细节，互不干扰。",
@@ -2441,8 +2441,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-dodge-burn.zip",
              src_dir=os.path.join(ROOT, "plugin", "dodge-burn"),
              py="dodge-burn.py", menu="双曲线磨皮 (Dodge & Burn)",
-             menus="    SuperMrWang → Retouch → 双曲线磨皮\n"
-                   "    图层右键 → SuperMrWang → Retouch → 双曲线磨皮",
+             menus="    SuperMrWang → Retouch → Classic → 双曲线磨皮\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 双曲线磨皮",
              desc="双曲线磨皮：生成提亮、压暗两条曲线层，蒙版全黑。用白色柔边"
                   "画笔在蒙版上涂抹，涂到哪里就提亮/压暗到哪里，没涂的地方与"
                   "原图逐像素相同。",
@@ -2451,8 +2451,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),
              py="neutral-grey.py", menu="中性灰磨皮 (Neutral Grey)",
-             menus="    SuperMrWang → Retouch → 中性灰磨皮\n"
-                   "    图层右键 → SuperMrWang → Retouch → 中性灰磨皮",
+             menus="    SuperMrWang → Retouch → Classic → 中性灰磨皮\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 中性灰磨皮",
              desc="中性灰磨皮：加一张 50% 灰的柔光层，恒等时与原图逐像素相同。"
                   "白色画笔提亮、黑色画笔压暗，反复涂抹把皮肤推平。",
              pdb="lb-plugin-neutral-grey(image, drawables, group)"),
@@ -2518,7 +2518,7 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "cmyk-primary-correction"),
              py="cmyk-primary-correction.py",
              menu="可选颜色 (Selective Color, UI)",
-             menus="    SuperMrWang → Color → 可选颜色（UI）",
+             menus="    SuperMrWang → Color → Look → 可选颜色（UI）",
              desc="可选颜色：红 / 黄 / 绿 / 青 / 蓝 / 洋红 / 白 / 中性 / 黑九组色域"
                   "各记一套青色 / 洋红 / 黄色 / 黑色，九组同时作用，切换组不丢值。"
                   "3×3 色块选色带（改过的格子右上角有个小点），下面四个滑块 "
@@ -2531,7 +2531,7 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "hue-saturation"),
              py="hue-saturation.py",
              menu="色相/饱和度 (Hue/Saturation, UI)",
-             menus="    SuperMrWang → Color → 色相/饱和度（UI）",
+             menus="    SuperMrWang → Color → Hue → 色相/饱和度（UI）",
              desc="色相 / 饱和度：全图一套色相 / 饱和度 / 明度，红 / 黄 / 绿 / 青 / "
                   "蓝 / 洋红六个色环区间各记一套，七组同时作用。顶上一排色块选组，"
                   "三个滑块（色相 ±180 度、饱和度与明度 ±100）与数值框双向同步。"
@@ -2702,8 +2702,8 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "ai-frequency-separation"),
              py="ai-frequency-separation.py",
              menu="高低频磨皮（AI 预修）(Frequency Separation, AI prep)",
-             menus="    SuperMrWang → Retouch → 高低频磨皮（AI 预修）\n"
-                   "    图层右键 → SuperMrWang → Retouch → 高低频磨皮（AI 预修）",
+             menus="    SuperMrWang → Retouch → AI → 高低频磨皮（AI 预修）\n"
+                   "    图层右键 → SuperMrWang → Retouch → AI → 高低频磨皮（AI 预修）",
              desc="高低频磨皮（AI 预修）：结构和原版一样，但两层的内容是一张已经"
                   "修过一遍的参考图（ComfyUI 低重绘，或本地降采样低通），合成结果"
                   "就是那张参考图——打开文件时色块已铺平、痘印已淡掉。",
@@ -2716,8 +2716,8 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "ai-dodge-burn"),
              py="ai-dodge-burn.py",
              menu="双曲线磨皮（AI 预修）(Dodge & Burn, AI prep)",
-             menus="    SuperMrWang → Retouch → 双曲线磨皮（AI 预修）\n"
-                   "    图层右键 → SuperMrWang → Retouch → 双曲线磨皮（AI 预修）",
+             menus="    SuperMrWang → Retouch → AI → 双曲线磨皮（AI 预修）\n"
+                   "    图层右键 → SuperMrWang → Retouch → AI → 双曲线磨皮（AI 预修）",
              desc="双曲线磨皮（AI 预修）：提亮 / 压暗两条曲线的蒙版按「参考图与原图"
                   "的亮度差」预先涂好七成，浓度按每个像素自己的亮度反算。打开就能"
                   "接着补几笔。",
@@ -2730,8 +2730,8 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "ai-neutral-grey"),
              py="ai-neutral-grey.py",
              menu="中性灰磨皮（AI 预修）(Neutral Grey, AI prep)",
-             menus="    SuperMrWang → Retouch → 中性灰磨皮（AI 预修）\n"
-                   "    图层右键 → SuperMrWang → Retouch → 中性灰磨皮（AI 预修）",
+             menus="    SuperMrWang → Retouch → AI → 中性灰磨皮（AI 预修）\n"
+                   "    图层右键 → SuperMrWang → Retouch → AI → 中性灰磨皮（AI 预修）",
              desc="中性灰磨皮（AI 预修）：那张 50% 灰的柔光层不再是平的 128——按参考图"
                   "反解出每个像素该有的灰度，已做一轮中性灰。白笔继续提亮、黑笔压暗、"
                   "#808080 擦回去。",
@@ -2827,8 +2827,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-clarity-dehaze.zip",
              src_dir=os.path.join(ROOT, "plugin", "clarity-dehaze"),
              py="clarity-dehaze.py", menu="清晰度 / 去朦胧（Clarity & Dehaze，UI）",
-             menus="    SuperMrWang → Color → 清晰度 / 去朦胧（UI）…\n"
-                   "    图层右键 → SuperMrWang → Color → 清晰度 / 去朦胧（UI）…",
+             menus="    SuperMrWang → Color → Look → 清晰度 / 去朦胧（UI）…\n"
+                   "    图层右键 → SuperMrWang → Color → Look → 清晰度 / 去朦胧（UI）…",
              desc="清晰度推中频局部对比（不是锐化：不动像素级细节，边缘用 tanh "
                   "压住过冲），去朦胧用暗通道先验反解大气散射（估透射率与大气光，"
                   "再解回无雾画面）。两组参数落在同一个算子里，先去雾再清晰度，"
@@ -2854,8 +2854,8 @@ PLUGIN_SPECS = [
          src_dir=os.path.join(ROOT, "plugin", "black-white"),
          py="black-white.py", menu="黑白（Black & White，UI）",
          shared=["lb_style.py", "op_preview.py"],
-         menus="    SuperMrWang → Color → 黑白（UI）\n"
-               "    图层右键 → SuperMrWang → Color → 黑白（UI）",
+         menus="    SuperMrWang → Color → Look → 黑白（UI）\n"
+               "    图层右键 → SuperMrWang → Color → Look → 黑白（UI）",
          desc="黑白：六个色相滑块（红/黄/绿/青/蓝/洋红）加权转灰，13 个 PS 预设 + "
               "自定，可着色。着色按 bw-cal 的黑盒标定实现（编码域 SetLum + 边界收缩），"
               "不是「灰度 × 颜色」。",
@@ -2866,8 +2866,8 @@ PLUGIN_SPECS = [
          src_dir=os.path.join(ROOT, "plugin", "channel-mixer"),
          py="channel-mixer.py", menu="通道混合器（Channel Mixer，UI）",
          shared=["lb_style.py", "op_preview.py"],
-         menus="    SuperMrWang → Color → 通道混合器（UI）\n"
-               "    图层右键 → SuperMrWang → Color → 通道混合器（UI）",
+         menus="    SuperMrWang → Color → Look → 通道混合器（UI）\n"
+               "    图层右键 → SuperMrWang → Color → Look → 通道混合器（UI）",
          desc="通道混合器：每路输出 = R/G/B 三源加权和 + 常数，单色把三路合成一组系数；"
               "六个黑白滤镜预设取自 Adobe 官方数值表，总计超过 100% 时标红。",
          pdb="lb-plugin-channel-mixer(image, drawables, preset, monochrome, mono-r, "
@@ -2878,8 +2878,8 @@ PLUGIN_SPECS = [
          src_dir=os.path.join(ROOT, "plugin", "photo-filter"),
          py="photo-filter.py", menu="照片滤镜（Photo Filter，UI）",
          shared=["lb_style.py", "op_preview.py"],
-         menus="    SuperMrWang → Color → 照片滤镜（UI）\n"
-               "    图层右键 → SuperMrWang → Color → 照片滤镜（UI）",
+         menus="    SuperMrWang → Color → Look → 照片滤镜（UI）\n"
+               "    图层右键 → SuperMrWang → Color → Look → 照片滤镜（UI）",
          desc="照片滤镜：滤镜色在 D50 XYZ 里按密度叠加，保留明度默认开；18 个预设"
               "（加温 85/81、冷却 80/82、红橙黄绿青蓝紫洋红、深色系、水下）+ 自定。",
          pdb="lb-plugin-photo-filter(image, drawables, preset, color, density, "
@@ -3169,7 +3169,7 @@ def build_plugin_bundle(out_dir):
 
 菜单位置：菜单栏顶层的 SuperMrWang（和「颜色」「图层」平级）
     SuperMrWang → AI        AI Inpaint（简版 / 高级版）、AI Environment（装/起 ComfyUI）
-    SuperMrWang → Retouch   五个分量曲线 + 高低频 / 双曲线 / 中性灰磨皮
+    SuperMrWang → Retouch   传统 / AI 两组：高低频 / 双曲线 / 中性灰磨皮
     SuperMrWang → Mask       Alpha Curves
     SuperMrWang → Convert    Layer to Selection / Layer to Channel / Split Channels
     图层右键 → SuperMrWang   同上全部

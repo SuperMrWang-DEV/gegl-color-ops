@@ -175,8 +175,8 @@ class AiNeutralGreyPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(PROC_LABEL)
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/AI")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/AI")
         procedure.set_documentation(
             _("Neutral Grey (AI prep): a 50% grey Soft Light layer whose pixels are "
               "already shifted toward a reference retouch, so the dodging and burning "

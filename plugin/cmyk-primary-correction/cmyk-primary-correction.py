@@ -719,7 +719,7 @@ class SelectiveColorPlugin(Gimp.PlugIn):
             'output', _('Output'), _('Where the result goes'),
             out, OUTPUT_FILTER, GObject.ParamFlags.READWRITE)
 
-        procedure.add_menu_path('<Image>/SuperMrWang/Color')
+        procedure.add_menu_path('<Image>/SuperMrWang/Color/Look')
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

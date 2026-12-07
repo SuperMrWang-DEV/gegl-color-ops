@@ -177,8 +177,8 @@ class AiDodgeBurnPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(PROC_LABEL)
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/AI")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/AI")
         procedure.set_documentation(
             _("Dodge & Burn (AI prep): the usual dodge and burn curve layers, but "
               "their masks come pre-painted from a reference retouch — white where "

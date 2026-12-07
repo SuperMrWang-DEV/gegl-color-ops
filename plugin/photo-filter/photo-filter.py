@@ -473,8 +473,8 @@ class PhotoFilterPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Photo Filter (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
 
         procedure.set_documentation(
             _("Simulates a colour filter in front of the lens: a filter colour "
