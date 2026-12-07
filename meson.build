@@ -57,6 +57,8 @@ ops = [
   ['cmyk-curves',             'cmyk-curves',             'cmyk-curves.c'],
   ['exposure',                'lb-exposure',             'lb-exposure.c'],
   ['rgb-domain-grayscale',    'rgb-domain-grayscale',    'rgb-domain-grayscale.c'],
+  # 黑白三段分解的原语：排序后取 min / mid / max / span，或两段加权
+  ['min-mid-max',             'min-mid-max',             'min-mid-max.c'],
   ['vibrance-hyper',          'vibrance-hyper',          'vibrance-hyper.c'],
   ['vibrance',             'vibrance',             'vibrance.c'],
   ['brightness-contrast',  'lb-brightness-contrast',  'lb-brightness-contrast.c'],
@@ -98,6 +100,9 @@ ops = [
   ['add-noise',               'add-noise',               'add-noise.c'],
   ['reduce-noise',            'reduce-noise',            'reduce-noise.c'],
   ['dust-scratches',          'dust-scratches',          'dust-scratches.c'],
+  # 抖动：误差扩散（FS / Atkinson / Sierra / Burkes / Stucki / Jarvis）
+  # 与有序抖动（Bayer 4×4 / 8×8），把连续色调压成少量色阶
+  ['dither',                  'dither',                  'dither.c'],
   ['color-temperature-tint',   'color-temperature-tint',   'color-temperature-tint.c'],
   # 图层样式（非破坏版）：参数挂在滤镜栈上，供 GIMP 的「图层滤镜」使用。
   # 破坏性的 Python 版在 plugin/layer-style，两版并存、各走各的入口。

@@ -4125,3 +4125,305 @@ msgstr "双色"
 msgid "Colour"
 msgstr "彩色"
 
+
+# ---- plugin/tricks ----
+#: plugin/tricks/tricks.py
+msgid "Select a layer first."
+msgstr "先选中一个图层。"
+
+#: plugin/tricks/tricks.py
+msgid "Hue/Saturation"
+msgstr "色相/饱和度"
+
+#: plugin/tricks/tricks.py
+msgid "Infrared (UI)..."
+msgstr "红外模拟(UI)…"
+
+#: plugin/tricks/tricks.py
+msgid "green leaves turn white, sky goes deep blue"
+msgstr "绿叶变白、天空压成深蓝"
+
+#: plugin/tricks/tricks.py
+msgid "1  copy → Channel Mixer  R −70 / G +200 / B −30"
+msgstr "1  复制 → 通道混合器  R −70 / G +200 / B −30"
+
+#: plugin/tricks/tricks.py
+msgid "2  copy → Black & White, blend mode Screen"
+msgstr "2  复制 → 黑白，混合模式「滤色」"
+
+#: plugin/tricks/tricks.py
+msgid "3  Hue/Saturation, pull the colour out"
+msgstr "3  色相/饱和度，把彩度收掉"
+
+#: plugin/tricks/tricks.py
+msgid "Foliage"
+msgstr "植被"
+
+#: plugin/tricks/tricks.py
+msgid "How hard the green/yellow range is pushed to white."
+msgstr "绿/黄色区间被推向白色的力度。"
+
+#: plugin/tricks/tricks.py
+msgid "Saturation of the result, 0 keeps the mixed colours."
+msgstr "结果的彩度；0 保留混合后的颜色。"
+
+#: plugin/tricks/tricks.py
+msgid "Sky"
+msgstr "天空"
+
+#: plugin/tricks/tricks.py
+msgid "Blur"
+msgstr "模糊"
+
+#: plugin/tricks/tricks.py
+msgid "Pencil Sketch"
+msgstr "线稿提取"
+
+#: plugin/tricks/tricks.py
+msgid "Pencil Sketch (UI)..."
+msgstr "线稿提取(UI)…"
+
+#: plugin/tricks/tricks.py
+msgid "desaturate, invert, colour dodge, blur"
+msgstr "去色、反相、颜色减淡、模糊"
+
+#: plugin/tricks/tricks.py
+msgid "1  copy → Black & White (a greyscale base)"
+msgstr "1  复制 → 黑白，得到灰度底"
+
+#: plugin/tricks/tricks.py
+msgid "2  copy that base → Invert, blend mode Dodge"
+msgstr "2  再复制这个底 → 反相，混合模式「颜色减淡」"
+
+#: plugin/tricks/tricks.py
+msgid "3  Gaussian blur — the radius is the line weight"
+msgstr "3  高斯模糊 —— 半径就是线宽"
+
+#: plugin/tricks/tricks.py
+msgid "Line Weight"
+msgstr "线宽"
+
+#: plugin/tricks/tricks.py
+msgid "Blur radius. Bigger radius = fatter, softer lines."
+msgstr "模糊半径。半径越大，线越粗越柔。"
+
+#: plugin/tricks/tricks.py
+msgid "Bleach Bypass"
+msgstr "漂白"
+
+#: plugin/tricks/tricks.py
+msgid "Bleach Bypass (UI)..."
+msgstr "漂白(UI)…"
+
+#: plugin/tricks/tricks.py
+msgid "high contrast, low colour — the lab skipped bleach"
+msgstr "高反差、低彩度 —— 冲印厂跳过了漂白"
+
+#: plugin/tricks/tricks.py
+msgid "1  copy → Black & White, blend mode Overlay"
+msgstr "1  复制 → 黑白，混合模式「叠加」"
+
+#: plugin/tricks/tricks.py
+msgid "2  Hue/Saturation — pull the colour down"
+msgstr "2  色相/饱和度 —— 把彩度压下去"
+
+#: plugin/tricks/tricks.py
+msgid "3  copy → LAB contrast, blend mode Soft Light"
+msgstr "3  复制 → LAB 反差，混合模式「柔光」"
+
+#: plugin/tricks/tricks.py
+msgid "Colour Left"
+msgstr "保留彩度"
+
+#: plugin/tricks/tricks.py
+msgid "Black Clip"
+msgstr "黑场裁剪"
+
+#: plugin/tricks/tricks.py
+msgid "Glow"
+msgstr "光晕"
+
+#: plugin/tricks/tricks.py
+msgid "Orton Glow"
+msgstr "柔光"
+
+#: plugin/tricks/tricks.py
+msgid "Orton Glow (UI)..."
+msgstr "柔光(UI)…"
+
+#: plugin/tricks/tricks.py
+msgid "dreamy halo, soft highlight bloom"
+msgstr "梦幻光晕、高光轻溢"
+
+#: plugin/tricks/tricks.py
+msgid "1  copy → Gaussian blur (the halo width)"
+msgstr "1  复制 → 高斯模糊（光晕宽度）"
+
+#: plugin/tricks/tricks.py
+msgid "2  LAB Levels — cap the white point, or Screen blows out"
+msgstr "2  LAB 色阶 —— 压白点，否则滤色会过曝"
+
+#: plugin/tricks/tricks.py
+msgid "3  blend mode Screen"
+msgstr "3  混合模式「滤色」"
+
+#: plugin/tricks/tricks.py
+msgid "Halo Width"
+msgstr "光晕宽度"
+
+#: plugin/tricks/tricks.py
+msgid "Blur radius of the glow layer."
+msgstr "光晕层的模糊半径。"
+
+#: plugin/tricks/tricks.py
+msgid "Vibrance"
+msgstr "自然饱和度"
+
+#: plugin/tricks/tricks.py
+msgid "Poster Illustration"
+msgstr "矢量插画"
+
+#: plugin/tricks/tricks.py
+msgid "Poster Illustration (UI)..."
+msgstr "矢量插画(UI)…"
+
+#: plugin/tricks/tricks.py
+msgid "flat colour blocks, screen-print feel"
+msgstr "平色块、丝网印的感觉"
+
+#: plugin/tricks/tricks.py
+msgid "1  copy → Gaussian blur (kill the noise first)"
+msgstr "1  复制 → 高斯模糊（先把噪点糊掉）"
+
+#: plugin/tricks/tricks.py
+msgid "2  Posterize — N = how many plates"
+msgstr "2  色阶分离 —— N 就是几套版"
+
+#: plugin/tricks/tricks.py
+msgid "3  Vibrance — flat blocks read as muddy without it"
+msgstr "3  自然饱和度 —— 少了它平色块会发灰"
+
+#: plugin/tricks/tricks.py
+msgid "Colour Plates"
+msgstr "色版数"
+
+#: plugin/tricks/tricks.py
+msgid "Smoothing"
+msgstr "平滑"
+
+#: plugin/tricks/tricks.py
+msgid "Faded"
+msgstr "褪色"
+
+#: plugin/tricks/tricks.py
+msgid "Warmth"
+msgstr "暖调"
+
+#: plugin/tricks/tricks.py
+msgid "Faded Film"
+msgstr "褪色胶片"
+
+#: plugin/tricks/tricks.py
+msgid "Faded Film (UI)..."
+msgstr "褪色胶片(UI)…"
+
+#: plugin/tricks/tricks.py
+msgid "lifted blacks, milky highlights, warm cast"
+msgstr "抬起的黑位、发白的高光、偏暖"
+
+#: plugin/tricks/tricks.py
+msgid "1  copy → LAB Levels, raise output black"
+msgstr "1  复制 → LAB 色阶，抬高输出黑场"
+
+#: plugin/tricks/tricks.py
+msgid "2  Hue/Saturation — take some colour out"
+msgstr "2  色相/饱和度 —— 抽掉一些颜色"
+
+#: plugin/tricks/tricks.py
+msgid "3  Temperature — warm it up"
+msgstr "3  色温 —— 调暖"
+
+#: plugin/tricks/tricks.py
+msgid "Black Lift"
+msgstr "抬黑场"
+
+#: plugin/tricks/tricks.py
+msgid "White Pull"
+msgstr "压白场"
+
+#: plugin/tricks/tricks.py
+msgid "How far the output white point drops below 100."
+msgstr "输出白场比 100 低多少。"
+
+#: plugin/tricks/tricks.py
+msgid "Positive warms (yellow), negative cools (blue)."
+msgstr "正数偏暖（黄），负数偏冷（蓝）。"
+
+#: plugin/tricks/tricks.py
+msgid "Tricks · %s"
+msgstr "花招 · %s"
+
+# ---- plugin/tricks（说明与提示） ----
+#: plugin/tricks/tricks.py
+msgid "Simulates infrared film: swap channel weights, then screen a black-and-white layer over it so foliage blows out to white."
+msgstr "模拟红外胶片：换掉通道权重，再叠一层黑白「滤色」，让植被爆成白色。"
+
+#: plugin/tricks/tricks.py
+msgid "Pulls a pencil line drawing out of a photo: desaturate a copy, invert a second copy, set it to Dodge, then blur it. The blur radius is the line weight."
+msgstr "从照片里抽出铅笔线稿：复制一层去色、再复制一层反相并设为「颜色减淡」，最后模糊。模糊半径就是线宽。"
+
+#: plugin/tricks/tricks.py
+msgid "The bleach-bypass look: a desaturated copy in Overlay flattens the colour and lifts contrast, then a second copy in Soft Light digs the shadows back in."
+msgstr "漂白的味道：去色层「叠加」压平颜色、抬高反差，再来一层「柔光」把暗部重新压深。"
+
+#: plugin/tricks/tricks.py
+msgid "The Orton effect: blur a copy, cap its white point so the screen blend lands in the midtones, then set it to Screen. Big radius = wide halo."
+msgstr "柔光（Orton）：复制层模糊、压白点让滤色落在中间调，再设为「滤色」。半径越大光晕越宽。"
+
+#: plugin/tricks/tricks.py
+msgid "Turns a photo into a few flat colour plates: soften the noise first, posterize to N levels, then push the vibrance back up so the flat blocks stay saturated."
+msgstr "把照片变成几块平色版：先把噪点糊掉、色阶分离到 N 级，再把自然饱和度提回来，平色块才不会发灰。"
+
+#: plugin/tricks/tricks.py
+msgid "Old-print fade: lift the L black point so nothing is truly black, pull the white point in, desaturate a little and warm the whole thing up."
+msgstr "老照片的褪色：抬高 L 通道黑场让黑不再是黑、压进白场、略去饱和、整体调暖。"
+
+#: plugin/tricks/tricks.py
+msgid "Each step becomes its own layer with a live filter, so you can re-open it or delete a single step afterwards. The original layer is left untouched."
+msgstr "每一步都会变成一个带非破坏滤镜的独立图层，事后能重新打开，也能单独删掉某一步。原图层一个像素不动。"
+
+#: plugin/tricks/tricks.py
+msgid "Weight of the cyan/blue range. More negative = darker sky and water."
+msgstr "青/蓝色区间的权重。越负，天空和水越深。"
+
+#: plugin/tricks/tricks.py
+msgid "Extra desaturation on the Overlay layer. 0 keeps it colourful, −1 is nearly grey."
+msgstr "「叠加」层额外去饱和。0 保留原来的彩，−1 几乎全灰。"
+
+#: plugin/tricks/tricks.py
+msgid "How far the L black point is clipped on the Soft Light layer."
+msgstr "「柔光」层把 L 黑场裁掉多少。"
+
+#: plugin/tricks/tricks.py
+msgid "Higher = brighter halo. This lowers the layer's white point, which is the only safe way to soften a Screen."
+msgstr "越大光晕越亮。它压低图层的白点 —— 这是柔化「滤色」唯一稳妥的办法。"
+
+#: plugin/tricks/tricks.py
+msgid "Number of tonal steps per channel. 3–4 is a woodcut, 8+ is a poster."
+msgstr "每通道的阶数。3–4 像木刻，8 以上像海报。"
+
+#: plugin/tricks/tricks.py
+msgid "Blur applied before posterizing. Too little and the noise turns into speckles."
+msgstr "色阶分离前做的模糊。太小，噪点会变成麻点。"
+
+#: plugin/tricks/tricks.py
+msgid "Colour boost after flattening; posterize alone looks chalky."
+msgstr "压平之后的彩度补偿；只做色阶分离会发粉。"
+
+#: plugin/tricks/tricks.py
+msgid "Output black of the L channel. This is the fog in the shadows."
+msgstr "L 通道的输出黑场。这是暗部里的那层雾。"
+
+#: plugin/tricks/tricks.py
+msgid "Global saturation change; old prints lose colour first in the highlights."
+msgstr "全局饱和变化；老照片先掉的是高光里的颜色。"

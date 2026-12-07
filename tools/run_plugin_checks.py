@@ -73,6 +73,8 @@ SUITES = [
     ("check_ps_adjustments", "gimp"),
     ("check_hue_saturation_ui", "gimp"),
     ("check_cmyk_primary", "gimp"),
+    # Tricks 六配方：要真图层、真滤镜栈（混合模式与命名都在合成结果上量）
+    ("check_tricks", "gimp"),
 ]
 
 # (正则, 语义)。语义有两种：'pass/total' 两个数都要对上，'pass/fail' 只要求

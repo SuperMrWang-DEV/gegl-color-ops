@@ -216,6 +216,14 @@ def main():
         st["preset"] = "cool-80"
         return m.build_dialog(img, layer, st)[0]
 
+    def tricks():
+        m = load("lb_tricks_shot", os.path.join(ROOT, "plugin", "tricks",
+                                                "tricks.py"))
+        r = m.BY_KEY["infrared"]
+        # 红外这支最能说明「配方 = 图层栈 + 少量滑块」：三步全列出来，下面三根
+        return m.build_dialog(r, img, layer, m.default_state(r),
+                              run_modal=False)[0]
+
     CASES = [
         ("layer-style", "图层样式", "Layer Style", ls,
          "左侧效果列表、右侧参数，实时预览", "effect list, parameters, live preview"),
@@ -244,6 +252,10 @@ def main():
         ("photo-filter", "照片滤镜", "Photo Filter", pf,
          "滤镜色预设、密度与保留明度",
          "filter preset, density and preserve luminosity"),
+        ("tricks", "花招", "Tricks", tricks,
+         "红外：三步图层栈先列出来，下面三根滑块（植被 / 天空 / 去饱和）",
+         "infrared: the three-step stack up top, three sliders below "
+         "(foliage, sky, desaturate)"),
     ]
     for slug, tzh, ten, fn, zh, en in CASES:
         m = run(slug, tzh, ten, fn)

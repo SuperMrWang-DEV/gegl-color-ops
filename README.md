@@ -61,12 +61,13 @@ gegl-color-ops/
 ├── plugin/black-white/       # Python 插件：黑白（六色权重转灰 + 色调，13 组预设）
 ├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
+├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── dist/                 # 编好的模块，给不想编译的人直接下载（windows-x64 / linux-x64）
 ├── tools/                # 测试图生成、逐算子冒烟、对照表、文件头重排、注释双语化
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 四十二个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 四十三个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
 │   ├── plugins/          #  四十二个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）

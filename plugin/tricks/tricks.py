@@ -55,6 +55,7 @@ for _cand in (os.path.join(_HERE, '_shared'),
         sys.path.insert(0, _cand)
         break
 from lb_i18n import _            # noqa: E402
+import lb_style                  # noqa: E402
 
 MENU = "<Image>/SuperMrWang/Tricks"
 MENU_LAYERS = "<Layers>/SuperMrWang/Tricks"
@@ -491,7 +492,12 @@ def state_from_args(recipe, config):
 
 # ---- 对话框 -----------------------------------------------------------------
 
-def build_dialog(recipe, image, drawable, st0):
+def build_dialog(recipe, image, drawable, st0, run_modal=True):
+    """建出参数框。
+
+    run_modal=False 时不进 dlg.run()，直接把 (dlg, rows) 交回去 —— 站点截图
+    脚本要的是一棵能 draw 的控件树，模态循环会把它卡住。
+    """
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gtk
 
@@ -502,7 +508,7 @@ def build_dialog(recipe, image, drawable, st0):
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
     dlg.set_resizable(False)
-    dlg.get_style_context().add_class('lb-dialog')
+    lb_style.skin_dialog(dlg)
 
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
     outer.set_border_width(16)
@@ -519,9 +525,7 @@ def build_dialog(recipe, image, drawable, st0):
     outer.add(head)
 
     # 图层栈示意：先让人看清会多出哪几层，再谈参数。
-    stack = Gtk.Box.new(Gtk.Orientation.VERTICAL, 4)
-    stack.get_style_context().add_class('lb-card')
-    stack.set_border_width(12)
+    stack = lb_style.card(4)
     for line in recipe['steps']:
         lab = Gtk.Label.new(line)
         lab.set_xalign(0.0)
@@ -544,7 +548,9 @@ def build_dialog(recipe, image, drawable, st0):
         scale.set_size_request(220, -1)
         scale.set_draw_value(True)
         scale.set_value_pos(Gtk.PositionType.RIGHT)
-        if p['hi'] <= 1.0:
+        # 小数位看整个区间的量级，不能只看上界：天空是 −300…0，上界 0 会
+        # 让「−200」显示成「−200.00」，而彩度 −1…0 又确实需要两位。
+        if max(abs(p['lo']), abs(p['hi'])) <= 1.0:
             scale.set_digits(2)
         else:
             scale.set_digits(0)
@@ -573,6 +579,8 @@ def build_dialog(recipe, image, drawable, st0):
     dlg.get_action_area().pack_start(reset, False, False, 0)
 
     dlg.show_all()
+    if not run_modal:
+        return dlg, rows
     ok = bool(dlg.run())
     for key, scale in rows:
         st[key] = float(scale.get_value())

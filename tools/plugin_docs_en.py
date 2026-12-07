@@ -3407,3 +3407,74 @@ PLUGIN_EN["photo-filter"] = dict(
      GEGL buffer, then each parameter change re-runs the operator (300px draft while
      dragging, 440px once you stop).</p>""",
 )
+
+
+PLUGIN_EN["tricks"] = dict(
+    lede="""Some looks no single adjustment layer can make, but three or four stacked layers
+   can. These six are the "thirty seconds in Photoshop" recipes: infrared, pencil sketch,
+   bleach bypass, Orton glow, poster illustration, faded film. One click each, and every step
+   stays on the layer stack — visible, editable, deletable.""",
+    body="""<p class="note">What they share: the effect lives not in <b>one</b> layer but in
+     <b>order + blend mode + opacity</b>. Each step on its own is an off-the-shelf operator
+     (Channel Mixer, Black &amp; White, Hue/Saturation, Desaturate, Invert, blur) — the
+     sophistication is in how they stack. That is why they cannot live inside a single
+     colour-adjustment dialog.</p>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The six recipes</h3><span class="pill">defaults</span></div>
+      <ul class="deps">
+        <li><b>Infrared</b> · Channel Mixer (R −70 / G +200 / B −30) → Black &amp; White
+            set to Screen → Hue/Saturation to pull colour out. Foliage goes white, sky goes
+            deep. <code>leaf 180</code> / <code>sky −200</code> / <code>desat −0.45</code></li>
+        <li><b>Pencil Sketch</b> · desaturate → invert → Color Dodge → Gaussian blur.
+            <b>The blur radius is the line weight</b>: <code>width 4</code></li>
+        <li><b>Bleach Bypass</b> · desaturated copy in Overlay → a LAB contrast copy in
+            Soft Light. The high-contrast, low-colour grit of a print that skipped bleach.
+            <code>mute −0.35</code> / <code>contrast 16</code></li>
+        <li><b>Orton Glow</b> · copy → blur → cap the white point → Screen. Capping the
+            white point <i>before</i> Screen is what keeps the halo in the midtones.
+            <code>radius 28</code> / <code>glow 45</code></li>
+        <li><b>Poster Illustration</b> · blur first, then posterize, then put the vibrance
+            back. The blur matters more than the plate count. <code>levels 6</code> /
+            <code>smooth 3</code> / <code>punch 35</code></li>
+        <li><b>Faded Film</b> · lift the L black point, pull the white point in, desaturate,
+            warm up. Blacks off zero is what reads as fog. <code>lift 14</code> /
+            <code>fade 10</code> / <code>desat −0.28</code> / <code>warm 14</code></li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Every step stays on the layer stack</h3><span class="pill">non-destructive</span></div>
+      <p>The selected layer is duplicated N times and each copy carries one <b>live
+         filter</b>, named like <code>Infrared 1/3 · Channel Mixer</code>. Parameters stay
+         editable in the layer's filter list, the eye icon turns a step off, deleting the
+         layer undoes it — <b>the source is never touched</b>.</p>
+      <p>Blend modes are GIMP 3's modern <code>SCREEN</code> / <code>DODGE</code>. To
+         reproduce an older GIMP's maths, swap the constants for <code>*_LEGACY</code>; on
+         greys the difference is visible.</p>
+      <p>Each recipe has one to four sliders with a live preview, and what "OK" leaves behind
+         is still a filter stack, not baked pixels.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Two GIMP 3 traps</h3><span class="pill">worked around</span></div>
+      <p><b>1. <code>gegl:posterize</code> cannot be attached.</b> GEGL marks it hidden (no
+         menu), so <code>Gimp.DrawableFilter.new</code> returns NULL. Use the wrapper GIMP
+         ships, <code>gimp:posterize</code> — same for <code>gegl:threshold</code>.</p>
+      <p><b>2. No <code>append_filter</code>, no picture.</b> A freshly built
+         <code>DrawableFilter</code> is not on the stack yet; calling <code>update()</code>
+         without appending gives output identical to the source — which looks like "the
+         algorithm did nothing" rather than "the filter was never attached".</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Measured</h3></div>
+      <p><code>tools/check_tricks.py</code> runs 43 assertions inside a real GIMP 3.2. Each
+         recipe's "it drew something" is split into checkable pieces: saturation really
+         dropped (or rose), lightness really was pushed (<code>&lt; 0.93</code>), and the
+         per-channel value count really collapsed to around <code>levels</code>. Copy count,
+         layer naming and blend modes are checked too, so "looks about right" cannot pass.</p>
+    </div>
+  </div>""",
+)

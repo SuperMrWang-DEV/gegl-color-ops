@@ -2842,6 +2842,8 @@ BRIEF = {
                     "保留明度默认开。",
     "convert": "通道、选区、蒙版、路径四者两两互转，十二个方向各一个菜单项、点一下"
                "就完事，不弹参数框；另加一条路径 / 矢量图层转位图。",
+    "tricks": "六个图层配方：红外、线稿、漂白、柔光、矢量插画、褪色胶片。"
+              "每一步都是复制层上的非破坏滤镜，关掉眼睛就复原。",
 }
 
 TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具": "Tools",
@@ -2885,6 +2887,7 @@ TITLE_EN = {
     "black-white": "Black & White (UI)",
     "channel-mixer": "Channel Mixer (UI)",
     "photo-filter": "Photo Filter (UI)",
+    "tricks": "Tricks",
 }
 
 BRIEF_EN = {
@@ -2961,12 +2964,15 @@ BRIEF_EN = {
                      "constant, six presets copied from Adobe's published table.",
     "photo-filter": "Photoshop's Photo Filter: the filter colour multiplied in XYZ at a chosen "
                     "density, 18 presets, preserve luminosity on by default.",
+    "tricks": "Six layer recipes no single adjustment can make: infrared, line art, bleach "
+              "bypass, Orton glow, poster illustration, faded film — every step a live "
+              "filter on a duplicated layer.",
     "convert": "Channels, selections, layer masks and paths, all twelve directions as one-click "
                 "menu items with no dialog.",
 }
 
 AREA_EN = {"图层转换": "Convert", "Mask": "Mask", "Retouch 修饰": "Retouch",
-           "Layer": "Layer",
+           "Layer": "Layer", "Tricks 花招": "Tricks",
            "AI": "AI", "Color": "Color", "Tools": "Tools"}
 
 DEPS_NOTE_EN = {
@@ -3050,7 +3056,8 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "export-lut": "Color",
         "black-white": "Color",
         "channel-mixer": "Color",
-        "photo-filter": "Color"}
+        "photo-filter": "Color",
+        "tricks": "Tricks 花招"}
 
 DEPS = {
     "cmyk-primary-correction": ["lb:cmyk-primary-correction"],
@@ -3094,6 +3101,9 @@ DEPS = {
     "black-white": ["lb:rgb-domain-grayscale"],
     "channel-mixer": ["lb:channel-mixer-plus"],
     "photo-filter": ["lb:xyz-multiply"],
+    "tricks": ["lb:lab-levels", "lb:hue-saturation",
+               "lb:color-temperature-tint", "lb:vibrance",
+               "gimp:posterize", "gegl:gaussian-blur"],
 }
 
 DEPS_NOTE = {
@@ -3708,6 +3718,87 @@ PAGES.append(dict(
      <code>lb:xyz-multiply</code> 就是照片滤镜，三步定死之后逐码吻合。回归：
      <code>check_ps_adjustments.py</code> 里管插件这一层（预设回认 18/18、颜色不重复、
      preset 走 PDB 得到 #006DFF、密度 60% 落到 0.6、预览跟着参数变）。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='tricks',
+    slug='tricks',
+    title='花招（Tricks，UI）',
+    tag=('合成', 't-blend'),
+    count='六个配方',
+    menu='SuperMrWang → Tricks → 红外模拟 / 线稿提取 / …',
+    menus=['SuperMrWang → Tricks → 红外模拟 / 线稿提取 / 漂白 / 柔光 / 矢量插画 / 褪色胶片',
+           '图层右键 → SuperMrWang → Tricks → 同上六条'],
+    menus_en=['SuperMrWang → Tricks → Infrared / Pencil Sketch / Bleach Bypass / '
+              'Orton Glow / Poster Illustration / Faded Film',
+              'Layer right-click → SuperMrWang → Tricks → the same six'],
+    pdb='lb-plugin-tricks-infrared(image, drawable, leaf, desat, sky)\n'
+        'lb-plugin-tricks-sketch(image, drawable, width)\n'
+        'lb-plugin-tricks-bleach(image, drawable, mute, contrast)\n'
+        'lb-plugin-tricks-orton(image, drawable, radius, glow)\n'
+        'lb-plugin-tricks-poster(image, drawable, levels, smooth, punch)\n'
+        'lb-plugin-tricks-faded(image, drawable, lift, fade, desat, warm)',
+    lede="""有些效果单个调整层做不出来，但三四层叠起来就能做出来。这六支配方就是
+       那句「PS 里三十秒的事」：红外、线稿、漂白、柔光、矢量插画、褪色胶片——每支一次
+       点击，每一步都摆在图层面板上，看得见、改得动、删得掉。""",
+    body="""<p class="note">共同点：效果不在<b>一个</b>图层里，而在<b>顺序 + 混合模式 +
+     不透明度</b>里。单看每一步都是现成算子（通道混合器、黑白、色相/饱和度、去色、
+     反相、模糊），高级的地方全在怎么叠。所以它们没法塞进某一个调色对话框。</p>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>六支配方</h3><span class="pill">默认参数</span></div>
+      <ul class="deps">
+        <li><b>红外模拟</b> · 通道混合器（红 −70 / 绿 +200 / 蓝 −30）→ 黑白（滤色）
+            → 色相/饱和度收彩度。叶子发白、天空压深。<code>leaf 180</code> /
+            <code>sky −200</code> / <code>desat −0.45</code></li>
+        <li><b>线稿提取</b> · 去色 → 反相 → 混合「颜色减淡」→ 高斯模糊。
+            <b>模糊半径就是线宽</b>，<code>width 4</code></li>
+        <li><b>漂白</b>（Bleach Bypass）· 去色层「叠加」→ 再压一层反差「柔光」。
+            电影里那种高反差低彩度的粗粝感。<code>mute −0.35</code> /
+            <code>contrast 16</code></li>
+        <li><b>柔光</b>（Orton）· 复制 → 模糊 → 压白点 → 「滤色」。
+            先压白点再滤色，光晕才落在中间调。<code>radius 28</code> /
+            <code>glow 45</code></li>
+        <li><b>矢量插画</b> · 先糊再色阶分离 → 提彩度。糊比色阶数更影响「像不像插画」。
+            <code>levels 6</code> / <code>smooth 3</code> / <code>punch 35</code></li>
+        <li><b>褪色胶片</b> · L 通道抬黑压白 → 去饱和 → 偏暖。黑位离开 0，
+            画面才有雾。<code>lift 14</code> / <code>fade 10</code> /
+            <code>desat −0.28</code> / <code>warm 14</code></li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>每一步都留在图层面板上</h3><span class="pill">非破坏</span></div>
+      <p>选中的图层被复制成 N 份，每份挂一条<b>非破坏滤镜</b>，默认按
+         「<code>红外 1/3 · 通道混合器</code>」这样命名。参数随时能在图层属性里再改，
+         不要了就点掉眼睛图标，整层删掉即还原——<b>原图一个像素都没动</b>。</p>
+      <p>混合模式用 GIMP 3 的新式 <code>SCREEN</code> / <code>DODGE</code>。想复刻
+         老版本 GIMP 的算法，把常量换成 <code>*_LEGACY</code> 即可，两条公式在灰阶上的
+         差别肉眼可见。</p>
+      <p>对话框里每支配方只有 1–4 根滑块，全部带实时预览；「确定」之后仍然是滤镜栈，
+         不是烤死的像素。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>两个 GIMP 3 的坑</h3><span class="pill">已绕开</span></div>
+      <p><b>1. <code>gegl:posterize</code> 挂不上。</b>它在 GEGL 里标成了 hidden（没有
+         菜单），<code>Gimp.DrawableFilter.new</code> 直接返回 NULL。要用 GIMP 自己包
+         的那一层 <code>gimp:posterize</code>（<code>gegl:threshold</code> 同理）。</p>
+      <p><b>2. 滤镜不 append 就不出图。</b><code>DrawableFilter</code> 建出来只是挂在
+         对象上，没 <code>append_filter</code> 就 <code>update()</code>，画面和原图
+         一模一样——看起来像「算法没生效」，其实是没挂上去。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>实测</h3></div>
+      <p><code>tools/check_tricks.py</code> 43 条断言跑在真实 GIMP 3.2 里，六支配方各
+         自把「图画出来了」拆成可验证的三条：彩度确实下降（或上升）、亮度确实被压
+         （<code>&lt; 0.93</code>）、单通道取值数确实塌到 <code>levels</code> 附近。
+         反相层、复制层数、命名与混合模式也逐项核对，避免「看起来像」就算过。</p>
+    </div>
+  </div>""",
 ))
 
 

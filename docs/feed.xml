@@ -33,6 +33,15 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 花招（Tricks，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/tricks.html"/>
+    <id>tag:github.com,2026:plugin-tricks</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>有些效果单个调整层做不出来，但三四层叠起来就能做出来。这六支配方就是
+       那句「PS 里三十秒的事」：红外、线稿、漂白、柔光、矢量插画、褪色胶片——每支一次
+       点击，每一步都摆在图层面板上，看得见、改得动、删得掉。</summary>
+  </entry>
+  <entry>
     <title>插件 · 照片滤镜（Photo Filter，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/photo-filter.html"/>
     <id>tag:github.com,2026:plugin-photo-filter</id>

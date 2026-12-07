@@ -255,6 +255,13 @@
   "w": 528,
   "zh": "是否带上 alpha、是否隐藏原图、图层名前缀"
  },
+ "tricks": {
+  "en": "infrared: the three-step stack up top, three sliders below (foliage, sky, desaturate)",
+  "h": 418,
+  "title": "花招",
+  "w": 372,
+  "zh": "红外：三步图层栈先列出来，下面三根滑块（植被 / 天空 / 去饱和）"
+ },
  "vanishing-point": {
   "en": "mark one perspective plane, then paste or rectify onto it",
   "h": 636,

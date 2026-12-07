@@ -2863,6 +2863,23 @@ PLUGIN_SPECS = [
               "（加温 85/81、冷却 80/82、红橙黄绿青蓝紫洋红、深色系、水下）+ 自定。",
          pdb="lb-plugin-photo-filter(image, drawables, preset, color, density, "
              "preserve-luminosity)"),
+    dict(key="tricks", ops=["lab-levels", "hue-saturation",
+                            "color-temperature-tint", "vibrance"],
+         name="gegl-color-ops-plugin-tricks.zip",
+         src_dir=os.path.join(ROOT, "plugin", "tricks"),
+         py="tricks.py", menu="Tricks（花招）",
+         menus="    SuperMrWang → Tricks → 红外模拟 / 线稿提取 / 漂白 / 柔光…\n"
+               "    图层右键 → SuperMrWang → Tricks → 同上六条",
+         desc="Tricks（花招）：六个「一步调不出来、几步图层组合能调出来」的配方 ——"
+              "红外模拟、线稿提取、漂白（Bleach Bypass）、柔光（Orton）、矢量插画、"
+              "褪色胶片。每一步都是一份复制层上挂的非破坏滤镜，参数随时改、整层删掉"
+              "即还原，原图一个像素不动。",
+         pdb="lb-plugin-tricks-infrared(image, drawable, leaf, desat, sky)\n"
+             "lb-plugin-tricks-sketch(image, drawable, width)\n"
+             "lb-plugin-tricks-bleach(image, drawable, mute, contrast)\n"
+             "lb-plugin-tricks-orton(image, drawable, radius, glow)\n"
+             "lb-plugin-tricks-poster(image, drawable, levels, smooth, punch)\n"
+             "lb-plugin-tricks-faded(image, drawable, lift, fade, desat, warm)"),
 ]
 
 
@@ -3221,6 +3238,7 @@ def build_plugins(version, stats=None):
 
     ai = [p for p in PD.PAGES if p["area"] == "AI"]
     shortcut = [p for p in PD.PAGES if p["area"].startswith("Retouch")]
+    tricks = [p for p in PD.PAGES if p["area"] == "Tricks 花招"]
     convert = [p for p in PD.PAGES if p["area"] == "图层转换"]
     mask = [p for p in PD.PAGES if p["area"] == "Mask"]
     distort = [p for p in PD.PAGES if p["area"] == "Distort"]
@@ -3256,6 +3274,7 @@ def build_plugins(version, stats=None):
 <div class="prose wide">
 {ai}
 {shortcut}
+{tricks}
 {convert}
 {mask}
 {distort}
@@ -3294,6 +3313,17 @@ def build_plugins(version, stats=None):
                        shortcut, tag_en="Retouch",
                        desc_en="Five component-curve plug-ins and three retouching "
                                "ones: a chain of manual steps collapsed into one click."),
+        tricks=group("tricks", "Tricks 花招", "t-blend",
+                     "六个「一步调不出来、几步叠起来就能」的配方：红外、线稿、漂白、"
+                     "柔光、矢量插画、褪色胶片。每步都是一份复制层上的非破坏滤镜，"
+                     "点掉眼睛图标就关，整层删掉就还原。",
+                     tricks, tag_en="Tricks",
+                     desc_en="Six recipes no single adjustment can produce but a short "
+                             "layer stack can: infrared, line art, bleach bypass, "
+                             "Orton glow, poster illustration, faded film. Every step "
+                             "is a live filter on a duplicated layer — toggle it off "
+                             "or delete the layer and the source is intact.")
+        if tricks else "",
         convert=group("convert", "图层转换", "t-mask",
                       "算子跑完留下的灰度图，一步变成蒙版或选区存档。", convert,
                       tag_en="Convert",
