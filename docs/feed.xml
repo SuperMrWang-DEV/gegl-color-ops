@@ -2,8 +2,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>gegl-color-ops · 博客、算子与插件</title>
   <link href="https://superMrwang-dev.github.io/gegl-color-ops/"/>
-  <updated>2026-12-02T00:00:00Z</updated>
+  <updated>2026-12-07T00:00:00Z</updated>
   <id>tag:github.com,2026:gegl-color-ops</id>
+  <entry>
+    <title>博客 · 同一条公式的两种写法：和 sandbranch 对数</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/same-formula-two-implementations.html"/>
+    <id>tag:github.com,2026:post-same-formula-two-implementations</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。</summary>
+  </entry>
   <entry>
     <title>博客 · GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/lab-colour-four-ways.html"/>

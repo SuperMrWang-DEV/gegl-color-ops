@@ -176,9 +176,14 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <p class="eyebrow">03 · NOTES</p>
     <h2><span class="l-zh">博客</span><span class="l-en">Blog</span></h2>
     <p class="teaser-sub"><span class="l-zh">算法背后的取舍，中英双版</span><span class="l-en">The trade-offs behind the maths, in both languages</span></p>
-    <a class="teaser-all" href="blog.html"><span class="l-zh">全部 4 篇</span><span class="l-en">All 4 posts</span> <span aria-hidden="true">→</span></a>
+    <a class="teaser-all" href="blog.html"><span class="l-zh">全部 5 篇</span><span class="l-en">All 5 posts</span> <span aria-hidden="true">→</span></a>
   </div>
   <div class="teaser-grid">
+    <a class="teaser-card" href="blog/same-formula-two-implementations.html">
+      <time datetime="2026-12-07">2026.12.07</time>
+      <h3><span class="l-zh">同一条公式的两种写法：和 sandbranch 对数</span><span class="l-en">Same formula, two implementations — cross-checking against sandbranch</span></h3>
+      <p><span class="l-zh">对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。</span><span class="l-en">Someone else built Photoshop&#x27;s Black &amp; White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, fed both the same pixels, and compared to six decimal places.</span></p>
+    </a>
     <a class="teaser-card" href="blog/lab-colour-four-ways.html">
       <time datetime="2026-12-02">2026.12.02</time>
       <h3><span class="l-zh">GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</span><span class="l-en">Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve dialog</span></h3>
@@ -188,11 +193,6 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
       <time datetime="2026-11-19">2026.11.19</time>
       <h3><span class="l-zh">噪点三件套：加得进去，也取得出来</span><span class="l-en">The noise trio: easy to add, possible to remove</span></h3>
       <p><span class="l-zh">添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。</span><span class="l-en">Add Noise, Reduce Noise and Dust &amp; Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does denoising smear edges, and does an isolated speck elect itself.</span></p>
-    </a>
-    <a class="teaser-card" href="blog/unsharp-mask-and-halos.html">
-      <time datetime="2026-11-18">2026.11.18</time>
-      <h3><span class="l-zh">锐化为什么会长白边，以及怎么让它不长</span><span class="l-en">Why sharpening grows white fringes, and how to stop it</span></h3>
-      <p><span class="l-zh">USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</span><span class="l-en">Unsharp masking is just adding the difference back, and the bill is overshoot. Photoshop pays it with fading and deconvolution; we pay it with something cheaper — clamping the result to the neighbourhood extremes.</span></p>
     </a>
   </div>
 </section><section class="provenance home-prov" id="provenance">
@@ -234,7 +234,7 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">e7cdebd9</span>
+    <span class="muted">b1c7f6ef</span>
   </div>
 </footer>
 <script>

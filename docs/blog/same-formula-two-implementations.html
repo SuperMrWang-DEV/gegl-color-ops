@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="同一条公式的两种写法：和 sandbranch 对数 · gegl-color-ops 博客" data-title-en="Same formula, two implementations — cross-checking against sandbranch · gegl-color-ops blog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一条公式的两种写法：和 sandbranch 对数 · 博客</title>
+<meta name="description" content="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-zh="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-en="Someone else built Photoshop&#x27;s Black &amp; White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, ">
+<meta property="og:title" content="同一条公式的两种写法：和 sandbranch 对数 · 博客" data-title-zh="同一条公式的两种写法：和 sandbranch 对数 · gegl-color-ops 博客" data-title-en="Same formula, two implementations — cross-checking against sandbranch · gegl-color-ops blog">
+<meta property="og:description" content="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-zh="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-en="Someone else built Photoshop&#x27;s Black &amp; White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, ">
+<link rel="stylesheet" href="../assets/style.css?v=6f5e0f013c">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../blog.html">博客</a></p>
+  <h1>同一条公式的两种写法：和 sandbranch 对数</h1>
+  <div class="meta">
+    <span class="post-date"><time datetime="2026-12-07">2026.12.07</time></span>
+    <span>约 4 分钟</span><span class="tag">黑白</span><span class="tag">Blend If</span><span class="tag">对账</span>
+  </div>
+  <p class="lede">对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。</p>
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#黑白两条完全不同的路径同一个数">黑白：两条完全不同的路径</a><a href="#blend-if公式一样灰的定义差一位">Blend If：公式一样</a><a href="#我们缺的三件东西">我们缺的三件东西</a><a href="#另外两支一个已有结论一个不是同一件事">另外两支：一个已有结论</a><a href="#结论">结论</a></nav><div class="article-layout">
+  <article class="prose">
+<p>在 GitHub 上翻 GIMP 3 的插件时看到 <a href="https://github.com/sandbranch/gegl-adjustments" target="_blank" rel="noopener">sandbranch/gegl-adjustments</a>：把 Photoshop 的四支调整做成了 GEGL 算子——可选颜色、黑白、Blend If、明度蒙版，都挂在 Colors 底下，非破坏、可存进 XCF。其中两支和我们正面撞车：黑白的六色权重、Blend If 的拆分滑块。</p>
+<p>撞车本身不是问题。这几支的公式都是公开的（PS 的行为早被反向工程干净了），两套实现按同一份公式写出来，本来就应该一样。问题是「本来应该」这四个字——不量一遍，你永远不知道差在哪一位舍入、哪一处边界。所以做了这个对账脚本：</p>
+<pre><code class="language-bash">"D:/fastsoftware/GIMP 3/bin/python.exe" tools/check_cross_sandbranch.py</code></pre>
+<p>做法很笨：把他的 <code>bw_gray()</code> 和 <code>range_factor()</code> 逐行翻成 Python，用 <code>gegl:buffer-source</code> 把同一批像素喂给我们的算子，逐点比。22 条断言，全过。</p>
+<h2 id="黑白两条完全不同的路径同一个数">黑白：两条完全不同的路径，同一个数</h2>
+<p>Mark Ransom 在 Stack Overflow 上公布的 PS 黑白公式是这样的（对方注释里写明了来源）：</p>
+<pre><code class="language-text">gray = min + s·w1 + (r' − s)·w2 + (g' − s)·w3</code></pre>
+<p><code>min</code> 是三通道最小值，<code>r' g' b'</code> 是各自减去最小值之后的部分。关键是 <code>s</code>：取剩下两个通道里较小的那个，然后按<strong>最小通道是哪一路</strong>决定用哪三个权重——</p>
+<div class="table-wrap"><table><thead><tr><th>最小通道</th><th>s</th><th>三个权重</th></tr></thead><tbody><tr><td>R</td><td>min(G', B')</td><td>青、绿、蓝</td></tr><tr><td>G</td><td>min(R', B')</td><td>洋红、红、蓝</td></tr><tr><td>B</td><td>min(R', G')</td><td>黄、红、绿</td></tr></tbody></table></div>
+<p>我们的实现走的是另一条路：把三通道排序成 max / mid / min，然后按 <strong>max 通道与 mid 通道的组合</strong>去选两个权重：</p>
+<pre><code class="language-text">gray = (max − mid)·w_a + (mid − min)·w_b + min</code></pre>
+<p>两条路的切入点完全相反——他看「谁最小」，我们看「谁最大和谁中间」。数学上它们等价，因为三通道的大小关系只有六种排列，每种排列里「最小的是谁」和「最大与中间是谁」是一一对应的。但「数学上等价」是一句需要证明的话，于是拿数字证：</p>
+<div class="table-wrap"><table><thead><tr><th>权重组</th><th>最大偏差</th></tr></thead><tbody><tr><td>默认 40/60/40/60/20/80</td><td>3.05e-07</td></tr><tr><td>六支全 100（→ max）</td><td>4.41e-07</td></tr><tr><td>六支全 0（→ min）</td><td>3.46e-07</td></tr><tr><td>只有红 100 / 只有黄 100 / 只有青 100</td><td>≤ 3.93e-07</td></tr><tr><td>红 −70 / 绿 +200 / 蓝 −30（红外）</td><td>5.09e-07</td></tr><tr><td>随机 256 色 / 默认权重</td><td>6.18e-07</td></tr></tbody></table></div>
+<p>最大的那个 6.18e-07 就是 float32 过一趟 babl 的噪声，不是算法差异。这九组里最值得看的是<strong>低饱和边界</strong>那一排：对方在 PLAN.md 里记着 Ransom 与 Kuckir 两条公式在低饱和色上会分道，所以专门造了 (0.5, 0.5, 0.5±1e-4 … ±0.05) 这类几乎中性的像素——偏差 4.43e-07，也没分家。</p>
+<h2 id="blend-if公式一样灰的定义差一位">Blend If：公式一样，灰的定义差一位</h2>
+<p>Blend If 的「This Layer」半边是四个滑块：黑低、黑高、白低、白高。滑块没拆开时是硬边，拆开了就是一段线性过渡。我们的 <code>lb:channel-range-to-alpha</code> 和对方的 <code>adj:blend-if</code> 在这上面<strong>逐点相同</strong>——八组参数、211 个像素，最大偏差 1.31e-06，还是浮点噪声：</p>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>最大偏差</th></tr></thead><tbody><tr><td>默认（恒等）</td><td>0</td></tr><tr><td>黑滑块单侧 64</td><td>0</td></tr><tr><td>黑滑块拆分 32–96</td><td>1.04e-06</td></tr><tr><td>白滑块拆分 160–220</td><td>1.31e-06</td></tr><tr><td>双侧拆分 20/80 · 160/230</td><td>1.12e-06</td></tr><tr><td>红通道 40–120</td><td>7.80e-07</td></tr></tbody></table></div>
+<p>那这点偏差从哪来？灰的权重。他用 <code>0.3 R + 0.59 G + 0.11 B</code>，说明里写着这是 PS 直方图的亮度；我们用 Rec.601 的 <code>0.299 / 0.587 / 0.114</code>。同一个颜色 (0.6, 0.4, 0.2)，两边给的亮度是 111.44 和 111.69——差 0.25 个 8bit 码。</p>
+<p>0.25 码在平的地方看不出来：滑块没拆开时，差 0 个像素。但滑块一拆开，过渡带里每个像素的 alpha 都是「亮度落在哪一段」的线性函数，灰差 0.25 码就会让 alpha 差一点点：</p>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>差异像素</th><th>最大 alpha 差</th></tr></thead><tbody><tr><td>黑滑块拆分 32–96</td><td>61 / 211</td><td>0.0135</td></tr><tr><td>白滑块拆分 160–220</td><td>51 / 211</td><td>0.0141</td></tr><tr><td>双侧拆分</td><td>89 / 211</td><td>0.0170</td></tr></tbody></table></div>
+<p>四成像素、1.7% 的透明度。肉眼看不出来，但它说明一件事：<strong>灰的定义不是细节，是规格</strong>。对方选 PS 直方图那一版是有道理的（Blend If 是 PS 的功能，就该跟 PS 的灰走）；我们选 Rec.601 是因为这个算子同时服务 LAB 通道和「亮度蒙版」的用法。这一位差异记在这里，不急着改。</p>
+<h2 id="我们缺的三件东西">我们缺的三件东西</h2>
+<p>对账的另一半价值是照出缺口。对方有三样我们没有，脚本把它们断言成「已知差距」，免得以后误以为已经对齐：</p>
+<p><strong>1. 四通道相乘。</strong> 他把 gray / R / G / B 四个通道的因子连乘后乘进 alpha，我们一次只能用一个通道。要叠两个条件，得在图层上挂两条滤镜——结果一样（乘法可交换），但多一步。</p>
+<p><strong>2. Smooth。</strong> 他的过渡有线性与 smoothstep 两档，<code>t·t·(3−2t)</code>；我们只有线性。</p>
+<p><strong>3. NaN。</strong> 他的 <code>sane()</code> 把 NaN 当 0 亮度，滑块不动时像素原样保留；我们没处理，NaN 顺着亮度进比较式，两个区间都不成立，最后落到 0.0 —— 一个 NaN 像素会变成<strong>全透明</strong>。这事在 8bit 图里碰不到，32bit 浮点图里（HDR、合成的中间结果）就有可能。</p>
+<h2 id="另外两支一个已有结论一个不是同一件事">另外两支：一个已有结论，一个不是同一件事</h2>
+<p><strong>可选颜色</strong>不用再对账：<code>lb:cmyk-primary-correction</code> 已经是 point filter，<code>check_cmyk_gegl.py</code> 里有一组断言是拿 Bœsch 反向工程出来的九组权重公式逐项比的，误差在 5e-3 以内（那是 0..1 的范围，不是 8bit 码）。对方的 selective-color 走的也是同一份反向工程的结论，两边在公式上没有分歧，差别只在工程层——我们把它做成了真 point filter，整幅零拷贝。</p>
+<p><strong>明度蒙版</strong>则不是同一件事。他做的是算子：输入图，输出一张灰度图、或者图层的透明度、或者直接挂到通道上，里面是 Kuyper 的 Lights/Darks/Midtones 1–5、zone、饱和度与色相范围。我们的 <code>luminosity-mask</code> 是插件：一次生成七条通道（亮部三档、暗部三档、中间调），每条通道双击就变选区。他要的是「一张能继续调的活蒙版」，我们要的是「七张能直接双击取用的通道」——两条路都通，不存在谁对谁错，所以没做逐点比对。</p>
+<h2 id="结论">结论</h2>
+<p>四支撞车的算子，两支做了逐点对账（黑白、Blend If），一支已经有参考实现对账（可选颜色），一支是不同形态、不做对比。结果：<strong>公式层面没有分歧</strong>，差异全在「定义」和「工程」上——灰用哪一组系数、过渡有没有 smoothstep、NaN 怎么处理、通道能不能相乘。</p>
+<p>这些差异不大，但它们是可以被量出来的，而「可以被量出来」本身就有价值：下次有人问「你们的 Blend If 和那个谁的一样吗」，答案不是「应该一样」，而是一张表。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#黑白两条完全不同的路径同一个数">黑白：两条完全不同的路径，同一个数</a></li>
+<li class="l2"><a href="#blend-if公式一样灰的定义差一位">Blend If：公式一样，灰的定义差一位</a></li>
+<li class="l2"><a href="#我们缺的三件东西">我们缺的三件东西</a></li>
+<li class="l2"><a href="#另外两支一个已有结论一个不是同一件事">另外两支：一个已有结论，一个不是同一件事</a></li>
+<li class="l2"><a href="#结论">结论</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../blog.html">Blog</a></p>
+  <h1>Same formula, two implementations — cross-checking against sandbranch</h1>
+  <div class="meta">
+    <span class="post-date"><time datetime="2026-12-07">2026.12.07</time></span>
+    <span>2 min read</span><span class="tag">Black &amp; White</span><span class="tag">Blend If</span><span class="tag">Cross-check</span>
+  </div>
+  <p class="lede">Someone else built Photoshop's Black & White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, fed both the same pixels, and compared to six decimal places.</p>
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#black-white-two-opposite-routes-one-number">Black &amp; White: two opposite routes</a><a href="#blend-if-same-formula-one-digit-of-gray">Blend If: same formula</a><a href="#three-things-we-do-not-have">Three things we do not have</a><a href="#the-other-two-one-already-checked-one-a-different-animal">The other two: one already checked</a><a href="#so">So</a></nav><div class="article-layout">
+  <article class="prose">
+<p>Browsing GIMP 3 plug-ins on GitHub I ran into <a href="https://github.com/sandbranch/gegl-adjustments" target="_blank" rel="noopener">sandbranch/gegl-adjustments</a>: four Photoshop adjustments as GEGL operations — Selective Color, Black &amp; White, Blend If, Luminosity Mask — all under Colors, non-destructive, saved in XCF files. Two of them collide head-on with ours: the six-weight Black &amp; White, and Blend If's split sliders.</p>
+<p>Colliding is not the problem. Those formulas are public — Photoshop's behaviour has been reverse engineered cleanly — so two implementations of the same formula ought to agree. The problem is "ought to". Without measuring, you never learn which rounding step or which boundary differs. So there is a cross-check script:</p>
+<pre><code class="language-bash">"D:/fastsoftware/GIMP 3/bin/python.exe" tools/check_cross_sandbranch.py</code></pre>
+<p>The method is crude on purpose: translate their <code>bw_gray()</code> and <code>range_factor()</code> line by line into Python, feed the same pixels through our operator via <code>gegl:buffer-source</code>, compare point by point. 22 assertions, all green.</p>
+<h2 id="black-white-two-opposite-routes-one-number">Black &amp; White: two opposite routes, one number</h2>
+<p>The formula Mark Ransom published on Stack Overflow (their source comment names it) reads:</p>
+<pre><code class="language-text">gray = min + s·w1 + (r' − s)·w2 + (g' − s)·w3</code></pre>
+<p><code>min</code> is the smallest of the three channels; <code>r' g' b'</code> are the channels with <code>min</code> subtracted. The pivot is <code>s</code>: the smaller of the two remaining channels, and <strong>which channel is the minimum</strong> decides which three weights apply:</p>
+<div class="table-wrap"><table><thead><tr><th>minimum</th><th>s</th><th>weights</th></tr></thead><tbody><tr><td>R</td><td>min(G', B')</td><td>cyan, green, blue</td></tr><tr><td>G</td><td>min(R', B')</td><td>magenta, red, blue</td></tr><tr><td>B</td><td>min(R', G')</td><td>yellow, red, green</td></tr></tbody></table></div>
+<p>Our implementation walks the other way: sort the channels into max / mid / min, then pick two weights from <strong>the max and mid channel pair</strong>:</p>
+<pre><code class="language-text">gray = (max − mid)·w_a + (mid − min)·w_b + min</code></pre>
+<p>The entry points are exact opposites — they look at who is smallest, we look at who is largest and who is in between. The two are equivalent because three channels have only six orderings, and in each one "which is the minimum" maps one-to-one onto "which two are max and mid". But "equivalent" is a claim that needs proving, so: numbers.</p>
+<div class="table-wrap"><table><thead><tr><th>weights</th><th>max deviation</th></tr></thead><tbody><tr><td>defaults 40/60/40/60/20/80</td><td>3.05e-07</td></tr><tr><td>all six at 100 (→ max)</td><td>4.41e-07</td></tr><tr><td>all six at 0 (→ min)</td><td>3.46e-07</td></tr><tr><td>red only / yellow only / cyan only at 100</td><td>≤ 3.93e-07</td></tr><tr><td>R −70 / G +200 / B −30 (infrared)</td><td>5.09e-07</td></tr><tr><td>256 random colours, defaults</td><td>6.18e-07</td></tr></tbody></table></div>
+<p>The largest number, 6.18e-07, is float32 noise from a round trip through babl — not an algorithmic difference. The most interesting row is <strong>near-neutral colours</strong>: their PLAN.md notes that Ransom's and Kuckir's formulas part ways on desaturated colours, so the test builds pixels like (0.5, 0.5, 0.5±1e-4 … ±0.05). Deviation: 4.43e-07. No parting.</p>
+<h2 id="blend-if-same-formula-one-digit-of-gray">Blend If: same formula, one digit of gray</h2>
+<p>Blend If's "This Layer" half is four sliders — black low, black high, white low, white high. Unsplit they are hard edges; split, they are a linear ramp. Our <code>lb:channel-range-to-alpha</code> and their <code>adj:blend-if</code> are <strong>identical point by point</strong> — eight parameter sets, 211 pixels, max deviation 1.31e-06, again float noise:</p>
+<div class="table-wrap"><table><thead><tr><th>parameters</th><th>max deviation</th></tr></thead><tbody><tr><td>defaults (identity)</td><td>0</td></tr><tr><td>black slider at 64, unsplit</td><td>0</td></tr><tr><td>black split 32–96</td><td>1.04e-06</td></tr><tr><td>white split 160–220</td><td>1.31e-06</td></tr><tr><td>both split 20/80 · 160/230</td><td>1.12e-06</td></tr><tr><td>red channel 40–120</td><td>7.80e-07</td></tr></tbody></table></div>
+<p>So where does that deviation come from? The definition of gray. They use <code>0.3 R + 0.59 G + 0.11 B</code> — Photoshop's histogram luminosity, as their comment says. We use Rec.601's <code>0.299 / 0.587 / 0.114</code>. For the colour (0.6, 0.4, 0.2) the two give 111.44 and 111.69 — a quarter of an 8-bit code.</p>
+<p>A quarter code is invisible where the ramp is flat: with unsplit sliders, zero pixels differ. But once a slider is split, every pixel in the ramp gets an alpha that is a linear function of where its gray falls, so 0.25 of a code becomes a small alpha difference:</p>
+<div class="table-wrap"><table><thead><tr><th>parameters</th><th>pixels differing</th><th>max alpha difference</th></tr></thead><tbody><tr><td>black split 32–96</td><td>61 / 211</td><td>0.0135</td></tr><tr><td>white split 160–220</td><td>51 / 211</td><td>0.0141</td></tr><tr><td>both split</td><td>89 / 211</td><td>0.0170</td></tr></tbody></table></div>
+<p>Two fifths of the pixels, 1.7% of opacity. Invisible to the eye — but it proves a point: <strong>the definition of gray is not a detail, it is the spec</strong>. Their choice (Photoshop's histogram) is the right one for a Photoshop feature; ours (Rec.601) is there because the same operator also serves LAB channels and luminance-mask work. The digit stays recorded, not rushed into a change.</p>
+<h2 id="three-things-we-do-not-have">Three things we do not have</h2>
+<p>The other half of a cross-check is that it holds up a mirror. They have three things we do not, and the script asserts their absence so nobody mistakes us for aligned:</p>
+<p><strong>1. Four channels multiplied.</strong> They multiply the gray / R / G / B factors into alpha; we use one channel at a time. Stacking two conditions means two filters on the layer — same result (the product commutes), one extra step.</p>
+<p><strong>2. Smooth.</strong> Their ramp has linear and smoothstep (<code>t·t·(3−2t)</code>); ours is linear only.</p>
+<p><strong>3. NaN.</strong> Their <code>sane()</code> treats NaN as zero luminance, so with sliders at rest the pixel survives. We do not handle it: NaN goes through the luminance into the comparisons, neither interval matches, and the result falls to 0.0 — a NaN pixel becomes <strong>fully transparent</strong>. Invisible in 8-bit images; possible in 32-bit float ones (HDR, intermediate composites).</p>
+<h2 id="the-other-two-one-already-checked-one-a-different-animal">The other two: one already checked, one a different animal</h2>
+<p><strong>Selective Color</strong> needs no new cross-check: <code>lb:cmyk-primary-correction</code> is a real point filter, and <code>check_cmyk_gegl.py</code> already compares its nine weight groups against the formulas Bœsch reverse engineered, within 5e-3 (in 0..1 units, not 8-bit codes). Their selective-color rests on the same reverse engineering, so there is no disagreement in the maths — only in engineering, where ours is a zero-copy point filter over the whole frame.</p>
+<p><strong>Luminosity Mask</strong> is not the same thing at all. Theirs is an operation: image in, then a grey image out, or the layer's transparency, or live on a channel, carrying Kuyper's Lights/Darks/Midtones 1–5, zones, saturation and hue ranges. Ours is a plug-in that generates seven channels at once (three lights, three darks, midtones), each turning into a selection on a double-click. They want one live mask you can keep adjusting; we want seven channels you can grab. Both routes work, so no pixel comparison was attempted.</p>
+<h2 id="so">So</h2>
+<p>Four colliding operators: two cross-checked point by point (Black &amp; White, Blend If), one already checked against a reference implementation (Selective Color), one a different form entirely (Luminosity Mask). Result: <strong>no disagreement in the formulas</strong>. The differences live in definitions and engineering — which gray coefficients, whether the ramp has a smoothstep, what NaN does, whether channels multiply.</p>
+<p>None of that is large. But it can be measured, and being measurable is worth something: next time someone asks whether our Blend If matches theirs, the answer is not "it should" — it is a table.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#black-white-two-opposite-routes-one-number">Black &amp; White: two opposite routes, one number</a></li>
+<li class="l2"><a href="#blend-if-same-formula-one-digit-of-gray">Blend If: same formula, one digit of gray</a></li>
+<li class="l2"><a href="#three-things-we-do-not-have">Three things we do not have</a></li>
+<li class="l2"><a href="#the-other-two-one-already-checked-one-a-different-animal">The other two: one already checked, one a different animal</a></li>
+<li class="l2"><a href="#so">So</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">b1c7f6ef</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>
