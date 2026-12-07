@@ -45,6 +45,7 @@ for _cand in (_os.path.join(_here, '_shared'),
         _sys.path.append(_cand)
 
 import lb_style as ST                          # noqa: E402
+import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
 
 try:
     from lb_i18n import _          # noqa: F811
@@ -58,7 +59,7 @@ import mask_io as MI                  # noqa: E402
 
 PROC = 'lb-plugin-refine-mask'
 CHANNEL_NAME = "Refined Mask"
-PREVIEW_EDGE = 600     # 预览长边：边缘效果要看细节，520 在 900 宽的窗口里偏小
+PREVIEW_EDGE = PG.edge(600)   # 4K 屏约 1246，1920 屏保持 600
 STRIP_ROWS = 512
 
 OUTPUT_SELECTION = "selection"
@@ -361,7 +362,8 @@ def build_dialog(config, image, drawable, w, h, mask):
 
     dlg = Gtk.Dialog.new()
     dlg.set_title(_("Select and Mask — refine the edge"))
-    dlg.set_default_size(820, 480)
+    dlg.set_default_size(min(PREVIEW_EDGE + 220, PG.workarea()[0] - 80),
+                         min(int(PREVIEW_EDGE * 0.72) + 140, PG.workarea()[1] - 80))
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
@@ -502,6 +504,18 @@ def build_dialog(config, image, drawable, w, h, mask):
 
     render()
     area.show_all()
+
+    def on_monitor_edge(new_full):
+        nonlocal pw, ph, prgba, pmw, pmh, pmask, pgray
+        nw, nh, nrgba = MI.read_drawable_rgba(drawable, new_full)
+        nmw, nmh, nmask = MI.scale_mask(mask, w, h, nw, nh)
+        pw, ph, prgba = nw, nh, nrgba
+        pmw, pmh, pmask = nmw, nmh, nmask
+        pgray = RM.luma(prgba, pw, ph)
+        preview.set_size_request(pw, ph)
+        GLib.idle_add(render)
+
+    PG.FollowMonitor(dlg, 600, on_monitor_edge)
     return dlg, {"render": render, "values": values, "note": note,
                  "preview": preview, "state": state, "dialog": dlg,
                  "buttons": buttons, "scales": (s_radius, s_smooth, s_feather,

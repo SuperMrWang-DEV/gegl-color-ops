@@ -515,6 +515,48 @@ for _name in ("mesh-warp/mesh-warp.py", "puppet-warp/puppet-warp.py"):
     ok("%s 的预览尺寸按屏幕算（不写死）" % _name.split("/")[0],
        "preview_geom" in _src and "PG.preview_size(" in _src)
 
+# 调整类对话框：4K 副屏上老写死的 440/560 只有一小块。edge() 按当前显示器
+# 的可用区放大，但小屏和拿不到 Gdk 时不能比老值还小。
+print("\n-- 调整类对话框预览尺寸 --")
+_saved_wa = PG._cache.get("wa")
+for _wa, _want in (((1920, 1040), (440, 560)), ((3840, 2160), (880, 1100))):
+    PG._cache["wa"] = _wa
+    _e440, _e560 = PG.edge(440), PG.edge(560)
+    ok("%dx%d 屏 edge(440)=%d" % (_wa[0], _wa[1], _e440),
+       _want[0] * 0.95 <= _e440 <= _want[0] * 1.15, _e440)
+    ok("%dx%d 屏 4K 放大约 2 倍（edge(560)=%d）" % (_wa[0], _wa[1], _e560),
+       _want[1] * 0.9 <= _e560 <= _want[1] * 1.15, _e560)
+ok("edge 放大倍数封顶 2.2（4K 不会超过老值的 2.2 倍）",
+   PG.edge(560) <= 560 * 2.2 + 1)
+ok("edge 不小于老值（小屏/无 Gdk 时不缩水）", PG.edge(440) >= 440)
+if _saved_wa is None:
+    PG.reset_cache()
+else:
+    PG._cache["wa"] = _saved_wa
+
+for _name in ("black-white", "channel-mixer", "photo-filter",
+              "cmyk-primary-correction", "curves", "hue-saturation",
+              "clarity-dehaze", "lens-correction", "layer-style", "refine-mask"):
+    _src = open(os.path.join(_root, _name, _name + ".py"), encoding="utf-8").read()
+    ok("%s 预览按屏幕算（不写死常量）" % _name,
+       "import preview_geom as PG" in _src and "PG.edge(" in _src)
+    ok("%s 对话框跨屏跟随（FollowMonitor）" % _name,
+       "PG.FollowMonitor(dlg" in _src and "set_size_request" in _src)
+
+# 跨屏跟随：edge 必须接受显式 workarea；要有按窗口取屏的 API 和 FollowMonitor
+ok("edge 支持显式 workarea（跨屏重算不读缓存）",
+   "area=None" in open(os.path.join(_root, "_shared", "preview_geom.py"),
+                           encoding="utf-8").read())
+ok("有 monitor_workarea(win)：按窗口所在屏取可用区", hasattr(PG, "monitor_workarea"))
+ok("有 FollowMonitor：对话框跨屏自动重算尺寸", hasattr(PG, "FollowMonitor"))
+ok("edge(560) 按显式 4K workarea 放大、1920 保持",
+   PG.edge(560, area=(3840, 2100)) >= 1000 and
+   PG.edge(560, area=(1920, 1032)) == 560)
+_curves_src = open(os.path.join(_root, "curves", "curves.py"), encoding="utf-8").read()
+ok("curves 对话框接了 FollowMonitor", "PG.FollowMonitor(" in _curves_src)
+ok("curves 跨屏回调重设 size_request", "parea.set_size_request(pw, ph)" in _curves_src)
+ok("curves 用 ctx['full'] 做全尺寸目标（不读冻结常量）", "ctx['full']" in _curves_src)
+
 print("\n" + "=" * 60)
 if FAIL:
     print("失败 %d 项 / 通过 %d 项" % (len(FAIL), PASS))

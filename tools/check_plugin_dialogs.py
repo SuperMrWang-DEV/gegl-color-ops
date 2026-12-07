@@ -239,6 +239,26 @@ def test_skin():
     dlg.destroy()
 
 
+def test_preview_scale():
+    """双分辨率预览：拖动中的草稿必须放大到画布，否则一拖画面就缩一圈。
+
+    六个对话框都在拖动时用 DRAG_EDGE 出低清图、停手后换 PREVIEW_EDGE；
+    绘制那一步必须把 pixbuf 缩放（cr.scale / scale_simple）到 allocated
+    尺寸。漏掉的话 pixbuf 一变小，预览就缩在画布中间，松手又弹回满格。
+    curves 五个空间共用同一个对话框，漏一次就是五个地方一起跳。
+    """
+    found = 0
+    for name, path, src in plugin_sources():
+        if "DRAG_EDGE" not in src or "PREVIEW_EDGE" not in src:
+            continue
+        found += 1
+        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        ok("%s 草稿预览按画布缩放" % rel,
+           ("cr.scale(" in src or "scale_simple(" in src),
+           "拖动中 pixbuf 比画布小，不缩放会一拖就缩、松手又弹回")
+    ok("存在双分辨率预览的插件", found >= 5, "实际 %d 个" % found)
+
+
 def test_helper():
     """助手自身的语义：非交互模式绝不弹框，空参数不弹空框。"""
     sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
@@ -253,6 +273,7 @@ def main():
     test_helper()
     test_static()
     test_skin()
+    test_preview_scale()
     test_runtime()
     if FAIL:
         print("\n失败 %d 条：" % len(FAIL))

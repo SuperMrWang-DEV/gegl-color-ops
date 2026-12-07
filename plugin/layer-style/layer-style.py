@@ -50,6 +50,7 @@ for _cand in (_os.path.join(_here, '_shared'),
         _sys.path.append(_cand)
 
 import lb_style as ST                          # noqa: E402
+import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
 
 try:
     from lb_i18n import _          # noqa: F811
@@ -63,7 +64,7 @@ import mask_io as MI                    # noqa: E402
 PROC = 'lb-plugin-layer-style'
 GROUP_SUFFIX = " (layer style)"
 # 预览长边。560 时 420×320 的图一次 render 约 60~100 ms，拖滑杆跟得上手。
-PREVIEW_EDGE = 560
+PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
 
 
 # ---- 从 GIMP 取渐变 / 图案 -------------------------------------------------
@@ -448,7 +449,8 @@ def build_dialog(config, image, drawable, w, h):
 
     dlg = Gtk.Dialog.new()
     dlg.set_title(_("Layer Style"))
-    dlg.set_default_size(1160, 720)
+    dlg.set_default_size(min(PREVIEW_EDGE + 400, PG.workarea()[0] - 80),
+                         min(int(PREVIEW_EDGE * 0.72) + 180, PG.workarea()[1] - 80))
     dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("Apply"), Gtk.ResponseType.OK)
     try:
@@ -859,6 +861,17 @@ def build_dialog(config, image, drawable, w, h):
     exp.set_expanded(False)
     cwrap.hide()
     set_code(code_text())
+
+    def on_monitor_edge(new_full):
+        # 换屏后按新尺寸重读像素。render 里的 pw/ph/prgba 是闭包变量，
+        # 必须用 nonlocal 改，否则预览画布变了、像素还是旧尺寸。
+        nonlocal pw, ph, prgba
+        nw, nh, nrgba = MI.read_drawable_rgba(drawable, new_full)
+        pw, ph, prgba = nw, nh, nrgba
+        area.set_size_request(pw, ph)
+        GLib.idle_add(render)
+
+    PG.FollowMonitor(dlg, 560, on_monitor_edge)
     return dlg, ctx
 
 

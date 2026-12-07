@@ -65,6 +65,7 @@ except Exception:
 
 import curve_math as CM                        # noqa: E402
 import mask_io as MI                           # noqa: E402
+import preview_geom as PG                      # noqa: E402  预览按当前屏算尺寸
 
 PROCS = [
     ('lb-plugin-curves-lab', 'lab'),
@@ -82,12 +83,12 @@ PULL_STRIP_H = 24
 OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
 
-PREVIEW_EDGE = 560     # 预览长边：和曲线画布同高，横图约 560×373，不再留一大块空
+PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
 GRAPH = 380            # 曲线画布边长：曲线要能看出过冲和折点的位置
 GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会被框裁掉半个圆
 HIT = 12               # 抓点的半径（px）
 DEBOUNCE_MS = 45       # 拖动时预览的去抖间隔（越大越省，越小越跟手）
-DRAG_EDGE = 300        # 拖动中的预览长边：面积只有 560 的 0.29，出图快约 3.5 倍
+DRAG_EDGE = min(460, max(300, int(PREVIEW_EDGE * 0.536)))   # 草稿同步放大，封顶保住跟手
 FULL_DELAY_MS = 220    # 停手多久之后补一张全尺寸预览
 
 
@@ -637,7 +638,8 @@ def build_dialog(procedure, config, image, drawable, space):
     left.add(head_row)
 
     parea = Gtk.DrawingArea.new()
-    pw, ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
+    full = PG.edge(560)   # 种子值；对话框 show 出来后 FollowMonitor 会按它所在的屏重算
+    pw, ph = _fit(drawable.get_width(), drawable.get_height(), full)
     parea.set_size_request(pw, ph)
     left.add(parea)
     top.add(left)
@@ -720,7 +722,8 @@ def build_dialog(procedure, config, image, drawable, space):
 
     ctx = {
         'dlg': dlg, 'state': state, 'space': space, 'op': op,
-        'chan': 0, 'drag': None, 'pending': False, 'upgrade': False, 'edge': PREVIEW_EDGE,
+        'chan': 0, 'drag': None, 'pending': False, 'upgrade': False,
+        'edge': full, 'full': full,
         'pixbuf': None, 'parea': parea, 'garea': garea,
         'combo': combo, 'combo_out': combo_out, 'config': config,
         'pull': pull,
@@ -748,7 +751,7 @@ def build_dialog(procedure, config, image, drawable, space):
         parea.queue_draw()
         # 拖动中先出一张低清图，停手后再补一张全尺寸的——和 hexsian 的
         # draft solve 同一个套路：帧率靠降分辨率买，精度最后补。
-        if ctx['edge'] < PREVIEW_EDGE and not ctx['upgrade']:
+        if ctx['edge'] < ctx['full'] and not ctx['upgrade']:
             ctx['upgrade'] = True
             GLib.timeout_add(FULL_DELAY_MS, upgrade_preview)
         return False
@@ -757,13 +760,13 @@ def build_dialog(procedure, config, image, drawable, space):
         ctx['upgrade'] = False
         if ctx['pending']:
             return False                    # 用户又动了，交给那一趟出图
-        ctx['edge'] = PREVIEW_EDGE
+        ctx['edge'] = ctx['full']
         refresh_preview()
         return False
 
     def schedule():
         # 每次改动都先按拖动分辨率出图
-        ctx['edge'] = DRAG_EDGE
+        ctx['edge'] = ctx['drag_edge']
         if ctx['pending']:
             return
         ctx['pending'] = True
@@ -799,8 +802,15 @@ def build_dialog(procedure, config, image, drawable, space):
             cr.save()
             _round_path(cr, 0, 0, w, h, 8.0)
             cr.clip()
-            cr.translate((w - pb.get_width()) / 2.0,
-                         (h - pb.get_height()) / 2.0)
+            # 拖动中是 DRAG_EDGE=300 的草稿，停手后才换成 PREVIEW_EDGE=560。
+            # 按 pixbuf 原尺寸居中画的话，一开始拖整张预览就缩成一半、松手
+            # 又弹回满格——五个空间共用这个对话框，所以全都跟着跳。
+            # 等比放大到画布再画：尺寸恒定，只是先糊后清；不拉伸，避免
+            # allocated 尺寸与请求比例不一致时把图拽变形。
+            scale = min(w / float(pb.get_width()), h / float(pb.get_height()))
+            sw, sh = pb.get_width() * scale, pb.get_height() * scale
+            cr.translate((w - sw) / 2.0, (h - sh) / 2.0)
+            cr.scale(scale, scale)
             Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0)
             cr.paint()
             cr.restore()
@@ -882,8 +892,25 @@ def build_dialog(procedure, config, image, drawable, space):
     combo.connect('changed', on_chan)
     reset.connect('clicked', on_reset)
 
+    def on_monitor_edge(new_full):
+        """对话框被拖到另一块屏：按新屏重算预览画布与草稿尺寸。
+
+        尺寸在插件进程启动时按指针所在屏算，用户随后把对话框拖到 4K 屏时
+        不会自己更新——这就是「拖过去还是很小」。configure-event 一检测到
+        所在显示器变了，就换 full / drag_edge、重设画布、重出全尺寸图。
+        """
+        ctx['full'] = new_full
+        ctx['drag_edge'] = min(460, max(300, int(new_full * 0.536)))
+        ctx['edge'] = new_full
+        pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
+        parea.set_size_request(pw, ph)
+        # 让 GTK 先应用新的 size_request，再重画，避免按旧 allocated 尺寸画
+        GLib.idle_add(refresh_preview)
+
     ctx['refresh'] = refresh_preview
     ctx['text_fn'] = ctx['text']
+    ctx['drag_edge'] = DRAG_EDGE
+    PG.FollowMonitor(dlg, 560, on_monitor_edge)
     refresh_preview()          # 首帧：让预览立刻有东西
     return dlg, ctx
 

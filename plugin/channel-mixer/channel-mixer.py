@@ -58,11 +58,12 @@ for _cand in (os.path.join(_HERE, '_shared'),
 from lb_i18n import _            # noqa: E402
 import lb_style as ST            # noqa: E402
 import op_preview as OPV         # noqa: E402
+import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
 
 OP = 'lb:channel-mixer-plus'
 
-PREVIEW_EDGE = 440
-DRAG_EDGE = 300
+PREVIEW_EDGE = PG.edge(440)   # 4K 屏约 914，1920 屏保持 440
+DRAG_EDGE = min(460, max(300, int(PREVIEW_EDGE * 0.682)))   # 草稿同步放大，封顶保住跟手
 DEBOUNCE = 45
 FULL_DELAY = 260
 
@@ -585,6 +586,16 @@ def build_dialog(image, drawable, st0):
     ocombo.set_sensitive(not st['mono'])
     show_group()
     update_combo()
+    def on_monitor_edge(new_full):
+        # 对话框被拖到另一块屏：重设画布尺寸并按新尺寸重出全尺寸预览
+        pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), new_full)
+        parea.set_size_request(pw, ph)
+        if pv is not None:
+            pv.edge = new_full
+            pv.buffer = None   # 让 OpPreview 按新尺寸重建源缓冲
+        GLib.idle_add(lambda: refresh(new_full, full=True))
+
+    PG.FollowMonitor(dlg, 440, on_monitor_edge)
     GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
     return dlg, ctx
 

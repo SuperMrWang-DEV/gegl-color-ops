@@ -50,6 +50,7 @@ except Exception:
         return s
 
 import mask_io as MI                           # noqa: E402
+import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
 
 PROC = 'lb-plugin-lens-correction'
 OP = 'lb:lens-correction'
@@ -58,7 +59,7 @@ OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
 OUTPUT_NEW = 'new'
 
-PREVIEW_EDGE = 560
+PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
 DEBOUNCE_MS = 70
 
 # 参数名就是算子的属性名（GEGL 用连字符）。
@@ -305,7 +306,9 @@ def build_dialog(procedure, config, image, drawable):
     outer.pack_start(right, True, True, 0)
 
     parea = Gtk.DrawingArea()
-    parea.set_size_request(PREVIEW_EDGE, 380)
+    _pw, _ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
+    parea.set_size_request(_pw, _ph)
+    dlg.set_default_size(min(PREVIEW_EDGE + 360, PG.workarea()[0] - 80), -1)
     parea.set_hexpand(True)
     parea.set_vexpand(True)
     right.pack_start(parea, True, True, 0)
@@ -385,7 +388,7 @@ def build_dialog(procedure, config, image, drawable):
 
     def refresh_preview():
         try:
-            w, h, rgba = preview_rgba(image, drawable, values())
+            w, h, rgba = preview_rgba(image, drawable, values(), edge=ctx['edge'])
             ctx.update({'rgba': rgba, 'w': w, 'h': h})
         except Exception as exc:
             import traceback
@@ -423,6 +426,17 @@ def build_dialog(procedure, config, image, drawable):
                   'vignette': vig, 'mid': vmid, 'feather': vfea,
                   'ca_red': car, 'ca_blue': cab,
                   'resample': rs, 'abyss': ab}
+    def on_monitor_edge(new_full):
+        # 对话框被拖到另一块屏：按新屏重设预览画布并重出全尺寸图
+        ctx['edge'] = new_full
+        pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
+        parea.set_size_request(pw, ph)
+        dlg.set_default_size(min(new_full + 360, PG.monitor_workarea(dlg.get_window())[0] - 80)
+                             if PG.monitor_workarea(dlg.get_window()) else -1, -1)
+        GLib.idle_add(refresh_preview)
+
+    ctx['edge'] = PREVIEW_EDGE
+    PG.FollowMonitor(dlg, 560, on_monitor_edge)
     ctx['refresh'] = refresh_preview
     refresh_preview()
     return dlg, ctx

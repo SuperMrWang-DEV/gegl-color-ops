@@ -58,6 +58,7 @@ except Exception:                               # helper 不在：保持可用�
         return GLib.dgettext(None, message)
 
 import lb_style as ST                           # noqa: E402
+import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
 import mask_io as MI                            # noqa: E402
 
 
@@ -93,8 +94,8 @@ CHANNELS = [
 OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
 
-PREVIEW_EDGE = 460     # 预览长边：对话框改成左右两栏后放得下，300 看着太小
-DRAG_EDGE = 340        # 拖动中的草稿尺寸（约全尺寸的 3/4，草稿不该比全图小一半）
+PREVIEW_EDGE = PG.edge(460)   # 4K 屏约 955，1920 屏保持 460
+DRAG_EDGE = min(460, max(340, int(PREVIEW_EDGE * 0.739)))   # 草稿同步放大，封顶保住跟手
 DRAG_DEBOUNCE = 45     # 拖动时的合并间隔（ms）
 FULL_DELAY = 220       # 停手多久后补一张全尺寸
 
@@ -646,6 +647,13 @@ def build_dialog(procedure, config, image, drawable):
     ctx['show_group'] = show_group
 
     show_group()
+    def on_monitor_edge(new_full):
+        # 对话框被拖到另一块屏：重设画布尺寸并按新尺寸重出全尺寸预览
+        pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
+        parea.set_size_request(pw, ph)
+        GLib.idle_add(lambda: refresh(new_full, full=True))
+
+    PG.FollowMonitor(dlg, 460, on_monitor_edge)
     GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
     return dlg, ctx
 
