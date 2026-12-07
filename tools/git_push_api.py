@@ -91,16 +91,23 @@ class Api:
             },
         )
         # 走本地代理时偶发 502/429，重试几次比整个流程重跑便宜
-        for attempt in range(4):
+        for attempt in range(5):
             try:
                 with urllib.request.urlopen(req, timeout=90) as r:
                     raw = r.read()
                     return json.loads(raw) if raw else {}
             except urllib.error.HTTPError as e:
-                if e.code in (429, 500, 502, 503, 504) and attempt < 3:
-                    time.sleep(1 + 2 * attempt)
-                    continue
                 detail = e.read().decode("utf-8", "replace")[:600]
+                # 403 多半不是权限问题，而是并发过高触发的二级限流（secondary
+                # rate limit / abuse）。配额还够时它会随并发量出现，退避 60s
+                # 再试就能过；真正的权限错误 body 里没有这两个词，直接报错。
+                secondary = e.code == 403 and (
+                    "secondary rate limit" in detail or "abuse" in detail.lower())
+                if (e.code in (429, 500, 502, 503, 504) or secondary) and attempt < 4:
+                    wait = 60 * (attempt + 1) if secondary else 1 + 2 * attempt
+                    print(f"    ! {e.code} 退避 {wait}s 后重试（{detail[:60].strip()}）")
+                    time.sleep(wait)
+                    continue
                 raise SystemExit(f"✗ {method} {path} -> {e.code}\n{detail}")
             except (urllib.error.URLError, TimeoutError) as e:
                 if attempt < 3:
@@ -336,7 +343,8 @@ def main():
     ap.add_argument("--branch", default="main")
     ap.add_argument("--remote", default="origin")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--jobs", type=int, default=12, help="并发上传 blob 的线程数")
+    ap.add_argument("--jobs", type=int, default=4,
+                    help="并发上传 blob 的线程数（12 路会触发二级限流，4 路够快）")
     ap.add_argument("--max", type=int, default=0, help="只推前 N 个提交（分批验证用）")
     args = ap.parse_args()
 
