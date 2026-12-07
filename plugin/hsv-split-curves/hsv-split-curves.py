@@ -16,9 +16,9 @@
            (single) or three component layers on the native HSV blend modes
            (multi).
 
- menu      SuperMrWang → Retouch → HSV Split (Curves) · single
-           SuperMrWang → Retouch → HSV Split (Curves) · multi
-          图层右键 → SuperMrWang → Retouch → 同上两条
+ menu      SuperMrWang → Curves → HSV Split (Curves) · single
+           SuperMrWang → Curves → HSV Split (Curves) · multi
+          图层右键 → SuperMrWang → Curves → 同上两条
           （single 与 multi 是两个独立的过程，不再是对话框里的下拉）
 
  usage     选中一个栅格图层 → 取 single 或 multi 那条。生成的结构（自上而下）：
@@ -539,8 +539,8 @@ class HsvSplitPlugin(Gimp.PlugIn):
         multi = name.endswith('-multi')
         procedure.set_menu_label(
             _("HSV Split (Curves, UI) · %s") % (_("multi") if multi else _("single")))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Curves")
 
         if multi:
             doc_zh = _("Adjust curves in HSV space: multi mode splits the layer into component layers, attaches one curve to each and stacks them back with GIMP's native component blend modes, so every layer can be switched off separately. Identity curves reproduce the original exactly.")

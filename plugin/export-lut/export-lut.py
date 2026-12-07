@@ -9,8 +9,8 @@
            Bake the layer's non-destructive filter stack into a .cube, so the
            grade can travel without the project.
 
- menu      SuperMrWang → Export → 3D LUT…
-           图层右键 → SuperMrWang → Export → 3D LUT…
+ menu      SuperMrWang → Tools → 3D LUT…
+           图层右键 → SuperMrWang → Tools → 3D LUT…
 
  usage     选中挂着滤镜的图层 → 菜单项 → 选尺寸（17 / 33 / 65）→ 选输出路径
            → 导出。对话框顶部会把栈里的算子列出来；带「近似」标记的是
@@ -92,8 +92,8 @@ class ExportLutPlugin(Gimp.PlugIn):
             "把当前图层的滤镜栈烘成一个 .cube（Adobe Cube）",
             name)
         procedure.set_menu_label(_("导出 3D LUT…"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Export")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Export")
+        procedure.add_menu_path("<Image>/SuperMrWang/Tools")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Tools")
         return procedure
 
     # ------------------------------------------------------------------ run

@@ -178,6 +178,54 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
   </div>
 </section>
 
+<section class="group" id="g-Curves">
+  <h3 class="group-title"><span class="tag t-curves"><span class="l-zh">曲线</span><span class="l-en">Curves</span></span>
+    <span class="group-en"><span class="l-zh">Curves</span><span class="l-en"></span></span><span class="count"><span class="l-zh">4 个</span><span class="l-en">4</span></span></h3>
+  <p class="group-desc"><span class="l-zh">曲线：Lab / LCh / HSV / CMYK 四个空间的任意形状曲线，外加 LCh 牵引。Python 那边的五个拆分曲线插件也挂在这个菜单下——单通道改整幅，多通道只改选中的色带。</span><span class="l-en">Curves: an arbitrary shape in four spaces — Lab / LCh / HSV / CMYK — plus the LCh pull. The five split-curve plug-ins register in the same submenu: single channel edits the whole frame, multi-channel edits one selected band.</span></p>
+  <div class="cards">
+    <a class="card" href="ops/lab-curves.html">
+  <div class="card-top">
+    <span class="tag t-curves"><span class="l-zh">曲线</span><span class="l-en">Curves</span></span>
+    <code>lb:lab-curves</code>
+    
+  </div>
+  <h3><span class="l-zh">LAB Curves</span><span class="l-en">LAB Curves</span></h3>
+  <p><span class="l-zh">LAB 三通道各自一条任意曲线</span><span class="l-en">One free-form curve per LAB channel.</span></p>
+  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
+</a>
+    <a class="card" href="ops/lch-curves.html">
+  <div class="card-top">
+    <span class="tag t-curves"><span class="l-zh">曲线</span><span class="l-en">Curves</span></span>
+    <code>lb:lch-curves</code>
+    
+  </div>
+  <h3><span class="l-zh">LCh Curves</span><span class="l-en">LCh Curves</span></h3>
+  <p><span class="l-zh">LCh 三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">One curve per LCh component; hue uses an offset curve.</span></p>
+  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
+</a>
+    <a class="card" href="ops/hsv-curves.html">
+  <div class="card-top">
+    <span class="tag t-curves"><span class="l-zh">曲线</span><span class="l-en">Curves</span></span>
+    <code>lb:hsv-curves</code>
+    
+  </div>
+  <h3><span class="l-zh">HSV Curves</span><span class="l-en">HSV Curves</span></h3>
+  <p><span class="l-zh">HSV 三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">One curve per HSV component; hue uses an offset curve.</span></p>
+  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
+</a>
+    <a class="card" href="ops/cmyk-curves.html">
+  <div class="card-top">
+    <span class="tag t-curves"><span class="l-zh">曲线</span><span class="l-en">Curves</span></span>
+    <code>lb:cmyk-curves</code>
+    
+  </div>
+  <h3><span class="l-zh">CMYK Curves</span><span class="l-en">CMYK Curves</span></h3>
+  <p><span class="l-zh">CMYK 四版各自一条曲线</span><span class="l-en">One curve per ink plate.</span></p>
+  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
+</a>
+  </div>
+</section>
+
 <section class="group" id="g-Component">
   <h3 class="group-title"><span class="tag t-component"><span class="l-zh">分量</span><span class="l-en">Component</span></span>
     <span class="group-en"><span class="l-zh">Component</span><span class="l-en"></span></span><span class="count"><span class="l-zh">11 个</span><span class="l-en">11</span></span></h3>
@@ -494,7 +542,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
 
 <section class="group" id="g-Blend">
   <h3 class="group-title"><span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span>
-    <span class="group-en"><span class="l-zh">Blend</span><span class="l-en"></span></span><span class="count"><span class="l-zh">9 个</span><span class="l-en">9</span></span></h3>
+    <span class="group-en"><span class="l-zh">Blend</span><span class="l-en"></span></span><span class="count"><span class="l-zh">5 个</span><span class="l-en">5</span></span></h3>
   <p class="group-desc"><span class="l-zh">把两层或多路通道混起来：应用图像、计算、通道混合器、XYZ 正片叠底、颜色查找、灰度转分量。</span><span class="l-en">Mix two layers or several channels: apply image, calculations, channel mixer, XYZ multiply, colour lookup, gray to component.</span></p>
   <div class="cards">
     <a class="card" href="ops/apply-image.html">
@@ -545,46 +593,6 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
   </div>
   <h3><span class="l-zh">Color Lookup</span><span class="l-en">Color Lookup</span></h3>
   <p><span class="l-zh">按 .cube 3D LUT（可带 1D shaper）做颜色查找，等价于经典图像编辑器「颜色查找」调整图层；强度按…</span><span class="l-en">The classic editor's Color Lookup adjustment built on the Adobe Cube LUT spec — trilinear…</span></p>
-  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
-</a>
-    <a class="card" href="ops/cmyk-curves.html">
-  <div class="card-top">
-    <span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span>
-    <code>lb:cmyk-curves</code>
-    
-  </div>
-  <h3><span class="l-zh">CMYK Curves</span><span class="l-en">CMYK Curves</span></h3>
-  <p><span class="l-zh">CMYK 四版各自一条曲线</span><span class="l-en">One curve per ink plate.</span></p>
-  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
-</a>
-    <a class="card" href="ops/hsv-curves.html">
-  <div class="card-top">
-    <span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span>
-    <code>lb:hsv-curves</code>
-    
-  </div>
-  <h3><span class="l-zh">HSV Curves</span><span class="l-en">HSV Curves</span></h3>
-  <p><span class="l-zh">HSV 三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">One curve per HSV component; hue uses an offset curve.</span></p>
-  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
-</a>
-    <a class="card" href="ops/lab-curves.html">
-  <div class="card-top">
-    <span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span>
-    <code>lb:lab-curves</code>
-    
-  </div>
-  <h3><span class="l-zh">LAB Curves</span><span class="l-en">LAB Curves</span></h3>
-  <p><span class="l-zh">LAB 三通道各自一条任意曲线</span><span class="l-en">One free-form curve per LAB channel.</span></p>
-  <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
-</a>
-    <a class="card" href="ops/lch-curves.html">
-  <div class="card-top">
-    <span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span>
-    <code>lb:lch-curves</code>
-    
-  </div>
-  <h3><span class="l-zh">LCh Curves</span><span class="l-en">LCh Curves</span></h3>
-  <p><span class="l-zh">LCh 三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">One curve per LCh component; hue uses an offset curve.</span></p>
   <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
 </a>
   </div>
@@ -892,7 +900,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">607510aa</span>
+    <span class="muted">3884865f</span>
   </div>
 </footer>
 <script>

@@ -535,34 +535,6 @@
     <summary>经典图像编辑器 色彩范围：按指定色 + 容差 + 羽化生成蒙版，可红色叠加预览</summary>
   </entry>
   <entry>
-    <title>LCh Curves</title>
-    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/lch-curves/README.md"/>
-    <id>tag:github.com,2026:lb:lch-curves</id>
-    <updated>2026-11-15T00:00:00Z</updated>
-    <summary>LCh 三通道各自一条曲线（色相用偏移曲线）</summary>
-  </entry>
-  <entry>
-    <title>LAB Curves</title>
-    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/lab-curves/README.md"/>
-    <id>tag:github.com,2026:lb:lab-curves</id>
-    <updated>2026-11-15T00:00:00Z</updated>
-    <summary>LAB 三通道各自一条任意曲线</summary>
-  </entry>
-  <entry>
-    <title>HSV Curves</title>
-    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsv-curves/README.md"/>
-    <id>tag:github.com,2026:lb:hsv-curves</id>
-    <updated>2026-11-15T00:00:00Z</updated>
-    <summary>HSV 三通道各自一条曲线（色相用偏移曲线）</summary>
-  </entry>
-  <entry>
-    <title>CMYK Curves</title>
-    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/cmyk-curves/README.md"/>
-    <id>tag:github.com,2026:lb:cmyk-curves</id>
-    <updated>2026-11-15T00:00:00Z</updated>
-    <summary>CMYK 四版各自一条曲线</summary>
-  </entry>
-  <entry>
     <title>Color Lookup</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/color-lookup/README.md"/>
     <id>tag:github.com,2026:lb:color-lookup</id>
@@ -799,6 +771,34 @@
     <id>tag:github.com,2026:lb:hsl-dual</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>HSL 分量曲线工作流的提取器：把一张图拆成「R = HSL 饱和度、G = HSL 明度、B = 色相/360」的数据图，一张图同时携带三个分量</summary>
+  </entry>
+  <entry>
+    <title>CMYK Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/cmyk-curves/README.md"/>
+    <id>tag:github.com,2026:lb:cmyk-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>CMYK 四版各自一条曲线</summary>
+  </entry>
+  <entry>
+    <title>HSV Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsv-curves/README.md"/>
+    <id>tag:github.com,2026:lb:hsv-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSV 三通道各自一条曲线（色相用偏移曲线）</summary>
+  </entry>
+  <entry>
+    <title>LCh Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/lch-curves/README.md"/>
+    <id>tag:github.com,2026:lb:lch-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>LCh 三通道各自一条曲线（色相用偏移曲线）</summary>
+  </entry>
+  <entry>
+    <title>LAB Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/lab-curves/README.md"/>
+    <id>tag:github.com,2026:lb:lab-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>LAB 三通道各自一条任意曲线</summary>
   </entry>
   <entry>
     <title>HSI Levels</title>

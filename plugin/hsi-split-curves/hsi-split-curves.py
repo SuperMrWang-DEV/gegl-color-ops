@@ -11,8 +11,8 @@
            Curve HSI itself, by computing all three components in one data
            image (GIMP has no HSI component blend modes).
 
- menu      SuperMrWang → Retouch → HSI Split (Curves) · single
-           图层右键 → SuperMrWang → Retouch → HSI Split (Curves) · single
+ menu      SuperMrWang → Curves → HSI Split (Curves) · single
+           图层右键 → SuperMrWang → Curves → HSI Split (Curves) · single
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -313,8 +313,8 @@ class HsiSplitPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("HSI Split (Curves, UI) · %s") % _("single"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Curves")
 
         procedure.set_documentation(
             _("Adjust curves in HSI space: builds a three-channel data image (red = saturation, green = intensity, blue = hue) with one curve per component. Identity curves reproduce the original exactly, and editing a curve only moves that HSI component."),

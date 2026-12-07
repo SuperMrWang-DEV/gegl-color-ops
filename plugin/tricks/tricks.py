@@ -7,7 +7,7 @@
            Recipes that no single adjustment layer can produce, but a short
            stack of layers with blend modes can.
 
- menu      SuperMrWang → Tricks → 红外模拟 / 线稿提取 / 漂白 / 柔光 /
+ menu      SuperMrWang → Tools → 红外模拟 / 线稿提取 / 漂白 / 柔光 /
            矢量插画 / 褪色胶片（各带一个 …(UI) 对话框版本）
 
  为什么单独一个目录
@@ -57,8 +57,8 @@ for _cand in (os.path.join(_HERE, '_shared'),
 from lb_i18n import _            # noqa: E402
 import lb_style                  # noqa: E402
 
-MENU = "<Image>/SuperMrWang/Tricks"
-MENU_LAYERS = "<Layers>/SuperMrWang/Tricks"
+MENU = "<Image>/SuperMrWang/Tools"
+MENU_LAYERS = "<Layers>/SuperMrWang/Tools"
 
 # PS 的「滤色」「颜色减淡」在这里对应 GIMP 3 的新式模式。
 # 想用老算法就把这两个换成 SCREEN_LEGACY / DODGE_LEGACY。

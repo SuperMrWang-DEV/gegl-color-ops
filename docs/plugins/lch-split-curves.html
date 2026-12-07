@@ -52,12 +52,12 @@
 <main id="main">
 <div class="l-zh"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">首页</a> /
-    <a href="../plugins.html">插件</a> / Retouch 修饰</p>
+    <a href="../plugins.html">插件</a> / Curves</p>
   <h1>LCh Split (Curves, UI)</h1>
   <div class="meta">
     <code>plugin/lch-split-curves</code>
     <span class="tag t-blend">曲线</span>
-    <span>Retouch 修饰</span>
+    <span>Curves</span>
   </div>
   <p class="lede">同样的思路换到 CIE LCh：明度、彩度、色相三条曲线。LCh 是 Lab 的
        极坐标写法——a、b 是直角坐标，一条一维曲线改它会连带改彩度和色相；换成
@@ -72,7 +72,7 @@
   <article class="prose">
 <dl class="spec" id="zh-overview">
   <dt>菜单位置</dt>
-  <dd><ul class="menu-list"><li>SuperMrWang → Retouch → LCh Split (Curves, UI) · single</li><li>SuperMrWang → Retouch → LCh Split (Curves, UI) · multi</li><li>图层右键 → SuperMrWang → Retouch → 同上两条</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dd><ul class="menu-list"><li>SuperMrWang → Curves → LCh Split (Curves, UI) · single</li><li>SuperMrWang → Curves → LCh Split (Curves, UI) · multi</li><li>图层右键 → SuperMrWang → Curves → 同上两条</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
   <dt>脚本调用</dt>
   <dd><code class="pdb">lb-plugin-lch-split-curves(image, drawables, group)
 lb-plugin-lch-split-curves-multi(image, drawables, group)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
@@ -127,7 +127,7 @@ multi    LCh split            组 · 穿透（带 alpha 时组上还有蒙版）
     <div class="dl-head"><h3>LCh Split (Curves, UI) · single</h3><span class="pill">含 2 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、2 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-lch-split-curves.zip">下载 LCh Split (Curves, UI) · single</a>
-    <p class="muted small">151.0 KB · 校验：<code>SHA256 ffca26328a9adb506ad91539ae0c595f…</code></p>
+    <p class="muted small">151.0 KB · 校验：<code>SHA256 b0bb7807b2d1c0b5f383dfed9760c3c4…</code></p>
   </div>
 </section>
 
@@ -151,12 +151,12 @@ multi    LCh split            组 · 穿透（带 alpha 时组上还有蒙版）
 </nav></div>
 <div class="l-en"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">Home</a> /
-    <a href="../plugins.html">Plug-ins</a> / Retouch</p>
+    <a href="../plugins.html">Plug-ins</a> / Curves</p>
   <h1>LCh Split (Curves, UI)</h1>
   <div class="meta">
     <code>plugin/lch-split-curves</code>
     <span class="tag t-blend">Curves</span>
-    <span>Retouch</span>
+    <span>Curves</span>
   </div>
   <p class="lede">The same idea in CIE LCh: three curves for lightness, chroma and hue. LCh is Lab in
    polar form — a and b are rectangular, so a 1D curve on one of them drags chroma and hue
@@ -172,7 +172,7 @@ multi    LCh split            组 · 穿透（带 alpha 时组上还有蒙版）
   <article class="prose">
 <dl class="spec" id="en-overview">
   <dt>Menu location</dt>
-  <dd><ul class="menu-list"><li>SuperMrWang → Retouch → LCh Split (Curves, UI) · single</li><li>SuperMrWang → Retouch → LCh Split (Curves, UI) · multi</li><li>Layer right-click → SuperMrWang → Retouch → same as the two above</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dd><ul class="menu-list"><li>SuperMrWang → Curves → LCh Split (Curves, UI) · single</li><li>SuperMrWang → Curves → LCh Split (Curves, UI) · multi</li><li>Layer right-click → SuperMrWang → Curves → same as the two above</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
   <dt>Scripting</dt>
   <dd><code class="pdb">lb-plugin-lch-split-curves(image, drawables, group)
 lb-plugin-lch-split-curves-multi(image, drawables, group)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
@@ -236,7 +236,7 @@ multi   LCh split group · pass-through (plus a mask when there is alpha)
     <div class="dl-head"><h3>LCh Split (Curves, UI)</h3><span class="pill">2 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 2 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-lch-split-curves.zip">Download LCh Split (Curves, UI)</a>
-    <p class="muted small">151.0 KB · checksum: <code>SHA256 ffca26328a9adb506ad91539ae0c595f…</code></p>
+    <p class="muted small">151.0 KB · checksum: <code>SHA256 b0bb7807b2d1c0b5f383dfed9760c3c4…</code></p>
   </div>
 </section>
 
@@ -271,7 +271,7 @@ multi   LCh split group · pass-through (plus a mask when there is alpha)
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">607510aa</span>
+    <span class="muted">3884865f</span>
   </div>
 </footer>
 <script>

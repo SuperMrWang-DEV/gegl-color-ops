@@ -173,10 +173,10 @@ PAGES = [
         title='HSV Split (Curves, UI)',
         tag=('曲线', 't-color'),
         count='H / S / V',
-        menu='SuperMrWang → Retouch → HSV Split (Curves, UI) · single',
-        menus=['SuperMrWang → Retouch → HSV Split (Curves, UI) · single',
-               'SuperMrWang → Retouch → HSV Split (Curves, UI) · multi',
-               '图层右键 → SuperMrWang → Retouch → 同上两条'],
+        menu='SuperMrWang → Curves → HSV Split (Curves, UI) · single',
+        menus=['SuperMrWang → Curves → HSV Split (Curves, UI) · single',
+               'SuperMrWang → Curves → HSV Split (Curves, UI) · multi',
+               '图层右键 → SuperMrWang → Curves → 同上两条'],
         pdb='lb-plugin-hsv-split-curves(image, drawables, group)\n'
             'lb-plugin-hsv-split-curves-multi(image, drawables, group)',
         lede="""GIMP 的曲线只能选 R / G / B / Alpha——想单独曲「色相」或
@@ -236,10 +236,10 @@ multi    HSV split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='LCh Split (Curves, UI)',
         tag=('曲线', 't-blend'),
         count='L / C / h',
-        menu='SuperMrWang → Retouch → LCh Split (Curves, UI) · single',
-        menus=['SuperMrWang → Retouch → LCh Split (Curves, UI) · single',
-               'SuperMrWang → Retouch → LCh Split (Curves, UI) · multi',
-               '图层右键 → SuperMrWang → Retouch → 同上两条'],
+        menu='SuperMrWang → Curves → LCh Split (Curves, UI) · single',
+        menus=['SuperMrWang → Curves → LCh Split (Curves, UI) · single',
+               'SuperMrWang → Curves → LCh Split (Curves, UI) · multi',
+               '图层右键 → SuperMrWang → Curves → 同上两条'],
         pdb='lb-plugin-lch-split-curves(image, drawables, group)\n'
             'lb-plugin-lch-split-curves-multi(image, drawables, group)',
         lede="""同样的思路换到 CIE LCh：明度、彩度、色相三条曲线。LCh 是 Lab 的
@@ -292,10 +292,10 @@ multi    LCh split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='HSL Split (Curves, UI)',
         tag=('曲线', 't-color'),
         count='H / S / L',
-        menu='SuperMrWang → Retouch → HSL Split (Curves, UI) · single',
-        menus=['SuperMrWang → Retouch → HSL Split (Curves, UI) · single',
-               'SuperMrWang → Retouch → HSL Split (Curves, UI) · multi',
-               '图层右键 → SuperMrWang → Retouch → 同上两条'],
+        menu='SuperMrWang → Curves → HSL Split (Curves, UI) · single',
+        menus=['SuperMrWang → Curves → HSL Split (Curves, UI) · single',
+               'SuperMrWang → Curves → HSL Split (Curves, UI) · multi',
+               '图层右键 → SuperMrWang → Curves → 同上两条'],
         pdb='lb-plugin-hsl-split-curves(image, drawables, group)\n'
             'lb-plugin-hsl-split-curves-multi(image, drawables, group)',
         lede="""GIMP 给 HSV 和 LCh 都配了分量混合模式，唯独 HSL 没有，也没有
@@ -347,10 +347,10 @@ multi    HSL split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='Lab Split (Curves, UI)',
         tag=('曲线', 't-blend'),
         count='L / a / b',
-        menu='SuperMrWang → Retouch → Lab Split (Curves, UI) · single',
-        menus=['SuperMrWang → Retouch → Lab Split (Curves, UI) · single',
-               'SuperMrWang → Retouch → Lab Split (Curves, UI) · multi',
-               '图层右键 → SuperMrWang → Retouch → 同上两条'],
+        menu='SuperMrWang → Curves → Lab Split (Curves, UI) · single',
+        menus=['SuperMrWang → Curves → Lab Split (Curves, UI) · single',
+               'SuperMrWang → Curves → Lab Split (Curves, UI) · multi',
+               '图层右键 → SuperMrWang → Curves → 同上两条'],
         pdb='lb-plugin-lab-split-curves(image, drawables, group)\n'
             'lb-plugin-lab-split-curves-multi(image, drawables, group)',
         lede="""在 CIELAB 里调曲线：L* 是感知明度，a 是绿–品红轴，b 是蓝–黄轴。
@@ -402,9 +402,9 @@ multi    Lab split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='HSI Split (Curves, UI)',
         tag=('曲线', 't-color'),
         count='H / S / I',
-        menu='SuperMrWang → Retouch → HSI Split (Curves, UI) · single',
-        menus=['SuperMrWang → Retouch → HSI Split (Curves, UI) · single',
-               '图层右键 → SuperMrWang → Retouch → HSI Split (Curves, UI) · single'],
+        menu='SuperMrWang → Curves → HSI Split (Curves, UI) · single',
+        menus=['SuperMrWang → Curves → HSI Split (Curves, UI) · single',
+               '图层右键 → SuperMrWang → Curves → HSI Split (Curves, UI) · single'],
         pdb='lb-plugin-hsi-split-curves(image, drawables, group)',
         lede="""HSI 的 I 是 (R+G+B)/3，色相又用余弦定义——GIMP 的六条分量
        模式一条也对不上，连「借 HSV 色相换角」都会把 I 带走 22 码。于是三个分量
@@ -2972,8 +2972,10 @@ BRIEF_EN = {
 }
 
 AREA_EN = {"图层转换": "Convert", "Mask": "Mask", "Retouch 修饰": "Retouch",
-           "Layer": "Layer", "Tricks 花招": "Tricks",
-           "AI": "AI", "Color": "Color", "Tools": "Tools"}
+           "Layer": "Layer", "Tricks 花招": "Tools",
+           "AI": "AI", "Color": "Color", "Tools": "Tools",
+           "Curves": "Curves", "Observe": "Observe", "Distort": "Distort",
+           "Blend": "Blend"}
 
 DEPS_NOTE_EN = {
     "ai-inpaint": "No operator modules and nothing to compile: the pixels are painted "
@@ -3050,14 +3052,20 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "vanishing-point": "Distort",
         "alpha-curves": "Mask", "color-range": "Mask",
         "channel-to-mask": "Mask", "max-min": "Mask",
-        "curves": "Color",
+        # 曲线：单条曲线的 UI 版 + 五个空间的拆分曲线，菜单里都在 Curves 下。
+        "curves": "Curves",
+        "hsv": "Curves", "lch": "Curves", "hsl": "Curves",
+        "lab": "Curves", "hsi": "Curves",
+        "luminosity": "Mask",
         "super-palette": "Tools",
         "ring-palette": "Tools",
-        "export-lut": "Color",
+        "filter-graph": "Tools",
+        "export-lut": "Tools",
+        "observe": "Observe", "color-scope": "Observe",
         "black-white": "Color",
         "channel-mixer": "Color",
         "photo-filter": "Color",
-        "tricks": "Tricks 花招"}
+        "tricks": "Tools"}
 
 DEPS = {
     "cmyk-primary-correction": ["lb:cmyk-primary-correction"],

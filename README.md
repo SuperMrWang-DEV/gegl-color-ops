@@ -40,7 +40,7 @@ gegl-color-ops/
 ├── plugin/convert/           # Python 插件：通道/选区/蒙版/路径 十二向互转 + 路径转位图（零参数）
 ├── plugin/max-min/           # Python 插件：最大值（膨胀）/ 最小值（腐蚀），半径 1–100
 ├── plugin/split-channels/    # Python 插件：右键任意图层 → 一次拆出 R/G/B/Alpha 四条通道
-├── plugin/*-split-curves/    # Python 插件：HSV / LCh / HSL / Lab / HSI 分量分层 + 曲线（菜单 Retouch）；
+├── plugin/*-split-curves/    # Python 插件：HSV / LCh / HSL / Lab / HSI 分量分层 + 曲线（菜单 Curves）；
 │                             #   菜单里两条：· single = 一层数据图三条曲线，
 │                             #   · multi = 两三张分量层走原生分量混合模式（HSI 只有 single）
 ├── plugin/frequency-separation/ # Python 插件：高低频磨皮（低频 + 高频两层，合成即原图）
@@ -457,7 +457,7 @@ python-fu-eval 里，不要求插件已安装）。
 2. `2 · Alpha 曲线` —— `gimp:curves`，通道 = Alpha，**一条普通的曲线**。
 
 位置：**SuperMrWang → Mask → Alpha Curves (UI)**，或图层右键 →
-SuperMrWang → Retouch。参数两项：源通道（gray / R / G / B / LAB L·A·B /
+SuperMrWang → Mask。参数两项：源通道（gray / R / G / B / LAB L·A·B /
 alpha）与初始形状（auto / band 梯形 / identity / soft）。
 
 曲线能画成任意一维映射，所以梯形只是其中一种形状；`lb:channel-range-to-alpha`
@@ -2394,23 +2394,32 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ```
 SuperMrWang → Levels    → <算子>   （7 个色阶）
+SuperMrWang → Curves    → <算子>   （Lab / LCh / HSV / CMYK 曲线 + LCh 牵引）
 SuperMrWang → Component → <算子>   （10 个 dual / compose + 灰度转分量）
 SuperMrWang → Tone / Color / Blend / Mask → <算子>
 SuperMrWang → Sharpen / Noise / Distort → <算子>
 SuperMrWang → AI        → AI Inpaint… / AI Inpaint (Advanced)… /
                           AI Select by Name… / AI Environment…
-SuperMrWang → Retouch   → 高低频 / 双曲线 / 中性灰磨皮
+SuperMrWang → Curves    → 五个空间的拆分曲线：HSV / LCh / HSL / Lab / HSI，
+                          各分单通道与多通道两条（Python 插件，和上面的曲线算子
+                          同一个子菜单——一条改整幅，一条只改选中的色带）
+SuperMrWang → Retouch   → 高低频 / 减淡加深 / 中性灰磨皮
                           各自再加一个「（AI 预修）」入口
+SuperMrWang → Mask      → 生成七条明度通道（亮部/暗部各 3 档 + 中间调）
+SuperMrWang → Tools     → 3D LUT…（把当前图层的滤镜栈烘成 .cube）/
+                          滤镜栈图…（把非破坏滤镜画成一条链）/ 取色面板 / 六配方
 SuperMrWang → Observe   → 黑白 / 陡峭曲线 / 波浪曲线 / 饱和度 / 阈值 / 海报化
                           观察层，点了就建（也是 Python 插件）
-SuperMrWang → Luminosity Masks → 生成七条明度通道（亮部/暗部各 3 档 + 中间调）
-SuperMrWang → Export    → 3D LUT…（把当前图层的滤镜栈烘成 .cube）
 SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / 照片滤镜（UI）…
                           色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
                           （这些是「给没有对话框的算子套界面」的 Python 插件，
                            带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 56 个算子里）
+                          （以上都是 Python 插件，不在 59 个算子里）
 ```
+
+菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
+四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
+出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
 
 47 个算子按「找算子时的念头」分九组，避免一个子菜单里平铺二十多项：
 

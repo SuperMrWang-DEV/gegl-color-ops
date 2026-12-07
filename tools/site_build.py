@@ -64,6 +64,7 @@ EN_DIR = os.path.join(SRC, "en")
 
 GROUP_ZH = {
     "Levels": ("Levels", "色阶家族"),
+    "Curves": ("Curves", "曲线"),
     "Component": ("Component", "分量"),
     "Tone":  ("Tone",  "影调"),
     "Color": ("Color", "色彩"),
@@ -79,6 +80,9 @@ GROUP_ZH = {
 GROUP_DESC = {
     "Levels": "色阶一个不落，全收在一级目录 Levels 里：基础色阶，以及 HSL / HSB / "
               "HSI / LCH / LAB / CMYK 六条分量色阶——同一个黑白场+伽马模型，换个色彩空间。",
+    "Curves": "曲线：Lab / LCh / HSV / CMYK 四个空间的任意形状曲线，外加 LCh 牵引。"
+              "Python 那边的五个拆分曲线插件也挂在这个菜单下——单通道改整幅，"
+              "多通道只改选中的色带。",
     "Component": "把分量打包成一张数据图、再解回来：HSL / Lab / HSI 各自成对的 "
                  "dual + compose，加上灰度→分量的单通道编码。分量曲线插件就架在这组上。",
     "Tone":  "明暗与影调：曝光、亮度/对比度、阴影-高光、黑白转换。色阶都在上面的 Levels 组。",
@@ -102,6 +106,10 @@ GROUP_DESC_EN = {
     "Levels": "Every levels flavour in one top-level Levels submenu: basic Levels plus "
               "six component levels — HSL / HSB / HSI / LCh / Lab / CMYK. One "
               "black-point / white-point + gamma model, six colour spaces.",
+    "Curves": "Curves: an arbitrary shape in four spaces — Lab / LCh / HSV / CMYK — "
+              "plus the LCh pull. The five split-curve plug-ins register in the same "
+              "submenu: single channel edits the whole frame, multi-channel edits one "
+              "selected band.",
     "Component": "Pack components into one data image and unpack it again: paired "
                  "dual + compose for HSL / Lab / HSI, plus the single-channel "
                  "gray-to-component. The component-curve plug-ins sit on top.",
@@ -3238,12 +3246,18 @@ def build_plugins(version, stats=None):
 
     ai = [p for p in PD.PAGES if p["area"] == "AI"]
     shortcut = [p for p in PD.PAGES if p["area"].startswith("Retouch")]
-    tricks = [p for p in PD.PAGES if p["area"] == "Tricks 花招"]
+    curves = [p for p in PD.PAGES if p["area"] == "Curves"]
+    blend = [p for p in PD.PAGES if p["area"] == "Blend"]
+    observe = [p for p in PD.PAGES if p["area"] == "Observe"]
+    layer = [p for p in PD.PAGES if p["area"] == "Layer"]
+    # tricks 页的 area 跟着菜单走（Tools），但站点上六个配方值得单独一组，
+    # 所以这里按 slug 挑，不按 area。
+    tricks = [p for p in PD.PAGES if p["slug"] == "tricks"]
     convert = [p for p in PD.PAGES if p["area"] == "图层转换"]
     mask = [p for p in PD.PAGES if p["area"] == "Mask"]
     distort = [p for p in PD.PAGES if p["area"] == "Distort"]
     color = [p for p in PD.PAGES if p["area"] == "Color"]
-    tools = [p for p in PD.PAGES if p["area"] == "Tools"]
+    tools = [p for p in PD.PAGES if p["area"] == "Tools" and p["slug"] != "tricks"]
 
     n_plug = len(PD.PAGES)
 
@@ -3273,13 +3287,17 @@ def build_plugins(version, stats=None):
 
 <div class="prose wide">
 {ai}
+{color}
+{curves}
 {shortcut}
-{tricks}
-{convert}
 {mask}
 {distort}
-{color}
+{convert}
+{blend}
+{observe}
+{layer}
 {tools}
+{tricks}
   <p class="note">{note}</p>
 </div>""".format(
         home=t("首页", "Home"), plugs=t("Python 插件", "Python plug-ins"),
@@ -3309,10 +3327,20 @@ def build_plugins(version, stats=None):
                  desc_en="Hands a selection to Stable Diffusion on your own machine, "
                          "plus the entry that installs and starts ComfyUI."),
         shortcut=group("shortcut", "Retouch", "t-color",
-                       "五条分量曲线、三个磨皮：把一串手工步骤压成一次点击。",
+                       "三个磨皮：高低频、减淡加深、中性灰，各带一个把选区交给本机"
+                       "Stable Diffusion 的 AI 版本。",
                        shortcut, tag_en="Retouch",
-                       desc_en="Five component-curve plug-ins and three retouching "
-                               "ones: a chain of manual steps collapsed into one click."),
+                       desc_en="Three retouching tools — frequency separation, "
+                               "dodge & burn, neutral grey — each with an AI twin that "
+                               "hands the selection to Stable Diffusion on your machine."),
+        curves=group("curves", "Curves", "t-curves",
+                     "同一张图按四个空间画曲线：Lab / LCh / HSV 各来一份，"
+                     "外加 HSL 与 HSI 的分量拆分。单通道和多通道是两条路，"
+                     "一条改整幅，一条只改选中的那个色带。",
+                     curves, tag_en="Curves",
+                     desc_en="The same curve drawn in four colour spaces — Lab, LCh, "
+                             "HSV, plus HSL and HSI component splits. Single-channel "
+                             "edits the whole frame; multi-channel edits one band."),
         tricks=group("tricks", "Tricks 花招", "t-blend",
                      "六个「一步调不出来、几步叠起来就能」的配方：红外、线稿、漂白、"
                      "柔光、矢量插画、褪色胶片。每步都是一份复制层上的非破坏滤镜，"
@@ -3329,6 +3357,25 @@ def build_plugins(version, stats=None):
                       tag_en="Convert",
                       desc_en="Turns the greyscale an operator leaves behind into a "
                               "mask or a saved selection in one step."),
+        blend=group("blend", "Blend", "t-blend",
+                    "把两张图合到一起：泛洪认出天空、换掉、再把边缘融回去，"
+                    "留下的接缝用羽化和颜色匹配补上。", blend,
+                    tag_en="Blend",
+                    desc_en="Put two images together: flood-fill finds the sky, swap it, "
+                            "then feather and colour-match the seam back in."),
+        observe=group("observe", "Observe", "t-noise",
+                      "不画面素，只把画面讲清楚：当前选区或整幅的颜色落在 Lab 空间的"
+                      "哪一块，偏青还是偏黄，一眼看得出。", observe,
+                      tag_en="Observe",
+                      desc_en="Writes no pixels, only describes them: where the current "
+                              "selection sits in Lab space, and which way it leans."),
+        layer=group("layer", "Layer", "t-blend",
+                    "挂在图层上的效果：图层样式做成非破坏滤镜，参数存在滤镜栈里，"
+                    "拖一根滑杆就重算一遍，原像素一个字节不动。", layer,
+                    tag_en="Layer",
+                    desc_en="Effects that hang off the layer: layer styles as live "
+                            "filters, parameters kept in the filter stack, recomputed "
+                            "on every slider drag with the source untouched."),
         distort=group("distort", "Distort", "t-distort",
                       "钉子在画布上拖：钉子之间平滑过渡，圈外一个字节都不动。",
                       distort, tag_en="Distort",
@@ -3342,21 +3389,21 @@ def build_plugins(version, stats=None):
                            "shape it freely.")
         if mask else "",
         color=group("color", "Color", "t-color",
-                    "把调好的颜色做出来、再带出这个工程：四个空间的任意曲线，"
-                    "清晰度 / 去朦胧这两个中频与去雾滑块，以及把整条滤镜栈烘成"
-                    "一张 .cube 的那一步。", color,
+                    "按 PS 的习惯把颜色做出来：黑白、通道混合、照片滤镜、可选颜色、"
+                    "色相 / 饱和度，外加清晰度与去朦胧这两个中频滑块。", color,
                     tag_en="Color",
-                    desc_en="Build the grade, then take it out of the project: arbitrary "
-                            "curves in four spaces, the clarity and dehaze sliders, and "
-                            "the step that bakes a whole filter stack into "
-                            "one .cube."),
+                    desc_en="The colour tools a Photoshop user reaches for — black and "
+                            "white, channel mixer, photo filter, CMYK selective colour, "
+                            "hue/saturation — plus the clarity and dehaze sliders."),
         tools=group("tools", "工具", "t-tool",
-                    "不属于某个像素算子、但要一直开着的那几支：取色面板摆在画布旁边，"
-                    "点一下就换前景色。",
+                    "不针对某一处像素、但要一直开着的那几支：取色面板摆在画布旁边，"
+                    "滤镜栈图把当前图层的非破坏滤镜画成一条链，调好的颜色能导成 "
+                    ".cube，六个配方一键叠出来。",
                     tools, tag_en="Tools",
-                    desc_en="The ones that are not a pixel operator but want to stay "
-                            "open: colour panels parked next to the canvas, one click "
-                            "to change the foreground colour."))
+                    desc_en="The ones that are not about one spot of pixels but want to "
+                            "stay open: colour panels parked next to the canvas, a map "
+                            "of the layer's live filters, a .cube export, and six "
+                            "one-click recipes."))
 
     return page("Python 插件 · gegl-color-ops", body,
                 desc="GIMP 3 Python 插件：图层转选区 / Alpha 通道，"

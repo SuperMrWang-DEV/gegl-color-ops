@@ -17,8 +17,8 @@ four routes, we built all four, and we measured what each one costs:
 | Route | Menu | Mapping shape | Intermediate state | Identity round-trip (float / 8-bit) |
 |---|---|---|---|---|
 | [① Lab Levels](../ops/lab-levels.html) | `SuperMrWang → Levels → LAB Levels` | three points + gamma | not separable | LUT; limited by layer depth |
-| [② Split · single](../plugins/lab-split-curves.html) | `Retouch → Lab Split (Curves) · single` | three free curves | one data layer | 0.0024 code / 0.49 code |
-| [③ Split · multi](../plugins/lch-split-curves.html) | `Retouch → Lab Split (Curves) · multi` | three free curves | two layers, switchable | 0.0044 code / 0.49 code |
+| [② Split · single](../plugins/lab-split-curves.html) | `Curves → Lab Split (Curves) · single` | three free curves | one data layer | 0.0024 code / 0.49 code |
+| [③ Split · multi](../plugins/lch-split-curves.html) | `Curves → Lab Split (Curves) · multi` | three free curves | two layers, switchable | 0.0044 code / 0.49 code |
 | [④ Curve dialog](../ops/lab-curves.html) | `Curves → LAB Curves` | three free curves | not separable | 0 (float, in-op) |
 
 The real dividing line is how the three components are delivered to the mapping. That is the

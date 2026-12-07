@@ -8,8 +8,8 @@
            Luminosity masks: seven channels built from a layer's luminance in
            one click. Double-click any of them to turn it into a selection.
 
- menu      SuperMrWang → Luminosity Masks → 生成明度蒙版（7 条通道）
-           图层右键 → SuperMrWang → Luminosity Masks → 同上
+ menu      SuperMrWang → Mask → 生成明度蒙版（7 条通道）
+           图层右键 → SuperMrWang → Mask → 同上
 
  usage     选中一个栅格图层 → 菜单项。通道面板里会多出（按阈值宽窄排列）：
 
@@ -235,8 +235,8 @@ class LuminosityMaskPlugin(Gimp.PlugIn):
             "明度蒙版：按当前图层的明度生成七条通道（亮部/暗部各 3 档 + 中间调）。"
             "双击通道即可载入为选区。", name)
         procedure.set_menu_label(_("Luminosity Masks (7 channels)"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Luminosity Masks")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Luminosity Masks")
+        procedure.add_menu_path("<Image>/SuperMrWang/Mask")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Mask")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):
