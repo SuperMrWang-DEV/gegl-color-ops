@@ -171,7 +171,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "categories",      "color",
     "description",     _("Free-form curves for lightness, chroma and hue; "
                          "the hue curve shifts the ring without a seam"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Curves",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/LCh",
     "gimp:menu-label", _("LCh Curves"),
     NULL);
 }

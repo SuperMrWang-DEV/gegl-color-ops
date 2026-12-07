@@ -149,7 +149,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "title",           _("CMYK Curves"),
     "categories",      "color",
     "description",     _("Free-form curves for the C, M, Y and K plates"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Curves",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/CMYK",
     "gimp:menu-label", _("CMYK Curves"),
     NULL);
 }

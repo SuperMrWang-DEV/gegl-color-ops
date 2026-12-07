@@ -174,7 +174,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "categories",      "color",
     "description",     _("Free-form curves for the L, a and b channels; "
                          "adjust tone and colour separately"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Curves",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/Lab",
     "gimp:menu-label", _("LAB Curves"),
     NULL);
 }

@@ -41,7 +41,7 @@ def _find_repo():
     cands += [cwd, os.path.join(cwd, "SuperMrWang"),
               os.path.join(cwd, "..", "SuperMrWang")]
     for c in cands:
-        if os.path.exists(os.path.join(c, "plugin", "hsi-split-curves",
+        if os.path.exists(os.path.join(c, "plugin", "curves", "hsi", "hsi-split-curves",
                                        "hsi-split-curves.py")):
             return os.path.abspath(c)
     raise SystemExit("找不到仓库根目录")
@@ -56,7 +56,7 @@ def _load(name, path):
 
 REPO = _find_repo()
 HSI = _load("hsi_split_curves",
-            os.path.join(REPO, "plugin", "hsi-split-curves",
+            os.path.join(REPO, "plugin", "curves", "hsi", "hsi-split-curves",
                          "hsi-split-curves.py"))
 
 FAILS = []

@@ -82,7 +82,9 @@ import sys as _sys
 
 _here = _os.path.dirname(_os.path.abspath(__file__))
 for _cand in (_os.path.join(_here, '_shared'),
-              _os.path.normpath(_os.path.join(_here, '..', '_shared'))):
+              _os.path.normpath(_os.path.join(_here, '..', '_shared')),
+              _os.path.normpath(_os.path.join(_here, '..', '..', '_shared')),
+              _os.path.normpath(_os.path.join(_here, '..', '..', '..', '_shared'))):
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 try:
@@ -313,8 +315,8 @@ class HsiSplitPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("HSI Split (Curves, UI) · %s") % _("single"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Curves")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Curves")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves/HSI")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Curves/HSI")
 
         procedure.set_documentation(
             _("Adjust curves in HSI space: builds a three-channel data image (red = saturation, green = intensity, blue = hue) with one curve per component. Identity curves reproduce the original exactly, and editing a curve only moves that HSI component."),

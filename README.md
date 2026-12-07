@@ -40,9 +40,13 @@ gegl-color-ops/
 ├── plugin/convert/           # Python 插件：通道/选区/蒙版/路径 十二向互转 + 路径转位图（零参数）
 ├── plugin/max-min/           # Python 插件：最大值（膨胀）/ 最小值（腐蚀），半径 1–100
 ├── plugin/split-channels/    # Python 插件：右键任意图层 → 一次拆出 R/G/B/Alpha 四条通道
-├── plugin/*-split-curves/    # Python 插件：HSV / LCh / HSL / Lab / HSI 分量分层 + 曲线（菜单 Curves）；
-│                             #   菜单里两条：· single = 一层数据图三条曲线，
-│                             #   · multi = 两三张分量层走原生分量混合模式（HSI 只有 single）
+├── plugin/curves/            # Python 插件：RGB 曲线对话框（curves.py），外加五个色彩空间的分色曲线
+│   ├── curves.py             #   RGB 曲线对话框
+│   ├── lab/lab-split-curves/ #   每个色彩空间一级子目录，里面是该空间的分色曲线插件；
+│   ├── lch/lch-split-curves/ #   HSV / LCh / HSL / Lab / HSI 分量分层 + 曲线（菜单 Curves）；
+│   ├── hsv/hsv-split-curves/ #   菜单里两条：· single = 一层数据图三条曲线，
+│   ├── hsl/hsl-split-curves/ #   · multi = 两三张分量层走原生分量混合模式（HSI 只有 single）
+│   └── hsi/hsi-split-curves/ #   安装时仍平铺成 plug-ins/<插件名>/，GIMP 运行时不受影响
 ├── plugin/frequency-separation/ # Python 插件：高低频磨皮（低频 + 高频两层，合成即原图）
 ├── plugin/dodge-burn/        # Python 插件：双曲线磨皮（提亮 / 压暗两层，黑蒙版）
 ├── plugin/neutral-grey/      # Python 插件：中性灰磨皮（50% 灰 + 柔光）

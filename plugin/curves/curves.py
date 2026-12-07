@@ -996,7 +996,7 @@ class CurvesPlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Curves")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves/RGB")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

@@ -108,7 +108,9 @@ import sys as _sys
 
 _here = _os.path.dirname(_os.path.abspath(__file__))
 for _cand in (_os.path.join(_here, '_shared'),
-              _os.path.normpath(_os.path.join(_here, '..', '_shared'))):
+              _os.path.normpath(_os.path.join(_here, '..', '_shared')),
+              _os.path.normpath(_os.path.join(_here, '..', '..', '_shared')),
+              _os.path.normpath(_os.path.join(_here, '..', '..', '..', '_shared'))):
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 try:
@@ -530,8 +532,8 @@ class HslSplitPlugin(Gimp.PlugIn):
         multi = name.endswith('-multi')
         procedure.set_menu_label(
             _("HSL Split (Curves, UI) · %s") % (_("multi") if multi else _("single")))
-        procedure.add_menu_path("<Image>/SuperMrWang/Curves")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Curves")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves/HSL")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Curves/HSL")
 
         if multi:
             doc_zh = _("Adjust curves in HSL space: multi mode splits the layer into component layers, attaches one curve to each and stacks them back with GIMP's native component blend modes, so every layer can be switched off separately. Identity curves reproduce the original exactly.")

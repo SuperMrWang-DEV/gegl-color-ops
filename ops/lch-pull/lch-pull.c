@@ -317,7 +317,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "description",     _("Three offset curves indexed by hue: one look-up "
                          "gives a lightness shift, a chroma multiplier and a "
                          "hue rotation for that hue"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Curves",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/LCh",
     "gimp:menu-label", _("LCh Pull"),
     NULL);
 }

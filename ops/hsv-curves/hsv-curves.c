@@ -167,7 +167,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "categories",      "color",
     "description",     _("Free-form curves for hue, saturation and value; "
                          "the hue curve shifts the ring without a seam"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Curves",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/HSV",
     "gimp:menu-label", _("HSV Curves"),
     NULL);
 }

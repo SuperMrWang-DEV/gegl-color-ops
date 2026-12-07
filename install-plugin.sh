@@ -32,17 +32,39 @@ for NAME in $RETIRED; do
   fi
 done
 
-for SRC in "$SRC_ROOT"/*/; do
+# 顶层每个子目录一个插件；plugin/curves/ 下按色彩空间再分一级，收着五个
+# 分色曲线插件（plugin/curves/<色彩空间>/<插件名>/）。GIMP 只认
+# plug-ins/<插件名>/ 这一层，所以安装时一律按 basename 平铺——源码多级、
+# 运行时一级，两边都不将就。
+install_one() {
+  local SRC="$1" NAME
   NAME="$(basename "$SRC")"
   # .disabled 标记 = 源码保留但暂时不安装（删掉标记即恢复）
   if [ -f "$SRC/.disabled" ]; then
     echo "· plugin/$NAME 已标记停用（plugin/$NAME/.disabled），跳过"
     echo "  恢复方法：rm plugin/$NAME/.disabled && ./install-plugin.sh"
-    continue
+    return
   fi
   rm -rf "$DST/plug-ins/$NAME"
   cp -r "$SRC" "$DST/plug-ins/$NAME"
   echo "· 已安装到 $DST/plug-ins/$NAME"
+}
+# 顶层目录（curves 单独处理，避免整目录拷贝把色彩空间子目录一起带进去）
+for SRC in "$SRC_ROOT"/*/; do
+  [ "$(basename "$SRC")" = "curves" ] && continue
+  install_one "$SRC"
+done
+# curves 本体：只装 curves.py，不带上按色彩空间分类的子目录
+if [ -f "$SRC_ROOT/curves/curves.py" ] && [ ! -f "$SRC_ROOT/curves/.disabled" ]; then
+  rm -rf "$DST/plug-ins/curves"
+  mkdir -p "$DST/plug-ins/curves"
+  cp "$SRC_ROOT"/curves/*.py "$DST/plug-ins/curves/" 2>/dev/null || true
+  echo "· 已安装到 $DST/plug-ins/curves"
+fi
+# 分色曲线：plugin/curves/<色彩空间>/<插件名>/ → plug-ins/<插件名>/
+for SRC in "$SRC_ROOT"/curves/*/*/; do
+  [ -d "$SRC" ] || continue
+  install_one "$SRC"
 done
 
 # 翻译目录：plugin/_shared/lb_i18n.py 从 plug-ins/_shared 往上找 locale，

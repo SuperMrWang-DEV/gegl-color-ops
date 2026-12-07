@@ -63,15 +63,34 @@ GROUPS = {
     "Pixel": ["dither"],
 }
 
-# 匹配已有的 menu-path 值（带或不带 /Colors 前缀、带或不带分组后缀）
-PATTERN = re.compile(rb'<Image>/(?:Colors/)?SuperMrWang(?:/[A-Za-z]+)?')
+# 曲线家族按色彩空间在 GIMP 菜单里再分一级：<Image>/SuperMrWang/Curves/<空间>。
+# 只影响 GIMP 菜单路径；站点分组仍走 GROUPS 的一级组名，两边互不干扰。
+# Python 插件（RGB 曲线本体、五个 split-curves）另在各自 add_menu_path 里改。
+SUBMENU = {
+    "lab-curves":  "Curves/Lab",
+    "lch-curves":  "Curves/LCh",
+    "lch-pull":    "Curves/LCh",
+    "hsv-curves":  "Curves/HSV",
+    "cmyk-curves": "Curves/CMYK",
+}
+
+# 匹配已有的 menu-path 值（带或不带 /Colors 前缀，可带两级分组后缀）
+PATTERN = re.compile(rb'<Image>/(?:Colors/)?SuperMrWang(?:/[A-Za-z]+){0,2}')
 
 
 def group_of(op_dir):
+    """站点归类用的一级组名，保持不变（子菜单只在 GIMP 菜单里体现）。"""
     for g, members in GROUPS.items():
         if op_dir in members:
             return g
     return None
+
+
+def menu_group(op_dir):
+    """GIMP 菜单完整路径（相对 BASE），曲线家族按色彩空间带二级。"""
+    if op_dir in SUBMENU:
+        return SUBMENU[op_dir]
+    return group_of(op_dir)
 
 
 def c_files(op_dir):
@@ -89,7 +108,7 @@ def main():
     for op_dir in sorted(os.listdir(OPS)):
         if not os.path.isdir(os.path.join(OPS, op_dir)):
             continue
-        want = group_of(op_dir)
+        want = menu_group(op_dir)
         files = c_files(op_dir)
         if want is None:
             if any(PATTERN.search(open(f, "rb").read()) for f in files):

@@ -80,7 +80,7 @@ GROUP_ZH = {
 GROUP_DESC = {
     "Levels": "色阶一个不落，全收在一级目录 Levels 里：基础色阶，以及 HSL / HSB / "
               "HSI / LCH / LAB / CMYK 六条分量色阶——同一个黑白场+伽马模型，换个色彩空间。",
-    "Curves": "曲线：Lab / LCh / HSV / CMYK 四个空间的任意形状曲线，外加 LCh 牵引。"
+    "Curves": "曲线：Lab / LCh / HSV / CMYK 四个空间的任意形状曲线，外加 LCh 牵引；菜单里按色彩空间分到各子组。"
               "Python 那边的五个拆分曲线插件也挂在这个菜单下——单通道改整幅，"
               "多通道只改选中的色带。",
     "Component": "把分量打包成一张数据图、再解回来：HSL / Lab / HSI 各自成对的 "
@@ -2369,11 +2369,11 @@ PLUGIN_SPECS = [
              pdb="lb-plugin-split-channels(image, layer, include-alpha, hide-source, prefix)"),
         dict(key="hsv", ops=["hsv-dual", "hsv-compose"],
              name="gegl-color-ops-plugin-hsv-split-curves.zip",
-             src_dir=os.path.join(ROOT, "plugin", "hsv-split-curves"),
+             src_dir=os.path.join(ROOT, "plugin", "curves", "hsv", "hsv-split-curves"),
              py="hsv-split-curves.py", menu="HSV Split (Curves, UI)",
-             menus="    SuperMrWang → Retouch → HSV Split (Curves, UI) · single\n"
-                   "    SuperMrWang → Retouch → HSV Split (Curves, UI) · multi\n"
-                   "    图层右键 → SuperMrWang → Retouch → 同上两条",
+             menus="    SuperMrWang → Curves → HSV → HSV Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Curves → HSV → HSV Split (Curves, UI) · multi\n"
+                   "    图层右键 → SuperMrWang → Curves → HSV → 同上两条",
              desc="HSV Split (Curves)：在 HSV 空间里调曲线。一张数据图同时携带"
                   "S、V、H（红=S、绿=V、蓝=H/360），三条曲线各管一个分量，再由"
                   "lb:hsv-compose 一起算回颜色。恒等曲线时逐像素还原原图。",
@@ -2381,11 +2381,11 @@ PLUGIN_SPECS = [
                  "lb-plugin-hsv-split-curves-multi(image, drawables, group)"),
         dict(key="lch", ops=["lch-dual", "lch-compose"],
              name="gegl-color-ops-plugin-lch-split-curves.zip",
-             src_dir=os.path.join(ROOT, "plugin", "lch-split-curves"),
+             src_dir=os.path.join(ROOT, "plugin", "curves", "lch", "lch-split-curves"),
              py="lch-split-curves.py", menu="LCh Split (Curves, UI)",
-             menus="    SuperMrWang → Retouch → LCh Split (Curves, UI) · single\n"
-                   "    SuperMrWang → Retouch → LCh Split (Curves, UI) · multi\n"
-                   "    图层右键 → SuperMrWang → Retouch → 同上两条",
+             menus="    SuperMrWang → Curves → LCh → LCh Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Curves → LCh → LCh Split (Curves, UI) · multi\n"
+                   "    图层右键 → SuperMrWang → Curves → LCh → 同上两条",
              desc="LCh Split (Curves)：在 CIE LCh 里调曲线。一张数据图同时携带"
                   "L*、C*、h（红=L/100、绿=C/140、蓝=h/360），三条曲线各管一个"
                   "分量。极坐标，所以调彩度不动色相、调色相不动彩度。",
@@ -2393,11 +2393,11 @@ PLUGIN_SPECS = [
                  "lb-plugin-lch-split-curves-multi(image, drawables, group)"),
         dict(key="hsl", ops=["hsl-dual", "hsl-compose"],
              name="gegl-color-ops-plugin-hsl-split-curves.zip",
-             src_dir=os.path.join(ROOT, "plugin", "hsl-split-curves"),
+             src_dir=os.path.join(ROOT, "plugin", "curves", "hsl", "hsl-split-curves"),
              py="hsl-split-curves.py", menu="HSL Split (Curves, UI)",
-             menus="    SuperMrWang → Retouch → HSL Split (Curves, UI) · single\n"
-                   "    SuperMrWang → Retouch → HSL Split (Curves, UI) · multi\n"
-                   "    图层右键 → SuperMrWang → Retouch → 同上两条",
+             menus="    SuperMrWang → Curves → HSL → HSL Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Curves → HSL → HSL Split (Curves, UI) · multi\n"
+                   "    图层右键 → SuperMrWang → Curves → HSL → 同上两条",
              desc="HSL Split (Curves)：在 HSL 空间里调曲线。GIMP 没有 HSL 分量混合"
                   "模式，插件用 lb:hsl-dual / lb:hsl-compose 把 S、L、H 打包进一张"
                   "数据图（红=S、绿=L、蓝=H/360），三条曲线各管一个分量。"
@@ -2406,11 +2406,11 @@ PLUGIN_SPECS = [
                  "lb-plugin-hsl-split-curves-multi(image, drawables, group)"),
         dict(key="lab", ops=["lab-dual", "lab-compose"],
              name="gegl-color-ops-plugin-lab-split-curves.zip",
-             src_dir=os.path.join(ROOT, "plugin", "lab-split-curves"),
+             src_dir=os.path.join(ROOT, "plugin", "curves", "lab", "lab-split-curves"),
              py="lab-split-curves.py", menu="Lab Split (Curves, UI)",
-             menus="    SuperMrWang → Retouch → Lab Split (Curves, UI) · single\n"
-                   "    SuperMrWang → Retouch → Lab Split (Curves, UI) · multi\n"
-                   "    图层右键 → SuperMrWang → Retouch → 同上两条",
+             menus="    SuperMrWang → Curves → Lab → Lab Split (Curves, UI) · single\n"
+                   "    SuperMrWang → Curves → Lab → Lab Split (Curves, UI) · multi\n"
+                   "    图层右键 → SuperMrWang → Curves → Lab → 同上两条",
              desc="Lab Split (Curves)：在 CIE Lab 空间里调曲线。一张数据图同时携带"
                   "a、b、L*（红=a、绿=b、蓝=L*/100），三条曲线各管一个分量，再由"
                   "lb:lab-compose 一起算回颜色。恒等曲线时逐像素还原原图。",
@@ -2418,10 +2418,10 @@ PLUGIN_SPECS = [
                  "lb-plugin-lab-split-curves-multi(image, drawables, group)"),
         dict(key="hsi", ops=["hsi-dual", "hsi-compose"],
              name="gegl-color-ops-plugin-hsi-split-curves.zip",
-             src_dir=os.path.join(ROOT, "plugin", "hsi-split-curves"),
+             src_dir=os.path.join(ROOT, "plugin", "curves", "hsi", "hsi-split-curves"),
              py="hsi-split-curves.py", menu="HSI Split (Curves, UI)",
-             menus="    SuperMrWang → Retouch → HSI Split (Curves, UI) · single\n"
-                   "    图层右键 → SuperMrWang → Retouch → HSI Split (Curves, UI)",
+             menus="    SuperMrWang → Curves → HSI → HSI Split (Curves, UI) · single\n"
+                   "    图层右键 → SuperMrWang → Curves → HSI → HSI Split (Curves, UI)",
              desc="HSI Split (Curves)：在 HSI 空间里调曲线。HSI 的 I 是 (R+G+B)/3，"
                   "GIMP 的六条分量模式一条也对不上；插件用 lb:hsi-dual / "
                   "lb:hsi-compose 把 S、I、色相挤进一张数据图（红=S、绿=I、蓝=H/360），"
@@ -2635,7 +2635,7 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "curves"),
              py="curves.py",
              menu="曲线 (Curves, UI)",
-             menus="    SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…",
+             menus="    SuperMrWang → Curves → RGB → 曲线 (Curves, UI)…",
              desc="曲线：四个空间各一条任意曲线，自绘编辑器可直接在图上加点、拖点、"
                   "右键删点，预览随拖动实时更新。像素计算全在 GEGL 算子那一侧，"
                   "所以对话框画出来的曲线和最终结果必然是同一条。色相分量是"

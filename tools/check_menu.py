@@ -41,7 +41,7 @@ def main():
         op_id = NAME.search(src)
         menu = MENU.search(src)
         label = LABEL.search(src)
-        want = SMG.group_of(d)
+        want = SMG.menu_group(d)
 
         problems = []
         if not op_id:
