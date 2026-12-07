@@ -47,6 +47,13 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 质感还原（防塑料脸）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/texture-restore.html"/>
+    <id>tag:github.com,2026:plugin-texture-restore</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>磨完皮的皮肤太平，看起来像塑料。质感还原把磨皮前的细纹理按蒙版叠回去：幅度小的毛孔留下，幅度大的痘印压掉——皮肤有质感，瑕疵不跟着回来。</summary>
+  </entry>
+  <entry>
     <title>插件 · 表面磨皮（双边滤波）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/surface-blur.html"/>
     <id>tag:github.com,2026:plugin-surface-blur</id>

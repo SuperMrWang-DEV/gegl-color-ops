@@ -2807,6 +2807,7 @@ BRIEF = {
     "channel-smooth": "从蓝通道突变找出痘印色斑自动磨掉，平坦皮肤不动；半径和蒙版都可编辑。",
     "smart-smooth": "YCrCb 认出皮肤再磨局部纹理，背景不动，眉眼有护栏；蒙版半径都能继续改。",
     "surface-blur": "双边滤波保边磨皮：抹平皮肤留住眉眼，默认只磨皮肤，半径和边缘保护都能改。",
+    "texture-restore": "磨完皮叠回细纹理防塑料脸：毛孔留下、痘印压掉，两张蒙版和滤镜都能改。",
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
@@ -2873,6 +2874,7 @@ TITLE_EN = {
     "channel-smooth": "Channel Smooth",
     "smart-smooth": "Smart Skin Smooth",
     "surface-blur": "Surface Blur",
+    "texture-restore": "Texture Restore",
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
@@ -2928,6 +2930,7 @@ BRIEF_EN = {
     "channel-smooth": "Finds blemishes from blue-channel breaks and smooths them; flat skin is untouched and both the blur radius and mask stay editable.",
     "smart-smooth": "Detects skin in YCrCb, smooths local texture on it, leaves the background alone and protects large features; blur radius and mask stay editable.",
     "surface-blur": "Edge-preserving bilateral smoothing: evens out skin while keeping eyes and brows; skin-only by default, radius and edge protection stay editable.",
+    "texture-restore": "Adds fine texture back after smoothing to avoid a plastic look: pores kept, blemishes suppressed; both masks and all filters stay editable.",
     "dodge": "Two curves, one lightening and one darkening, under a black mask — "
              "paint where you want them.",
     "grey": "A 50% grey layer is identity under soft light: white brush lightens, "
@@ -3108,6 +3111,7 @@ DEPS = {
     "channel-smooth": ["gegl:gaussian-blur", "channel_smooth_math.py"],
     "smart-smooth": ["gegl:gaussian-blur", "smart_smooth_math.py"],
     "surface-blur": ["gegl:bilateral-filter", "surface_blur_math.py"],
+    "texture-restore": ["gegl:gaussian-blur", "gegl:high-pass", "texture_restore_math.py"],
     "dodge": ["gimp:curves"],
     "grey": [],
     "observe": [],
@@ -4067,6 +4071,58 @@ PAGES.append(dict(
   <p class="note">回归 <code>tools/check_surface_blur.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_surface_blur_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 保边）。
      注：GIMP 3 里 <code>gegl:gaussian-blur-selective</code> 无法挂进非破坏滤镜栈，故用双边滤波。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='texture-restore',
+    slug='texture-restore',
+    title='质感还原（防塑料脸）',
+    tag=('磨皮', 't-tone'),
+    count='两层',
+    menu='SuperMrWang → Retouch → Classic → 质感还原',
+    pdb='lb-plugin-texture-restore(image, drawables, radius, detail, texture, pore, protect, skin-only, strictness, group)',
+    lede="""磨完皮的皮肤太平，看起来像塑料。质感还原把磨皮前的细纹理按蒙版叠回去：幅度小的毛孔留下，幅度大的痘印压掉——皮肤有质感，瑕疵不跟着回来。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">两层 · 双蒙版</span></div>
+      <pre><code>质感还原                    组 · 穿透（带 alpha 时建组）
+  ├─ 3 · 质感（细纹理）      颗粒合并 · 不透明度 = 质感量
+  │                          高通滤镜 + 幅度筛选蒙版
+  ├─ 2 · 磨皮（影调）        高斯模糊 + 肤色蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>磨皮层管平滑，质感层管纹理。两层都是非破坏滤镜，蒙版都能用画笔改。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么不会把痘印叠回来</h3></div>
+      <p>质感层蒙版按「细节幅度」筛：原图和自身模糊的差小于<b>毛孔上限</b>就全留，
+         大于<b>瑕疵截止</b>就全压，中间平滑过渡。红痘、黑斑这类大突变被挡住，
+         毛孔和细纹能通过。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>两个半径各管什么</h3></div>
+      <p><b>平滑半径</b>决定磨掉多大尺度的色块；<b>细节半径</b>决定叠回多细的纹理，
+         要明显小于平滑半径。质感量（0–100）就是质感层不透明度：0 纯磨皮，
+         100 全细节。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>和高低频的分工</h3></div>
+      <p>高低频把原图拆成两层、叠起来仍是原图，适合手工修细节。质感还原是一键成品：
+         先磨皮再把细纹理叠回去，专治「磨太过、像塑料」。两者都在
+         <code>Retouch → Classic</code>。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>继续编辑</h3><span class="pill">512 工作尺寸</span></div>
+      <p>不透明度直接调图层；高斯和高通在图层面板滤镜里改；蒙版用白色柔边画笔补质感、
+         黑色画笔还原。蒙版在长边 512 上算完再放大，大图不卡。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_texture_restore.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_texture_restore_gimp.py</code>（GIMP 侧结构 / 蒙版 / 恒等 / 生效 / 瑕疵抑制）。</p>""",
 ))
 
 

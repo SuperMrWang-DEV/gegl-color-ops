@@ -3663,3 +3663,37 @@ PLUGIN_EN["surface-blur"] = dict(
     </div>
   </div>
 """)
+
+PLUGIN_EN["texture-restore"] = dict(
+    lede="""Over-smoothed skin looks like plastic. Texture Restore adds the fine texture back through a mask: small-amplitude pores return, large blemishes stay suppressed — the skin has texture without the spots coming back.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">two layers, two masks</span></div>
+      <pre><code>Texture Restore          group · pass-through (used when there is alpha)
+ ├─ 3 · Texture (fine)    grain merge · opacity = texture amount
+ │                        high-pass filter + amplitude mask
+ ├─ 2 · Smooth (tone)     Gaussian blur + skin mask
+   original layer (untouched, can be hidden)</code></pre>
+      <p>The smooth layer evens out tone; the texture layer brings detail back. Both filters are non-destructive and both masks can be painted.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why blemishes stay away</h3></div>
+      <p>The texture mask filters by detail amplitude: the difference between the image and its own blur. Below the <b>pore ceiling</b> detail is kept in full; above the <b>blemish cutoff</b> it is suppressed, with a smooth ramp between. Red spots and dark marks are blocked while pores and fine lines pass.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>What the two radii do</h3></div>
+      <p><b>Smoothing radius</b> sets the scale of tone variation removed; <b>detail radius</b> sets how fine the restored texture is and should be much smaller. Texture amount (0–100) is simply the texture layer's opacity: 0 is pure smoothing, 100 restores all fine detail.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>How it differs from frequency separation</h3></div>
+      <p>Frequency separation splits the image into two layers that still recombine to the original — good for manual detail work. Texture Restore is a one-click finish: smooth first, then add fine texture back, specifically to fix the plastic look. Both live in <code>Retouch → Classic</code>.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Keep editing</h3><span class="pill">512 work size</span></div>
+      <p>Adjust opacity on the layer, the Gaussian and high-pass filters in the layer's filter stack, and paint either mask with a white soft brush for more texture or black to restore. Masks are computed at a 512px long edge and scaled up, so large images never stall.</p>
+    </div>
+  </div>
+""")

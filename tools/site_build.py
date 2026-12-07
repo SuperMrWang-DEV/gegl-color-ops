@@ -2480,6 +2480,17 @@ PLUGIN_SPECS = [
                   "滤镜和可编辑蒙版的磨皮层，半径与边缘保护随时可改。",
              pdb="lb-plugin-surface-blur(image, drawables, radius, preserve, "
                  "skin-only, strictness, group)"),
+        dict(key="texture-restore", ops=[],
+             name="gegl-color-ops-plugin-texture-restore.zip",
+             src_dir=os.path.join(ROOT, "plugin", "texture-restore"),
+             py="texture-restore.py", menu="质感还原 (Texture Restore)",
+             menus="    SuperMrWang → Retouch → Classic → 质感还原\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 质感还原",
+             desc="质感还原：磨皮后把细纹理叠回去防塑料脸。幅度小的毛孔保留、"
+                  "幅度大的痘印压掉；生成磨皮层 + 颗粒合并质感层，两张蒙版和"
+                  "所有滤镜都可继续编辑。",
+             pdb="lb-plugin-texture-restore(image, drawables, radius, detail, "
+                 "texture, pore, protect, skin-only, strictness, group)"),
         dict(key="grey", ops=[],
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),
