@@ -51,6 +51,7 @@ gegl-color-ops/
 ├── plugin/dodge-burn/        # Python 插件：双曲线磨皮（提亮 / 压暗两层，黑蒙版）
 ├── plugin/neutral-grey/      # Python 插件：中性灰磨皮（50% 灰 + 柔光）
 ├── plugin/channel-smooth/    # Python 插件：蓝通道磨皮（蓝通道突变找瑕疵，高斯模糊层 + 瑕疵蒙版）
+├── plugin/smart-smooth/      # Python 插件：智能磨皮（YCrCb 肤色选区 + 纹理蒙版 + 五官护栏）
 ├── plugin/observe/           # Python 插件：观察层六种（黑白 / 陡峭 / 波浪 / 饱和 / 阈值 / 海报化）
 ├── plugin/color-scope/       # Python 插件：色彩空间示波器（像素 → Lab 点云，可拖拽旋转 + 聚类命名）
 ├── plugin/super-palette/     # Python 插件：超级色板（常驻面板，选一个基色铺出整套同色系，点一下换前景色）

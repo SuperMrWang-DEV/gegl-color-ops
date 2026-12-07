@@ -2458,6 +2458,17 @@ PLUGIN_SPECS = [
                   "都可继续编辑。",
              pdb="lb-plugin-channel-smooth(image, drawables, radius, detect, "
                  "threshold, gain, group)"),
+        dict(key="smart-smooth", ops=[],
+             name="gegl-color-ops-plugin-smart-smooth.zip",
+             src_dir=os.path.join(ROOT, "plugin", "smart-smooth"),
+             py="smart-smooth.py", menu="智能磨皮 (Smart Skin Smooth)",
+             menus="    SuperMrWang → Retouch → Classic → 智能磨皮\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 智能磨皮",
+             desc="智能磨皮：先用 YCrCb 认出皮肤，再只在皮肤上找局部纹理突变，"
+                  "背景、衣服完全不动；眉毛眼睛靠大边缘护栏保留。生成一张带高斯"
+                  "模糊滤镜和肤色蒙版的磨皮层，半径和蒙版都可继续编辑。",
+             pdb="lb-plugin-smart-smooth(image, drawables, radius, threshold, "
+                 "gain, skin, preserve, group)"),
         dict(key="grey", ops=[],
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),

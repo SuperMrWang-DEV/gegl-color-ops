@@ -51,6 +51,8 @@ SUITES = [
     ("check_retouch", "gimp"),
     ("check_channel_smooth", "python"),
     ("check_channel_smooth_gimp", "gimp"),
+    ("check_smart_smooth", "python"),
+    ("check_smart_smooth_gimp", "gimp"),
     ("check_observe", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),

@@ -47,6 +47,13 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 智能磨皮（肤色选区）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/smart-smooth.html"/>
+    <id>tag:github.com,2026:plugin-smart-smooth</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>先用 YCrCb 认出「哪里是皮肤」，再只在皮肤上找局部纹理突变并磨掉。背景、衣服、天空完全不动；眉毛、眼睛、发际线靠大边缘护栏保留。</summary>
+  </entry>
+  <entry>
     <title>插件 · 蓝通道磨皮</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/channel-smooth.html"/>
     <id>tag:github.com,2026:plugin-channel-smooth</id>

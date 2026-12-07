@@ -2805,6 +2805,7 @@ BRIEF = {
     "hsi": "I 借不到任何分量模式，三个分量合进一层、三条曲线各管一个。",
     "frequency": "低频管影调、高频管细节，叠起来就是原图；半径决定分界。",
     "channel-smooth": "从蓝通道突变找出痘印色斑自动磨掉，平坦皮肤不动；半径和蒙版都可编辑。",
+    "smart-smooth": "YCrCb 认出皮肤再磨局部纹理，背景不动，眉眼有护栏；蒙版半径都能继续改。",
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
@@ -2869,6 +2870,7 @@ TITLE_EN = {
     "ai-dodge": "Dodge & Burn (AI prep)",
     "ai-grey": "Neutral Grey (AI prep)",
     "channel-smooth": "Channel Smooth",
+    "smart-smooth": "Smart Skin Smooth",
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
@@ -2922,6 +2924,7 @@ BRIEF_EN = {
     "frequency": "Low frequency carries tone, high frequency carries detail; stacked "
                  "they rebuild the original.",
     "channel-smooth": "Finds blemishes from blue-channel breaks and smooths them; flat skin is untouched and both the blur radius and mask stay editable.",
+    "smart-smooth": "Detects skin in YCrCb, smooths local texture on it, leaves the background alone and protects large features; blur radius and mask stay editable.",
     "dodge": "Two curves, one lightening and one darkening, under a black mask — "
              "paint where you want them.",
     "grey": "A 50% grey layer is identity under soft light: white brush lightens, "
@@ -3100,6 +3103,7 @@ DEPS = {
     "hsi": ["lb:hsi-dual", "lb:hsi-compose"],
     "frequency": ["gegl:gaussian-blur", "gegl:high-pass"],
     "channel-smooth": ["gegl:gaussian-blur", "channel_smooth_math.py"],
+    "smart-smooth": ["gegl:gaussian-blur", "smart_smooth_math.py"],
     "dodge": ["gimp:curves"],
     "grey": [],
     "observe": [],
@@ -3960,6 +3964,55 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_channel_smooth.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_channel_smooth_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效）。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='smart-smooth',
+    slug='smart-smooth',
+    title='智能磨皮（肤色选区）',
+    tag=('磨皮', 't-tone'),
+    count='一键',
+    menu='SuperMrWang → Retouch → Classic → 智能磨皮',
+    pdb='lb-plugin-smart-smooth(image, drawables, radius, threshold, gain, skin, preserve, group)',
+    lede="""先用 YCrCb 认出「哪里是皮肤」，再只在皮肤上找局部纹理突变并磨掉。背景、衣服、天空完全不动；眉毛、眼睛、发际线靠大边缘护栏保留。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">一层 · 蒙版</span></div>
+      <pre><code>智能磨皮                  组 · 穿透（带 alpha 时建组）
+  └─ 磨皮（蒙版）          原图副本 + 高斯模糊滤镜 + 肤色纹理蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>蒙版 = 肤色选区 × 纹理强度。皮肤之外恒为 0，所以背景和衣服一点不动；
+         蒙版全黑时与原图逐像素相同。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么用 YCrCb</h3></div>
+      <p>肤色在 Cr / Cb 平面上聚成一团，亮度 Y 单独处理。阴影里的皮肤不会因为是
+         暗的就漏掉，蓝天、绿叶、灰白却被挡在外面。红唇再用 R−G / R−B 单独压低。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>护栏与严格度</h3></div>
+      <p><b>五官保护</b>用更宽尺度的亮度差识别大边缘，眉毛、眼睛、发际线处的蒙版
+         会被压暗。<b>肤色严格度</b>越大选区越窄：如果背景被误磨，把它调高。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>和蓝通道磨皮怎么选</h3></div>
+      <p>蓝通道磨皮只找「比周围暗」的痘印，快、准、偏斑；智能磨皮先认肤色再抓
+         纹理，整张脸更均匀，参数也多两个。可以叠加：先智能磨皮铺底，再蓝通道
+         磨皮点掉顽固痘印。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>继续编辑</h3><span class="pill">512 工作尺寸</span></div>
+      <p>半径在图层面板的滤镜里改；蒙版可以用白色柔边画笔补磨、黑色画笔还原。
+         蒙版在长边 512 上算完再放大，4000×6000 也不卡。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_smart_smooth.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_smart_smooth_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 护栏）。</p>""",
 ))
 
 

@@ -3597,3 +3597,36 @@ PLUGIN_EN["channel-smooth"] = dict(
     </div>
   </div>
 """)
+
+
+PLUGIN_EN["smart-smooth"] = dict(
+    lede="""A YCrCb skin selection comes first; local texture breaks on that selection get smoothed. Background, clothes and sky stay untouched, and large features such as eyebrows, eyes and the hairline are protected.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">one layer, masked</span></div>
+      <pre><code>Smart Skin Smooth      group · pass-through (used when there is alpha)
+ └─ Smooth (masked)      copy of the layer + gaussian blur + skin mask
+    original layer (untouched, can be hidden)</code></pre>
+      <p>The mask is skin selection × texture strength. Outside skin it is exactly zero, so the background and clothes never move. With a black mask the result is pixel-identical to the original.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why YCrCb</h3></div>
+      <p>Skin tones cluster in the Cr/Cb plane while brightness Y is handled separately. Skin in shadow is not lost just because it is dark; blue sky, green leaves and neutral grey stay outside. Red lips are reduced using R−G / R−B.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Guard and strictness</h3></div>
+      <p><b>Feature protection</b> uses a wider-scale brightness difference to find large edges and darkens the mask near eyebrows, eyes and the hairline. <b>Skin strictness</b> narrows the selection: raise it if the background gets smoothed.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>vs. Channel Smooth</h3></div>
+      <p>Channel smooth only finds spots darker than their surroundings — fast, precise, spot-focused. Smart skin smooth recognises skin first and evens out the whole face, with two extra controls. They stack: smart smooth as a base, channel smooth for stubborn blemishes.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Keep editing</h3><span class="pill">512 work size</span></div>
+      <p>Change the radius in the layer's filters; paint the mask with a white soft brush to smooth more or black to restore. The mask is computed at a 512px long edge and scaled up, so 4000×6000 images never stall.</p>
+    </div>
+  </div>
+""")
