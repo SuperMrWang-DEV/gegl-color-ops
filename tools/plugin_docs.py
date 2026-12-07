@@ -2808,6 +2808,7 @@ BRIEF = {
     "smart-smooth": "YCrCb 认出皮肤再磨局部纹理，背景不动，眉眼有护栏；蒙版半径都能继续改。",
     "surface-blur": "双边滤波保边磨皮：抹平皮肤留住眉眼，默认只磨皮肤，半径和边缘保护都能改。",
     "texture-restore": "磨完皮叠回细纹理防塑料脸：毛孔留下、痘印压掉，两张蒙版和滤镜都能改。",
+    "three-band": "拆成低频色调、中频光影、高频细节，叠回严格等于原图；中频白笔提亮黑笔压暗。",
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
@@ -2875,6 +2876,7 @@ TITLE_EN = {
     "smart-smooth": "Smart Skin Smooth",
     "surface-blur": "Surface Blur",
     "texture-restore": "Texture Restore",
+    "three-band": "Three-band Separation",
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
@@ -2931,6 +2933,7 @@ BRIEF_EN = {
     "smart-smooth": "Detects skin in YCrCb, smooths local texture on it, leaves the background alone and protects large features; blur radius and mask stay editable.",
     "surface-blur": "Edge-preserving bilateral smoothing: evens out skin while keeping eyes and brows; skin-only by default, radius and edge protection stay editable.",
     "texture-restore": "Adds fine texture back after smoothing to avoid a plastic look: pores kept, blemishes suppressed; both masks and all filters stay editable.",
+    "three-band": "Splits into low tone, mid light-and-shade and high detail layers that recombine exactly to the original; paint the mid layer to fix lighting without touching colour or pores.",
     "dodge": "Two curves, one lightening and one darkening, under a black mask — "
              "paint where you want them.",
     "grey": "A 50% grey layer is identity under soft light: white brush lightens, "
@@ -3112,6 +3115,7 @@ DEPS = {
     "smart-smooth": ["gegl:gaussian-blur", "smart_smooth_math.py"],
     "surface-blur": ["gegl:bilateral-filter", "surface_blur_math.py"],
     "texture-restore": ["gegl:gaussian-blur", "gegl:high-pass", "texture_restore_math.py"],
+    "three-band": ["three_band_math.py"],
     "dodge": ["gimp:curves"],
     "grey": [],
     "observe": [],
@@ -4123,6 +4127,60 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_texture_restore.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_texture_restore_gimp.py</code>（GIMP 侧结构 / 蒙版 / 恒等 / 生效 / 瑕疵抑制）。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='three-band',
+    slug='three-band',
+    title='三频分离（色调 / 光影 / 细节）',
+    tag=('磨皮', 't-tone'),
+    count='三层',
+    menu='SuperMrWang → Retouch → Classic → 三频分离',
+    pdb='lb-plugin-three-band(image, drawables, r-large, r-mid, skin-only, strictness, group)',
+    lede="""双频只有影调和细节两层。三频再拆出一层中频专管「哪里亮、哪里暗」——颜色和毛孔都放在别的层，修光影互不干扰。三层叠回去严格等于原图。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">三层 · 恒等</span></div>
+      <pre><code>三频分离                    组 · 穿透（带 alpha 时建组）
+  ├─ 3 · 高频（细节）        颗粒合并
+  ├─ 2 · 中频（光影）        颗粒合并 · 中性灰打底
+  ├─ 1 · 低频（色调）        正常
+     原图层（不动，可以隐藏）</code></pre>
+      <p>低频 L = 高斯模糊(原图, 大半径)，中频 M = 0.5 + 模糊(中半径) − L，
+         高频 H = 0.5 + 原图 − 模糊(中半径)。两次颗粒合并各减 0.5，
+         L + M + H − 1 正好回到原图。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>中频是修光影的关键</h3></div>
+      <p>中频层中性灰打底，单独看是一片灰。用柔边白笔涂 = 提亮，黑笔涂 = 压暗，
+         改的是「局部明暗」而不是颜色——额头、颧骨、眼窝的干净光影就在这一层修，
+         低频的颜色和高频的毛孔完全不受影响。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>两个分频半径</h3></div>
+      <p><b>色调半径</b>（大）决定低频和中频的分界，越大颜色层吃掉越多；
+         <b>细节半径</b>（小）决定中频和高频的分界，越小高频留下越多毛孔。
+         半径改不了就重新运行一次插件。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>和双频高低频的分工</h3></div>
+      <p>高低频两层够用，但「颜色」和「光影」挤在同一个低频层里。三频把它们拆开：
+         低频只管色块、中频只管明暗、高频只管纹理。要精修人像光影时更顺手，
+         三组都在 <code>Retouch → Classic</code>。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>只处理皮肤</h3><span class="pill">严格恒等</span></div>
+      <p>默认用 YCrCb 肤色选区：非皮肤处三段退化为「原图 / 中灰 / 中灰」，
+         合成仍是原图，背景一点不动。可切整层处理静物或灰调背景。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_three_band.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_three_band_gimp.py</code>（GIMP 侧结构 / 恒等 / 三层内容 / 中频可修 / 肤色）。</p>""",
 ))
 
 

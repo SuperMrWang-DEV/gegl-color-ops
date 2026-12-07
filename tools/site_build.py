@@ -2491,6 +2491,16 @@ PLUGIN_SPECS = [
                   "所有滤镜都可继续编辑。",
              pdb="lb-plugin-texture-restore(image, drawables, radius, detail, "
                  "texture, pore, protect, skin-only, strictness, group)"),
+        dict(key="three-band", ops=[],
+             name="gegl-color-ops-plugin-three-band.zip",
+             src_dir=os.path.join(ROOT, "plugin", "three-band"),
+             py="three-band.py", menu="三频分离 (Three-band Separation)",
+             menus="    SuperMrWang → Retouch → Classic → 三频分离\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 三频分离",
+             desc="三频分离：把图拆成低频色调、中频光影、高频细节三层，叠回去严格等于原图。"
+                  "中频层中性灰打底，白笔提亮黑笔压暗，修光影不动颜色和毛孔。",
+             pdb="lb-plugin-three-band(image, drawables, r-large, r-mid, "
+                 "skin-only, strictness, group)"),
         dict(key="grey", ops=[],
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),

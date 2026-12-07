@@ -3697,3 +3697,37 @@ PLUGIN_EN["texture-restore"] = dict(
     </div>
   </div>
 """)
+
+PLUGIN_EN["three-band"] = dict(
+    lede="""Frequency separation has two layers; three-band adds a middle band just for "where is light and where is shadow". Colour and pores live on separate layers, so fixing lighting never disturbs them. The three layers recombine exactly to the original.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">three layers, identity</span></div>
+      <pre><code>Three-band Separation   group · pass-through (used when there is alpha)
+ ├─ 3 · High (detail)     grain merge
+ ├─ 2 · Mid (light/shade) grain merge · neutral grey base
+ ├─ 1 · Low (tone)        normal
+   original layer (untouched, can be hidden)</code></pre>
+      <p>Low L = Gaussian blur (large radius), mid M = 0.5 + blur (small radius) − L, high H = 0.5 + original − blur (small radius). Two grain merges subtract 0.5 each, so L + M + H − 1 returns the original exactly.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>The mid layer is the key</h3></div>
+      <p>The mid layer is neutral grey and looks flat on its own. Paint with a soft white brush to lighten, black to darken — you change local light and shade, not colour. Clean up the forehead, cheekbones and eye sockets here while the low layer's colour and the high layer's pores stay untouched.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>What the two radii do</h3></div>
+      <p><b>Tone radius</b> (large) sets the low/mid boundary: larger pushes more into the tone layer. <b>Detail radius</b> (small) sets the mid/high boundary: smaller leaves more pores in the high layer. To change radii, run the plugin again.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>How it differs from frequency separation</h3></div>
+      <p>Two layers are enough for many jobs, but colour and lighting share the same low layer. Three-band separates them: low for colour, mid for light and shade, high for texture — handier when retouching portrait lighting. All three live in <code>Retouch → Classic</code>.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Skin only</h3><span class="pill">strict identity</span></div>
+      <p>By default a YCrCb skin selection is used: outside skin the three bands degrade to original / mid-grey / mid-grey, so the composite is still the original and the background is untouched. Switch to whole layer for still life or grey backgrounds.</p>
+    </div>
+  </div>
+""")

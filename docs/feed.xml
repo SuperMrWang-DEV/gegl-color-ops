@@ -47,6 +47,13 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 三频分离（色调 / 光影 / 细节）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/three-band.html"/>
+    <id>tag:github.com,2026:plugin-three-band</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>双频只有影调和细节两层。三频再拆出一层中频专管「哪里亮、哪里暗」——颜色和毛孔都放在别的层，修光影互不干扰。三层叠回去严格等于原图。</summary>
+  </entry>
+  <entry>
     <title>插件 · 质感还原（防塑料脸）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/texture-restore.html"/>
     <id>tag:github.com,2026:plugin-texture-restore</id>
