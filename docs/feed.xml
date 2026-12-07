@@ -421,6 +421,13 @@
        蒙版转选区），这里一步到位，而且彩色图层也能直接用。</summary>
   </entry>
   <entry>
+    <title>Dither</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/dither/README.md"/>
+    <id>tag:github.com,2026:lb:dither</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「硬」的扩散核，以及 Bayer 有序抖动与纯阈值做对照。</summary>
+  </entry>
+  <entry>
     <title>Layer Style (live)</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/layer-style/README.md"/>
     <id>tag:github.com,2026:lb:layer-style</id>
@@ -657,6 +664,13 @@
     <id>tag:github.com,2026:lb:hue-saturation</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>全局或按红/黄/绿/青/蓝/品红六个色相区间调整色相、饱和度、明度</summary>
+  </entry>
+  <entry>
+    <title>Min / Mid / Max</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/min-mid-max/README.md"/>
+    <id>tag:github.com,2026:lb:min-mid-max</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。</summary>
   </entry>
   <entry>
     <title>Black &amp; White</title>

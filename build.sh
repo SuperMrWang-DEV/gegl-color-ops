@@ -102,7 +102,10 @@ for c in "$ROOT"/ops/*/*.c; do
   total=$((total+1))
   # -I<算子目录>  ：让 gegl-op.h 通过 GEGL_OP_C_SOURCE 自包含该 .c
   # -I<common>    ：共用 config.h
-  if eval "$TOOLCHAIN" -shared -O2 -fPIC -Wall \
+  # --no-insert-timestamp：MinGW 默认往 PE 头里写链接时刻，源码一个字没改，
+  #   重编一次 dist/ 里 58 个 dll 就全变成 modified —— 哈希全变、仓库白胖一圈。
+  #   关掉之后同样的源码编出来的 dll 逐字节相同，dist 的 diff 才反映真实改动。
+  if eval "$TOOLCHAIN" -shared -O2 -fPIC -Wall -Wl,--no-insert-timestamp \
         -I"$dir" -I"$ROOT/common" \
         "$c" "$ROOT/common/i18n.c" $CFLAGS_GEGL $LIBS_GEGL -lm $LIBS_I18N \
         -o "$OUT/$name.$EXT" 2>"$OUT/.build-$name.log"; then

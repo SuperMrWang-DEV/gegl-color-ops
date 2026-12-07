@@ -617,6 +617,47 @@ LS.adopt_style(dest, st_f)
 ok("全局光也一起带过去", near(dest["global_angle"], 45.0, 1e-9),
    dest["global_angle"])
 
+# ---- 对话框：未勾选的效果整组隐藏 -------------------------------------------
+# 十个效果 74 个参数摊在一起没法用。GUM 语法：ui_meta ("visible", "shadow-on")、
+# 组合条件 "... & bevel-style {stroke}"。这两条掉一个，面板就会重新长回去。
+import re
+
+SRC = os.path.join(ROOT, "ops", "layer-style", "layer-style.c")
+c_lines = open(SRC, encoding="utf-8").read().split("\n")
+
+blocks = []          # (组名, 属性名, 该属性的整段源码)
+cur = None
+i = 0
+while i < len(c_lines):
+    line = c_lines[i]
+    mg = re.match(r"property_boolean \((\w+_on),", line)
+    if mg:
+        cur = mg.group(1)[:-3].replace("_", "-")
+        i += 1
+        continue
+    mp = re.match(r"property_(?:boolean|int|double|enum|color|string)"
+                  r" \((\w+),", line)
+    if mp and cur:
+        j = i + 1
+        while j < len(c_lines) and c_lines[j].strip() \
+                and not c_lines[j].startswith("property_") \
+                and not c_lines[j].startswith("/*"):
+            j += 1
+        blocks.append((cur, mp.group(1), "\n".join(c_lines[i:j])))
+        i = j
+        continue
+    i += 1
+
+by_prop = dict((p, (g, t)) for g, p, t in blocks)
+plain = [(g, p, t) for g, p, t in blocks if p != "bevel_stroke_size"]
+lost = [p for g, p, t in plain if 'ui_meta ("visible", "%s-on")' % g not in t]
+ok("每个效果组里的参数都带 visible（%d 个属性）" % len(plain), not lost, lost)
+ok("斜面「描边大小」只在 stroke 样式下显示",
+   'ui_meta ("visible", "bevel-on & bevel-style {stroke}")'
+   in by_prop["bevel_stroke_size"][1])
+gl = [g for g, p, t in blocks if '& ! %s-global"' % g in t]
+ok("角度/高度用了全局光就变灰（4 处）", len(gl) == 4, gl)
+
 print("\n" + "=" * 62)
 if FAIL:
     print("失败 %d 项 / 通过 %d 项" % (len(FAIL), PASS))

@@ -97,5 +97,27 @@ c\,\Bigl(1 + \dfrac{\delta}{100}\Bigr), & \text{相对模式}
 \end{cases}
 ```
 
-回归验证脚本：`python tools/check_cmyk_sections.py`（校验单组结果与旧版逐像素一致、
-多组同时生效互不覆盖）。
+### 实现要点
+
+这一版从「filter 签名 + 逐行读写」改成了真正的 **point filter**，顺带修掉三个
+浮点图上的问题：
+
+| | 旧 | 新 |
+|---|---|---|
+| 处理 | `GeglOperationFilter` 签名，逐行 `gegl_buffer_get/set` | `point_class->process` 整块进整块出 |
+| 读参数 | 每个 tile 拼 36 个属性名 + `g_object_get_property` 反射 | 编译期结构体字段直取 |
+| 全零参数 | 照常跑完整循环 | `take_object` 零拷贝 |
+| 0..1 之外 | 输出钳回 0..1 | 只钳权重与界限，原值 + delta 透传 |
+| NaN | 穿透到输出 | 当 0 |
+
+为什么不钳输出：九组权重之和 ≤ 1，delta 又各自钳在 `[-c, 1-c]`，结果本来就在区间
+内；再钳一次只会砍掉浮点图（HDR）的高光和负值。同理 NaN 必须先变 0——否则
+`split_rgb` 的排序会乱，`clamp` 也拦不住 NaN。
+
+回归：
+
+- `tools/check_cmyk_primary.py`：26 条，对话框、九组记忆、滤镜往返
+- `tools/check_cmyk_gegl.py`：16 条，浮点图上验 1.8 透传、NaN、零拷贝，并与按
+  Clément Bœsch 反向工程公式写的参考实现逐像素比对（`adj:selective-color` 用的
+  就是同一套公式，对上了即交叉验证）
+- `python tools/check_cmyk_sections.py`：离线校验单组结果与旧版一致、多组互不覆盖

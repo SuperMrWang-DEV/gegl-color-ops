@@ -131,8 +131,9 @@ property_double (blacks_black,   _("Blacks – Black"),   0.0)
 #define GEGL_OP_C_SOURCE cmyk-primary-correction.c
 
 #include "gegl-op.h"
+#include <math.h>
 
-/* ---- 九组色域数据 / the nine ranges ------------------------------------ */
+/* ---- 九组色域 / the nine ranges ---------------------------------------- */
 
 typedef enum
 {
@@ -148,67 +149,47 @@ typedef enum
   SEC_COUNT
 } SectionId;
 
-/* 每组一份 C/M/Y/K，下标 0=C 1=M 2=Y 3=K，取值 -1~1
- * one C/M/Y/K set per group, index 0=C 1=M 2=Y 3=K, range -1..1 */
+/* 只留非零的分组，顺序照 SectionId
+ * only the groups with a non-zero value, in SectionId order */
 typedef struct
 {
-  gfloat v[4];
-} SectionAdjust;
+  gint   n;
+  gint   family[SEC_COUNT];
+  gfloat ink[SEC_COUNT][4];   /* 0=C 1=M 2=Y 3=K, -1..1 */
+} Settings;
 
-/* 拼接属性名用的段名与通道名，顺序必须与上表一致
- * segment and channel names used to build property names; the order must
- * match the table above */
-static const gchar *section_ids[SEC_COUNT] = {
-  "reds", "yellows", "greens", "cyans", "blues",
-  "magentas", "whites", "neutrals", "blacks"
-};
+/* ---- 单像素 RGB 分解 / per-pixel RGB components ------------------------- */
 
-static const gchar *channel_ids[4] = {
-  "cyan", "magenta", "yellow", "black"
-};
-
-/* ---- 单像素 RGB 分量信息 / per-pixel RGB components -------------------- */
-
-typedef struct {
+typedef struct
+{
   gfloat r, g, b;
   gfloat max_val, mid_val, min_val;
-  gint max_idx, mid_idx, min_idx;   /* 0=红 1=绿 2=蓝 / 0=r 1=g 2=b */
+  gint   max_idx, mid_idx, min_idx;   /* 0=红 1=绿 2=蓝 */
 } RgbInfo;
 
-static inline gfloat clampf(gfloat v, gfloat low, gfloat high)
+static inline gfloat
+clampf (gfloat v, gfloat low, gfloat high)
 {
-  if (v < low) return low;
-  if (v > high) return high;
-  return v;
+  return v < low ? low : (v > high ? high : v);
 }
 
-/* 移植 Java 的 ColorUtils.round，并限幅到区间
- * ported from Java ColorUtils.round, clamped to the range */
-static inline gfloat color_round_clamp(gfloat val, gfloat upper, gfloat lower)
+/* 单通道修正量，对应 经典图像编辑器 的 selectiveColorChannel
+ * per-channel delta, mirrors the classic editor's selectiveColorChannel.
+ * c 必须已经钳到 0..1：公式的界限 -c .. 1-c 就是这么来的 */
+static inline gfloat
+channel_delta (gfloat c, gfloat range, gboolean is_abs,
+               gfloat arg, gfloat karg)
 {
-  return clampf(val, lower, upper);
-}
-
-/* 单通道修正量，对应 Java 的 selectiveColorChannel
- * per-channel delta, mirrors Java selectiveColorChannel */
-static gfloat
-channel_delta(gfloat   ch_val,   /* 当前通道 0~1 / current channel 0..1 */
-              gfloat   range,    /* 色域权重 0~1 / range weight 0..1 */
-              gboolean is_abs,
-              gfloat   arg,      /* C/M/Y 参数 -1~1 / C/M/Y argument -1..1 */
-              gfloat   karg)     /* K 参数 -1~1 / K argument -1..1 */
-{
-  gfloat m = is_abs ? 1.0f : (1.0f - ch_val);
-
+  gfloat m    = is_abs ? 1.0f : (1.0f - c);
   gfloat base = ((-1.0f - arg) * karg - arg) * m;
-  gfloat clamped = color_round_clamp(base, 1.0f - ch_val, -ch_val);
-  return clamped * range;
+
+  return clampf (base, -c, 1.0f - c) * range;
 }
 
-/* 分解像素 RGB：按 min/mid/max 排序并记下各自索引
- * decompose the pixel RGB, sort into min/mid/max and keep the indices */
+/* 分解像素 RGB：排序后记下 max/mid/min 和各自索引
+ * sort the pixel into max/mid/min, keep the indices */
 static void
-split_rgb(gfloat r, gfloat g, gfloat b, RgbInfo *info)
+split_rgb (gfloat r, gfloat g, gfloat b, RgbInfo *info)
 {
   info->r = r;
   info->g = g;
@@ -218,25 +199,25 @@ split_rgb(gfloat r, gfloat g, gfloat b, RgbInfo *info)
   gint   idxs[3] = { 0, 1, 2 };
 
   for (gint i = 0; i < 2; i++)
-  {
-    for (gint j = 0; j < 2 - i; j++)
     {
-      if (vals[j] > vals[j + 1])
-      {
-        gfloat tv = vals[j]; vals[j] = vals[j + 1]; vals[j + 1] = tv;
-        gint   ti = idxs[j]; idxs[j] = idxs[j + 1]; idxs[j + 1] = ti;
-      }
+      for (gint j = 0; j < 2 - i; j++)
+        {
+          if (vals[j] > vals[j + 1])
+            {
+              gfloat tv = vals[j]; vals[j] = vals[j + 1]; vals[j + 1] = tv;
+              gint   ti = idxs[j]; idxs[j] = idxs[j + 1]; idxs[j + 1] = ti;
+            }
+        }
     }
-  }
   info->min_val = vals[0]; info->min_idx = idxs[0];
   info->mid_val = vals[1]; info->mid_idx = idxs[1];
   info->max_val = vals[2]; info->max_idx = idxs[2];
 }
 
-/* 当前像素落在某个色域的权重 0~1，移植 Java 逻辑
- * weight 0..1 of this pixel for one range, ported from the Java code */
+/* 像素落在某个色域的权重 0~1
+ * weight 0..1 of this pixel for one range */
 static gfloat
-calc_weight_range(const RgbInfo *rgb, gint section)
+calc_weight_range (const RgbInfo *rgb, gint section)
 {
   gfloat range = 0.0f;
   gfloat r = rgb->r, g = rgb->g, b = rgb->b;
@@ -266,49 +247,55 @@ calc_weight_range(const RgbInfo *rgb, gint section)
     case SEC_NEUTRALS:
       if (!((r == 0.0f && g == 0.0f && b == 0.0f) ||
             (r == 1.0f && g == 1.0f && b == 1.0f)))
-        range = 1.0f - (fabsf(maxv - 0.5f) + fabsf(minv - 0.5f));
+        range = 1.0f - (fabsf (maxv - 0.5f) + fabsf (minv - 0.5f));
       break;
 
     default:
       range = 0.0f;
   }
-  return clampf(range, 0.0f, 1.0f);
+  return clampf (range, 0.0f, 1.0f);
 }
 
-/* ---- 读取九组参数 / read the nine parameter sets ----------------------- */
+/* ---- 读参数：编译期直取字段，不拼字符串、不走 g_object_get ------------ */
 
 static void
-read_adjustments(GeglOperation *op, SectionAdjust adj[SEC_COUNT],
-                 gboolean active[SEC_COUNT])
+settings_get (GeglProperties *o, Settings *s)
 {
-  for (gint s = 0; s < SEC_COUNT; s++)
-  {
-    active[s] = FALSE;
+  const gdouble v[SEC_COUNT][4] = {
+    { o->reds_cyan,     o->reds_magenta,     o->reds_yellow,     o->reds_black     },
+    { o->yellows_cyan,  o->yellows_magenta,  o->yellows_yellow,  o->yellows_black  },
+    { o->greens_cyan,   o->greens_magenta,   o->greens_yellow,   o->greens_black   },
+    { o->cyans_cyan,    o->cyans_magenta,    o->cyans_yellow,    o->cyans_black    },
+    { o->blues_cyan,    o->blues_magenta,    o->blues_yellow,    o->blues_black    },
+    { o->magentas_cyan, o->magentas_magenta, o->magentas_yellow, o->magentas_black },
+    { o->whites_cyan,   o->whites_magenta,   o->whites_yellow,   o->whites_black   },
+    { o->neutrals_cyan, o->neutrals_magenta, o->neutrals_yellow, o->neutrals_black },
+    { o->blacks_cyan,   o->blacks_magenta,   o->blacks_yellow,   o->blacks_black   },
+  };
+  gint f, c;
 
-    for (gint c = 0; c < 4; c++)
+  s->n = 0;
+
+  for (f = 0; f < SEC_COUNT; f++)
     {
-      gchar *pname = g_strdup_printf("%s-%s", section_ids[s], channel_ids[c]);
-      GValue val = G_VALUE_INIT;
-      gdouble pct = 0.0;
+      gboolean any = FALSE;
 
-      g_value_init(&val, G_TYPE_DOUBLE);
-      g_object_get_property(G_OBJECT(op), pname, &val);
-      pct = g_value_get_double(&val);
-      g_value_unset(&val);
-      g_free(pname);
+      for (c = 0; c < 4; c++)
+        if (v[f][c] != 0.0)
+          any = TRUE;
 
-      adj[s].v[c] = (gfloat) (pct / 100.0);
+      if (!any)
+        continue;
 
-      if (adj[s].v[c] != 0.0f)
-        active[s] = TRUE;
+      s->family[s->n] = f;
+      for (c = 0; c < 4; c++)
+        s->ink[s->n][c] = (gfloat) (CLAMP (v[f][c], -100.0, 100.0) / 100.0);
+      s->n++;
     }
-  }
 }
 
-/* 感知（非线性）格式：公式按 8bit sRGB 伽马域推导，必须拿伽马值，否则 babl
- * 会喂线性光，数值与 经典图像编辑器 对不上
- * Perceptual (non-linear) format: the maths was derived in the 8-bit sRGB
- * gamma domain. Linear light from babl would drift away from the classic editor. */
+/* ---- 色彩空间：公式按 8bit 伽马域推导，必须拿伽马值 ------------------- */
+
 static const Babl *
 perceptual_format (GeglOperation *op)
 {
@@ -317,100 +304,120 @@ perceptual_format (GeglOperation *op)
 }
 
 static void
-prepare(GeglOperation *op)
+prepare (GeglOperation *op)
 {
-  /* 感知（伽马域）浮点 RGBA 输入输出；CMYK 近似在伽马域才算得准
-   * Perceptual (gamma) float RGBA in and out; the CMYK approximation is
-   * only meaningful in gamma space */
-  gegl_operation_set_format(op, "input",  perceptual_format(op));
-  gegl_operation_set_format(op, "output", perceptual_format(op));
+  gegl_operation_set_format (op, "input",  perceptual_format (op));
+  gegl_operation_set_format (op, "output", perceptual_format (op));
 }
 
+/* ---- 逐像素：0..1 之外的值只影响权重，原样透传 ------------------------ */
+
 static gboolean
-process(GeglOperation       *op,
-        GeglBuffer          *in_buf,
-        GeglBuffer          *out_buf,
-        const GeglRectangle *roi,
-        gint                 level)
+process (GeglOperation       *operation,
+         void                *in_buf,
+         void                *out_buf,
+         glong                n_pixels,
+         const GeglRectangle *roi,
+         gint                 level)
 {
-  if (!roi || roi->width <= 0 || roi->height <= 0)
-    return TRUE;
+  GeglProperties *o = GEGL_PROPERTIES (operation);
+  const gfloat   *in = in_buf;
+  gfloat         *out = out_buf;
+  gboolean        absolute = o->absolute;
+  Settings        s;
+  glong           i;
 
-  gboolean absolute = FALSE;
-  g_object_get(G_OBJECT(op), "absolute", &absolute, NULL);
+  (void) roi;
+  (void) level;
 
-  SectionAdjust adj[SEC_COUNT];
-  gboolean      active[SEC_COUNT];
+  settings_get (o, &s);
 
-  read_adjustments(op, adj, active);
-
-  gint stride = roi->width * 4;
-  gfloat *in_line  = g_new(gfloat, stride);
-  gfloat *out_line = g_new(gfloat, stride);
-
-  for (gint y = 0; y < roi->height; y++)
-  {
-    GeglRectangle row_rect = { roi->x, roi->y + y, roi->width, 1 };
-    gegl_buffer_get(in_buf, &row_rect, 1.0f, perceptual_format(op),
-                    in_line, GEGL_AUTO_ROWSTRIDE, GEGL_ABYSS_NONE);
-
-    for (gint x = 0; x < roi->width; x++)
+  for (i = 0; i < n_pixels; i++)
     {
-      gint px = x * 4;
-      gfloat r = in_line[px + 0];
-      gfloat g = in_line[px + 1];
-      gfloat b = in_line[px + 2];
-      gfloat a = in_line[px + 3];
-
+      gfloat  v[3], c[3], d[3] = { 0.0f, 0.0f, 0.0f };
       RgbInfo rgb_info;
-      split_rgb(r, g, b, &rgb_info);
+      gint    j, k;
 
-      gfloat dr = 0.0f, dg = 0.0f, db = 0.0f;
+      for (k = 0; k < 3; k++)
+        {
+          v[k] = isnan (in[k]) ? 0.0f : in[k];
+          c[k] = clampf (v[k], 0.0f, 1.0f);
+        }
 
-      /* 九组同时叠加：像素同时属于「红」和「白」时两组都生效，与 经典图像编辑器 一致
-       * all nine add up: a pixel that is both red and white gets both, as
-       * in the classic editor */
-      for (gint s = 0; s < SEC_COUNT; s++)
-      {
-        gfloat w;
+      split_rgb (c[0], c[1], c[2], &rgb_info);
 
-        if (!active[s])
-          continue;
+      for (j = 0; j < s.n; j++)
+        {
+          gfloat        w = calc_weight_range (&rgb_info, s.family[j]);
+          const gfloat *ink;
 
-        w = calc_weight_range(&rgb_info, s);
-        if (w <= 0.0f)
-          continue;
+          if (w <= 0.0f)
+            continue;
 
-        dr += channel_delta(r, w, absolute, adj[s].v[0], adj[s].v[3]);
-        dg += channel_delta(g, w, absolute, adj[s].v[1], adj[s].v[3]);
-        db += channel_delta(b, w, absolute, adj[s].v[2], adj[s].v[3]);
-      }
+          ink = s.ink[j];
+          for (k = 0; k < 3; k++)
+            d[k] += channel_delta (c[k], w, absolute, ink[k], ink[3]);
+        }
 
-      out_line[px + 0] = clampf(r + dr, 0.0f, 1.0f);
-      out_line[px + 1] = clampf(g + dg, 0.0f, 1.0f);
-      out_line[px + 2] = clampf(b + db, 0.0f, 1.0f);
-      out_line[px + 3] = a;
+      /* 不钳回 0..1：九组权重之和 <= 1 时结果本来就在区间内；超过的是浮点图
+       * 本来就有的高光或负值，钳掉等于丢数据
+       * not clamped back: with the weights summing to <= 1 the result already
+       * lands in 0..1; anything beyond is a float image's own highlight or
+       * negative value, and clamping would throw it away */
+      out[0] = v[0] + d[0];
+      out[1] = v[1] + d[1];
+      out[2] = v[2] + d[2];
+      out[3] = isnan (in[3]) ? 0.0f : in[3];
+
+      in += 4;
+      out += 4;
     }
 
-    gegl_buffer_set(out_buf, &row_rect, 0, perceptual_format(op),
-                    out_line, GEGL_AUTO_ROWSTRIDE);
-  }
-
-  g_free(in_line);
-  g_free(out_line);
   return TRUE;
 }
 
-static void
-gegl_op_class_init(GeglOpClass *klass)
+/* 九组全零：把输入对象直接挂到输出，一个像素都不算 */
+static gboolean
+operation_process (GeglOperation        *operation,
+                   GeglOperationContext *context,
+                   const gchar          *output_prop,
+                   const GeglRectangle  *result,
+                   gint                  level)
 {
-  GeglOperationClass       *oclass = GEGL_OPERATION_CLASS(klass);
-  GeglOperationFilterClass *fclass = GEGL_OPERATION_FILTER_CLASS(klass);
+  GeglProperties *o = GEGL_PROPERTIES (operation);
+  Settings        s;
 
-  oclass->prepare = prepare;
-  fclass->process = process;
+  (void) level;
 
-  gegl_operation_class_set_keys(oclass,
+  settings_get (o, &s);
+
+  if (s.n == 0)
+    {
+      gpointer in = gegl_operation_context_get_object (context, "input");
+
+      if (in)
+        gegl_operation_context_take_object (context, "output",
+                                           g_object_ref (G_OBJECT (in)));
+      return TRUE;
+    }
+
+  return GEGL_OPERATION_CLASS (gegl_op_parent_class)->process (
+    operation, context, output_prop, result,
+    gegl_operation_context_get_level (context));
+}
+
+static void
+gegl_op_class_init (GeglOpClass *klass)
+{
+  GeglOperationClass            *oclass = GEGL_OPERATION_CLASS (klass);
+  GeglOperationPointFilterClass *pclass = GEGL_OPERATION_POINT_FILTER_CLASS (klass);
+
+  oclass->prepare        = prepare;
+  oclass->process        = operation_process;
+  oclass->opencl_support = FALSE;
+  pclass->process        = process;
+
+  gegl_operation_class_set_keys (oclass,
     "name",            "lb:cmyk-primary-correction",
     "title",           _("CMYK Primary Correction"),
     "description",     _("the classic editor Selective Color: 9 color ranges each keep their own C/M/Y/K "

@@ -34,6 +34,7 @@ msgid "Use one value for all three channels, giving grey grain instead of colour
 msgstr ""
 
 #: ops/add-noise/add-noise.c:56
+#: ops/dither/dither.c:107
 #: plugin/ai-inpaint/ai-inpaint.py:1414
 #: plugin/ai-outpaint/ai-outpaint.py:567
 msgid "Seed"
@@ -191,6 +192,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:135
 #: ops/calculations/calculations.c:131
+#: ops/dither/dither.c:79
+#: ops/min-mid-max/min-mid-max.c:48
 #: plugin/channel-mixer/channel-mixer.py:321
 #: plugin/clarity-dehaze/clarity-dehaze.py:423
 #: plugin/curves/curves.py:712
@@ -483,6 +486,7 @@ msgstr ""
 #: ops/brightness-contrast/lb-brightness-contrast.c:46
 #: plugin/refine-mask/refine-mask.py:413
 #: plugin/refine-mask/refine-mask.py:563
+#: plugin/tricks/tricks.py:273
 msgid "Contrast"
 msgstr ""
 
@@ -1585,6 +1589,7 @@ msgstr ""
 #: plugin/gray-mask/gray-mask.py:205
 #: plugin/layer-to-channel/layer-to-channel.py:285
 #: plugin/layer-to-selection/layer-to-selection.py:288
+#: plugin/tricks/tricks.py:219
 msgid "Invert"
 msgstr ""
 
@@ -1836,6 +1841,127 @@ msgstr ""
 msgid "Lohalo (no ringing, slow)"
 msgstr ""
 
+#: ops/dither/dither.c:65
+msgid "Algorithm"
+msgstr ""
+
+#: ops/dither/dither.c:67
+msgid "Error diffusion kernels differ in how far they carry the error. Floyd–Steinberg is the reference; Atkinson drops a quarter of it and goes hard and high contrast, like the original Macintosh. Bayer and Threshold do not diffuse at all and give a regular pattern."
+msgstr ""
+
+#: ops/dither/dither.c:73
+msgid "Levels per channel"
+msgstr ""
+
+#: ops/dither/dither.c:74
+msgid "Tones per channel after quantising. 2 is pure black and white; 4 gives the four-tone look of early newsprint."
+msgstr ""
+
+#: ops/dither/dither.c:80
+msgid "Grey dithers luminance and writes it to all three channels. Duotone maps the same ramp from black to the ink colour. Colour dithers each channel on its own and keeps the hue."
+msgstr ""
+
+#: ops/dither/dither.c:85
+msgid "Ink colour"
+msgstr ""
+
+#: ops/dither/dither.c:86
+msgid "Second colour of the duotone ramp. Ignored in the other two modes."
+msgstr ""
+
+#: ops/dither/dither.c:90
+msgid "Diffusion"
+msgstr ""
+
+#: ops/dither/dither.c:91
+msgid "How much of the quantisation error is passed on. Below 100% the image keeps less texture and drifts towards the nearest tone; above 100% it gets grainier."
+msgstr ""
+
+#: ops/dither/dither.c:98
+msgid "Serpentine scan"
+msgstr ""
+
+#: ops/dither/dither.c:99
+msgid "Reverse every other row. Stops Floyd–Steinberg's diagonal error trail from lining up into visible stripes."
+msgstr ""
+
+#: ops/dither/dither.c:102
+msgid "Diffuse in linear light"
+msgstr ""
+
+#: ops/dither/dither.c:103
+msgid "Physically correct but visually darker: a 50% grey patch comes out as 21.6% white dots, because sRGB 50% is only 21.6% of the light. Off matches Photoshop."
+msgstr ""
+
+#: ops/dither/dither.c:108
+msgid "Only used by White Noise. Same seed, same speckle."
+msgstr ""
+
+#: ops/dither/dither.c:668
+#: ops/dither/dither.c:675
+msgid "Dither"
+msgstr ""
+
+#: ops/dither/dither.c:669
+msgid "Quantise to a few levels and scatter the error, so a stipple of dots reads as continuous tone. Floyd–Steinberg, Atkinson, Sierra, Burkes, Stucki, Jarvis, Bayer 4×4/8×8 and plain threshold."
+msgstr ""
+
+#: ops/dither/dither.c:47
+msgid "Floyd–Steinberg"
+msgstr ""
+
+#: ops/dither/dither.c:48
+msgid "Atkinson"
+msgstr ""
+
+#: ops/dither/dither.c:49
+msgid "Sierra Lite"
+msgstr ""
+
+#: ops/dither/dither.c:50
+msgid "Burkes"
+msgstr ""
+
+#: ops/dither/dither.c:51
+msgid "Stucki"
+msgstr ""
+
+#: ops/dither/dither.c:52
+msgid "Jarvis–Judice–Ninke"
+msgstr ""
+
+#: ops/dither/dither.c:53
+msgid "Bayer 4×4"
+msgstr ""
+
+#: ops/dither/dither.c:54
+msgid "Bayer 8×8"
+msgstr ""
+
+#: ops/dither/dither.c:55
+msgid "White Noise"
+msgstr ""
+
+#: ops/dither/dither.c:56
+#: ops/dust-scratches/dust-scratches.c:41
+#: ops/unsharp-mask/unsharp-mask.c:51
+#: plugin/observe/observe.py:230
+#: plugin/sky-replace/sky-replace.py:561
+msgid "Threshold"
+msgstr ""
+
+#: ops/dither/dither.c:60
+msgid "Grey"
+msgstr ""
+
+#: ops/dither/dither.c:61
+msgid "Duotone"
+msgstr ""
+
+#: ops/dither/dither.c:62
+msgid "Colour"
+msgstr ""
+
 #: ops/dust-scratches/dust-scratches.c:35
 #: ops/max-min/max-min.c:63
 #: ops/reduce-noise/reduce-noise.c:46
@@ -1846,13 +1972,6 @@ msgstr ""
 
 #: ops/dust-scratches/dust-scratches.c:36
 msgid "Neighbourhood radius in pixels. 1 is a 3×3 window. Bigger values remove bigger specks and also soften more detail."
-msgstr ""
-
-#: ops/dust-scratches/dust-scratches.c:41
-#: ops/unsharp-mask/unsharp-mask.c:51
-#: plugin/observe/observe.py:230
-#: plugin/sky-replace/sky-replace.py:561
-msgid "Threshold"
 msgstr ""
 
 #: ops/dust-scratches/dust-scratches.c:42
@@ -2837,6 +2956,9 @@ msgstr ""
 
 #: ops/hue-saturation/hue-saturation.c:448
 #: ops/hue-saturation/hue-saturation.c:453
+#: plugin/tricks/tricks.py:163
+#: plugin/tricks/tricks.py:264
+#: plugin/tricks/tricks.py:432
 msgid "Hue/Saturation"
 msgstr ""
 
@@ -3025,250 +3147,250 @@ msgid "Drop shadow"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:163
-#: ops/layer-style/layer-style.c:298
+#: ops/layer-style/layer-style.c:327
 msgid "  Shadow colour"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:165
-#: ops/layer-style/layer-style.c:192
-#: ops/layer-style/layer-style.c:213
-#: ops/layer-style/layer-style.c:236
-#: ops/layer-style/layer-style.c:313
-#: ops/layer-style/layer-style.c:333
-#: ops/layer-style/layer-style.c:358
-#: ops/layer-style/layer-style.c:377
-#: ops/layer-style/layer-style.c:394
+#: ops/layer-style/layer-style.c:200
+#: ops/layer-style/layer-style.c:226
+#: ops/layer-style/layer-style.c:257
+#: ops/layer-style/layer-style.c:342
+#: ops/layer-style/layer-style.c:368
+#: ops/layer-style/layer-style.c:395
+#: ops/layer-style/layer-style.c:416
+#: ops/layer-style/layer-style.c:435
 msgid "  Opacity"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:168
-#: ops/layer-style/layer-style.c:216
-#: ops/layer-style/layer-style.c:276
-#: ops/layer-style/layer-style.c:316
-#: ops/layer-style/layer-style.c:348
+#: ops/layer-style/layer-style.c:169
+#: ops/layer-style/layer-style.c:230
+#: ops/layer-style/layer-style.c:303
+#: ops/layer-style/layer-style.c:346
+#: ops/layer-style/layer-style.c:385
 msgid "  Angle"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:171
-#: ops/layer-style/layer-style.c:219
-#: ops/layer-style/layer-style.c:280
+#: ops/layer-style/layer-style.c:174
+#: ops/layer-style/layer-style.c:235
+#: ops/layer-style/layer-style.c:308
 msgid "  Use global light"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:172
-#: ops/layer-style/layer-style.c:220
-#: ops/layer-style/layer-style.c:319
+#: ops/layer-style/layer-style.c:176
+#: ops/layer-style/layer-style.c:237
+#: ops/layer-style/layer-style.c:350
 msgid "  Distance"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:173
+#: ops/layer-style/layer-style.c:177
 msgid "How far the shadow is offset, in pixels"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:176
-#: ops/layer-style/layer-style.c:198
+#: ops/layer-style/layer-style.c:181
+#: ops/layer-style/layer-style.c:208
 msgid "  Spread"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:177
+#: ops/layer-style/layer-style.c:182
 msgid "Tightens the shadow after the blur: 0 is a soft edge, 100 is a hard one. Photoshop applies spread after the blur for the same reason — before it, the blur just softens it again"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:182
-#: ops/layer-style/layer-style.c:195
-#: ops/layer-style/layer-style.c:226
-#: ops/layer-style/layer-style.c:244
+#: ops/layer-style/layer-style.c:188
+#: ops/layer-style/layer-style.c:204
+#: ops/layer-style/layer-style.c:245
 #: ops/layer-style/layer-style.c:268
-#: ops/layer-style/layer-style.c:322
-#: ops/layer-style/layer-style.c:385
+#: ops/layer-style/layer-style.c:295
+#: ops/layer-style/layer-style.c:354
+#: ops/layer-style/layer-style.c:426
 msgid "  Size"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:185
-#: ops/layer-style/layer-style.c:206
-#: ops/layer-style/layer-style.c:229
-#: ops/layer-style/layer-style.c:250
+#: ops/layer-style/layer-style.c:192
+#: ops/layer-style/layer-style.c:218
+#: ops/layer-style/layer-style.c:249
+#: ops/layer-style/layer-style.c:276
 msgid "  Contour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:189
+#: ops/layer-style/layer-style.c:197
 msgid "Outer glow"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:190
+#: ops/layer-style/layer-style.c:198
 msgid "  Glow colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:201
-#: ops/layer-style/layer-style.c:247
+#: ops/layer-style/layer-style.c:212
+#: ops/layer-style/layer-style.c:272
 msgid "  Range"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:202
+#: ops/layer-style/layer-style.c:213
 msgid "How much of the glow's alpha survives: a low range boosts the glow, 100 keeps it as it is"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:210
+#: ops/layer-style/layer-style.c:223
 msgid "Inner shadow"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:211
+#: ops/layer-style/layer-style.c:224
 msgid "  Inner shadow colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:223
 #: ops/layer-style/layer-style.c:241
+#: ops/layer-style/layer-style.c:264
 msgid "  Choke"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:233
+#: ops/layer-style/layer-style.c:254
 msgid "Inner glow"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:234
+#: ops/layer-style/layer-style.c:255
 msgid "  Inner glow colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:239
+#: ops/layer-style/layer-style.c:261
 msgid "  Source"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:254
+#: ops/layer-style/layer-style.c:281
 msgid "Bevel and emboss"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:255
-#: ops/layer-style/layer-style.c:345
+#: ops/layer-style/layer-style.c:282
+#: ops/layer-style/layer-style.c:382
 msgid "  Style"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:258
+#: ops/layer-style/layer-style.c:285
 msgid "  Technique"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:261
+#: ops/layer-style/layer-style.c:288
 msgid "  Depth"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:265
+#: ops/layer-style/layer-style.c:292
 msgid "  Direction"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:272
+#: ops/layer-style/layer-style.c:299
 msgid "  Soften"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:282
+#: ops/layer-style/layer-style.c:310
 msgid "  Altitude"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:286
+#: ops/layer-style/layer-style.c:315
 msgid "  Highlight mode"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:289
+#: ops/layer-style/layer-style.c:318
 msgid "  Highlight colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:291
+#: ops/layer-style/layer-style.c:320
 msgid "  Highlight opacity"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:295
+#: ops/layer-style/layer-style.c:324
 msgid "  Shadow mode"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:300
+#: ops/layer-style/layer-style.c:329
 msgid "  Shadow opacity"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:304
+#: ops/layer-style/layer-style.c:333
 msgid "  Stroke size (stroke emboss)"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:310
+#: ops/layer-style/layer-style.c:339
 msgid "Satin"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:311
+#: ops/layer-style/layer-style.c:340
 msgid "  Satin colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:325
+#: ops/layer-style/layer-style.c:358
 msgid "  Invert"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:326
-#: ops/layer-style/layer-style.c:336
-#: ops/layer-style/layer-style.c:361
-#: ops/layer-style/layer-style.c:380
-#: ops/layer-style/layer-style.c:397
+#: ops/layer-style/layer-style.c:360
+#: ops/layer-style/layer-style.c:372
+#: ops/layer-style/layer-style.c:399
+#: ops/layer-style/layer-style.c:420
+#: ops/layer-style/layer-style.c:439
 msgid "  Blend mode"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:330
+#: ops/layer-style/layer-style.c:365
 msgid "Colour overlay"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:331
-#: ops/layer-style/layer-style.c:392
+#: ops/layer-style/layer-style.c:366
+#: ops/layer-style/layer-style.c:433
 msgid "  Colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:340
+#: ops/layer-style/layer-style.c:377
 msgid "Gradient overlay"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:341
+#: ops/layer-style/layer-style.c:378
 msgid "  From"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:343
+#: ops/layer-style/layer-style.c:380
 msgid "  To"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:352
-#: ops/layer-style/layer-style.c:373
+#: ops/layer-style/layer-style.c:389
+#: ops/layer-style/layer-style.c:412
 msgid "  Scale"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:356
+#: ops/layer-style/layer-style.c:393
 msgid "  Reverse"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:365
+#: ops/layer-style/layer-style.c:404
 msgid "Pattern overlay"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:366
+#: ops/layer-style/layer-style.c:405
 msgid "  Pattern"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:369
+#: ops/layer-style/layer-style.c:408
 msgid "  Colour 1"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:371
+#: ops/layer-style/layer-style.c:410
 msgid "  Colour 2"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:384
+#: ops/layer-style/layer-style.c:425
 msgid "Stroke"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:389
+#: ops/layer-style/layer-style.c:430
 msgid "  Position"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:1700
+#: ops/layer-style/layer-style.c:1743
 msgid "Layer Style (live)"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:1701
+#: ops/layer-style/layer-style.c:1744
 msgid "Photoshop's layer styles as a live filter: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. The style lives on the filter, so nothing is baked into the pixels and every slider can be reopened later."
 msgstr ""
 
-#: ops/layer-style/layer-style.c:1709
+#: ops/layer-style/layer-style.c:1752
 msgid "Layer Style (live)…"
 msgstr ""
 
@@ -3388,6 +3510,7 @@ msgstr ""
 #: ops/layer-style/layer-style.c:102
 #: plugin/refine-mask/refine-mask.py:409
 #: plugin/refine-mask/refine-mask.py:555
+#: plugin/tricks/tricks.py:369
 msgid "Smooth"
 msgstr ""
 
@@ -4002,6 +4125,56 @@ msgstr ""
 msgid "Mesh Warp (live)…"
 msgstr ""
 
+#: ops/min-mid-max/min-mid-max.c:49
+msgid "Which segment of the sorted channels to output: the maximum, the minimum, the middle value, the span between max and min, or a weighted mix of the two gaps."
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:57
+msgid "Mid - min weight"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:61
+msgid "Weight of the (mid - min) gap in mix mode. 0.5 with the other weight also 0.5 gives (max + min) / 2, which is HSL lightness."
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:64
+msgid "Max - mid weight"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:68
+msgid "Weight of the (max - mid) gap in mix mode. 1.0 with the other weight also 1.0 gives max, which is HSV value."
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:189
+#: ops/min-mid-max/min-mid-max.c:196
+msgid "Min / Mid / Max"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:190
+msgid "Sort the three channels of each pixel into max, mid and min, then output one segment (max = HSV value), the span between them, or a weighted mix of the two gaps. This is the primitive behind the Black & White decomposition, not a two-image composite (see lb:max-min for that)."
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:41
+msgid "Value (max)"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:42
+#: plugin/max-min/max-min.py:151
+msgid "Minimum"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:43
+msgid "Middle"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:44
+msgid "Span (max-min)"
+msgstr ""
+
+#: ops/min-mid-max/min-mid-max.c:45
+msgid "Weighted mix"
+msgstr ""
+
 #: ops/puppet-warp/puppet-warp.c:45
 #: plugin/puppet-warp/puppet-warp.py:346
 #: plugin/puppet-warp/puppet-warp.py:666
@@ -4151,6 +4324,7 @@ msgstr ""
 #: plugin/black-white/black-white.py:197
 #: plugin/black-white/black-white.py:228
 #: plugin/black-white/black-white.py:242
+#: plugin/tricks/tricks.py:160
 msgid "Black & White"
 msgstr ""
 
@@ -4223,6 +4397,7 @@ msgid "Global S-curve on the resulting brightness"
 msgstr ""
 
 #: ops/shadows-highlights/shadows-highlights.c:92
+#: plugin/tricks/tricks.py:297
 msgid "Black Clip"
 msgstr ""
 
@@ -4280,6 +4455,8 @@ msgstr ""
 #: ops/vibrance/vibrance.c:45
 #: ops/vibrance/vibrance.c:428
 #: ops/vibrance/vibrance.c:434
+#: plugin/tricks/tricks.py:379
+#: plugin/tricks/tricks.py:406
 msgid "Vibrance"
 msgstr ""
 
@@ -4960,6 +5137,7 @@ msgstr ""
 #: plugin/photo-filter/photo-filter.py:167
 #: plugin/puppet-warp/puppet-warp.py:313
 #: plugin/refine-mask/refine-mask.py:365
+#: plugin/tricks/tricks.py:501
 #: plugin/vanishing-point/vanishing-point.py:276
 msgid "_Cancel"
 msgstr ""
@@ -5750,6 +5928,7 @@ msgstr ""
 
 #: plugin/black-white/black-white.py:106
 #: plugin/channel-mixer/channel-mixer.py:79
+#: plugin/tricks/tricks.py:176
 msgid "Infrared"
 msgstr ""
 
@@ -5806,6 +5985,7 @@ msgstr ""
 #: plugin/photo-filter/photo-filter.py:168
 #: plugin/puppet-warp/puppet-warp.py:314
 #: plugin/refine-mask/refine-mask.py:366
+#: plugin/tricks/tricks.py:502
 #: plugin/vanishing-point/vanishing-point.py:277
 msgid "_Apply"
 msgstr ""
@@ -5837,6 +6017,7 @@ msgstr ""
 #: plugin/channel-mixer/channel-mixer.py:496
 #: plugin/curves/curves.py:671
 #: plugin/photo-filter/photo-filter.py:293
+#: plugin/tricks/tricks.py:571
 msgid "Reset"
 msgstr ""
 
@@ -6098,6 +6279,7 @@ msgstr ""
 #: plugin/channel-mixer/channel-mixer.py:186
 #: plugin/channel-mixer/channel-mixer.py:221
 #: plugin/channel-mixer/channel-mixer.py:235
+#: plugin/tricks/tricks.py:152
 msgid "Channel Mixer"
 msgstr ""
 
@@ -6395,6 +6577,7 @@ msgid "The lb:color-mask-select operation (the pixel engine behind Color Range) 
 msgstr ""
 
 #: plugin/color-range/color-range.py:186
+#: plugin/tricks/tricks.py:137
 msgid "A layer group has no pixels of its own; pick a raster layer."
 msgstr ""
 
@@ -8011,10 +8194,6 @@ msgstr ""
 msgid "Maximum"
 msgstr ""
 
-#: plugin/max-min/max-min.py:151
-msgid "Minimum"
-msgstr ""
-
 #: plugin/max-min/max-min.py:182
 msgid "mask"
 msgstr ""
@@ -8300,6 +8479,9 @@ msgid "This GIMP build has no \"%s\" filter."
 msgstr ""
 
 #: plugin/observe/observe.py:133
+#: plugin/tricks/tricks.py:129
+#: plugin/tricks/tricks.py:190
+#: plugin/tricks/tricks.py:461
 msgid "Desaturate"
 msgstr ""
 
@@ -8316,6 +8498,7 @@ msgid "Saturation +100"
 msgstr ""
 
 #: plugin/observe/observe.py:234
+#: plugin/tricks/tricks.py:375
 msgid "Posterize"
 msgstr ""
 
@@ -9102,6 +9285,334 @@ msgstr ""
 
 #: plugin/super-palette/super-palette.py:668
 msgid "Super Palette: %d colours on “%s”."
+msgstr ""
+
+#: plugin/tricks/tricks.py:134
+#: plugin/tricks/tricks.py:638
+msgid "Select a layer first."
+msgstr ""
+
+#: plugin/tricks/tricks.py:149
+msgid "红外 1/3 · 通道混合器"
+msgstr ""
+
+#: plugin/tricks/tricks.py:156
+msgid "红外 2/3 · 黑白（滤色）"
+msgstr ""
+
+#: plugin/tricks/tricks.py:177
+msgid "Infrared (UI)..."
+msgstr ""
+
+#: plugin/tricks/tricks.py:178
+msgid "green leaves turn white, sky goes deep blue"
+msgstr ""
+
+#: plugin/tricks/tricks.py:179
+msgid "Simulates infrared film: swap channel weights, then screen a black-and-white layer over it so foliage blows out to white."
+msgstr ""
+
+#: plugin/tricks/tricks.py:182
+msgid "1  copy → Channel Mixer  R −70 / G +200 / B −30"
+msgstr ""
+
+#: plugin/tricks/tricks.py:183
+msgid "2  copy → Black & White, blend mode Screen"
+msgstr ""
+
+#: plugin/tricks/tricks.py:184
+msgid "3  Hue/Saturation, pull the colour out"
+msgstr ""
+
+#: plugin/tricks/tricks.py:187
+msgid "Foliage"
+msgstr ""
+
+#: plugin/tricks/tricks.py:189
+msgid "How hard the green/yellow range is pushed to white."
+msgstr ""
+
+#: plugin/tricks/tricks.py:192
+msgid "Saturation of the result, 0 keeps the mixed colours."
+msgstr ""
+
+#: plugin/tricks/tricks.py:193
+msgid "Sky"
+msgstr ""
+
+#: plugin/tricks/tricks.py:195
+msgid "Weight of the cyan/blue range. More negative = darker sky and water."
+msgstr ""
+
+#: plugin/tricks/tricks.py:213
+msgid "线稿 1/2 · 去色底"
+msgstr ""
+
+#: plugin/tricks/tricks.py:217
+msgid "线稿 2/2 · 反相 + 颜色减淡"
+msgstr ""
+
+#: plugin/tricks/tricks.py:222
+#: plugin/tricks/tricks.py:319
+msgid "Blur"
+msgstr ""
+
+#: plugin/tricks/tricks.py:231
+msgid "Pencil Sketch"
+msgstr ""
+
+#: plugin/tricks/tricks.py:232
+msgid "Pencil Sketch (UI)..."
+msgstr ""
+
+#: plugin/tricks/tricks.py:233
+msgid "desaturate, invert, colour dodge, blur"
+msgstr ""
+
+#: plugin/tricks/tricks.py:234
+msgid "Pulls a pencil line drawing out of a photo: desaturate a copy, invert a second copy, set it to Dodge, then blur it. The blur radius is the line weight."
+msgstr ""
+
+#: plugin/tricks/tricks.py:238
+msgid "1  copy → Black & White (a greyscale base)"
+msgstr ""
+
+#: plugin/tricks/tricks.py:239
+msgid "2  copy that base → Invert, blend mode Dodge"
+msgstr ""
+
+#: plugin/tricks/tricks.py:240
+msgid "3  Gaussian blur — the radius is the line weight"
+msgstr ""
+
+#: plugin/tricks/tricks.py:243
+msgid "Line Weight"
+msgstr ""
+
+#: plugin/tricks/tricks.py:245
+msgid "Blur radius. Bigger radius = fatter, softer lines."
+msgstr ""
+
+#: plugin/tricks/tricks.py:261
+msgid "漂白 1/2 · 去色叠加"
+msgstr ""
+
+#: plugin/tricks/tricks.py:268
+msgid "漂白 2/2 · 反差柔光"
+msgstr ""
+
+#: plugin/tricks/tricks.py:281
+msgid "Bleach Bypass"
+msgstr ""
+
+#: plugin/tricks/tricks.py:282
+msgid "Bleach Bypass (UI)..."
+msgstr ""
+
+#: plugin/tricks/tricks.py:283
+msgid "high contrast, low colour — the lab skipped bleach"
+msgstr ""
+
+#: plugin/tricks/tricks.py:284
+msgid "The bleach-bypass look: a desaturated copy in Overlay flattens the colour and lifts contrast, then a second copy in Soft Light digs the shadows back in."
+msgstr ""
+
+#: plugin/tricks/tricks.py:288
+msgid "1  copy → Black & White, blend mode Overlay"
+msgstr ""
+
+#: plugin/tricks/tricks.py:289
+msgid "2  Hue/Saturation — pull the colour down"
+msgstr ""
+
+#: plugin/tricks/tricks.py:290
+msgid "3  copy → LAB contrast, blend mode Soft Light"
+msgstr ""
+
+#: plugin/tricks/tricks.py:293
+msgid "Colour Left"
+msgstr ""
+
+#: plugin/tricks/tricks.py:295
+msgid "Extra desaturation on the Overlay layer. 0 keeps it colourful, −1 is nearly grey."
+msgstr ""
+
+#: plugin/tricks/tricks.py:299
+msgid "How far the L black point is clipped on the Soft Light layer."
+msgstr ""
+
+#: plugin/tricks/tricks.py:316
+msgid "柔光 1/1 · 模糊 + 滤色"
+msgstr ""
+
+#: plugin/tricks/tricks.py:323
+#: plugin/tricks/tricks.py:346
+msgid "Glow"
+msgstr ""
+
+#: plugin/tricks/tricks.py:331
+msgid "Orton Glow"
+msgstr ""
+
+#: plugin/tricks/tricks.py:332
+msgid "Orton Glow (UI)..."
+msgstr ""
+
+#: plugin/tricks/tricks.py:333
+msgid "dreamy halo, soft highlight bloom"
+msgstr ""
+
+#: plugin/tricks/tricks.py:334
+msgid "The Orton effect: blur a copy, cap its white point so the screen blend lands in the midtones, then set it to Screen. Big radius = wide halo."
+msgstr ""
+
+#: plugin/tricks/tricks.py:338
+msgid "1  copy → Gaussian blur (the halo width)"
+msgstr ""
+
+#: plugin/tricks/tricks.py:339
+msgid "2  LAB Levels — cap the white point, or Screen blows out"
+msgstr ""
+
+#: plugin/tricks/tricks.py:340
+msgid "3  blend mode Screen"
+msgstr ""
+
+#: plugin/tricks/tricks.py:343
+msgid "Halo Width"
+msgstr ""
+
+#: plugin/tricks/tricks.py:345
+msgid "Blur radius of the glow layer."
+msgstr ""
+
+#: plugin/tricks/tricks.py:348
+msgid "Higher = brighter halo. This lowers the layer's white point, which is the only safe way to soften a Screen."
+msgstr ""
+
+#: plugin/tricks/tricks.py:365
+msgid "插画 1/1 · 色块"
+msgstr ""
+
+#: plugin/tricks/tricks.py:386
+msgid "Poster Illustration"
+msgstr ""
+
+#: plugin/tricks/tricks.py:387
+msgid "Poster Illustration (UI)..."
+msgstr ""
+
+#: plugin/tricks/tricks.py:388
+msgid "flat colour blocks, screen-print feel"
+msgstr ""
+
+#: plugin/tricks/tricks.py:389
+msgid "Turns a photo into a few flat colour plates: soften the noise first, posterize to N levels, then push the vibrance back up so the flat blocks stay saturated."
+msgstr ""
+
+#: plugin/tricks/tricks.py:393
+msgid "1  copy → Gaussian blur (kill the noise first)"
+msgstr ""
+
+#: plugin/tricks/tricks.py:394
+msgid "2  Posterize — N = how many plates"
+msgstr ""
+
+#: plugin/tricks/tricks.py:395
+msgid "3  Vibrance — flat blocks read as muddy without it"
+msgstr ""
+
+#: plugin/tricks/tricks.py:398
+msgid "Colour Plates"
+msgstr ""
+
+#: plugin/tricks/tricks.py:400
+msgid "Number of tonal steps per channel. 3–4 is a woodcut, 8+ is a poster."
+msgstr ""
+
+#: plugin/tricks/tricks.py:402
+msgid "Smoothing"
+msgstr ""
+
+#: plugin/tricks/tricks.py:404
+msgid "Blur applied before posterizing. Too little and the noise turns into speckles."
+msgstr ""
+
+#: plugin/tricks/tricks.py:408
+msgid "Colour boost after flattening; posterize alone looks chalky."
+msgstr ""
+
+#: plugin/tricks/tricks.py:425
+msgid "褪色 1/1 · 抬黑压白 + 偏暖"
+msgstr ""
+
+#: plugin/tricks/tricks.py:430
+msgid "Faded"
+msgstr ""
+
+#: plugin/tricks/tricks.py:435
+#: plugin/tricks/tricks.py:465
+msgid "Warmth"
+msgstr ""
+
+#: plugin/tricks/tricks.py:442
+msgid "Faded Film"
+msgstr ""
+
+#: plugin/tricks/tricks.py:443
+msgid "Faded Film (UI)..."
+msgstr ""
+
+#: plugin/tricks/tricks.py:444
+msgid "lifted blacks, milky highlights, warm cast"
+msgstr ""
+
+#: plugin/tricks/tricks.py:445
+msgid "Old-print fade: lift the L black point so nothing is truly black, pull the white point in, desaturate a little and warm the whole thing up."
+msgstr ""
+
+#: plugin/tricks/tricks.py:449
+msgid "1  copy → LAB Levels, raise output black"
+msgstr ""
+
+#: plugin/tricks/tricks.py:450
+msgid "2  Hue/Saturation — take some colour out"
+msgstr ""
+
+#: plugin/tricks/tricks.py:451
+msgid "3  Temperature — warm it up"
+msgstr ""
+
+#: plugin/tricks/tricks.py:454
+msgid "Black Lift"
+msgstr ""
+
+#: plugin/tricks/tricks.py:456
+msgid "Output black of the L channel. This is the fog in the shadows."
+msgstr ""
+
+#: plugin/tricks/tricks.py:458
+msgid "White Pull"
+msgstr ""
+
+#: plugin/tricks/tricks.py:460
+msgid "How far the output white point drops below 100."
+msgstr ""
+
+#: plugin/tricks/tricks.py:463
+msgid "Global saturation change; old prints lose colour first in the highlights."
+msgstr ""
+
+#: plugin/tricks/tricks.py:467
+msgid "Positive warms (yellow), negative cools (blue)."
+msgstr ""
+
+#: plugin/tricks/tricks.py:500
+msgid "Tricks · %s"
+msgstr ""
+
+#: plugin/tricks/tricks.py:557
+msgid "Each step becomes its own layer with a live filter, so you can re-open it or delete a single step afterwards. The original layer is left untouched."
 msgstr ""
 
 #: plugin/vanishing-point/vanishing-point.py:123

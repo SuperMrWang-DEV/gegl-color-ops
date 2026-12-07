@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dither · gegl-color-ops</title>
+<meta name="description" content="把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「硬」的扩散核，以及 Bayer 有序抖动与纯阈值做对照。" data-desc-zh="把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「硬」的扩散核，以及 Bayer 有序抖动与纯阈值做对照。" data-desc-en="">
+<meta property="og:title" content="Dither · gegl-color-ops" data-title-zh="Dither · gegl-color-ops" data-title-en="Dither · gegl-color-ops">
+<meta property="og:description" content="把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「硬」的扩散核，以及 Bayer 有序抖动与纯阈值做对照。" data-desc-zh="把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「硬」的扩散核，以及 Bayer 有序抖动与纯阈值做对照。" data-desc-en="">
+<link rel="stylesheet" href="../assets/style.css?v=6f5e0f013c">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script></head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 像素</p>
+  <h1>Dither</h1>
+  <div class="meta">
+    <code>lb:dither</code>
+    <span class="tag t-pixel">像素</span>
+    <span>整块区域</span>
+  </div>
+  <p class="lede">把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「硬」的扩散核，以及 Bayer 有序抖动与纯阈值做对照。</p>
+</section><div class="article-layout">
+  <article class="prose">
+<blockquote><p><code>lb:dither</code> · 菜单 <strong>SuperMrWang → Pixel → Dither</strong> · 单输入</p></blockquote>
+<p>把连续色调压成几档颜色，用点的疏密骗过眼睛。2 级是纯黑白——印刷、电子墨水、 Game Boy 都是这个味道；3–6 级能做「老报纸」和「伪彩色印刷」。</p>
+<p>远看是一张照片，凑近看全是撒开的黑白沙粒。这个「缩放看秩序、放大看混沌」的反差就是它唯一的卖点，所以<strong>必须在 1:1 下判断效果</strong>（见最后一节）。</p>
+<h2 id="参数-parameters">参数 / Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>algorithm</code> 算法</td><td>见下表</td><td>Floyd–Steinberg</td><td>误差往哪儿甩、甩多少</td></tr><tr><td><code>levels</code> 级数</td><td>2–16</td><td>2</td><td>每通道几档。2 = 纯黑白，4 = 报刊四色阶</td></tr><tr><td><code>mode</code> 输出</td><td>灰阶 / 双色 / 彩色</td><td>灰阶</td><td>灰阶按亮度抖动；双色从黑渐变到墨色；彩色三通道各自抖</td></tr><tr><td><code>ink</code> 墨色</td><td>任意颜色</td><td>朱红</td><td>只给双色用，是渐变的第二端</td></tr><tr><td><code>strength</code> 扩散强度</td><td>0–150%</td><td>100</td><td>小于 100 会丢掉一部分误差（更干净），大于 100 更脏更碎</td></tr><tr><td><code>serpentine</code> 蛇形扫描</td><td>开 / 关</td><td>开</td><td>隔行反向扫。关掉会出现 Floyd–Steinberg 特有的斜向「虫纹」</td></tr><tr><td><code>linear</code> 线性光</td><td>开 / 关</td><td>关</td><td>见「为什么默认在 sRGB 里算」</td></tr><tr><td><code>seed</code> 种子</td><td>0–999999</td><td>1</td><td>只给「白噪声」用，同一套种子结果逐位相同</td></tr></tbody></table></div>
+<h3 id="算法">算法</h3>
+<div class="table-wrap"><table><thead><tr><th>名字</th><th>扩散权重（相对当前像素）</th><th>特点</th></tr></thead><tbody><tr><td>Floyd–Steinberg</td><td>右 7/16，左下 3/16，下 5/16，右下 1/16</td><td>1976 年的原始论文，细节与噪点的平衡最好</td></tr><tr><td>Atkinson</td><td>六个方向各 1/8，<strong>总和 3/4</strong></td><td>故意丢掉 1/4 误差。高对比、硬颗粒，初代 Mac 的味道</td></tr><tr><td>Sierra Lite</td><td>右 2/4，左下 1/4，下 1/4</td><td>只有三个抽头，最快，颗粒比 FS 粗</td></tr><tr><td>Burkes</td><td>右 8/32、4/32；下行 2/32、4/32、8/32、4/32、2/32</td><td>两行的宽核，比 FS 平滑，噪点更细</td></tr><tr><td>Stucki</td><td>右 8、4；下行 2、4、8、4、2；下下行 1、2、4、2、1（/42）</td><td>三行宽核，细节保留最好，也最慢</td></tr><tr><td>Jarvis–Judice–Ninke</td><td>右 7、5；下行 3、5、7、5、3；下下行 1、3、5、3、1（/48）</td><td>三行最宽的核，过渡最柔和，边缘最糊</td></tr><tr><td>Bayer 4×4</td><td>4×4 阈值矩阵</td><td>不做误差扩散。规则十字纹，有「印刷网点」的机械感</td></tr><tr><td>Bayer 8×8</td><td>8×8 阈值矩阵</td><td>同上，颗粒更细、更接近蓝噪的观感</td></tr><tr><td>白噪声</td><td>每像素一个随机阈值</td><td>颗粒最脏，但完全没有方向性伪影</td></tr><tr><td>阈值</td><td>固定 0.5</td><td>对照组。不做抖动，只剩硬边</td></tr></tbody></table></div>
+<h2 id="算法-2">算法</h2>
+<p>逐像素光栅扫描，量化到 <code>levels</code> 档，把「本该是多少」与「实际写成多少」的差按核权重甩给还没处理的邻居：</p>
+<pre><code>        X   7/16
+ 3/16  5/16  1/16</code></pre>
+<p>邻居带着这笔债做自己的决定，债一路往右下传，最后整幅的平均亮度回到原值——这就是「局部犯错、全局正确」。扫描顺序是光栅；<code>serpentine</code> 让偶数行从左到右、奇数行从右到左，误差的传播方向跟着翻转，FS 那条斜向的虫纹就被打散了。</p>
+<p>三行核（Stucki / Jarvis）要同时保留「下行」和「下下行」两个误差缓冲，加上本行的一个，一共三个 <code>(w+2) × 3</code> 的浮动缓冲，逐行滚动。左右各留一格是为了不写越界——核会往 <code>x-2</code> 和 <code>x+2</code> 甩误差。</p>
+<h3 id="为什么默认在-srgb-里算">为什么默认在 sRGB 里算</h3>
+<p>误差扩散的结果是「黑白点的比例」，而这个比例被人眼读成亮度。sRGB 的 50% 灰（128）在线性光里只有 21.6% 的能量，所以<strong>在线性光里扩散，50% 灰会抖成 21.6% 的白点</strong>，整幅发闷、暗部糊死。</p>
+<p>Photoshop 和所有教程都在 sRGB 编码值上做，这里默认也是。GEGL 自带的 <code>gegl:dither</code> 走的是线性光，实测 50% 灰只剩 21.5% 白点，这就是另写一个的原因。 <code>linear</code> 开关留给需要物理正确的场合（比如给线性工作流的贴图做量化）。</p>
+<h3 id="串行与并行">串行与并行</h3>
+<p>误差扩散跨行、跨列都有依赖，天生不能按 tile 并行——分块各自扩散，块边界会留下一道一道的接缝。所以这个算子在第一次请求时把<strong>整幅</strong>算完，存进一份私有 <code>GeglBuffer</code>，之后每个 tile 只是从缓存里拷一块出来。参数一变（算法、级数、模式、强度、墨色、扫描方向、色彩空间、种子）缓存立刻作废重算。</p>
+<p>1600×2400 一次约 0.35 s，1024×1024 约 0.1 s。内存峰值是「输入 + 输出 + 缓存」三份 float，1600×2400 大约 180 MB。</p>
+<h2 id="关于-11">关于 1:1</h2>
+<p>抖动依赖「一个点小于眼睛的分辨极限」。GIMP 在缩小显示时会先降采样再算滤镜，缩略图里的抖动图案被平均成一片灰——<strong>看起来像没效果，其实是效果正确</strong>。判断请按 <code>1</code> 键切到 100%，或者导出后按原始尺寸看。</p>
+<p>反过来用也成立：先降采样到 1/4，再抖动，再放大，就得到大颗粒的像素风。</p>
+<h2 id="回归">回归</h2>
+<pre><code>"D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -d -f \
+  --batch-interpreter=python-fu-eval \
+  -b "exec(open(r'.../tools/check_dither.py').read())" --quit</code></pre>
+<p>39 条。除「跑完了」之外还查：</p>
+<ul><li>50% 灰必须抖出 50% 白点（±4%）——这是 sRGB 空间的判据，线性实现会掉到 21.6%；</li><li>渐变上 16×16 块均值与原图的平均偏差（FS &lt; 4/255，Atkinson 因丢误差放宽到 16）；</li><li>列均值做 7 列平滑后的最大跳变 &lt; 8/255——抓「按块并行、误差不过边界」的接缝；</li><li>六种扩散核两两结果不同，Bayer 4×4 必须 4 像素周期，白噪声同种子逐字节相同；</li><li>强度 0 退化成纯阈值，强度 150 仍只有两级；</li><li>双色模式只出现黑与墨色，彩色模式每通道独立量化。</li></ul><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>dither.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/dither.dll">下载 dither.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="layer-style.html"><span>上一个</span>Layer Style (live)</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数-parameters">参数 / Parameters</a></li>
+<li class="l3"><a href="#算法">算法</a></li>
+<li class="l2"><a href="#算法-2">算法</a></li>
+<li class="l3"><a href="#为什么默认在-srgb-里算">为什么默认在 sRGB 里算</a></li>
+<li class="l3"><a href="#串行与并行">串行与并行</a></li>
+<li class="l2"><a href="#关于-11">关于 1:1</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">f9466d30</span>
+  </div>
+</footer>
+</body>
+</html>

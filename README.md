@@ -136,6 +136,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:levels` | Levels | Levels | Levels | Point |经典图像编辑器色阶：复合 + R/G/B 四组输入黑/灰/白场与输出黑白场，0–255 刻度；gamma 方向经公开实测点验证（154@0.46→84、200@1.646→220） |
 | `lb:exposure` | Exposure EV | Exposure EV | Tone | Filter |经典图像编辑器曝光：EV、偏移、伽马；整数图走伽马域、浮点图走线性域，按输入精度自动选路 |
 | `lb:rgb-domain-grayscale` | Black & White | Black & White | Tone | Point |经典图像编辑器黑白：六色权重转灰 + 可选着色 |
+| `lb:min-mid-max` | Min / Mid / Max | Min / Mid / Max | Tone | Point |三通道排序后取 min / mid / max / span，或两段加权混合：`1/1` 得 max（HSV 的 V）、`0.5/0.5` 得 (max+min)/2（HSL 的 L）、`0/0` 得 min、`1/0` 得 mid；黑白三段分解的原语。**不是** `lb:max-min`（那个吃两张图取大取小） |
 | `lb:vibrance-hyper` | Natural Saturation | Natural Saturation | Color | Point | LAB 自然饱和度：色度双曲蒙版 + 肤色保护窗 + 色域收敛不扭色相 |
 | `lb:vibrance` | Vibrance | Vibrance | Color | Point |经典图像编辑器自然饱和度实测复刻：ΔS = A(v)·S^p·(1−S)^q，叠红带与亮度项，16 位标定；只管饱和度，色温色调由 `lb:color-temperature-tint` 独立承担 |
 | `lb:brightness-contrast` | Brightness/Contrast | Brightness/Contrast | Tone | Point |经典图像编辑器亮度/对比度实测复刻：新版两条曲线族查表 + 旧版闭式（pivot 89、b 夹 ±100） |
@@ -163,6 +164,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:reduce-noise` | Reduce Noise | Reduce Noise | Noise | Area | PS「减少杂色」等价：sigma 滤波（Lee），只平均与中心相近的邻居，强度 / 保留细节 / 每通道可调，边缘不动 |
 | `lb:dust-scratches` | Dust & Scratches | Dust & Scratches | Noise | Area | PS「蒙尘与划痕」等价：取阈值内邻居的中值，中心自己不入集合，所以孤立灰尘被抹掉而真实边缘不动 |
 | `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式的**非破坏**版：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。破坏性的 Python 版见 `plugin/layer-style` |
+| `lb:dither` | Dither | Dither | Pixel | Filter | 误差扩散抖动：Floyd–Steinberg / Atkinson / Sierra Lite / Burkes / Stucki / Jarvis，外加 Bayer 4×4 / 8×8、白噪声与纯阈值。2–16 级，灰阶 / 双色 / 彩色三种输出；误差在 sRGB 编码值上扩散，开 `linear` 会变成物理正确但发闷的版本 |
 | `lb:puppet-warp` | Puppet Warp (live) | Puppet Warp (live) | Distort | Filter | 木偶变形的**非破坏**版：钉子串挂在图层滤镜栈上，MLS（相似/仿射）与 ARAP 三档解算，钉子上严格插值、影响圈外逐字节恒等；对话框点应用只写滤镜参数，重跑会把钉子读回来接着拖。破坏性的 Python 版见 `plugin/puppet-warp` |
 | `lb:mesh-warp` | Mesh Warp (live) | Mesh Warp (live) | Distort | Filter | 自由变形的**非破坏**版：FFD + 双三次 Bezier 面片，一个 `mesh` 串挂在滤镜上，Newton 反解格内参数、把手自动限幅；重跑对话框从滤镜读回网格。破坏性的 Python 版见 `plugin/mesh-warp` |
 

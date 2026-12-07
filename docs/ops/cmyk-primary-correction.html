@@ -105,7 +105,12 @@ c' = \begin{cases}
 c + \dfrac{\delta}{100}, &amp; \text{绝对模式} \\[8pt]
 c\,\Bigl(1 + \dfrac{\delta}{100}\Bigr), &amp; \text{相对模式}
 \end{cases}$$</div>
-<p>回归验证脚本：<code>python tools/check_cmyk_sections.py</code>（校验单组结果与旧版逐像素一致、多组同时生效互不覆盖）。</p><div class="op-dl">
+<h3 id="实现要点">实现要点</h3>
+<p>这一版从「filter 签名 + 逐行读写」改成了真正的 <strong>point filter</strong>，顺带修掉三个浮点图上的问题：</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>旧</th><th>新</th></tr></thead><tbody><tr><td>处理</td><td><code>GeglOperationFilter</code> 签名，逐行 <code>gegl_buffer_get/set</code></td><td><code>point_class-&gt;process</code> 整块进整块出</td></tr><tr><td>读参数</td><td>每个 tile 拼 36 个属性名 + <code>g_object_get_property</code> 反射</td><td>编译期结构体字段直取</td></tr><tr><td>全零参数</td><td>照常跑完整循环</td><td><code>take_object</code> 零拷贝</td></tr><tr><td>0..1 之外</td><td>输出钳回 0..1</td><td>只钳权重与界限，原值 + delta 透传</td></tr><tr><td>NaN</td><td>穿透到输出</td><td>当 0</td></tr></tbody></table></div>
+<p>为什么不钳输出：九组权重之和 ≤ 1，delta 又各自钳在 <code>[-c, 1-c]</code>，结果本来就在区间内；再钳一次只会砍掉浮点图（HDR）的高光和负值。同理 NaN 必须先变 0——否则 <code>split_rgb</code> 的排序会乱，<code>clamp</code> 也拦不住 NaN。</p>
+<p>回归：</p>
+<ul><li><code>tools/check_cmyk_primary.py</code>：26 条，对话框、九组记忆、滤镜往返</li><li><code>tools/check_cmyk_gegl.py</code>：16 条，浮点图上验 1.8 透传、NaN、零拷贝，并与按 Clément Bœsch 反向工程公式写的参考实现逐像素比对（<code>adj:selective-color</code> 用的 就是同一套公式，对上了即交叉验证）</li><li><code>python tools/check_cmyk_sections.py</code>：离线校验单组结果与旧版一致、多组互不覆盖</li></ul><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
     <p>Windows 模块 <code>cmyk-primary-correction.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>cmyk-primary-correction.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
@@ -127,7 +132,8 @@ cp build/gegl-*.so ~/.var/app/org.gimp.GIMP/data/gegl-0.4/plug-ins/</code></pre>
   </article>
   <aside class="toc">
   <p class="toc-title">本页目录</p>
-  <ul><li class="l2"><a href="#参数说明本工程版本">参数说明（本工程版本）</a></li></ul>
+  <ul><li class="l2"><a href="#参数说明本工程版本">参数说明（本工程版本）</a></li>
+<li class="l3"><a href="#实现要点">实现要点</a></li></ul>
 </aside>
 </div></div>
 <div class="l-en"><section class="page-head">
@@ -189,7 +195,7 @@ cp build/gegl-*.so ~/.var/app/org.gimp.GIMP/data/gegl-0.4/plug-ins/</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">1452356</span>
+    <span class="muted">f9466d30</span>
   </div>
 </footer>
 <script>

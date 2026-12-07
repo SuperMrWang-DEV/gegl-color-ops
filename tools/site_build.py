@@ -73,6 +73,7 @@ GROUP_ZH = {
     "Noise": ("Noise", "杂色"),
     "Distort": ("Distort", "扭曲"),
     "Layer": ("Layer", "图层"),
+    "Pixel": ("Pixel", "像素"),
 }
 
 GROUP_DESC = {
@@ -92,6 +93,9 @@ GROUP_DESC = {
                "覆盖不到的区域原样输出。",
     "Layer": "挂在图层上的效果：图层样式做成 GEGL 运算，参数存在滤镜栈里，"
               "改一根滑杆就重算一遍，原像素不动。",
+    "Pixel": "把连续色调压成少量档位：误差扩散（FS / Atkinson / Sierra / Burkes / "
+             "Stucki / Jarvis）与有序抖动（Bayer 4×4 / 8×8）。效果要 1:1 看，"
+             "缩略图里点会被平均成一片灰。",
 }
 
 GROUP_DESC_EN = {
@@ -120,6 +124,9 @@ GROUP_DESC_EN = {
     "Layer": "Effects attached to the layer: layer styles as a GEGL operation, with "
              "the parameters living on the filter stack — one slider move recomputes "
              "it, and the pixels stay untouched.",
+    "Pixel": "Continuous tone squeezed into a few levels: error diffusion (FS / "
+             "Atkinson / Sierra / Burkes / Stucki / Jarvis) and ordered dithering "
+             "(Bayer 4×4 / 8×8). Judge it at 1:1 — thumbnails average the dots away.",
 }
 
 TYPE_ZH = {

@@ -3967,3 +3967,161 @@ msgstr "保留明度"
 msgid "Keep the original luminance, so the image does not get darker."
 msgstr "保持原来的明度，画面不会变暗。"
 
+#: ops/min-mid-max/min-mid-max.c
+msgid "Value (max)"
+msgstr "明度（取最大）"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Middle"
+msgstr "中间值"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Span (max-min)"
+msgstr "跨度（max − min）"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Weighted mix"
+msgstr "加权混合"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Min / Mid / Max"
+msgstr "最小 / 中间 / 最大"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Mid - min weight"
+msgstr "中间段权重（mid − min）"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Max - mid weight"
+msgstr "最大段权重（max − mid）"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Which segment of the sorted channels to output: the maximum, the minimum, the middle value, the span between max and min, or a weighted mix of the two gaps."
+msgstr "输出排序后三个通道的哪一段：最大值、最小值、中间值、最大值与最小值之间的跨度，或两段差值的加权混合。"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Weight of the (mid - min) gap in mix mode. 0.5 with the other weight also 0.5 gives (max + min) / 2, which is HSL lightness."
+msgstr "混合模式下 (mid − min) 段的权重。与另一支同时取 0.5 时得到 (max + min) / 2，即 HSL 的明度。"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Weight of the (max - mid) gap in mix mode. 1.0 with the other weight also 1.0 gives max, which is HSV value."
+msgstr "混合模式下 (max − mid) 段的权重。与另一支同时取 1.0 时得到 max，即 HSV 的明度。"
+
+#: ops/min-mid-max/min-mid-max.c
+msgid "Sort the three channels of each pixel into max, mid and min, then output one segment (max = HSV value), the span between them, or a weighted mix of the two gaps. This is the primitive behind the Black & White decomposition, not a two-image composite (see lb:max-min for that)."
+msgstr "把每个像素的三个通道排序成 max / mid / min，输出其中一段（max 即 HSV 的明度）、两段之间的跨度，或两段差值的加权混合。这是黑白调整图层三段分解的底层原语，不是两图合成（两图请用 lb:max-min）。"
+
+
+# ---- lb:dither ----
+#: ops/dither/dither.c
+msgid "Algorithm"
+msgstr "算法"
+
+#: ops/dither/dither.c
+msgid "Error diffusion kernels differ in how far they carry the error. Floyd–Steinberg is the reference; Atkinson drops a quarter of it and goes hard and high contrast, like the original Macintosh. Bayer and Threshold do not diffuse at all and give a regular pattern."
+msgstr "误差扩散核的差别在于把误差传多远。弗洛伊德-斯坦伯格是基准；Atkinson 丢掉四分之一，颗粒更硬、对比更高，像初代 Macintosh。Bayer 与阈值完全不扩散，给的是规则图案。"
+
+#: ops/dither/dither.c
+msgid "Levels per channel"
+msgstr "每通道级数"
+
+#: ops/dither/dither.c
+msgid "Tones per channel after quantising. 2 is pure black and white; 4 gives the four-tone look of early newsprint."
+msgstr "量化后每个通道的档数。2 是纯黑与纯白；4 是早期报纸的四色阶观感。"
+
+#: ops/dither/dither.c
+msgid "Grey dithers luminance and writes it to all three channels. Duotone maps the same ramp from black to the ink colour. Colour dithers each channel on its own and keeps the hue."
+msgstr "灰阶按亮度抖动，写进三个通道。双色把同一条渐变从黑映射到墨色。彩色对每个通道各自抖动，保留色相。"
+
+#: ops/dither/dither.c
+msgid "Ink colour"
+msgstr "墨色"
+
+#: ops/dither/dither.c
+msgid "Second colour of the duotone ramp. Ignored in the other two modes."
+msgstr "双色渐变的第二端颜色。另外两种模式忽略。"
+
+#: ops/dither/dither.c
+msgid "Diffusion"
+msgstr "扩散强度"
+
+#: ops/dither/dither.c
+msgid "How much of the quantisation error is passed on. Below 100% the image keeps less texture and drifts towards the nearest tone; above 100% it gets grainier."
+msgstr "量化误差被传递出去的比例。低于 100% 时纹理更少、向最近的档位靠；高于 100% 更脏、更碎。"
+
+#: ops/dither/dither.c
+msgid "Serpentine scan"
+msgstr "蛇形扫描"
+
+#: ops/dither/dither.c
+msgid "Reverse every other row. Stops Floyd–Steinberg's diagonal error trail from lining up into visible stripes."
+msgstr "隔行反向扫描。防止弗洛伊德-斯坦伯格的斜向误差串成可见条纹。"
+
+#: ops/dither/dither.c
+msgid "Diffuse in linear light"
+msgstr "在线性光里扩散"
+
+#: ops/dither/dither.c
+msgid "Physically correct but visually darker: a 50% grey patch comes out as 21.6% white dots, because sRGB 50% is only 21.6% of the light. Off matches Photoshop."
+msgstr "物理上正确但观感更暗：50% 灰只剩 21.6% 的白点，因为 sRGB 的 50% 只有 21.6% 的光。关掉与 Photoshop 一致。"
+
+#: ops/dither/dither.c
+msgid "Only used by White Noise. Same seed, same speckle."
+msgstr "只给白噪声用。同一套种子，同一片噪点。"
+
+#: ops/dither/dither.c
+msgid "Dither"
+msgstr "抖动"
+
+#: ops/dither/dither.c
+msgid "Quantise to a few levels and scatter the error, so a stipple of dots reads as continuous tone. Floyd–Steinberg, Atkinson, Sierra, Burkes, Stucki, Jarvis, Bayer 4×4/8×8 and plain threshold."
+msgstr "把图像量化到少数几档，再把误差散给邻居，用点的疏密表现连续色调。含弗洛伊德-斯坦伯格、Atkinson、Sierra、Burkes、Stucki、Jarvis、Bayer 4×4/8×8 与纯阈值。"
+
+#: ops/dither/dither.c
+msgid "Floyd–Steinberg"
+msgstr "弗洛伊德-斯坦伯格"
+
+#: ops/dither/dither.c
+msgid "Atkinson"
+msgstr "Atkinson"
+
+#: ops/dither/dither.c
+msgid "Sierra Lite"
+msgstr "Sierra Lite"
+
+#: ops/dither/dither.c
+msgid "Burkes"
+msgstr "Burkes"
+
+#: ops/dither/dither.c
+msgid "Stucki"
+msgstr "Stucki"
+
+#: ops/dither/dither.c
+msgid "Jarvis–Judice–Ninke"
+msgstr "Jarvis–Judice–Ninke"
+
+#: ops/dither/dither.c
+msgid "Bayer 4×4"
+msgstr "Bayer 4×4"
+
+#: ops/dither/dither.c
+msgid "Bayer 8×8"
+msgstr "Bayer 8×8"
+
+#: ops/dither/dither.c
+msgid "White Noise"
+msgstr "白噪声"
+
+#: ops/dither/dither.c
+msgid "Grey"
+msgstr "灰阶"
+
+#: ops/dither/dither.c
+msgid "Duotone"
+msgstr "双色"
+
+#: ops/dither/dither.c
+msgid "Colour"
+msgstr "彩色"
+

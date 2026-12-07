@@ -38,7 +38,7 @@ GROUPS = {
                   "lab-dual", "lab-compose", "lch-dual", "lch-compose",
                   "hsi-dual", "hsi-compose", "gray-to-component"],
     "Tone":  ["exposure", "brightness-contrast",
-              "shadows-highlights", "rgb-domain-grayscale"],
+              "shadows-highlights", "rgb-domain-grayscale", "min-mid-max"],
     "Color": ["hue-saturation", "hue-saturation-basic", "hsl-bands", "color-balance",
               "color-grading", "color-temperature-tint", "vibrance",
               "vibrance-hyper", "cmyk-primary-correction", "colorize-hsl",
@@ -54,6 +54,9 @@ GROUPS = {
     # 图层样式（GEGL 版）：与 Python 版同在 SuperMrWang → Layer 下，一个「图层
     # 样式…」是烤图层的，一个「Layer Style (live)…」是挂滤镜的。
     "Layer": ["layer-style"],
+    # 像素：把连续色调压成少量色阶的算子。抖动的结果必须 1:1 看，
+    # 缩略图里会被平均成一片灰。
+    "Pixel": ["dither"],
 }
 
 # 匹配已有的 menu-path 值（带或不带 /Colors 前缀、带或不带分组后缀）

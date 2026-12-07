@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min / Mid / Max · gegl-color-ops</title>
+<meta name="description" content="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-zh="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-en="">
+<meta property="og:title" content="Min / Mid / Max · gegl-color-ops" data-title-zh="Min / Mid / Max · gegl-color-ops" data-title-en="Min / Mid / Max · gegl-color-ops">
+<meta property="og:description" content="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-zh="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-en="">
+<link rel="stylesheet" href="../assets/style.css?v=6f5e0f013c">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script></head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 影调</p>
+  <h1>Min / Mid / Max</h1>
+  <div class="meta">
+    <code>lb:min-mid-max</code>
+    <span class="tag t-tone">影调</span>
+    <span>逐像素</span>
+  </div>
+  <p class="lede">把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。</p>
+</section><div class="article-layout">
+  <article class="prose">
+<blockquote><p>算法说明与实测记录。构建方式见工程根目录 <code>README.md</code> 与 <code>build.sh</code>。</p></blockquote>
+<h1><code>lb:min-mid-max</code> — 排序三段分解</h1>
+<p>把每个像素的三个通道按大小排成 <strong>max / mid / min</strong>，然后输出其中一段，或者输出两段差值的加权和。逐像素，不看邻域，不认色相。</p>
+<pre><code>gray = min + (mid − min) · w₁ + (max − mid) · w₂</code></pre>
+<p>三段相加恰好等于 max（<code>w₁ = w₂ = 1</code> 时），所以这条轴天然通向 HSV 的 V；两段各取 0.5 落在 <code>(max+min)/2</code>，就是 HSL 的 L。四个标准明度定义都落在这条轴上。</p>
+<h2 id="模式">模式</h2>
+<div class="table-wrap"><table><thead><tr><th><code>mode</code></th><th>输出</th><th>典型用途</th></tr></thead><tbody><tr><td><code>value</code></td><td>max，即 HSV 的 V</td><td>屏幕混合、明度图</td></tr><tr><td><code>min</code></td><td>min</td><td>暗部权重、阴影蒙版</td></tr><tr><td><code>mid</code></td><td>mid</td><td>中间调信息（R=G 时等于两端）</td></tr><tr><td><code>span</code></td><td>max − min</td><td>饱和度跨度、色域范围</td></tr><tr><td><code>mix</code></td><td>上式</td><td>通用明度重映射（两个系数在 <code>-2 … 3</code>）</td></tr></tbody></table></div>
+<h2 id="mix-的四个端点">mix 的四个端点</h2>
+<div class="table-wrap"><table><thead><tr><th><code>w₁</code></th><th><code>w₂</code></th><th>结果</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>min</td></tr><tr><td>0.5</td><td>0.5</td><td><code>(max+min)/2</code> = HSL 的 L</td></tr><tr><td>1</td><td>0</td><td>mid</td></tr><tr><td>1</td><td>1</td><td>max = HSV 的 V</td></tr></tbody></table></div>
+<p><code>w = 1, 0</code> 得 mid 这件事不直观：<code>(mid−min)</code> 段开满、<code>(max−mid)</code> 段关掉，加起来正好停在 mid。</p>
+<h2 id="它和-lbrgb-domain-grayscale-的关系">它和 <code>lb:rgb-domain-grayscale</code> 的关系</h2>
+<p>黑白那支的六个滑块是<strong>分区</strong>权重（按 max/mid 落在哪对通道取不同的 <code>w</code>），本算子是<strong>全局</strong>两系数。三处正好咬合，回归里逐像素比对（<code>tools/check_min_mid_max.py</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th>黑白滑块</th><th>本算子</th><th>最大偏差</th></tr></thead><tbody><tr><td>六个全 100</td><td><code>mode=value</code>（或 mix 1/1）</td><td>3.6e-7</td></tr><tr><td>六个全 0</td><td><code>mode=min</code>（或 mix 0/0）</td><td>0</td></tr><tr><td>六个全 50</td><td><code>mix 0.5/0.5</code></td><td>3.0e-7</td></tr></tbody></table></div>
+<p><strong>不要</strong>指望本算子代替黑白：全局系数做不到「红压暗、蓝提亮而别处不动」，那需要分区。反过来，本算子给出的四个中间量（min/mid/max/span）是黑白拿不到的独立输出。</p>
+<h2 id="它不是-lbmax-min">它不是 <code>lb:max-min</code></h2>
+<p><code>lb:max-min</code> 吃<strong>两张图</strong>，逐像素取大取小（变亮 / 变暗）。本算子只吃<strong>一张图</strong>，在像素内部对三个通道排序。名字像，用途无关。</p>
+<h2 id="已知限制">已知限制</h2>
+<ul><li><strong>中性像素免疫</strong>：<code>R = G = B</code> 时两段差全为 0，输出恒等于输入。这对 <code>mix</code> 是 特性（灰不该被加权改动），但意味着别指望用它调灰阶。</li><li><strong>与色相无关</strong>：同一个 (max, mid, min) 三元组，无论它来自红还是蓝，结果完全 一样。要按色相区分请用 <code>lb:rgb-domain-grayscale</code>。</li><li><code>span</code> 输出是标量灰度（三通道相同），不是彩色的饱和度图。</li></ul>
+<h2 id="回归">回归</h2>
+<pre><code class="language-bash">"D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
+    --batch-interpreter=python-fu-eval \
+    -b "exec(open(r'&lt;repo&gt;/tools/check_min_mid_max.py').read())" --quit</code></pre>
+<p>27 条：五种模式 × 七种固定色、mix 四端点、随机图逐像素、alpha 保留、黑白三档交叉验证、系数超范围 clamp、灰阶免疫、默认模式。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>min-mid-max.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/min-mid-max.dll">下载 min-mid-max.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="rgb-domain-grayscale.html"><span>上一个</span>Black &amp; White</a><a class="next" href="hue-saturation.html"><span>下一个</span>Hue/Saturation</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#模式">模式</a></li>
+<li class="l2"><a href="#mix-的四个端点">mix 的四个端点</a></li>
+<li class="l2"><a href="#它和-lbrgb-domain-grayscale-的关系">它和 lb:rgb-domain-grayscale 的关系</a></li>
+<li class="l2"><a href="#它不是-lbmax-min">它不是 lb:max-min</a></li>
+<li class="l2"><a href="#已知限制">已知限制</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">f9466d30</span>
+  </div>
+</footer>
+</body>
+</html>
