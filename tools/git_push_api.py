@@ -68,7 +68,13 @@ class Api:
         self.token = token
         self.dry_run = dry_run
         self.blob_cache: dict[str, str] = {}
+        # 本地 tree sha -> 远端 tree sha。同一份内容重建出的远端 sha 唯一，所以可以
+        # 跨 commit 复用：12 个提交里没动过的目录不必每轮再 POST 一遍。
         self.tree_cache: dict[str, str] = {}
+        # 远端 tree sha -> {path: entry}，省掉重复 GET
+        self.remote_trees: dict[str, dict] = {}
+        # 远端已有的 blob sha（内容寻址，只增不减），第一次拉全树后一直有效
+        self.remote_blobs: set[str] = set()
         self.uploaded = 0
         self.quiet = False
 
@@ -123,15 +129,17 @@ def prefetch_blobs(api: Api, local_tree: str, base_tree: str | None, jobs: int) 
     先并发铺开再让 build_tree 命中缓存。
     """
     want = {obj for _, _, typ, obj in ls_tree_local_recursive(local_tree) if typ == "blob"}
-    have: set[str] = set()
-    if base_tree:
+    # 远端 blob 只增不减，第一次拉全树之后就一直在 api.remote_blobs 里；
+    # 每轮再 GET 一次整棵 1000+ 条的递归树纯属浪费。
+    if base_tree and not api.remote_blobs:
         try:
             data = api.call("GET", f"/repos/{api.owner}/{api.repo}/git/trees/{base_tree}?recursive=1")
-            have = {e["sha"] for e in data.get("tree", []) if e.get("type") == "blob"}
-            if data.get("truncated"):
-                have.clear()
+            if not data.get("truncated"):
+                api.remote_blobs |= {e["sha"] for e in data.get("tree", [])
+                                     if e.get("type") == "blob"}
         except SystemExit:
-            have = set()
+            pass
+    have = api.remote_blobs
     todo = [s for s in want if s not in have and s not in api.blob_cache]
     if not todo:
         return
@@ -162,16 +170,22 @@ def remote_tree(api: Api, sha: str) -> dict[str, dict]:
     ?recursive=1 却正常返回。所以 404 时退回递归读取，再筛掉带 `/` 的深层条目。
     """
     path = f"/repos/{api.owner}/{api.repo}/git/trees/{sha}"
+    if sha in api.remote_trees:
+        return api.remote_trees[sha]
     try:
         data = api.call("GET", path)
     except SystemExit as e:
         if "-> 404" not in str(e):
             raise
         data = api.call("GET", path + "?recursive=1")
-        return {e["path"]: e for e in data.get("tree", []) if "/" not in e["path"]}
+        got = {e["path"]: e for e in data.get("tree", []) if "/" not in e["path"]}
+        api.remote_trees[sha] = got
+        return got
     if data.get("truncated"):
         raise SystemExit(f"✗ 远端 tree {sha} 被截断，脚本暂不支持这么大的目录")
-    return {e["path"]: e for e in data.get("tree", [])}
+    got = {e["path"]: e for e in data.get("tree", [])}
+    api.remote_trees[sha] = got
+    return got
 
 
 def upload_blob(api: Api, sha: str) -> str:
@@ -195,31 +209,51 @@ def upload_blob(api: Api, sha: str) -> str:
 def build_tree(api: Api, local_sha: str, base_sha: str | None, label: str) -> str:
     """把本地 tree 同步成远端 tree，返回远端可用的 sha。
 
-    注意：即使某一层内容没变也要真的 POST 一次。GitHub 的 tree 是内容寻址的，
-    重复提交同一份内容只会返回同一个 sha；而「直接用本地 sha 当结果」会造出
-    一个引用不存在对象的悬空 tree（commit 建得出来，GET 却 404），所以这里不做
-    「相同就跳过」的优化。
+    走 base_tree 增量：只 POST 变过的条目，一层没变就直接沿用 base 的 sha。
+    两条硬约束：
+    - 「本地 sha 当远端结果」会造出引用不存在对象的悬空 tree（commit 建得出来、
+      GET 却 404），所以新建的 tree 一定真 POST，只有「与 base 完全一致」才复用。
+    - base_tree 模式下删除必须显式写 sha=None，否则旧条目会被继承下来。
     """
+    if local_sha in api.tree_cache:
+        return api.tree_cache[local_sha]
+
     local = ls_tree_local(local_sha)
     base = remote_tree(api, base_sha) if base_sha else {}
+    local_paths = {e[0] for e in local}
 
-    new_entries = []
+    changed = []
     for path, mode, typ, obj in local:
         b = base.get(path)
         if typ == "tree":
             new = build_tree(api, obj, b["sha"] if b and b["type"] == "tree" else None,
                              f"{label}/{path}")
-        else:
-            same = b and b["type"] == "blob" and b["sha"] == obj and b["mode"] == mode
-            new = obj if same else upload_blob(api, obj)
-        new_entries.append({"path": path, "mode": mode, "type": typ, "sha": new})
+            if not b or b["type"] != "tree" or new != b["sha"]:
+                changed.append({"path": path, "mode": mode, "type": typ, "sha": new})
+            continue
+        if b and b["type"] == "blob" and b["sha"] == obj and b["mode"] == mode:
+            continue
+        changed.append({"path": path, "mode": mode, "type": typ,
+                        "sha": upload_blob(api, obj)})
+
+    for path, b in base.items():
+        if path not in local_paths:
+            changed.append({"path": path, "mode": b["mode"], "type": b["type"], "sha": None})
+
+    if not changed and base_sha:
+        api.tree_cache[local_sha] = base_sha
+        return base_sha
 
     if api.dry_run:
-        print(f"    tree {label or '<root>'}: {len(new_entries)} 项 -> (dry-run)")
+        print(f"    tree {label or '<root>'}: {len(changed)}/{len(local)} 项变更 -> (dry-run)")
         return "0" * 40
-    data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/trees",
-                    {"tree": new_entries})
-    print(f"    tree {label or '<root>'}: {len(new_entries)} 项 -> {data['sha'][:8]}")
+
+    payload = {"tree": changed}
+    if base_sha:
+        payload["base_tree"] = base_sha
+    data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/trees", payload)
+    print(f"    tree {label or '<root>'}: {len(changed)}/{len(local)} 项 -> {data['sha'][:8]}")
+    api.tree_cache[local_sha] = data["sha"]
     return data["sha"]
 
 
@@ -303,6 +337,7 @@ def main():
     ap.add_argument("--remote", default="origin")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--jobs", type=int, default=12, help="并发上传 blob 的线程数")
+    ap.add_argument("--max", type=int, default=0, help="只推前 N 个提交（分批验证用）")
     args = ap.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or token_from_credential()
@@ -324,6 +359,8 @@ def main():
     if not revs:
         print("· 没有需要推送的提交")
         return
+    if args.max:
+        revs = revs[:args.max]
     print(f"· 待推 {len(revs)} 个提交")
 
     parent = remote_sha
