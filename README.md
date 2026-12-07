@@ -56,6 +56,7 @@ gegl-color-ops/
 ├── plugin/texture-restore/   # Python 插件：质感还原（磨皮后叠回细纹理，毛孔留、痘印压）
 ├── plugin/three-band/        # Python 插件：三频分离（低频色调 + 中频光影 + 高频细节，恒等）
 ├── plugin/highpass-sharpen/  # Python 插件：高反差保留锐化（高通+叠加，只锐边缘，蒙版保护皮肤）
+├── plugin/split-tone/        # Python 插件：分离色调（暗部/亮部两色轮 + 平衡/过渡，非破坏滤镜）
 ├── plugin/observe/           # Python 插件：观察层六种（黑白 / 陡峭 / 波浪 / 饱和 / 阈值 / 海报化）
 ├── plugin/color-scope/       # Python 插件：色彩空间示波器（像素 → Lab 点云，可拖拽旋转 + 聚类命名）
 ├── plugin/super-palette/     # Python 插件：超级色板（常驻面板，选一个基色铺出整套同色系，点一下换前景色）

@@ -2898,6 +2898,16 @@ PLUGIN_SPECS = [
                   "再解回无雾画面）。两组参数落在同一个算子里，先去雾再清晰度，"
                   "预览与成品是同一段代码。",
              pdb="lb-plugin-clarity-dehaze(image, drawables, settings, output)"),
+        dict(key="split-tone", ops=[],
+             name="gegl-color-ops-plugin-split-tone.zip",
+             src_dir=os.path.join(ROOT, "plugin", "split-tone"),
+             py="split-tone.py", menu="分离色调（Split Toning，UI）",
+             menus="    SuperMrWang → Color → Grade → 分离色调（UI）…\n"
+                   "    图层右键 → SuperMrWang → Color → Grade → 分离色调（UI）…",
+             desc="分离色调：暗部和亮部各用一个色轮染色，平衡滑块挪动分界、"
+                  "过渡滑块控制软硬。同明度染色只改色不改明暗，黑仍是黑白仍是白；"
+                  "经典配方暗部蓝青 + 高光暖橙。",
+             pdb="lb-plugin-split-tone(image, drawables, settings, output)"),
         dict(key="sky-replace", ops=[],
              name="gegl-color-ops-plugin-sky-replace.zip",
              src_dir=os.path.join(ROOT, "plugin", "sky-replace"),

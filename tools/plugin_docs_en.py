@@ -3764,3 +3764,43 @@ PLUGIN_EN["highpass-sharpen"] = dict(
     </div>
   </div>
 """)
+
+PLUGIN_EN["split-tone"] = dict(
+    lede="""Tint shadows with one colour and highlights with another, blending smoothly in between. The classic recipe is teal shadows and warm-orange highlights — the source of the cinematic look.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Two colour wheels</h3><span class="pill">Live filter</span></div>
+      <pre><code>Shadow hue / strength   dark parts only (luma &lt; 0.30)
+Highlight hue / strength  light parts only (luma &gt; 0.70)
+Balance -100..100      both splits shift; positive favours highlights
+Blending 0..100        softness of the split; 50 feels like Lightroom</code></pre>
+      <p>Luma is Rec.709 in the gamma domain, with a <code>smoothstep</code> fade
+         between the two splits. Tinting keeps the pixel's own value:
+         tint = HSV(wheel hue, 1, current V), mixed in at strength/100 × band weight.
+         So it <b>changes colour only, never lightness</b> — blacks stay black and
+         whites stay white.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Built on our own operator</h3></div>
+      <p>The engine is the shadow / highlight wheels of
+         <code>lb:color-grading</code>, with the midtone and global wheels pinned
+         to zero. GIMP ships no split-toning operator of its own. The four
+         controls are written straight into the filter config, so the preview
+         and the result run identical code.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Editing</h3></div>
+      <p>Reopening the dialog reads the values back from the existing filter.
+         Output can be a live filter, baked into the layer, or copied to a new
+         one. Mixing towards a complementary hue naturally desaturates (adds
+         grey) instead of flipping around the colour ring — that is how a wheel
+         physically tints a picture.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Note</h3></div>
+      <p>Pure black and pure white cannot be tinted: same-value tinting means
+         V=0 / 1 can only be black / white. That is correct behaviour, not a bug.
+         To colour the extremes, open up the tonal range with curves first.</p>
+    </div>
+  </div>
+""")

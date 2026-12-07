@@ -61,6 +61,8 @@ SUITES = [
     ("check_three_band_gimp", "gimp"),
     ("check_highpass_sharpen", "python"),
     ("check_highpass_sharpen_gimp", "gimp"),
+    ("check_split_tone", "python"),
+    ("check_split_tone_gimp", "gimp"),
     ("check_observe", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),

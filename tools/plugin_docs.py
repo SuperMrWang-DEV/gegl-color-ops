@@ -2829,6 +2829,8 @@ BRIEF = {
                        "红蓝各挪几个像素修紫边，一次重采样。",
     "clarity-dehaze": "清晰度推中频局部对比、去朦胧用暗通道先验反解大气散射，"
                       "两组参数一个算子。",
+    "split-tone": "暗部亮部各用一个色轮染色，平衡挪分界、过渡控软硬；"
+                  "同明度染色不改明暗，黑白仍是黑白。",
     "sky-replace": "顶边泛洪认天空，换上新天空后补边缘去污、影调匹配、前景重打光；"
                    "蒙版存成通道随时改。",
     "alpha-curves": "把颜色通道写进 alpha，再接一条三个控制点的平滑曲线："
@@ -2890,6 +2892,7 @@ TITLE_EN = {
     "mesh-warp": "Free Transform (Mesh, UI)",
     "lens-correction": "Lens Correction (UI)",
     "clarity-dehaze": "Clarity & Dehaze (UI)",
+    "split-tone": "Split Toning (UI)",
     "sky-replace": "Sky Replace",
     "vanishing-point": "Vanishing Point",
     "luminosity": "Luminosity Masks",
@@ -2958,6 +2961,9 @@ BRIEF_EN = {
                        "blue shift a few pixels to kill fringes — one resample.",
     "clarity-dehaze": "Mid-frequency local contrast and dark-channel dehazing: the "
                       "two Camera Raw sliders that fix flat, hazy pictures.",
+    "split-tone": "Tint shadows and highlights with two colour wheels; balance "
+                  "moves the split and blending softens the transition. Same-value "
+                  "tinting leaves the lightness structure intact.",
     "sky-replace": "Flood-fill the sky from the top edge, drop a new one in, then "
                    "fix the three places that give a composite away: the halo, the "
                    "tone, and the light on the foreground.",
@@ -3075,6 +3081,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "mesh-warp": "Distort",
         "lens-correction": "Distort",
         "clarity-dehaze": "Color",
+        "split-tone": "Color",
         "sky-replace": "Blend",
         "vanishing-point": "Distort",
         "alpha-curves": "Mask", "color-range": "Mask",
@@ -3106,6 +3113,7 @@ DEPS = {
     "mesh-warp": [],
     "lens-correction": ["lb:lens-correction"],
     "clarity-dehaze": ["lb:clarity-dehaze"],
+    "split-tone": ["lb:color-grading"],
     "sky-replace": [],
     "vanishing-point": [],
     "hsv": ["lb:hsv-dual", "lb:hsv-compose", "gimp:curves"],
@@ -4235,6 +4243,51 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_highpass_sharpen.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_highpass_sharpen_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 柔光 / 蒙版）。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='split-tone',
+    slug='split-tone',
+    title='分离色调',
+    tag=('调色', 't-color'),
+    count='滤镜',
+    menu='SuperMrWang → Color → Grade → 分离色调',
+    pdb='lb-plugin-split-tone(image, drawables, settings, output)',
+    lede="""暗部染一个色、亮部染另一个色，中间平滑过渡。经典配方是暗部蓝青 + 高光暖橙——电影感的来源。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>两个色轮</h3><span class="pill">非破坏滤镜</span></div>
+      <pre><code>阴影色相 / 强度    只作用在暗部（亮度 &lt; 0.30）
+高光色相 / 强度    只作用在亮部（亮度 &gt; 0.70）
+平衡 -100…100      分界左右平移，正 = 高光范围扩大
+过渡 0…100         分界软硬度，50 接近 Lightroom</code></pre>
+      <p>亮度按 Rec.709 伽马域算，两条分界之间用 <code>smoothstep</code> 过渡。
+         染色用「同明度轮盘色」：tint = HSV(轮盘色相, 1, 当前 V)，
+         混入比例 t = 强度/100 × 带权重。所以<b>只改色不改明暗</b>，
+         黑仍是黑、白仍是白。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>用本项目自己的算子</h3></div>
+      <p>底层是 <code>lb:color-grading</code> 的阴影 / 高光两个轮盘，
+         中间调与全局轮盘固定为 0。GIMP 自带算子没有分离色调，
+         这四项直接写进滤镜配置，预览与成品是同一段代码。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>调参</h3></div>
+      <p>重开对话框会从已有滤镜读回参数。输出可选非破坏滤镜、覆盖当前层、
+         或复制到新层。互补色方向混合会自然去饱和（掺灰），
+         不会绕色相环翻转——这是轮盘染色的物理语义。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>注意</h3></div>
+      <p>纯黑 / 纯白染不上色：同明度染色的 V=0 / 1 决定了它只能是黑 / 白。
+         这是正确语义，不是 bug；想给极暗极亮处上色，先用曲线把亮度拉开。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_split_tone.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_split_tone_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 平衡 / 输出）。</p>""",
 ))
 
 
