@@ -12,6 +12,13 @@
     <summary>对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。</summary>
   </entry>
   <entry>
+    <title>博客 · GIMP 3 插件的四条线，和它们空着的那一格</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/four-lanes-of-gimp3-plugins.html"/>
+    <id>tag:github.com,2026:post-four-lanes-of-gimp3-plugins</id>
+    <updated>2026-12-07T00:00:00Z</updated>
+    <summary>为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</summary>
+  </entry>
+  <entry>
     <title>博客 · GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/lab-colour-four-ways.html"/>
     <id>tag:github.com,2026:post-lab-colour-four-ways</id>

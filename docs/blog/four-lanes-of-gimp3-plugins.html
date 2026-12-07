@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="GIMP 3 插件的四条线，和它们空着的那一格 · gegl-color-ops 博客" data-title-en="Four lanes of GIMP 3 plug-ins, and the cell nobody filled · gegl-color-ops blog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIMP 3 插件的四条线，和它们空着的那一格 · 博客</title>
+<meta name="description" content="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
+<meta property="og:title" content="GIMP 3 插件的四条线，和它们空着的那一格 · 博客" data-title-zh="GIMP 3 插件的四条线，和它们空着的那一格 · gegl-color-ops 博客" data-title-en="Four lanes of GIMP 3 plug-ins, and the cell nobody filled · gegl-color-ops blog">
+<meta property="og:description" content="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
+<link rel="stylesheet" href="../assets/style.css?v=6f5e0f013c">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../blog.html">博客</a></p>
+  <h1>GIMP 3 插件的四条线，和它们空着的那一格</h1>
+  <div class="meta">
+    <span class="post-date"><time datetime="2026-12-07">2026.12.07</time></span>
+    <span>约 3 分钟</span><span class="tag">生态</span><span class="tag">差异化</span><span class="tag">GIMP 3</span>
+  </div>
+  <p class="lede">为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</p>
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一原生-c-算子线sandbranch">原生 C 算子线：sandbranch</a><a href="#二变形线hexsian">变形线：hexsian</a><a href="#三滤镜工厂线linuxbeaver">滤镜工厂线：LinuxBeaver</a><a href="#四ai-线comfyui-与抠图">AI 线：ComfyUI 与抠图</a><a href="#撞车清单">撞车清单</a><a href="#空着的那几格">空着的那几格</a><a href="#b-站实况">B 站实况</a><a href="#结论">结论</a></nav><div class="article-layout">
+  <article class="prose">
+<p>前一篇在和一个具体的人对数（sandbranch 的黑白与 Blend If）。这篇范围更大：把 GIMP 3 插件生态整体过一遍，看我们落在哪儿。</p>
+<p>先说清立场：我们自己这个仓库 2 颗星，2026 年 11 月才建。以下不是俯视，是认路。</p>
+<h2 id="一原生-c-算子线sandbranch">一、原生 C 算子线：sandbranch</h2>
+<p>最系统的一家。26 个和 GIMP 有关的仓，全是 <code>GEGL_OP_*</code> 原生算子，非破坏、能存进 XCF：</p>
+<ul><li><code>gegl-adjustments</code> —— 可选颜色、黑白、Blend If、明度蒙版</li><li><code>gegl-presence</code> —— Clarity / Texture / Dehaze / Whites &amp; Blacks（Camera Raw 那套）</li><li><code>gegl-equalizers</code> —— 饱和度均衡器、高级 USM</li><li><code>gegl-lut</code> —— .cube / .3dl / Hald CLUT</li><li><code>gegl-photo-restore</code>、<code>gegl-underwater</code>、<code>gegl-wavelet</code>、<code>gegl-depth-blur</code>、<code>gegl-control-points</code></li><li><code>gimp-auto-perspective</code> —— 自动透视校正，仍在 WIP</li><li><code>gimp-layerfx</code>、<code>gimp-pixel-scale</code>、<code>gimp-lqr-tng</code>、<code>gimp-fusion</code>、<code>gimp-forensics</code></li></ul>
+<p>他的工程纪律比社区平均水平高一个档：每个仓有 <code>docs/</code>，有 prior-art 调研，有对 GIMP 上游 issue 的引用。<code>gimp-devtools</code> 里那份 <code>photoshop-gaps.md</code>（四万八千字）把 PS 的功能逐项打了「做/不做/为什么不做」的分。这份文档本身就是我们这次调研最好的起点——它省掉了一半的活。</p>
+<h2 id="二变形线hexsian">二、变形线：hexsian</h2>
+<p>这条线是上次漏掉的，2026 年 9–10 月才起来，两个仓：</p>
+<ul><li><code>puppet-warp-gimp</code> —— 真 ARAP，五种变形模式（含 rigid / organic / Hybrid ASAP），逐钉子的 taper、depth、旋转、缩放，A/B/C 快照对比，JSON 预设，外加一个 C 写的 1:1 视口合成器（AVX2 + OpenMP + mipmap）</li><li><code>gimp-mesh-warp</code> —— fork 自 <code>bunnywaffle/gimp-mesh-warp</code>，加了 NDE、15 个 PS 变形预设（Arc / Bulge / Twist…），以及 Gaussian RBF 的钉子模式</li></ul>
+<p>代码量惊人：<code>puppet-warp.py</code> 158 KB、<code>puppet-warp.c</code> 98 KB、<code>arap_grid.c</code> 43 KB。<strong>我们两支变形在功能面被全面覆盖了</strong>——参数密度、预设数量、实时预览都是对方强。</p>
+<p>差别在别处：他们为「手感」优化，我们为「可验证」优化。我们的 ARAP 有 48 节点网格、钉子硬约束、0.06 弱锚定（不加会把整网格刚体转出去 44 px），每一条都有回归断言盯着；他们那套视口合成器很漂亮，但我没找到测试。</p>
+<h2 id="三滤镜工厂线linuxbeaver">三、滤镜工厂线：LinuxBeaver</h2>
+<p>主仓 <code>Gimp_Layer_Effects_Text_Styler</code> 113 星，加上一串 <code>GEGL-GIMP-PLUGIN_*</code>：Custom Bevel、Glossy Balloon、Old Photo、Advance Emboss、Vector Layers、Frame……</p>
+<p>形态是「一支插件一个效果」，<code>GEGL_OP_META</code> 串节点，不做参数复用。优势是上架快、命名讨喜；代价是每个仓都要单独维护一份近似重复的样板。我们的 Tricks 六配方走的是相反路线：一套框架，配方是数据。</p>
+<h2 id="四ai-线comfyui-与抠图">四、AI 线：ComfyUI 与抠图</h2>
+<p>最热的一格，也是最不需要我们的一格：</p>
+<ul><li><code>openfill</code> 378 星 —— 生成式填充、去物体、生成式扩展</li><li><code>gimp-comfy-tools</code> 138 星 —— ComfyUI 与 GIMP 的双向工具链</li><li><code>gimp_comfyui</code> 35 星 —— 实时往返</li><li>抠图三个：<code>withoutbg-gimp</code> 26、<code>gimp3-rembg-plugin</code> 13、<code>ai-remove-background-g3</code> 8</li></ul>
+<p>我们的 ComfyUI 集成（<code>comfy_launcher</code> + 抠图）在这一格里只是「能用」，谈不上领先。</p>
+<h2 id="撞车清单">撞车清单</h2>
+<p>正面对上的：</p>
+<ul><li><strong>可选颜色、黑白、Blend If</strong> —— sandbranch 都有。前两支已逐点对账（最大偏差 6.18e-07），Blend If 差在灰的系数（0.3/0.59/0.11 vs Rec.601）</li><li><strong>木偶变形、自由变形</strong> —— hexsian 的更深</li><li><strong>图层样式</strong> —— LinuxBeaver 做效果，sandbranch 的 <code>layerfx</code> 做移植；我们做的是「74 个属性按效果条件显隐」的对话框，形态不同但同一块地</li><li><strong>抖动</strong> —— <code>xavatu/gimp_dithering_plugin</code>（C）、<code>s-dsds/gimp-palette-quantize</code>、<code>4LT/quantize</code>（非破坏调色板量化）。都是单点工具，没有一家做十种核 + 三种色彩模式</li><li><strong>Lab 曲线</strong> —— 只有一个 <code>aur-archive/gimp-plugin-lab-curves</code>，还是 AUR 打包壳</li></ul>
+<h2 id="空着的那几格">空着的那几格</h2>
+<p>反过来，搜不到的东西更有意思：</p>
+<ul><li><strong>消失点 / 透视</strong>：<code>gimp vanishing</code> 在 GitHub 搜索 <strong>0 结果</strong>。sandbranch 的自动透视仍是 WIP。我们那套「三互垂方向消失点是三角形、主点是垂心」的推导，目前没有第二个实现。</li><li><strong>选择并遮住</strong>：只有 LinuxBeaver 一支蒙版滤镜，没有独立精修面板。我们的 <code>refine-mask</code>（吸附传播到 ±radius、沿 alpha 梯度去色边）也没有对手。</li><li><strong>滤镜栈图</strong>：sandbranch 在 <code>photoshop-gaps.md</code> 里明确把它归入「考虑过但不排名」，理由是「大型独立项目」。他留了一句 <code>gegl:gegl</code> 已经接受图字符串，我在 GIMP 3.2 里实测：CLI 层确实存在（<code>gegl --exists gegl:gegl</code> 返回 0，参数就是一个 <code>op k=v</code> 的链式字符串），但 <code>Gimp.DrawableFilter</code> 挂不上——和 <code>gegl:posterize</code> 一样是 hidden 算子。所以「用 <code>gegl:gegl</code> 代替图编辑器」在 GIMP 内不成立，这个空白是真空。</li><li><strong>中文内容</strong>：见下。</li></ul>
+<h2 id="b-站实况">B 站实况</h2>
+<p>抓了八组关键词，结论出奇一致：</p>
+<ul><li>最高播放仍是 <strong>12.5 万</strong>，一条 85 分钟的 GIMP 合辑</li><li>搜「GIMP 3」，最高 <strong>4,131</strong>（2 分钟的版本介绍）；讲 GIMP 3 变化的只有 <strong>1,842</strong></li><li>搜「GEGL」：<strong>0 条</strong>相关</li><li>搜「GIMP 木偶变形」：全是 PS 和物理液化，没有一条讲 GIMP 侧的变形工作流</li><li>霸榜的是 <code>Matrix云课堂</code> 的 GIMP 2.10 搬运教程</li></ul>
+<p>也就是说：<strong>中文圈在「GIMP 3 + GEGL + 插件开发」这一格，基本是空的</strong>。不是没人看，是没人讲。</p>
+<h2 id="结论">结论</h2>
+<p>生态比预想的挤，但挤在四个地方：PS 调整的移植、单效果滤镜、AI 往返、批处理。空的地方也很明确：几何与透视、蒙版精修、可视化、以及全部中文内容。</p>
+<p>所以我们的定位不该是「比谁滑杆多」——那场仗 hexsian 已经赢了。该比的是<strong>可验证性</strong>：每支算子有回归断言、每个公式有出处、每个数字能复现。前面那 5391 条断言不是装饰，它是这个仓库唯一别人懒得抄的东西。</p>
+<p>顺带一句：<code>pictonode</code> 那个 2018 年的节点式图像编辑器，站点已经关了。说明「节点式」这个想法有人试过、没走通。这不代表不该做，只代表做的时候要回答「为什么这次能成」。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a><a class="next" href="same-formula-two-implementations.html"><span>较新</span>同一条公式的两种写法：和 sandbranch 对数</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#一原生-c-算子线sandbranch">一、原生 C 算子线：sandbranch</a></li>
+<li class="l2"><a href="#二变形线hexsian">二、变形线：hexsian</a></li>
+<li class="l2"><a href="#三滤镜工厂线linuxbeaver">三、滤镜工厂线：LinuxBeaver</a></li>
+<li class="l2"><a href="#四ai-线comfyui-与抠图">四、AI 线：ComfyUI 与抠图</a></li>
+<li class="l2"><a href="#撞车清单">撞车清单</a></li>
+<li class="l2"><a href="#空着的那几格">空着的那几格</a></li>
+<li class="l2"><a href="#b-站实况">B 站实况</a></li>
+<li class="l2"><a href="#结论">结论</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../blog.html">Blog</a></p>
+  <h1>Four lanes of GIMP 3 plug-ins, and the cell nobody filled</h1>
+  <div class="meta">
+    <span class="post-date"><time datetime="2026-12-07">2026.12.07</time></span>
+    <span>2 min read</span><span class="tag">Ecosystem</span><span class="tag">Differentiation</span><span class="tag">GIMP 3</span>
+  </div>
+  <p class="lede">To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.</p>
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#lane-one-native-c-operations-sandbranch">Lane one</a><a href="#lane-two-warping-hexsian">Lane two</a><a href="#lane-three-the-filter-factory-linuxbeaver">Lane three</a><a href="#lane-four-ai-comfyui-and-matting">Lane four</a><a href="#where-we-collide">Where we collide</a><a href="#the-cells-that-are-empty">The cells that are empty</a><a href="#the-bilibili-picture">The Bilibili picture</a><a href="#conclusion">Conclusion</a></nav><div class="article-layout">
+  <article class="prose">
+<p>The previous post was a cross-check against one person (sandbranch's Black &amp; White and Blend If). This one zooms out: the whole GIMP 3 plug-in ecosystem, and where we sit in it.</p>
+<p>A disclaimer first: this repository has 2 stars and was created in November 2026. What follows is not looking down, it is finding the road.</p>
+<h2 id="lane-one-native-c-operations-sandbranch">Lane one — native C operations: sandbranch</h2>
+<p>The most systematic player. Twenty-six GIMP repositories, all <code>GEGL_OP_*</code> operations, non-destructive, saved inside XCF:</p>
+<ul><li><code>gegl-adjustments</code> — Selective Color, Black &amp; White, Blend If, Luminosity Mask</li><li><code>gegl-presence</code> — Clarity / Texture / Dehaze / Whites &amp; Blacks, the Camera Raw set</li><li><code>gegl-equalizers</code> — Saturation Equalizer, Advanced USM</li><li><code>gegl-lut</code> — .cube / .3dl / Hald CLUT</li><li><code>gegl-photo-restore</code>, <code>gegl-underwater</code>, <code>gegl-wavelet</code>, <code>gegl-depth-blur</code>, <code>gegl-control-points</code></li><li><code>gimp-auto-perspective</code> — automatic correction, still WIP</li><li><code>gimp-layerfx</code>, <code>gimp-pixel-scale</code>, <code>gimp-lqr-tng</code>, <code>gimp-fusion</code>, <code>gimp-forensics</code></li></ul>
+<p>His engineering discipline is a notch above the community average: every repo has <code>docs/</code>, prior-art research, and links to upstream GIMP issues. <code>photoshop-gaps.md</code> in <code>gimp-devtools</code> — forty-eight thousand characters — scores every Photoshop feature as do / skip / why-not. That document saved me half of this survey.</p>
+<h2 id="lane-two-warping-hexsian">Lane two — warping: hexsian</h2>
+<p>The lane I missed last time. Both repos are from September–October 2026:</p>
+<ul><li><code>puppet-warp-gimp</code> — real ARAP, five deformation modes (including rigid, organic and a Hybrid ASAP solver), per-pin taper, depth, rotation and scale, A/B/C snapshots, JSON presets, plus a C 1:1 viewport compositor (AVX2 + OpenMP + mipmaps)</li><li><code>gimp-mesh-warp</code> — a fork of <code>bunnywaffle/gimp-mesh-warp</code> adding NDE, fifteen Photoshop warp presets (Arc, Bulge, Twist…), and a Gaussian RBF pin mode</li></ul>
+<p>The code volume is startling: <code>puppet-warp.py</code> is 158 KB, <code>puppet-warp.c</code> 98 KB, <code>arap_grid.c</code> 43 KB. <strong>On features, both of our warp tools are covered.</strong> Parameter density, preset count, real-time preview — all his.</p>
+<p>The difference is elsewhere. He optimises for feel; we optimise for verification. Our ARAP uses a 48-node grid, hard pin constraints and a 0.06 weak anchor (without it the whole mesh rotates rigidly by a median of 44 px), and every one of those choices has an assertion watching it. His viewport compositor is lovely; I could not find tests for it.</p>
+<h2 id="lane-three-the-filter-factory-linuxbeaver">Lane three — the filter factory: LinuxBeaver</h2>
+<p>The main repo, <code>Gimp_Layer_Effects_Text_Styler</code>, has 113 stars, followed by a string of <code>GEGL-GIMP-PLUGIN_*</code> repos: Custom Bevel, Glossy Balloon, Old Photo, Advance Emboss, Vector Layers, Frame.</p>
+<p>The shape is one plug-in per effect, <code>GEGL_OP_META</code> chaining nodes, no shared parameter layer. Fast to ship, pleasant names; the cost is a near-duplicate boilerplate in every repo. Our Tricks recipes go the other way: one framework, recipes as data.</p>
+<h2 id="lane-four-ai-comfyui-and-matting">Lane four — AI: ComfyUI and matting</h2>
+<p>The hottest cell, and the one that needs us least:</p>
+<ul><li><code>openfill</code> 378 stars — generative fill, object removal, generative expand</li><li><code>gimp-comfy-tools</code> 138 stars — two-way ComfyUI tooling</li><li><code>gimp_comfyui</code> 35 stars — live round trip</li><li>Three matting plug-ins: <code>withoutbg-gimp</code> 26, <code>gimp3-rembg-plugin</code> 13, <code>ai-remove-background-g3</code> 8</li></ul>
+<p>Our ComfyUI integration (launcher plus matting) is merely "it works" here. Not a lead.</p>
+<h2 id="where-we-collide">Where we collide</h2>
+<ul><li><strong>Selective Color, Black &amp; White, Blend If</strong> — all three in sandbranch. The first two are cross-checked to 6.18e-07; Blend If differs only in the grey coefficients (0.3/0.59/0.11 vs Rec.601)</li><li><strong>Puppet warp, mesh warp</strong> — hexsian goes deeper</li><li><strong>Layer styles</strong> — LinuxBeaver ships effects, sandbranch's <code>layerfx</code> ports the original; ours is a dialog that shows 74 properties conditionally. Different shape, same ground</li><li><strong>Dither</strong> — <code>xavatu/gimp_dithering_plugin</code> (C), <code>s-dsds/gimp-palette-quantize</code>, <code>4LT/quantize</code>. All single-purpose; none does ten kernels across three colour modes</li><li><strong>Lab curves</strong> — exactly one hit, <code>aur-archive/gimp-plugin-lab-curves</code>, and it is an AUR packaging shell</li></ul>
+<h2 id="the-cells-that-are-empty">The cells that are empty</h2>
+<p>The searches that returned nothing are more interesting:</p>
+<ul><li><strong>Vanishing points / perspective</strong>: <code>gimp vanishing</code> returns <strong>zero repositories</strong>. sandbranch's auto-perspective is still WIP. Our derivation — three mutually perpendicular directions form a triangle whose orthocentre is the image centre — has no second implementation.</li><li><strong>Refine mask</strong>: one layer-mask filter from LinuxBeaver, no standalone panel. Our <code>refine-mask</code> (snapping propagated to ±radius, edge colour removed along the alpha gradient) has no competitor either.</li><li><strong>Filter stack graph</strong>: sandbranch explicitly files it under "considered and not ranked", on the grounds that it would be a large standalone project. He left one hint — <code>gegl:gegl</code> already takes a graph string. I tested it on GIMP 3.2: it exists at the CLI level (<code>gegl --exists gegl:gegl</code> returns 0; the property is a chained <code>op key=value</code> string), but <code>Gimp.DrawableFilter</code> refuses it — it is a hidden operation, same as <code>gegl:posterize</code>. So "use <code>gegl:gegl</code> instead of a graph editor" does not hold inside GIMP. The cell is genuinely empty.</li><li><strong>Chinese-language content</strong>: see below.</li></ul>
+<h2 id="the-bilibili-picture">The Bilibili picture</h2>
+<p>Eight keyword searches, one consistent result:</p>
+<ul><li>The top video is still <strong>125k</strong> plays — an 85-minute GIMP compilation</li><li>Search "GIMP 3": the best is <strong>4,131</strong> (a two-minute version overview); the one video actually explaining what changed has <strong>1,842</strong></li><li>Search "GEGL": <strong>zero</strong> relevant results</li><li>Search "GIMP puppet warp": everything is Photoshop or literal physics; not one video on GIMP's own warp workflow</li><li>The charts are dominated by one channel re-uploading GIMP 2.10 tutorials</li></ul>
+<p>In other words: <strong>the Chinese-speaking world has essentially nothing on GIMP 3 + GEGL + plug-in development.</strong> Not because nobody watches — because nobody tells.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>The field is crowded in four places: ports of Photoshop adjustments, single-effect filters, AI round trips, batch processing. The empty places are equally clear: geometry and perspective, mask refinement, visualisation, and all of the Chinese-language content.</p>
+<p>So our position should not be "more sliders". That fight is already lost to hexsian. It should be <strong>verifiability</strong>: every operation has regression assertions, every formula has a source, every number can be reproduced. Those 5,391 assertions are not decoration — they are the one thing in this repository nobody else can be bothered to copy.</p>
+<p>One footnote: <code>pictonode</code>, a node-based image editor from 2018, has shut its site down. People have tried "node-based" before and it did not stick. That does not mean don't build it — it means answer "why does it work this time" first.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a><a class="next" href="same-formula-two-implementations.html"><span>Newer</span>Same formula, two implementations — cross-checking against sandbranch</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#lane-one-native-c-operations-sandbranch">Lane one — native C operations: sandbranch</a></li>
+<li class="l2"><a href="#lane-two-warping-hexsian">Lane two — warping: hexsian</a></li>
+<li class="l2"><a href="#lane-three-the-filter-factory-linuxbeaver">Lane three — the filter factory: LinuxBeaver</a></li>
+<li class="l2"><a href="#lane-four-ai-comfyui-and-matting">Lane four — AI: ComfyUI and matting</a></li>
+<li class="l2"><a href="#where-we-collide">Where we collide</a></li>
+<li class="l2"><a href="#the-cells-that-are-empty">The cells that are empty</a></li>
+<li class="l2"><a href="#the-bilibili-picture">The Bilibili picture</a></li>
+<li class="l2"><a href="#conclusion">Conclusion</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">607510aa</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>
