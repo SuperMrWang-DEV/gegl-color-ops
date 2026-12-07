@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="表面磨皮（双边滤波） · Python 插件 · gegl-color-ops" data-title-en="表面磨皮（双边滤波） · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>表面磨皮（双边滤波） · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。" data-desc-zh="普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。" data-desc-en="A plain Gaussian smears edges too. A bilateral filter weights each neighbour by both distance and colour similarity — fl">
+<meta property="og:title" content="表面磨皮（双边滤波） · Python 插件 · gegl-color-ops" data-title-zh="表面磨皮（双边滤波） · Python 插件 · gegl-color-ops" data-title-en="表面磨皮（双边滤波） · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。" data-desc-zh="普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。" data-desc-en="A plain Gaussian smears edges too. A bilateral filter weights each neighbour by both distance and colour similarity — fl">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Retouch 修饰</p>
+  <h1>表面磨皮（双边滤波）</h1>
+  <div class="meta">
+    <code>plugin/surface-blur</code>
+    <span class="tag t-tone">磨皮</span>
+    <span>Retouch 修饰</span>
+  </div>
+  <p class="lede">普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Retouch → 表面磨皮</li><li>图层右键 → SuperMrWang → Retouch → 表面磨皮</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-surface-blur(image, drawables, radius, preserve, skin-only, strictness, group)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p>
+      <ul class="deps"><li><code>gegl:bilateral-filter</code></li><li><code>surface_blur_math.py</code></li></ul></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">一层 · 蒙版</span></div>
+      <pre><code>表面磨皮                    组 · 穿透（带 alpha 时建组）
+  └─ 表面模糊（蒙版）        原图副本 + 双边滤波滤镜 + 可编辑蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>滤镜是 <code>gegl:bilateral-filter</code>，保边来自算子本身，不需要先找瑕疵。
+         蒙版默认用 YCrCb 肤色选区：只磨皮肤，背景一点不动；可在对话框切「整层」。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>半径与边缘保护</h3></div>
+      <p><b>半径</b>越大，抹平的范围越宽。<b>边缘保护</b>（0–100，默认 8）决定颜色差
+         对模糊的阻挡：越大越守住边缘和毛孔，调到 0 就退化成普通高斯，连边缘一起糊。</p>
+    </div>
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>只磨皮肤 / 整层</h3></div>
+      <p>默认「只磨皮肤」用肤色选区挡住背景，人像最稳。要磨的细节不在肤色内（比如
+         静物、灰调背景）就切「整层」，蒙版全白，再用黑色画笔把要保护的地方涂回去。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>和另外三种磨皮怎么分工</h3></div>
+      <p>通道磨皮 / 智能磨皮是先算「哪里要磨」的蒙版再高斯，适合定点去痘印斑块；
+         表面磨皮靠算子保边、整块皮肤一起推平，更适合大面积均匀化和收毛孔。
+         四者共用 <code>Retouch → Classic</code>，可按需叠加。</p>
+    </div>
+    <div class="dl" id="zh-sec-5">
+      <div class="dl-head"><h3>继续编辑</h3><span class="pill">512 工作尺寸</span></div>
+      <p>半径和边缘保护在图层面板的滤镜里改；蒙版用白色柔边画笔补磨、黑色画笔还原。
+         肤色蒙版在长边 512 上算完再放大，4000×6000 也不卡。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_surface_blur.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_surface_blur_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 保边）。
+     注：GIMP 3 里 <code>gegl:gaussian-blur-selective</code> 无法挂进非破坏滤镜栈，故用双边滤波。</p>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>表面磨皮</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-surface-blur.zip">下载 表面磨皮</a>
+    <p class="muted small">125.7 KB · 校验：<code>SHA256 cc0c6136b97606908587c135f85669e1…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">生成的结构</a></li><li><a href="#zh-sec-2">半径与边缘保护</a></li><li><a href="#zh-sec-3">只磨皮肤 / 整层</a></li><li><a href="#zh-sec-4">和另外三种磨皮怎么分工</a></li><li><a href="#zh-sec-5">继续编辑</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="smart-smooth.html"><span>上一篇</span>智能磨皮（肤色选区）</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Retouch</p>
+  <h1>Surface Blur</h1>
+  <div class="meta">
+    <code>plugin/surface-blur</code>
+    <span class="tag t-tone">Retouching</span>
+    <span>Retouch</span>
+  </div>
+  <p class="lede">A plain Gaussian smears edges too. A bilateral filter weights each neighbour by both distance and colour similarity — flat skin is evened out while eyebrows, eyes and the hairline stay sharp. This is the classic Surface Blur family.</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Retouch → 表面磨皮</li><li>Layer right-click → SuperMrWang → Retouch → 表面磨皮</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-surface-blur(image, drawables, radius, preserve, skin-only, strictness, group)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p>
+      <ul class="deps"><li><code>gegl:bilateral-filter</code></li><li><code>surface_blur_math.py</code></li></ul></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">one layer, masked</span></div>
+      <pre><code>Surface Blur             group · pass-through (used when there is alpha)
+ └─ Surface blur (masked) copy of the layer + bilateral filter + editable mask
+    original layer (untouched, can be hidden)</code></pre>
+      <p>The filter is <code>gegl:bilateral-filter</code>; edge preservation comes from the operator itself, no blemish detection needed. The mask defaults to a YCrCb skin selection: only skin is smoothed, the background is left alone. Switch to Whole layer in the dialog if needed.</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Radius and edge protection</h3></div>
+      <p><b>Radius</b> sets how wide the smoothing reaches. <b>Edge protection</b> (0–100, default 8) controls how strongly colour differences block the blur: larger keeps harder edges and pores; at 0 it degrades to a plain Gaussian and smears edges too.</p>
+    </div>
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Skin only / whole layer</h3></div>
+      <p>Skin only uses the skin selection to protect the background — the safest choice for portraits. For detail outside skin tones (still life, grey backgrounds), switch to Whole layer: the mask goes fully white, then paint black over anything to protect.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>How it differs from the other three</h3></div>
+      <p>Channel smooth and smart smooth first build a "where to smooth" mask and then blur — good for spot blemishes. Surface blur relies on edge-aware smoothing and evens out a whole area — better for broad tone evening and pore reduction. All four share <code>Retouch → Classic</code> and can be stacked.</p>
+    </div>
+    <div class="dl" id="en-sec-5">
+      <div class="dl-head"><h3>Keep editing</h3><span class="pill">512 work size</span></div>
+      <p>Change radius and edge protection in the layer's filters; paint the mask with a white soft brush to smooth more or black to restore. The skin mask is computed at a 512px long edge and scaled up, so 4000×6000 images never stall.</p>
+    </div>
+  </div>
+
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Surface Blur</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-surface-blur.zip">Download Surface Blur</a>
+    <p class="muted small">125.7 KB · checksum: <code>SHA256 cc0c6136b97606908587c135f85669e1…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">What gets created</a></li><li><a href="#en-sec-2">Radius and edge protection</a></li><li><a href="#en-sec-3">Skin only / whole layer</a></li><li><a href="#en-sec-4">How it differs from the other three</a></li><li><a href="#en-sec-5">Keep editing</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="smart-smooth.html"><span>Previous</span>Smart Skin Smooth</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">7efce3fc</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

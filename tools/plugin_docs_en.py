@@ -3630,3 +3630,36 @@ PLUGIN_EN["smart-smooth"] = dict(
     </div>
   </div>
 """)
+
+
+PLUGIN_EN["surface-blur"] = dict(
+    lede="""A plain Gaussian smears edges too. A bilateral filter weights each neighbour by both distance and colour similarity — flat skin is evened out while eyebrows, eyes and the hairline stay sharp. This is the classic Surface Blur family.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">one layer, masked</span></div>
+      <pre><code>Surface Blur             group · pass-through (used when there is alpha)
+ └─ Surface blur (masked) copy of the layer + bilateral filter + editable mask
+    original layer (untouched, can be hidden)</code></pre>
+      <p>The filter is <code>gegl:bilateral-filter</code>; edge preservation comes from the operator itself, no blemish detection needed. The mask defaults to a YCrCb skin selection: only skin is smoothed, the background is left alone. Switch to Whole layer in the dialog if needed.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Radius and edge protection</h3></div>
+      <p><b>Radius</b> sets how wide the smoothing reaches. <b>Edge protection</b> (0–100, default 8) controls how strongly colour differences block the blur: larger keeps harder edges and pores; at 0 it degrades to a plain Gaussian and smears edges too.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Skin only / whole layer</h3></div>
+      <p>Skin only uses the skin selection to protect the background — the safest choice for portraits. For detail outside skin tones (still life, grey backgrounds), switch to Whole layer: the mask goes fully white, then paint black over anything to protect.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>How it differs from the other three</h3></div>
+      <p>Channel smooth and smart smooth first build a "where to smooth" mask and then blur — good for spot blemishes. Surface blur relies on edge-aware smoothing and evens out a whole area — better for broad tone evening and pore reduction. All four share <code>Retouch → Classic</code> and can be stacked.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Keep editing</h3><span class="pill">512 work size</span></div>
+      <p>Change radius and edge protection in the layer's filters; paint the mask with a white soft brush to smooth more or black to restore. The skin mask is computed at a 512px long edge and scaled up, so 4000×6000 images never stall.</p>
+    </div>
+  </div>
+""")

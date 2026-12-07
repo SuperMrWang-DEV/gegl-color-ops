@@ -2806,6 +2806,7 @@ BRIEF = {
     "frequency": "低频管影调、高频管细节，叠起来就是原图；半径决定分界。",
     "channel-smooth": "从蓝通道突变找出痘印色斑自动磨掉，平坦皮肤不动；半径和蒙版都可编辑。",
     "smart-smooth": "YCrCb 认出皮肤再磨局部纹理，背景不动，眉眼有护栏；蒙版半径都能继续改。",
+    "surface-blur": "双边滤波保边磨皮：抹平皮肤留住眉眼，默认只磨皮肤，半径和边缘保护都能改。",
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
@@ -2871,6 +2872,7 @@ TITLE_EN = {
     "ai-grey": "Neutral Grey (AI prep)",
     "channel-smooth": "Channel Smooth",
     "smart-smooth": "Smart Skin Smooth",
+    "surface-blur": "Surface Blur",
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
@@ -2925,6 +2927,7 @@ BRIEF_EN = {
                  "they rebuild the original.",
     "channel-smooth": "Finds blemishes from blue-channel breaks and smooths them; flat skin is untouched and both the blur radius and mask stay editable.",
     "smart-smooth": "Detects skin in YCrCb, smooths local texture on it, leaves the background alone and protects large features; blur radius and mask stay editable.",
+    "surface-blur": "Edge-preserving bilateral smoothing: evens out skin while keeping eyes and brows; skin-only by default, radius and edge protection stay editable.",
     "dodge": "Two curves, one lightening and one darkening, under a black mask — "
              "paint where you want them.",
     "grey": "A 50% grey layer is identity under soft light: white brush lightens, "
@@ -3104,6 +3107,7 @@ DEPS = {
     "frequency": ["gegl:gaussian-blur", "gegl:high-pass"],
     "channel-smooth": ["gegl:gaussian-blur", "channel_smooth_math.py"],
     "smart-smooth": ["gegl:gaussian-blur", "smart_smooth_math.py"],
+    "surface-blur": ["gegl:bilateral-filter", "surface_blur_math.py"],
     "dodge": ["gimp:curves"],
     "grey": [],
     "observe": [],
@@ -4013,6 +4017,56 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_smart_smooth.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_smart_smooth_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 护栏）。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='surface-blur',
+    slug='surface-blur',
+    title='表面磨皮（双边滤波）',
+    tag=('磨皮', 't-tone'),
+    count='一键',
+    menu='SuperMrWang → Retouch → Classic → 表面磨皮',
+    pdb='lb-plugin-surface-blur(image, drawables, radius, preserve, skin-only, strictness, group)',
+    lede="""普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">一层 · 蒙版</span></div>
+      <pre><code>表面磨皮                    组 · 穿透（带 alpha 时建组）
+  └─ 表面模糊（蒙版）        原图副本 + 双边滤波滤镜 + 可编辑蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>滤镜是 <code>gegl:bilateral-filter</code>，保边来自算子本身，不需要先找瑕疵。
+         蒙版默认用 YCrCb 肤色选区：只磨皮肤，背景一点不动；可在对话框切「整层」。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>半径与边缘保护</h3></div>
+      <p><b>半径</b>越大，抹平的范围越宽。<b>边缘保护</b>（0–100，默认 8）决定颜色差
+         对模糊的阻挡：越大越守住边缘和毛孔，调到 0 就退化成普通高斯，连边缘一起糊。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>只磨皮肤 / 整层</h3></div>
+      <p>默认「只磨皮肤」用肤色选区挡住背景，人像最稳。要磨的细节不在肤色内（比如
+         静物、灰调背景）就切「整层」，蒙版全白，再用黑色画笔把要保护的地方涂回去。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>和另外三种磨皮怎么分工</h3></div>
+      <p>通道磨皮 / 智能磨皮是先算「哪里要磨」的蒙版再高斯，适合定点去痘印斑块；
+         表面磨皮靠算子保边、整块皮肤一起推平，更适合大面积均匀化和收毛孔。
+         四者共用 <code>Retouch → Classic</code>，可按需叠加。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>继续编辑</h3><span class="pill">512 工作尺寸</span></div>
+      <p>半径和边缘保护在图层面板的滤镜里改；蒙版用白色柔边画笔补磨、黑色画笔还原。
+         肤色蒙版在长边 512 上算完再放大，4000×6000 也不卡。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_surface_blur.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_surface_blur_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 保边）。
+     注：GIMP 3 里 <code>gegl:gaussian-blur-selective</code> 无法挂进非破坏滤镜栈，故用双边滤波。</p>""",
 ))
 
 

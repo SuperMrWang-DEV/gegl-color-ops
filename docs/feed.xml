@@ -47,6 +47,13 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 表面磨皮（双边滤波）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/surface-blur.html"/>
+    <id>tag:github.com,2026:plugin-surface-blur</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>普通高斯会把边缘一起抹掉。双边滤波给邻居的权重同时看「离得多近」和「颜色多像」——平坦皮肤被推平，眉毛、眼睛、发际线这些强边缘留住。这就是 PS「表面模糊」那一类做法。</summary>
+  </entry>
+  <entry>
     <title>插件 · 智能磨皮（肤色选区）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/smart-smooth.html"/>
     <id>tag:github.com,2026:plugin-smart-smooth</id>

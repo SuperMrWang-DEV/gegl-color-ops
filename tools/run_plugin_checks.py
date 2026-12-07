@@ -53,6 +53,8 @@ SUITES = [
     ("check_channel_smooth_gimp", "gimp"),
     ("check_smart_smooth", "python"),
     ("check_smart_smooth_gimp", "gimp"),
+    ("check_surface_blur", "python"),
+    ("check_surface_blur_gimp", "gimp"),
     ("check_observe", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),

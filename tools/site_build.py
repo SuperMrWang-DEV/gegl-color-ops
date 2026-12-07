@@ -2469,6 +2469,17 @@ PLUGIN_SPECS = [
                   "模糊滤镜和肤色蒙版的磨皮层，半径和蒙版都可继续编辑。",
              pdb="lb-plugin-smart-smooth(image, drawables, radius, threshold, "
                  "gain, skin, preserve, group)"),
+        dict(key="surface-blur", ops=[],
+             name="gegl-color-ops-plugin-surface-blur.zip",
+             src_dir=os.path.join(ROOT, "plugin", "surface-blur"),
+             py="surface-blur.py", menu="表面磨皮 (Surface Blur)",
+             menus="    SuperMrWang → Retouch → Classic → 表面磨皮\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 表面磨皮",
+             desc="表面磨皮：双边滤波只模糊低对比度区域、保住眉毛眼睛等强边缘。"
+                  "默认用 YCrCb 肤色选区只磨皮肤、背景不动，可切整层。生成一张带"
+                  "滤镜和可编辑蒙版的磨皮层，半径与边缘保护随时可改。",
+             pdb="lb-plugin-surface-blur(image, drawables, radius, preserve, "
+                 "skin-only, strictness, group)"),
         dict(key="grey", ops=[],
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),
