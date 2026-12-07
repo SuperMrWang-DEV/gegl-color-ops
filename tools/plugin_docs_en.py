@@ -8,6 +8,92 @@ PAGES 的 lede_en / body_en，模板按语言取用。
 
 PLUGIN_EN = {}
 
+PLUGIN_EN["color-scope"] = dict(
+    lede="""Move every pixel into CIELAB and draw a rotatable 3-D point cloud. Left and
+   right are a* (green–magenta), up and down L* (lightness), depth into the screen
+   b* (blue–yellow). The skewed dashed box is the sRGB gamut boundary — an RGB cube
+   is no longer a cube once mapped to Lab, so it is supposed to look skewed.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Two things at a glance</h3><span class="pill">CIELAB</span></div>
+      <p>Which part of the gamut the image occupies — is everything bunched on the grey
+         axis? — and which few colours carry the picture. Points are sorted by depth
+         and blended translucently so dense areas brighten naturally; that is the
+         "cloud" texture, not a filter.</p>
+      <p>Then it clusters the cloud and labels each group with the nearest colour name
+         and its share of the image. Drag to rotate, scroll to zoom, double-click to
+         reset; a view you like can be inserted as a layer. Non-interactive calls take
+         count / view and render directly.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why the gamut is a skewed box</h3></div>
+      <p>The eight corners of the sRGB cube are no longer a cube after the Lab mapping:
+         lightness follows a cube root and the chroma axes scale differently, giving a
+         slanted box that is wide at the top and narrow at the bottom. Drawing it that
+         way is correct; a perfect cube would be a lie.</p>
+      <p>While dragging it plots every third point to hold the frame rate, then fills in
+         a full frame on release.</p>
+    </div>
+  </div>
+
+  <p class="note">The regression <code>tools/check_color_scope.py</code> runs 532
+     assertions and <code>check_color_scope_gimp.py</code> 7: Lab conversion, gamut
+     envelope, cluster shares and PDB rendering are all checked.</p>""",
+)
+
+PLUGIN_EN["filter-graph"] = dict(
+    lede="""Draw the layer's live filters as one chain: output at the top, then each
+   filter, then the layer. Each node shows the operation, the parameters you actually
+   changed, the blend mode and the opacity; disabled filters are dashed. The panel
+   follows the layer you select and can be copied as text.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Why it exists</h3><span class="pill">docked panel</span></div>
+      <p>The six Tricks recipes attach 2–4 filters at once. Afterwards you see "a few
+         more layers" but not which one is on top, which one is at the bottom, or which
+         ate the colour. GIMP's built-in Filters list is a column of names with no
+         ordering beyond the list itself and no parameter values. This chain is the only
+         way in to understanding a recipe.</p>
+      <p>Read it top down: <b>Output</b> first, then the most recently attached filter,
+         all the way to the original layer at the bottom. A filter with its eye turned
+         off is drawn dashed, so you can see at a glance which layer is not doing
+         anything.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Only the parameters you touched</h3></div>
+      <p><code>get_config()</code> lists a filter instance's parameters;
+         <code>pspec.default_value</code> gives the defaults — comparing the two leaves
+         only the sliders you actually changed. Hue-Saturation has 28 sliders; listing
+         all of them is unreadable, so only the touched ones show up here.</p>
+      <p>Blend mode and opacity come from <code>get_blend_mode()</code> /
+         <code>get_opacity()</code>. Note that layer opacity is 0–100 while filter
+         opacity is 0–1 — do not mix the two. Both default <code>replace</code> (62) and
+         <code>normal</code> (28) count as "no blending".</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Why not an arbitrary DAG</h3><span class="pill">linear chain</span></div>
+      <p>GIMP's non-destructive filter stack is a linear chain, so it draws as one
+         vertical strip. True multi-input graphs (<code>gegl:over</code>,
+         <code>gegl:compose</code>) only exist in .gegl XML, which is a different tool.
+         This panel does not pretend to draw a DAG.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Reading it without XML</h3></div>
+      <p>In GEGL 3.2's Python bindings <code>Gegl.Node.to_xml()</code> and
+         <code>create_child()</code> segfault on call, so everything is read from GIMP's
+         <code>drawable.get_filters()</code> — stack top first, matching the Layers
+         dialog.</p>
+    </div>
+  </div>
+
+  <p class="note">The regression <code>tools/check_filter_graph.py</code> runs 50
+     assertions over the pure-data paths collect() / layout() / report_text(), with no
+     display environment needed.</p>""",
+)
+
 PLUGIN_EN["selection"] = dict(
     lede="""Right-click a layer and it becomes the current selection. What a GEGL operator
    leaves behind is usually a greyscale image whose next job is to be a mask — the native

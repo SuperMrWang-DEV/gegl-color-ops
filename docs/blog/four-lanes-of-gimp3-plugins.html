@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GIMP 3 插件的四条线，和它们空着的那一格 · 博客</title>
-<meta name="description" content="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
+<meta name="description" content="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
 <meta property="og:title" content="GIMP 3 插件的四条线，和它们空着的那一格 · 博客" data-title-zh="GIMP 3 插件的四条线，和它们空着的那一格 · gegl-color-ops 博客" data-title-en="Four lanes of GIMP 3 plug-ins, and the cell nobody filled · gegl-color-ops blog">
-<meta property="og:description" content="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
+<meta property="og:description" content="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
 <link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -85,7 +85,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <span class="post-date"><time datetime="2026-12-07">2026.12.07</time></span>
     <span>约 3 分钟</span><span class="tag">生态</span><span class="tag">差异化</span><span class="tag">GIMP 3</span>
   </div>
-  <p class="lede">为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</p>
+  <p class="lede">为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</p>
 </section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一原生-c-算子线sandbranch">原生 C 算子线：sandbranch</a><a href="#二变形线hexsian">变形线：hexsian</a><a href="#三滤镜工厂线linuxbeaver">滤镜工厂线：LinuxBeaver</a><a href="#四ai-线comfyui-与抠图">AI 线：ComfyUI 与抠图</a><a href="#撞车清单">撞车清单</a><a href="#空着的那几格">空着的那几格</a><a href="#b-站实况">B 站实况</a><a href="#结论">结论</a></nav><div class="article-layout">
   <article class="prose">
 <p>前一篇在和一个具体的人对数（sandbranch 的黑白与 Blend If）。这篇范围更大：把 GIMP 3 插件生态整体过一遍，看我们落在哪儿。</p>
@@ -100,7 +100,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>代码量惊人：<code>puppet-warp.py</code> 158 KB、<code>puppet-warp.c</code> 98 KB、<code>arap_grid.c</code> 43 KB。<strong>我们两支变形在功能面被全面覆盖了</strong>——参数密度、预设数量、实时预览都是对方强。</p>
 <p>差别在别处：他们为「手感」优化，我们为「可验证」优化。我们的 ARAP 有 48 节点网格、钉子硬约束、0.06 弱锚定（不加会把整网格刚体转出去 44 px），每一条都有回归断言盯着；他们那套视口合成器很漂亮，但我没找到测试。</p>
 <h2 id="三滤镜工厂线linuxbeaver">三、滤镜工厂线：LinuxBeaver</h2>
-<p>主仓 <code>Gimp_Layer_Effects_Text_Styler</code> 113 星，加上一串 <code>GEGL-GIMP-PLUGIN_*</code>：Custom Bevel、Glossy Balloon、Old Photo、Advance Emboss、Vector Layers、Frame……</p>
+<p>主仓 <code>Gimp_Layer_Effects_Text_Styler</code> 113 星，加上一串 <code>GEGL-GIMP-PLUGIN_*</code> 小仓库，名字包括 Custom Bevel、Glossy Balloon、Old Photo、Advance Emboss、Vector Layers、Frame 等等……</p>
 <p>形态是「一支插件一个效果」，<code>GEGL_OP_META</code> 串节点，不做参数复用。优势是上架快、命名讨喜；代价是每个仓都要单独维护一份近似重复的样板。我们的 Tricks 六配方走的是相反路线：一套框架，配方是数据。</p>
 <h2 id="四ai-线comfyui-与抠图">四、AI 线：ComfyUI 与抠图</h2>
 <p>最热的一格，也是最不需要我们的一格：</p>
@@ -118,7 +118,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>也就是说：<strong>中文圈在「GIMP 3 + GEGL + 插件开发」这一格，基本是空的</strong>。不是没人看，是没人讲。</p>
 <h2 id="结论">结论</h2>
 <p>生态比预想的挤，但挤在四个地方：PS 调整的移植、单效果滤镜、AI 往返、批处理。空的地方也很明确：几何与透视、蒙版精修、可视化、以及全部中文内容。</p>
-<p>所以我们的定位不该是「比谁滑杆多」——那场仗 hexsian 已经赢了。该比的是<strong>可验证性</strong>：每支算子有回归断言、每个公式有出处、每个数字能复现。前面那 5391 条断言不是装饰，它是这个仓库唯一别人懒得抄的东西。</p>
+<p>所以我们的定位不该是「比谁滑杆多」——那场仗 hexsian 已经赢了。该比的是<strong>可验证性</strong>：每支算子有回归断言、每个公式有出处、每个数字能复现。前面那 5431 条断言不是装饰，它是这个仓库唯一别人懒得抄的东西。</p>
 <p>顺带一句：<code>pictonode</code> 那个 2018 年的节点式图像编辑器，站点已经关了。说明「节点式」这个想法有人试过、没走通。这不代表不该做，只代表做的时候要回答「为什么这次能成」。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a><a class="next" href="same-formula-two-implementations.html"><span>较新</span>同一条公式的两种写法：和 sandbranch 对数</a></nav>
   </article>
   <aside class="toc">
@@ -140,7 +140,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <span class="post-date"><time datetime="2026-12-07">2026.12.07</time></span>
     <span>2 min read</span><span class="tag">Ecosystem</span><span class="tag">Differentiation</span><span class="tag">GIMP 3</span>
   </div>
-  <p class="lede">To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.</p>
+  <p class="lede">To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.</p>
 </section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#lane-one-native-c-operations-sandbranch">Lane one</a><a href="#lane-two-warping-hexsian">Lane two</a><a href="#lane-three-the-filter-factory-linuxbeaver">Lane three</a><a href="#lane-four-ai-comfyui-and-matting">Lane four</a><a href="#where-we-collide">Where we collide</a><a href="#the-cells-that-are-empty">The cells that are empty</a><a href="#the-bilibili-picture">The Bilibili picture</a><a href="#conclusion">Conclusion</a></nav><div class="article-layout">
   <article class="prose">
 <p>The previous post was a cross-check against one person (sandbranch's Black &amp; White and Blend If). This one zooms out: the whole GIMP 3 plug-in ecosystem, and where we sit in it.</p>
@@ -172,7 +172,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>In other words: <strong>the Chinese-speaking world has essentially nothing on GIMP 3 + GEGL + plug-in development.</strong> Not because nobody watches — because nobody tells.</p>
 <h2 id="conclusion">Conclusion</h2>
 <p>The field is crowded in four places: ports of Photoshop adjustments, single-effect filters, AI round trips, batch processing. The empty places are equally clear: geometry and perspective, mask refinement, visualisation, and all of the Chinese-language content.</p>
-<p>So our position should not be "more sliders". That fight is already lost to hexsian. It should be <strong>verifiability</strong>: every operation has regression assertions, every formula has a source, every number can be reproduced. Those 5,391 assertions are not decoration — they are the one thing in this repository nobody else can be bothered to copy.</p>
+<p>So our position should not be "more sliders". That fight is already lost to hexsian. It should be <strong>verifiability</strong>: every operation has regression assertions, every formula has a source, every number can be reproduced. Those 5,431 assertions are not decoration — they are the one thing in this repository nobody else can be bothered to copy.</p>
 <p>One footnote: <code>pictonode</code>, a node-based image editor from 2018, has shut its site down. People have tried "node-based" before and it did not stick. That does not mean don't build it — it means answer "why does it work this time" first.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a><a class="next" href="same-formula-two-implementations.html"><span>Newer</span>Same formula, two implementations — cross-checking against sandbranch</a></nav>
   </article>
   <aside class="toc">
@@ -199,7 +199,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">94833470</span>
+    <span class="muted">e2d3eba6</span>
   </div>
 </footer>
 <script>

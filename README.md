@@ -2000,7 +2000,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 56 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 58 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2389,7 +2389,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-41 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
+58 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
 避免一长串：
 
 ```
@@ -2414,35 +2414,36 @@ SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / �
                           色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
                           （这些是「给没有对话框的算子套界面」的 Python 插件，
                            带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 59 个算子里）
+                          （以上都是 Python 插件，不在 58 个算子里）
 ```
 
 菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
 四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
 出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
 
-47 个算子按「找算子时的念头」分九组，避免一个子菜单里平铺二十多项：
+58 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|
 | `Levels` | 拉黑白场 / 调中间调（gamma） | Levels、LAB / HSL / HSB / LCH / CMYK / HSI 色阶——一级目录 |
+| `Curves` | 任意形状的曲线 | Lab / LCh / HSV / CMYK 曲线，加 LCh 牵引 |
 | `Component` | 把分量拆开 / 拼回来 | HSV / HSL / Lab / LCh / HSI 的 `dual` + `compose` 成对，加灰度 → 分量编码——一级目录 |
-| `Tone` | 太暗 / 太灰 / 反差不对 | 曝光、亮度/对比度、阴影/高光、黑白 |
+| `Tone` | 太暗 / 太灰 / 反差不对 | 曝光、亮度/对比度、阴影-高光、黑白、min-mid-max |
 | `Color` | 颜色不对 / 想加味道 | 色相饱和度、HSL 8 Bands、色彩平衡、颜色分级、色温色调、自然饱和度、Vibrance、可选颜色、着色 |
 | `Blend` | 要把两样东西合起来 | 应用图像、计算、通道混合器、照片滤镜、颜色查找 |
-| `Mask` | 要一个选区 | 色彩范围、通道区间 → alpha |
+| `Mask` | 要一个选区 | 色彩范围、通道区间 → alpha、max-min |
 | `Sharpen` | 边缘不够利 / 想更清澈 | USM 锐化（带可调光晕抑制） |
 | `Noise` | 要颗粒 / 要去颗粒 / 去灰尘 | 添加杂色、减少杂色、蒙尘与划痕 |
-| `Distort` | 要把图掰弯 / 做折射 | 置换（一张 RGBA 同时给 X/Y） |
-
-对应源码里的两个 class key（每个 `ops/*/*.c` 都有）：
+| `Distort` | 要把图掰弯 / 做折射 | 置换（一张 RGBA 同时给 X/Y）、镜头校正、木偶变形、自由变形 |
+| `Layer` | 图层效果 | Layer Style |
+| `Pixel` | 像素级量化 | Dither |对应源码里的两个 class key（每个 `ops/*/*.c` 都有）：
 
 ```c
 "gimp:menu-path",  "<Image>/SuperMrWang/Tone",
 "gimp:menu-label", _("界面里显示的名字"),
 ```
 
-**别手改 47 个文件**。分组表在 `tools/set_menu_group.py` 里，改完跑一遍即可
+**别手改 58 个文件**。分组表在 `tools/set_menu_group.py` 里，改完跑一遍即可
 （按字节替换，仓库里 LF / CRLF 混用也不会把行尾搞乱）：
 
 ```bash

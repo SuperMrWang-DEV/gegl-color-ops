@@ -2786,6 +2786,8 @@ except ImportError:  # 直接 import 的场合（tools 不在 sys.path）
 # 卡片只放一句（plugins.html 就只剩十块方格），长的都在文章页里。
 
 BRIEF = {
+    "color-scope": "把整幅图的像素搬进 Lab，画成能转的三维点云——歪的虚线框是 sRGB 色域，聚类直接标出占画面多少。",
+    "filter-graph": "把当前图层的非破坏滤镜画成一条链：算子名、改过的参数、混合模式与不透明度，关掉的画虚线。",
     "cmyk-primary-correction": "PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。",
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
@@ -2868,6 +2870,8 @@ TITLE_EN = {
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
+    "filter-graph": "Filter Stack Graph",
+    "color-scope": "Color Scope (Lab cloud)",
     "cutout": "Cut Out / Remove Background",
     "refine": "Select and Mask",
     "warp": "Puppet Warp (UI)",
@@ -2891,9 +2895,14 @@ TITLE_EN = {
 }
 
 BRIEF_EN = {
+    "color-scope": "Move every pixel into CIELAB and draw a rotatable 3-D point cloud: the skewed box is the sRGB gamut, clusters are named with their share of the image.",
+    "filter-graph": "Draw the layer's live filters as a chain: operator, parameters you actually changed, blend mode and opacity; disabled filters are dashed.",
+    "cmyk-primary-correction": "Selective Color like Photoshop's: nine colour bands each keep their own C/M/Y/K, four sliders at a time, with a dot on the cells you changed.",
     "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
+    "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
+    "super-palette": "A dockable colour panel: pick a base colour and it lays out a whole family; click a swatch to set the foreground colour.",
     "selection": "Right-click any layer and turn it into the current selection: "
                  "Gray / R / G / B / Alpha, four combine modes, optional invert.",
     "channel": "Right-click any layer and turn it into a grayscale alpha channel — "
@@ -3105,6 +3114,8 @@ DEPS = {
     "convert": [],
     "layer-style": [],
     "export-lut": [],
+    "filter-graph": [],
+    "color-scope": ["scope_math.py", "mask_io.py"],
     "split": [],
     "black-white": ["lb:rgb-domain-grayscale"],
     "channel-mixer": ["lb:channel-mixer-plus"],
@@ -3807,6 +3818,95 @@ PAGES.append(dict(
          反相层、复制层数、命名与混合模式也逐项核对，避免「看起来像」就算过。</p>
     </div>
   </div>""",
+))
+
+PAGES.append(dict(
+    key='color-scope',
+    slug='color-scope',
+    title='色彩空间示波器（Color Scope）',
+    tag=('观察', 't-noise'),
+    count='三维点云',
+    area='Observe',
+    menu='SuperMrWang → Observe → 色彩空间示波器（Lab 点云）…',
+    menus=['SuperMrWang → Observe → 色彩空间示波器（Lab 点云）…'],
+    menus_en=['SuperMrWang → Observe → Color Scope (Lab point cloud)…'],
+    pdb='lb-plugin-color-scope(image, drawable, count, view)',
+    lede="""把整张图的每个像素搬进 CIELAB，画成一团能转的三维点云。左右是 a*（绿–品红），
+       上下是 L*（明暗），进屏幕深浅的是 b*（蓝–黄）。外面那个歪的虚线框是 sRGB 色域
+       边界——一个 RGB 立方体转到 Lab 里就不再是立方体，所以它本来就该歪。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>一眼看两件事</h3><span class="pill">CIELAB</span></div>
+      <p>这张图到底占了色域的哪一块——是不是全挤在中间那条灰轴上；以及是哪几个颜色
+         撑起了画面。点云按深度排序后半透明叠加，密集处自然变亮，这就是「云」的质感，
+         不是加滤镜。</p>
+      <p>再聚类成几团，每团用最接近的中文色名标出它占了画面多少。拖拽旋转、滚轮缩放，
+         双击复位；满意的角度可以「插入为图层」当素材。非交互调用给 count / view 直接出图。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么色域是个歪盒子</h3></div>
+      <p>sRGB 立方体的 8 个顶点转到 Lab 之后不再是立方体：明度走立方根，色度轴缩放也
+         不一样，于是变成上宽下窄的斜盒子。照着画出来才对，画成正方体反而假。</p>
+      <p>拖动时按 1/3 抽稀画点保帧率，松手后补一帧全量。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_color_scope.py</code> 532 条 +
+     <code>check_color_scope_gimp.py</code> 7 条：Lab 转换、色域包络、聚类占比与
+     PDB 出图都逐项核对。</p>""",
+))
+
+PAGES.append(dict(
+    key='filter-graph',
+    slug='filter-graph',
+    title='滤镜栈图（Filter Stack Graph）',
+    tag=('工具', 't-tool'),
+    count='常驻面板',
+    area='Tools',
+    menu='SuperMrWang → Tools → 滤镜栈图…',
+    menus=['SuperMrWang → Tools → 滤镜栈图…'],
+    menus_en=['SuperMrWang → Tools → Filter Stack Graph…'],
+    pdb='lb-plugin-filter-graph(image, drawables)',
+    lede="""把当前图层挂着的非破坏滤镜画成一条图：从上到下是输出 → 滤镜 1 → 滤镜 2
+       → … → 原图层。每节标出算子名、被改过的参数、混合模式与不透明度；眼睛关掉的
+       画虚线。面板跟着你选的图层走，也可以把整条链复制成文本。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>为什么需要它</h3><span class="pill">常驻面板</span></div>
+      <p>Tricks 那六支配方一次会挂 2–4 层滤镜，点完只看到「图层多了几个」，不知道谁在
+         上面、谁在下面、谁把颜色吃掉了。GIMP 自带的「滤镜」列表是一列名字，不给顺序
+         之外的任何信息，也不显示参数值。这条链是理解一支配方的唯一入口。</p>
+      <p>从上往下读：<b>输出</b>在最上，接着是最近挂上的滤镜，一直到最底下的原图层。
+         关掉眼睛的滤镜画成虚线，一眼看出哪一层没在起作用。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>只列动过的参数</h3></div>
+      <p><code>get_config()</code> 给出每个滤镜实例的参数，<code>pspec.default_value</code>
+         给出默认值——拿它一比就只剩真正改过的滑块。色相饱和度有 28 个滑块，全列出来
+         没法看；这里只显示你动过的那几个。</p>
+      <p>混合模式与不透明度取自 <code>get_blend_mode()</code> /
+         <code>get_opacity()</code>；注意图层不透明度是 0–100，滤镜的是 0–1，两者别混用。
+         默认 <code>replace</code>（62）与 <code>normal</code>（28）都按「没混合」显示。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>为什么不做成任意 DAG</h3><span class="pill">线性链</span></div>
+      <p>GIMP 的非破坏滤镜栈本来就是一条线性链，画出来就是一竖条。真正的多输入图
+         （<code>gegl:over</code> / <code>gegl:compose</code>）只存在于 .gegl XML，那是
+         另一个工具。这里不假装能画 DAG。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>读数不靠 XML</h3></div>
+      <p>GEGL 3.2 的 Python 绑定里 <code>Gegl.Node.to_xml()</code> 与
+         <code>create_child()</code> 一调就段错误，所以全部从 GIMP 侧的
+         <code>drawable.get_filters()</code> 读——栈顶在前，与图层面板顺序一致。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_filter_graph.py</code> 50 条，包括 collect() /
+     layout() / report_text() 的纯数据路径，不需要显示环境。</p>""",
 ))
 
 

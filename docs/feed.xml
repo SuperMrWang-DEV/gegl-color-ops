@@ -16,7 +16,7 @@
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/four-lanes-of-gimp3-plugins.html"/>
     <id>tag:github.com,2026:post-four-lanes-of-gimp3-plugins</id>
     <updated>2026-12-07T00:00:00Z</updated>
-    <summary>为了确认我们这 56 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</summary>
+    <summary>为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</summary>
   </entry>
   <entry>
     <title>博客 · GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</title>
@@ -45,6 +45,24 @@
     <id>tag:github.com,2026:post-displace-four-welded-knobs</id>
     <updated>2026-11-17T00:00:00Z</updated>
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 滤镜栈图（Filter Stack Graph）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/filter-graph.html"/>
+    <id>tag:github.com,2026:plugin-filter-graph</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>把当前图层挂着的非破坏滤镜画成一条图：从上到下是输出 → 滤镜 1 → 滤镜 2
+       → … → 原图层。每节标出算子名、被改过的参数、混合模式与不透明度；眼睛关掉的
+       画虚线。面板跟着你选的图层走，也可以把整条链复制成文本。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 色彩空间示波器（Color Scope）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/color-scope.html"/>
+    <id>tag:github.com,2026:plugin-color-scope</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>把整张图的每个像素搬进 CIELAB，画成一团能转的三维点云。左右是 a*（绿–品红），
+       上下是 L*（明暗），进屏幕深浅的是 b*（蓝–黄）。外面那个歪的虚线框是 sRGB 色域
+       边界——一个 RGB 立方体转到 Lab 里就不再是立方体，所以它本来就该歪。</summary>
   </entry>
   <entry>
     <title>插件 · 花招（Tricks，UI）</title>

@@ -91,7 +91,7 @@
 <tr><td><a href="ops/brightness-contrast.html"><b><span class="l-zh">Brightness/Contrast</span><span class="l-en">Brightness/Contrast</span></b></a></td><td><code>lb:brightness-contrast</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">复刻 经典图像编辑器「亮度/对比度」，新版与旧版（「使用旧版」复选框）两套行为都在里面</span><span class="l-en">The classic editor's Brightness/Contrast, matched by black-box…</span></td></tr>
 <tr><td><a href="ops/shadows-highlights.html"><b><span class="l-zh">Shadows/Highlights</span><span class="l-en">Shadows/Highlights</span></b></a> <span class="badge warn"><span class="l-zh">不推荐</span><span class="l-en">Not recommended</span></span></td><td><code>lb:shadows-highlights</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">等价于经典图像编辑器「图像 → 调整 → 阴影/高光」：按<strong>邻域</strong>亮度分别提亮阴影、压暗高光，而不是只看像素值本身。</span><span class="l-en">The classic editor's Shadows/Highlights — an edge-aware neighbourhood…</span></td></tr>
 <tr><td><a href="ops/rgb-domain-grayscale.html"><b><span class="l-zh">Black &amp; White</span><span class="l-en">Black &amp; White</span></b></a></td><td><code>lb:rgb-domain-grayscale</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">经典图像编辑器 黑白：六个色相滑块（红/黄/绿/青/蓝/品红）加权转灰，可着色</span><span class="l-en">The classic editor's Black &amp; White — six hue sliders decide how much…</span></td></tr>
-<tr><td><a href="ops/min-mid-max.html"><b><span class="l-zh">Min / Mid / Max</span><span class="l-en">Min / Mid / Max</span></b></a></td><td><code>lb:min-mid-max</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原…</span><span class="l-en">Sort each pixel's three channels into max / mid / min and emit one of…</span></td></tr>
+<tr><td><a href="ops/min-mid-max.html"><b><span class="l-zh">Min / Mid / Max</span><span class="l-en">Min / Mid / Max</span></b></a></td><td><code>lb:min-mid-max</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原…</span><span class="l-en">Sort each pixel's channels into max / mid / min and emit one band —…</span></td></tr>
 </tbody></table></div>
 <h2 id="g-Color"><span class="tag t-color"><span class="l-zh">色彩</span><span class="l-en">Color</span></span></h2>
 <p class="group-desc"><span class="l-zh">调整颜色的方向与浓度：色相饱和度、色彩平衡、白平衡、自然饱和度、可选颜色、匹配颜色。</span><span class="l-en">Steer hue and intensity: hue/saturation, colour balance, white balance, vibrance, selective colour, match colour.</span></p>
@@ -162,7 +162,7 @@
 <p class="group-desc"><span class="l-zh">把连续色调压成少量档位：误差扩散（FS / Atkinson / Sierra / Burkes / Stucki / Jarvis）与有序抖动（Bayer 4×4 / 8×8）。效果要 1:1 看，缩略图里点会被平均成一片灰。</span><span class="l-en">Continuous tone squeezed into a few levels: error diffusion (FS / Atkinson / Sierra / Burkes / Stucki / Jarvis) and ordered dithering (Bayer 4×4 / 8×8). Judge it at 1:1 — thumbnails average the dots away.</span></p>
 <div class="table-wrap"><table class="op-table">
 <thead><tr><th><span class="l-zh">菜单名</span><span class="l-en">Menu name</span></th><th>GEGL id</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead><tbody>
-<tr><td><a href="ops/dither.html"><b><span class="l-zh">Dither</span><span class="l-en">Dither</span></b></a></td><td><code>lb:dither</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「…</span><span class="l-en">Compresses continuous tone into a few levels so that dot density is…</span></td></tr>
+<tr><td><a href="ops/dither.html"><b><span class="l-zh">Dither</span><span class="l-en">Dither</span></b></a></td><td><code>lb:dither</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">把连续色调压成少量色阶，用点阵的疏密骗过眼睛。弗洛伊德-斯坦伯格误差扩散是主角，另外还给 Atkinson（老 Mac）与几种更「柔」或更「…</span><span class="l-en">Reduce continuous tones to a few levels and let dot density fool the…</span></td></tr>
 </tbody></table></div>
 </section>
 </main>
@@ -177,7 +177,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">94833470</span>
+    <span class="muted">e2d3eba6</span>
   </div>
 </footer>
 <script>

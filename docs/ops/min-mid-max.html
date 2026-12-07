@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-title-zh="Min / Mid / Max · gegl-color-ops" data-title-en="Min / Mid / Max · gegl-color-ops">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Min / Mid / Max · gegl-color-ops</title>
-<meta name="description" content="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-zh="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-en="">
+<meta name="description" content="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-zh="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-en="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。">
 <meta property="og:title" content="Min / Mid / Max · gegl-color-ops" data-title-zh="Min / Mid / Max · gegl-color-ops" data-title-en="Min / Mid / Max · gegl-color-ops">
-<meta property="og:description" content="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-zh="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-en="">
+<meta property="og:description" content="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-zh="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。" data-desc-en="把每个像素的三个通道按大小排成 max / mid / min 三段，输出其中一段，或输出两段加权之和。黑白调整图层那套「三段分解」的通用原语。">
 <link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -47,7 +47,19 @@ window.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
-</script></head>
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
 <body class="article">
 <a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
 <header class="site-head">
@@ -60,9 +72,13 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
     <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
   </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
 </header>
 <main id="main">
-<section class="page-head">
+<div class="l-zh"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 影调</p>
   <h1>Min / Mid / Max</h1>
   <div class="meta">
@@ -112,7 +128,58 @@ window.addEventListener("DOMContentLoaded", function () {
 <li class="l2"><a href="#已知限制">已知限制</a></li>
 <li class="l2"><a href="#回归">回归</a></li></ul>
 </aside>
-</div>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Tone</p>
+  <h1>Min / Mid / Max</h1>
+  <div class="meta">
+    <code>lb:min-mid-max</code>
+    <span class="tag t-tone">Tone</span>
+    <span>per-pixel</span>
+  </div>
+  <p class="lede">Sort each pixel's channels into max / mid / min and emit one band — or a weighted sum of two — for every standard definition of lightness on one axis.</p>
+</section><div class="article-layout">
+  <article class="prose">
+<blockquote><p>Algorithm notes and measurements. See the repository root <code>README.md</code> and <code>build.sh</code> for build instructions.</p></blockquote>
+<h1><code>lb:min-mid-max</code> — sort the three bands</h1>
+<p>Sort each pixel's three channels by value into <strong>max / mid / min</strong>, then output one of them, or a weighted sum of two differences. Pixel by pixel; no neighbourhood, no hue.</p>
+<pre><code>gray = min + (mid − min) · w1 + (max − mid) · w2</code></pre>
+<p>The three terms add up to max when <code>w1 = w2 = 1</code>, so this axis naturally reaches HSV's V; taking 0.5 of each difference lands on <code>(max+min)/2</code>, HSL's L. All four standard lightness definitions sit on this one axis.</p>
+<h2 id="modes">Modes</h2>
+<div class="table-wrap"><table><thead><tr><th><code>mode</code></th><th>Output</th><th>Typical use</th></tr></thead><tbody><tr><td><code>value</code></td><td>max, i.e. HSV's V</td><td>screen blending, lightness map</td></tr><tr><td><code>min</code></td><td>min</td><td>shadow weights, shadow masks</td></tr><tr><td><code>mid</code></td><td>mid</td><td>midtone information (equal to both ends when R=G)</td></tr><tr><td><code>span</code></td><td>max − min</td><td>saturation span, gamut range</td></tr><tr><td><code>mix</code></td><td>the formula above</td><td>general lightness remap (coefficients −2 … 3)</td></tr></tbody></table></div>
+<h2 id="the-four-endpoints-of-mix">The four endpoints of mix</h2>
+<div class="table-wrap"><table><thead><tr><th><code>w1</code></th><th><code>w2</code></th><th>Result</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>min</td></tr><tr><td>0.5</td><td>0.5</td><td><code>(max+min)/2</code> = HSL's L</td></tr><tr><td>1</td><td>0</td><td>mid</td></tr><tr><td>1</td><td>1</td><td>max = HSV's V</td></tr></tbody></table></div>
+<p>Getting mid from <code>w = 1, 0</code> is counter-intuitive: the <code>(mid−min)</code> segment is fully open and <code>(max−mid)</code> is closed, so the sum stops exactly at mid.</p>
+<h2 id="how-it-relates-to-lbrgb-domain-grayscale">How it relates to <code>lb:rgb-domain-grayscale</code></h2>
+<p>The six sliders in Black &amp; White are <strong>regional</strong> weights (different <code>w</code> values depending on which channel pair max/mid fall into); this operator uses <strong>global</strong> coefficients. Three cases line up exactly, checked pixel by pixel in <code>tools/check_min_mid_max.py</code>:</p>
+<div class="table-wrap"><table><thead><tr><th>Black &amp; White sliders</th><th>This operator</th><th>Max deviation</th></tr></thead><tbody><tr><td>all six at 100</td><td><code>mode=value</code> (or mix 1/1)</td><td>3.6e-7</td></tr><tr><td>all six at 0</td><td><code>mode=min</code> (or mix 0/0)</td><td>0</td></tr><tr><td>all six at 50</td><td><code>mix 0.5/0.5</code></td><td>3.0e-7</td></tr></tbody></table></div>
+<p><strong>Do not</strong> expect this operator to replace Black &amp; White: global coefficients cannot do "darken red, brighten blue, leave everything else alone" — that needs regional weights. Conversely, the four intermediate quantities this operator exposes (min/mid/max/span) are not available from Black &amp; White.</p>
+<h2 id="it-is-not-lbmax-min">It is not <code>lb:max-min</code></h2>
+<p><code>lb:max-min</code> takes <strong>two images</strong> and picks the larger/smaller per pixel (lighten / darken). This operator takes <strong>one image</strong> and sorts the channels inside each pixel. Similar names, unrelated uses.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul><li><strong>Neutral pixels are immune</strong>: when <code>R = G = B</code> both differences are zero and the output equals the input. For <code>mix</code> that is a feature (grey should not be shifted by weighting), but it means you cannot use it to adjust greyscale.</li><li><strong>Hue-independent</strong>: the same (max, mid, min) triple gives the same result whether it came from red or blue. Use <code>lb:rgb-domain-grayscale</code> to distinguish by hue.</li><li><code>span</code> outputs scalar grey (all three channels equal), not a colour saturation map.</li></ul>
+<h2 id="regression">Regression</h2>
+<pre><code class="language-bash">"D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
+    --batch-interpreter=python-fu-eval \
+    -b "exec(open(r'&lt;repo&gt;/tools/check_min_mid_max.py').read())" --quit</code></pre>
+<p>27 assertions: five modes × seven fixed colours, the four mix endpoints, pixel-by-pixel comparison on a random image, alpha preservation, the three-way cross-check against Black &amp; White, coefficient clamping beyond the range, greyscale immunity, and the default mode.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>min-mid-max.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/min-mid-max.dll">Download min-mid-max.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="rgb-domain-grayscale.html"><span>Previous</span>Black &amp; White</a><a class="next" href="hue-saturation.html"><span>Next</span>Hue/Saturation</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#modes">Modes</a></li>
+<li class="l2"><a href="#the-four-endpoints-of-mix">The four endpoints of mix</a></li>
+<li class="l2"><a href="#how-it-relates-to-lbrgb-domain-grayscale">How it relates to lb:rgb-domain-grayscale</a></li>
+<li class="l2"><a href="#it-is-not-lbmax-min">It is not lb:max-min</a></li>
+<li class="l2"><a href="#known-limits">Known limits</a></li>
+<li class="l2"><a href="#regression">Regression</a></li></ul>
+</aside>
+</div></div>
 </main>
 <footer class="site-foot">
   <div>
@@ -125,8 +192,51 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">94833470</span>
+    <span class="muted">e2d3eba6</span>
   </div>
 </footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
 </body>
 </html>

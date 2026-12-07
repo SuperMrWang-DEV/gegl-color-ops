@@ -950,6 +950,9 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
                 top + quick + blog_teaser + prov_short, body_class="home",
                 desc="GIMP 3 的 %d 个 GEGL 色彩算子 + %d 个 Python 插件，"
                      "Windows / Linux / macOS 整包直接下载。" % (n_live, n_plug),
+                desc_en="%d GEGL colour operators and %d Python plug-ins for GIMP 3, "
+                        "with Windows / Linux / macOS bundles ready to download."
+                        % (n_live, n_plug),
                 titles=("gegl-color-ops · GIMP 3 的 GEGL 算子与插件",
                         "gegl-color-ops · GEGL operators and plug-ins for GIMP 3"))
 
@@ -2788,6 +2791,16 @@ PLUGIN_SPECS = [
                   "半径 1–100、方形或圆盘可选，alpha 默认不动。图层上是非破坏滤镜，"
                   "蒙版和通道直接写像素。",
              pdb="lb-plugin-max-min(image, drawables, mode, radius, shape, affect-alpha)"),
+        dict(key="filter-graph", ops=[],
+             name="gegl-color-ops-plugin-filter-graph.zip",
+             src_dir=os.path.join(ROOT, "plugin", "filter-graph"),
+             py="filter-graph.py",
+             menu="滤镜栈图 (Filter Graph)",
+             menus="    SuperMrWang → Tools → 滤镜栈图…",
+             desc="滤镜栈图：把当前图层的非破坏滤镜画成一条链——从上到下是输出、"
+                  "各条滤镜、原图层；每节标出算子名、改过的参数、混合模式与不透明度。"
+                  "关掉眼睛的画虚线，跟随所选图层，可复制成文本。",
+             pdb="lb-plugin-filter-graph(image, drawables)"),
         dict(key="export-lut", ops=[],
              name="gegl-color-ops-plugin-export-lut.zip",
              src_dir=os.path.join(ROOT, "plugin", "export-lut"),

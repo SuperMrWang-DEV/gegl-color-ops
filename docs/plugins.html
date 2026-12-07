@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python 插件 · gegl-color-ops</title>
-<meta name="description" content="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-zh="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-en="43 compile-free GIMP 3 plug-ins: layer to selection or channel, HSV / LCh / HSL / Lab / HSI component curves, frequency separation, dodge &amp; burn, neutral grey, AI inpaint.">
+<meta name="description" content="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-zh="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-en="45 compile-free GIMP 3 plug-ins: layer to selection or channel, HSV / LCh / HSL / Lab / HSI component curves, frequency separation, dodge &amp; burn, neutral grey, AI inpaint.">
 <meta property="og:title" content="Python 插件 · gegl-color-ops" data-title-zh="Python 插件 · gegl-color-ops" data-title-en="Python plug-ins · gegl-color-ops">
-<meta property="og:description" content="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-zh="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-en="43 compile-free GIMP 3 plug-ins: layer to selection or channel, HSV / LCh / HSL / Lab / HSI component curves, frequency separation, dodge &amp; burn, neutral grey, AI inpaint.">
+<meta property="og:description" content="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-zh="GIMP 3 Python 插件：图层转选区 / Alpha 通道，HSV / LCh / HSL / Lab / HSI 分量分层曲线，高低频 / 双曲线 / 中性灰磨皮，AI 局部重绘——免编译，解压即用" data-desc-en="45 compile-free GIMP 3 plug-ins: layer to selection or channel, HSV / LCh / HSL / Lab / HSI component curves, frequency separation, dodge &amp; burn, neutral grey, AI inpaint.">
 <link rel="stylesheet" href="assets/style.css?v=0c0af37a4f">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="feed.xml">
 <script>
@@ -42,11 +42,11 @@
 <main id="main">
 <section class="page-head">
   <p class="eyebrow"><a href="index.html"><span class="l-zh">首页</span><span class="l-en">Home</span></a> / <span class="l-zh">Python 插件</span><span class="l-en">Python plug-ins</span></p>
-  <h1><span class="l-zh">43 个 Python 插件</span><span class="l-en">43 Python plug-ins</span></h1>
+  <h1><span class="l-zh">45 个 Python 插件</span><span class="l-en">45 Python plug-ins</span></h1>
   <p class="lede"><span class="l-zh">免编译的 GIMP 3 插件，装进 <code>plug-ins</code> 目录、重启即用。两处入口：菜单栏顶层的 <b>SuperMrWang</b>（全部都在），以及<b>图层右键 → SuperMrWang</b>。只有 AI 那一支要额外起一个本机的 <b>ComfyUI</b>——没装的话它自己带着安装器。</span><span class="l-en">Compile-free GIMP 3 plug-ins: drop them into the <code>plug-ins</code> folder and restart. Two entry points: the top-level <b>SuperMrWang</b> menu (all of them) and <b>layer right-click → SuperMrWang</b>. Only the AI one needs a local <b>ComfyUI</b> — and it ships its own installer.</span></p>
   <ul class="facts">
-    <li><span class="l-zh"><b>43</b> 个插件</span><span class="l-en"><b>43</b> plug-ins</span></li>
-    <li><span class="l-zh"><b>43</b> 个 PDB 过程</span><span class="l-en"><b>43</b> PDB procedures</span></li>
+    <li><span class="l-zh"><b>45</b> 个插件</span><span class="l-en"><b>45</b> plug-ins</span></li>
+    <li><span class="l-zh"><b>45</b> 个 PDB 过程</span><span class="l-en"><b>45</b> PDB procedures</span></li>
     <li><span class="l-zh"><b>5431</b> 条插件回归断言</span><span class="l-en"><b>5431</b> plug-in regression assertions</span></li>
     <li><span class="l-zh"><b>0</b> 编译 · 纯 Python</span><span class="l-en"><b>0</b> to compile · pure Python</span></li>
   </ul>
@@ -71,7 +71,7 @@
     <thead><tr><th><span class="l-zh">插件</span><span class="l-en">Plug-in</span></th><th>PDB</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead>
     <tbody>
     <tr><td><a href="plugins/clarity-dehaze.html"><b><span class="l-zh">清晰度 / 去朦胧（UI）</span><span class="l-en">Clarity &amp; Dehaze (UI)</span></b></a></td><td><code>lb-plugin-clarity-dehaze</code></td><td class="nowrap"><span class="l-zh">影调</span><span class="l-en">Tone</span></td><td><span class="l-zh">清晰度推中频局部对比、去朦胧用暗通道先验反解大气散射，两组参数一个算子。</span><span class="l-en">Mid-frequency local contrast and dark-channel dehazing: the two Camera Raw sliders that fix flat, hazy pictures.</span></td></tr>
-<tr><td><a href="plugins/cmyk-primary-correction.html"><b><span class="l-zh">可选颜色（Selective Color，UI）</span><span class="l-en">Selective Color (UI)</span></b></a></td><td><code>lb-plugin-cmyk-primary-correction</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。</span><span class="l-en">PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。</span></td></tr>
+<tr><td><a href="plugins/cmyk-primary-correction.html"><b><span class="l-zh">可选颜色（Selective Color，UI）</span><span class="l-en">Selective Color (UI)</span></b></a></td><td><code>lb-plugin-cmyk-primary-correction</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。</span><span class="l-en">Selective Color like Photoshop's: nine colour bands each keep their own C/M/Y/K, four sliders at a time, with a dot on the cells you changed.</span></td></tr>
 <tr><td><a href="plugins/hue-saturation.html"><b><span class="l-zh">色相 / 饱和度（Hue/Saturation，UI）</span><span class="l-en">Hue/Saturation (UI)</span></b></a></td><td><code>lb-plugin-hue-saturation</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。</span><span class="l-en">One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.</span></td></tr>
 <tr><td><a href="plugins/black-white.html"><b><span class="l-zh">黑白（Black &amp; White，UI）</span><span class="l-en">Black &amp; White (UI)</span></b></a></td><td><code>lb-plugin-black-white</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的黑白：六个色相滑块加权转灰，13 个预设 + 自定，可着色；着色走编码域 SetLum，不是「灰度×颜色」。</span><span class="l-en">Photoshop's Black & White: six hue weights, 13 presets, optional tint — the tint is an encoding-domain SetLum, not grey × colour.</span></td></tr>
 <tr><td><a href="plugins/channel-mixer.html"><b><span class="l-zh">通道混合器（Channel Mixer，UI）</span><span class="l-en">Channel Mixer (UI)</span></b></a></td><td><code>lb-plugin-channel-mixer</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的通道混合器：每路输出 = R/G/B 加权和 + 常数，单色一组系数转灰，六个官方预设逐位对齐。</span><span class="l-en">Photoshop's Channel Mixer: each output is a weighted R/G/B sum plus a constant, six presets copied from Adobe's published table.</span></td></tr>
@@ -155,12 +155,13 @@
     </tbody>
   </table></div>
 <h2 id="g-observe" class="plug-group"><span class="tag t-noise"><span class="l-zh">Observe</span><span class="l-en">Observe</span></span>
-    <span class="count"><span class="l-zh">1 个</span><span class="l-en">1</span></span></h2>
+    <span class="count"><span class="l-zh">2 个</span><span class="l-en">2</span></span></h2>
   <p class="group-desc"><span class="l-zh">不画面素，只把画面讲清楚：当前选区或整幅的颜色落在 Lab 空间的哪一块，偏青还是偏黄，一眼看得出。</span><span class="l-en">Writes no pixels, only describes them: where the current selection sits in Lab space, and which way it leans.</span></p>
   <div class="table-wrap"><table class="op-table plug-table">
     <thead><tr><th><span class="l-zh">插件</span><span class="l-en">Plug-in</span></th><th>PDB</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead>
     <tbody>
     <tr><td><a href="plugins/observe.html"><b><span class="l-zh">观察层</span><span class="l-en">Inspection Layers</span></b></a></td><td><code>lb-plugin-observe-* 六个过程，全部零参数</code></td><td class="nowrap"><span class="l-zh">观察</span><span class="l-en">Inspect</span></td><td><span class="l-zh">六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。</span><span class="l-en">Six inspection layers, one menu item each: black & white, steep curves, wave curves, saturation, threshold, posterize.</span></td></tr>
+<tr><td><a href="plugins/color-scope.html"><b><span class="l-zh">色彩空间示波器（Color Scope）</span><span class="l-en">Color Scope (Lab cloud)</span></b></a></td><td><code>lb-plugin-color-scope</code></td><td class="nowrap"><span class="l-zh">观察</span><span class="l-en">Inspect</span></td><td><span class="l-zh">把整幅图的像素搬进 Lab，画成能转的三维点云——歪的虚线框是 sRGB 色域，聚类直接标出占画面多少。</span><span class="l-en">Move every pixel into CIELAB and draw a rotatable 3-D point cloud: the skewed box is the sRGB gamut, clusters are named with their share of the image.</span></td></tr>
     </tbody>
   </table></div>
 <h2 id="g-layer" class="plug-group"><span class="tag t-blend"><span class="l-zh">Layer</span><span class="l-en">Layer</span></span>
@@ -173,14 +174,15 @@
     </tbody>
   </table></div>
 <h2 id="g-tools" class="plug-group"><span class="tag t-tool"><span class="l-zh">工具</span><span class="l-en">Tools</span></span>
-    <span class="count"><span class="l-zh">3 个</span><span class="l-en">3</span></span></h2>
+    <span class="count"><span class="l-zh">4 个</span><span class="l-en">4</span></span></h2>
   <p class="group-desc"><span class="l-zh">不针对某一处像素、但要一直开着的那几支：取色面板摆在画布旁边，滤镜栈图把当前图层的非破坏滤镜画成一条链，调好的颜色能导成 .cube，六个配方一键叠出来。</span><span class="l-en">The ones that are not about one spot of pixels but want to stay open: colour panels parked next to the canvas, a map of the layer's live filters, a .cube export, and six one-click recipes.</span></p>
   <div class="table-wrap"><table class="op-table plug-table">
     <thead><tr><th><span class="l-zh">插件</span><span class="l-en">Plug-in</span></th><th>PDB</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead>
     <tbody>
     <tr><td><a href="plugins/export-lut.html"><b><span class="l-zh">导出 3D LUT</span><span class="l-en">Export 3D LUT</span></b></a></td><td><code>lb-plugin-export-lut</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">把图层上挂着的一串非破坏滤镜整个烘成一个 .cube：给视频、给别的图、给别的软件，17³ / 33³ / 65³ 三档精度。</span><span class="l-en">Bakes the layer's whole non-destructive filter stack into one .cube — for video, for other images, for other software.</span></td></tr>
-<tr><td><a href="plugins/super-palette.html"><b><span class="l-zh">超级色板</span><span class="l-en">Super Palette</span></b></a></td><td><code>lb-plugin-super-palette</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span><span class="l-en">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span></td></tr>
-<tr><td><a href="plugins/ring-palette.html"><b><span class="l-zh">环形色板</span><span class="l-en">Ring Palette</span></b></a></td><td><code>lb-plugin-ring-palette</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span><span class="l-en">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span></td></tr>
+<tr><td><a href="plugins/super-palette.html"><b><span class="l-zh">超级色板</span><span class="l-en">Super Palette</span></b></a></td><td><code>lb-plugin-super-palette</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。</span><span class="l-en">A dockable colour panel: pick a base colour and it lays out a whole family; click a swatch to set the foreground colour.</span></td></tr>
+<tr><td><a href="plugins/ring-palette.html"><b><span class="l-zh">环形色板</span><span class="l-en">Ring Palette</span></b></a></td><td><code>lb-plugin-ring-palette</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。</span><span class="l-en">A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.</span></td></tr>
+<tr><td><a href="plugins/filter-graph.html"><b><span class="l-zh">滤镜栈图（Filter Stack Graph）</span><span class="l-en">Filter Stack Graph</span></b></a></td><td><code>lb-plugin-filter-graph</code></td><td class="nowrap"><span class="l-zh">工具</span><span class="l-en">Tools</span></td><td><span class="l-zh">把当前图层的非破坏滤镜画成一条链：算子名、改过的参数、混合模式与不透明度，关掉的画虚线。</span><span class="l-en">Draw the layer's live filters as a chain: operator, parameters you actually changed, blend mode and opacity; disabled filters are dashed.</span></td></tr>
     </tbody>
   </table></div>
 <h2 id="g-tricks" class="plug-group"><span class="tag t-blend"><span class="l-zh">Tricks 花招</span><span class="l-en">Tricks</span></span>
@@ -206,7 +208,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">94833470</span>
+    <span class="muted">e2d3eba6</span>
   </div>
 </footer>
 <script>

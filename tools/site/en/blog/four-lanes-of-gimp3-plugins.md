@@ -1,7 +1,7 @@
 ---
 title: Four lanes of GIMP 3 plug-ins, and the cell nobody filled
 date: 2026-12-07
-lede: To find out whether anyone had built our 56 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.
+lede: To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.
 tags: Ecosystem, Differentiation, GIMP 3
 ---
 
@@ -84,6 +84,6 @@ In other words: **the Chinese-speaking world has essentially nothing on GIMP 3 +
 
 The field is crowded in four places: ports of Photoshop adjustments, single-effect filters, AI round trips, batch processing. The empty places are equally clear: geometry and perspective, mask refinement, visualisation, and all of the Chinese-language content.
 
-So our position should not be "more sliders". That fight is already lost to hexsian. It should be **verifiability**: every operation has regression assertions, every formula has a source, every number can be reproduced. Those 5,391 assertions are not decoration — they are the one thing in this repository nobody else can be bothered to copy.
+So our position should not be "more sliders". That fight is already lost to hexsian. It should be **verifiability**: every operation has regression assertions, every formula has a source, every number can be reproduced. Those 5,431 assertions are not decoration — they are the one thing in this repository nobody else can be bothered to copy.
 
 One footnote: `pictonode`, a node-based image editor from 2018, has shut its site down. People have tried "node-based" before and it did not stick. That does not mean don't build it — it means answer "why does it work this time" first.
