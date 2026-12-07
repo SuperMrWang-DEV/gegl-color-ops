@@ -2809,6 +2809,7 @@ BRIEF = {
     "surface-blur": "双边滤波保边磨皮：抹平皮肤留住眉眼，默认只磨皮肤，半径和边缘保护都能改。",
     "texture-restore": "磨完皮叠回细纹理防塑料脸：毛孔留下、痘印压掉，两张蒙版和滤镜都能改。",
     "three-band": "拆成低频色调、中频光影、高频细节，叠回严格等于原图；中频白笔提亮黑笔压暗。",
+    "highpass-sharpen": "复制层 + 高通 + 叠加，只锐边缘不动平坦区；蒙版保护皮肤只锐五官发丝。",
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
@@ -2854,7 +2855,7 @@ BRIEF = {
 }
 
 TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具": "Tools",
-          "选区": "Selection",
+          "锐化": "Sharpen", "选区": "Selection",
           "通道": "Channels", "蒙版": "Mask", "转换": "Convert", "AI": "AI",
           "观察": "Inspect", "变形": "Distort", "图层": "Layer",
           "影调": "Tone", "合成": "Composite"}
@@ -2877,6 +2878,7 @@ TITLE_EN = {
     "surface-blur": "Surface Blur",
     "texture-restore": "Texture Restore",
     "three-band": "Three-band Separation",
+    "highpass-sharpen": "High-pass Sharpen",
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
@@ -2934,6 +2936,7 @@ BRIEF_EN = {
     "surface-blur": "Edge-preserving bilateral smoothing: evens out skin while keeping eyes and brows; skin-only by default, radius and edge protection stay editable.",
     "texture-restore": "Adds fine texture back after smoothing to avoid a plastic look: pores kept, blemishes suppressed; both masks and all filters stay editable.",
     "three-band": "Splits into low tone, mid light-and-shade and high detail layers that recombine exactly to the original; paint the mid layer to fix lighting without touching colour or pores.",
+    "highpass-sharpen": "Duplicate layer + high pass + overlay: sharpens only edges while flat areas stay untouched; a mask protects already-smoothed skin and limits sharpening to features and hair.",
     "dodge": "Two curves, one lightening and one darkening, under a black mask — "
              "paint where you want them.",
     "grey": "A 50% grey layer is identity under soft light: white brush lightens, "
@@ -3116,6 +3119,7 @@ DEPS = {
     "surface-blur": ["gegl:bilateral-filter", "surface_blur_math.py"],
     "texture-restore": ["gegl:gaussian-blur", "gegl:high-pass", "texture_restore_math.py"],
     "three-band": ["three_band_math.py"],
+    "highpass-sharpen": ["gegl:high-pass", "highpass_sharpen_math.py"],
     "dodge": ["gimp:curves"],
     "grey": [],
     "observe": [],
@@ -4181,6 +4185,56 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_three_band.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_three_band_gimp.py</code>（GIMP 侧结构 / 恒等 / 三层内容 / 中频可修 / 肤色）。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='highpass-sharpen',
+    slug='highpass-sharpen',
+    title='高反差保留锐化',
+    tag=('锐化', 't-detail'),
+    count='一层',
+    menu='SuperMrWang → Retouch → Classic → 高反差保留锐化',
+    pdb='lb-plugin-highpass-sharpen(image, drawables, radius, softlight, protect-skin, strictness, group)',
+    lede="""比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">一层 · 蒙版</span></div>
+      <pre><code>高反差保留锐化              组 · 穿透（带 alpha 时建组）
+  └─ 锐化（高通 + 蒙版）      原图副本 + 高通滤镜
+                              叠加 / 柔光 + 可编辑蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>高通层用 <code>gegl:high-pass</code>（contrast=2），输出纯中灰 + 局部突变。
+         叠加模式下中灰 = 恒等：没有高频的平坦区完全不变，只有边缘被推反差。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么保护皮肤</h3></div>
+      <p>皮肤已经磨过皮，再锐化会把毛孔和痘印重新拽回来。蒙版默认 = 1 − 肤色选区：
+         皮肤涂黑受保护，五官、发丝、衣服留白被锐化。要整层锐化就关掉「保护皮肤」。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>半径与模式</h3></div>
+      <p><b>细节半径</b>越小留得越细（1–2 px 锐睫毛发丝，3–5 px 锐轮廓）。
+         <b>叠加</b>反差强、<b>柔光</b>温和，皮肤敏感或出现白边时切柔光。
+         不透明度就是锐化强度，通常 30–70%，过高会出光晕。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>精修链的最后一环</h3></div>
+      <p>磨皮 → 高低频修明暗 → 三频修光影 → 质感还原 → <b>高反差锐化</b>：
+         到这一步人像精修链就闭环了。锐化放最后，前面磨平的皮肤不会被重新拽回。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>继续编辑</h3></div>
+      <p>半径和模式在图层面板改，强度调图层不透明度；蒙版用白色柔边画笔补锐、
+         黑色画笔还原。肤色蒙版在长边 512 上算完再放大，大图不卡。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_highpass_sharpen.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_highpass_sharpen_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 柔光 / 蒙版）。</p>""",
 ))
 
 

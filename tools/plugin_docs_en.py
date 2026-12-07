@@ -3731,3 +3731,36 @@ PLUGIN_EN["three-band"] = dict(
     </div>
   </div>
 """)
+
+PLUGIN_EN["highpass-sharpen"] = dict(
+    lede="""A steadier classic sharpen than USM: it pushes local contrast on edges only and leaves flat areas untouched. The default mask protects already-smoothed skin and limits sharpening to features, hair and clothes.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">one layer, masked</span></div>
+      <pre><code>High-pass Sharpen        group · pass-through (used when there is alpha)
+ └─ Sharpen (high pass + mask) copy + high-pass filter
+                              overlay / soft light + editable mask
+   original layer (untouched, can be hidden)</code></pre>
+      <p>The high-pass layer is <code>gegl:high-pass</code> (contrast 2): plain mid-grey plus local breaks. In overlay mode mid-grey is identity — flat areas with no high frequency stay completely unchanged, only edges gain contrast.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why protect skin</h3></div>
+      <p>Skin has already been smoothed; sharpening it drags pores and blemishes back. The mask defaults to 1 minus the skin selection: skin is blacked out (protected) while features, hair and clothes stay white (sharpened). Turn off Protect skin for whole-layer sharpening.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Radius and mode</h3></div>
+      <p><b>Detail radius</b> sets fineness: 1–2 px sharpens lashes and hairs, 3–5 px sharpens contours. <b>Overlay</b> is strong, <b>soft light</b> is gentler — switch for delicate skin or if white halos appear. Opacity is the sharpening strength, typically 30–70%; higher causes halos.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The last step of the retouch chain</h3></div>
+      <p>Smoothing → frequency separation for tone → three-band for lighting → texture restore → <b>high-pass sharpen</b>: the portrait retouching chain is complete. Sharpening goes last so the skin smoothed earlier is not brought back.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Keep editing</h3><span class="pill">512 work size</span></div>
+      <p>Change radius and mode in the layer's filters, strength via layer opacity; paint the mask with a white soft brush to sharpen more or black to restore. The skin mask is computed at a 512px long edge and scaled up, so large images never stall.</p>
+    </div>
+  </div>
+""")

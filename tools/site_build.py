@@ -2501,6 +2501,16 @@ PLUGIN_SPECS = [
                   "中频层中性灰打底，白笔提亮黑笔压暗，修光影不动颜色和毛孔。",
              pdb="lb-plugin-three-band(image, drawables, r-large, r-mid, "
                  "skin-only, strictness, group)"),
+        dict(key="highpass-sharpen", ops=[],
+             name="gegl-color-ops-plugin-highpass-sharpen.zip",
+             src_dir=os.path.join(ROOT, "plugin", "highpass-sharpen"),
+             py="highpass-sharpen.py", menu="高反差保留锐化 (High-pass Sharpen)",
+             menus="    SuperMrWang → Retouch → Classic → 高反差保留锐化\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 高反差保留锐化",
+             desc="高反差保留锐化：复制层 + 高通滤镜 + 叠加/柔光，只推边缘局部反差，平坦区不动。"
+                  "蒙版默认保护已磨皮的皮肤，只锐五官发丝；蒙版和滤镜都可继续编辑。",
+             pdb="lb-plugin-highpass-sharpen(image, drawables, radius, softlight, "
+                 "protect-skin, strictness, group)"),
         dict(key="grey", ops=[],
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),

@@ -47,6 +47,13 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 高反差保留锐化</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/highpass-sharpen.html"/>
+    <id>tag:github.com,2026:plugin-highpass-sharpen</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。</summary>
+  </entry>
+  <entry>
     <title>插件 · 三频分离（色调 / 光影 / 细节）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/three-band.html"/>
     <id>tag:github.com,2026:plugin-three-band</id>

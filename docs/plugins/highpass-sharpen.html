@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="高反差保留锐化 · Python 插件 · gegl-color-ops" data-title-en="高反差保留锐化 · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>高反差保留锐化 · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。" data-desc-zh="比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。" data-desc-en="A steadier classic sharpen than USM: it pushes local contrast on edges only and leaves flat areas untouched. The default">
+<meta property="og:title" content="高反差保留锐化 · Python 插件 · gegl-color-ops" data-title-zh="高反差保留锐化 · Python 插件 · gegl-color-ops" data-title-en="高反差保留锐化 · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。" data-desc-zh="比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。" data-desc-en="A steadier classic sharpen than USM: it pushes local contrast on edges only and leaves flat areas untouched. The default">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Retouch 修饰</p>
+  <h1>高反差保留锐化</h1>
+  <div class="meta">
+    <code>plugin/highpass-sharpen</code>
+    <span class="tag t-detail">锐化</span>
+    <span>Retouch 修饰</span>
+  </div>
+  <p class="lede">比 USM 更稳的经典锐化：只把边缘的局部反差推起来，平坦区一分不动。默认蒙版保护已经磨皮的皮肤，只锐五官、发丝和衣服。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Retouch → 高反差保留锐化</li><li>图层右键 → SuperMrWang → Retouch → 高反差保留锐化</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-highpass-sharpen(image, drawables, radius, softlight, protect-skin, strictness, group)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p>
+      <ul class="deps"><li><code>gegl:high-pass</code></li><li><code>highpass_sharpen_math.py</code></li></ul></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">一层 · 蒙版</span></div>
+      <pre><code>高反差保留锐化              组 · 穿透（带 alpha 时建组）
+  └─ 锐化（高通 + 蒙版）      原图副本 + 高通滤镜
+                              叠加 / 柔光 + 可编辑蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>高通层用 <code>gegl:high-pass</code>（contrast=2），输出纯中灰 + 局部突变。
+         叠加模式下中灰 = 恒等：没有高频的平坦区完全不变，只有边缘被推反差。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>为什么保护皮肤</h3></div>
+      <p>皮肤已经磨过皮，再锐化会把毛孔和痘印重新拽回来。蒙版默认 = 1 − 肤色选区：
+         皮肤涂黑受保护，五官、发丝、衣服留白被锐化。要整层锐化就关掉「保护皮肤」。</p>
+    </div>
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>半径与模式</h3></div>
+      <p><b>细节半径</b>越小留得越细（1–2 px 锐睫毛发丝，3–5 px 锐轮廓）。
+         <b>叠加</b>反差强、<b>柔光</b>温和，皮肤敏感或出现白边时切柔光。
+         不透明度就是锐化强度，通常 30–70%，过高会出光晕。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>精修链的最后一环</h3></div>
+      <p>磨皮 → 高低频修明暗 → 三频修光影 → 质感还原 → <b>高反差锐化</b>：
+         到这一步人像精修链就闭环了。锐化放最后，前面磨平的皮肤不会被重新拽回。</p>
+    </div>
+    <div class="dl" id="zh-sec-5">
+      <div class="dl-head"><h3>继续编辑</h3></div>
+      <p>半径和模式在图层面板改，强度调图层不透明度；蒙版用白色柔边画笔补锐、
+         黑色画笔还原。肤色蒙版在长边 512 上算完再放大，大图不卡。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_highpass_sharpen.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_highpass_sharpen_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 柔光 / 蒙版）。</p>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>高反差保留锐化</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-highpass-sharpen.zip">下载 高反差保留锐化</a>
+    <p class="muted small">125.6 KB · 校验：<code>SHA256 7fb6eef7d30f474f018f2e079cd83f9e…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">生成的结构</a></li><li><a href="#zh-sec-2">为什么保护皮肤</a></li><li><a href="#zh-sec-3">半径与模式</a></li><li><a href="#zh-sec-4">精修链的最后一环</a></li><li><a href="#zh-sec-5">继续编辑</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="three-band.html"><span>上一篇</span>三频分离（色调 / 光影 / 细节）</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Retouch</p>
+  <h1>High-pass Sharpen</h1>
+  <div class="meta">
+    <code>plugin/highpass-sharpen</code>
+    <span class="tag t-detail">Sharpen</span>
+    <span>Retouch</span>
+  </div>
+  <p class="lede">A steadier classic sharpen than USM: it pushes local contrast on edges only and leaves flat areas untouched. The default mask protects already-smoothed skin and limits sharpening to features, hair and clothes.</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Retouch → High-pass Sharpen</li><li>Layer right-click → SuperMrWang → Retouch → High-pass Sharpen</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-highpass-sharpen(image, drawables, radius, softlight, protect-skin, strictness, group)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p>
+      <ul class="deps"><li><code>gegl:high-pass</code></li><li><code>highpass_sharpen_math.py</code></li></ul></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">one layer, masked</span></div>
+      <pre><code>High-pass Sharpen        group · pass-through (used when there is alpha)
+ └─ Sharpen (high pass + mask) copy + high-pass filter
+                              overlay / soft light + editable mask
+   original layer (untouched, can be hidden)</code></pre>
+      <p>The high-pass layer is <code>gegl:high-pass</code> (contrast 2): plain mid-grey plus local breaks. In overlay mode mid-grey is identity — flat areas with no high frequency stay completely unchanged, only edges gain contrast.</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Why protect skin</h3></div>
+      <p>Skin has already been smoothed; sharpening it drags pores and blemishes back. The mask defaults to 1 minus the skin selection: skin is blacked out (protected) while features, hair and clothes stay white (sharpened). Turn off Protect skin for whole-layer sharpening.</p>
+    </div>
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Radius and mode</h3></div>
+      <p><b>Detail radius</b> sets fineness: 1–2 px sharpens lashes and hairs, 3–5 px sharpens contours. <b>Overlay</b> is strong, <b>soft light</b> is gentler — switch for delicate skin or if white halos appear. Opacity is the sharpening strength, typically 30–70%; higher causes halos.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>The last step of the retouch chain</h3></div>
+      <p>Smoothing → frequency separation for tone → three-band for lighting → texture restore → <b>high-pass sharpen</b>: the portrait retouching chain is complete. Sharpening goes last so the skin smoothed earlier is not brought back.</p>
+    </div>
+    <div class="dl" id="en-sec-5">
+      <div class="dl-head"><h3>Keep editing</h3><span class="pill">512 work size</span></div>
+      <p>Change radius and mode in the layer's filters, strength via layer opacity; paint the mask with a white soft brush to sharpen more or black to restore. The skin mask is computed at a 512px long edge and scaled up, so large images never stall.</p>
+    </div>
+  </div>
+
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>High-pass Sharpen</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-highpass-sharpen.zip">Download High-pass Sharpen</a>
+    <p class="muted small">125.6 KB · checksum: <code>SHA256 7fb6eef7d30f474f018f2e079cd83f9e…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">What gets created</a></li><li><a href="#en-sec-2">Why protect skin</a></li><li><a href="#en-sec-3">Radius and mode</a></li><li><a href="#en-sec-4">The last step of the retouch chain</a></li><li><a href="#en-sec-5">Keep editing</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="three-band.html"><span>Previous</span>Three-band Separation</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">561a2999</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>
