@@ -49,6 +49,8 @@ SUITES = [
     ("check_ring_palette", "python"),
     ("check_plugin_dialogs", "gimp"),
     ("check_retouch", "gimp"),
+    ("check_channel_smooth", "python"),
+    ("check_channel_smooth_gimp", "gimp"),
     ("check_observe", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),

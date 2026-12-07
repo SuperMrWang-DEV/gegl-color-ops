@@ -831,7 +831,7 @@ def build_home(ops, stats, version, posts=None):
      拆层加三条曲线、Alpha 曲线、高低频 / 双曲线 / 中性灰磨皮、图层转选区与转通道，
      还有通道 / 选区 / 蒙版 / 路径十二个方向的互转。每个插件内部要用的算子模块已经打在包里。</span><span class="l-en">{p} Python plug-ins that string the operators into a workflow: component
      split-and-curve in five colour spaces, alpha curves, frequency-separation / dodge &amp;
-     burn / neutral-grey retouching, layer-to-selection and layer-to-channel, plus the
+     burn / neutral-grey / blue-channel retouching, layer-to-selection and layer-to-channel, plus the
      twelve-way channel / selection / mask / path conversion. The operator modules each one
      needs are already inside.</span></p>
     <div class="door-meta">
@@ -2447,6 +2447,17 @@ PLUGIN_SPECS = [
                   "画笔在蒙版上涂抹，涂到哪里就提亮/压暗到哪里，没涂的地方与"
                   "原图逐像素相同。",
              pdb="lb-plugin-dodge-burn(image, drawables, amount, group)"),
+        dict(key="channel-smooth", ops=[],
+             name="gegl-color-ops-plugin-channel-smooth.zip",
+             src_dir=os.path.join(ROOT, "plugin", "channel-smooth"),
+             py="channel-smooth.py", menu="蓝通道磨皮 (Channel Smooth)",
+             menus="    SuperMrWang → Retouch → Classic → 蓝通道磨皮\n"
+                   "    图层右键 → SuperMrWang → Retouch → Classic → 蓝通道磨皮",
+             desc="蓝通道磨皮：从蓝通道的局部突变找出痘印色斑，自动磨掉，平坦皮肤"
+                  "一点不动。生成一张带高斯模糊滤镜和瑕疵蒙版的磨皮层，半径和蒙版"
+                  "都可继续编辑。",
+             pdb="lb-plugin-channel-smooth(image, drawables, radius, detect, "
+                 "threshold, gain, group)"),
         dict(key="grey", ops=[],
              name="gegl-color-ops-plugin-neutral-grey.zip",
              src_dir=os.path.join(ROOT, "plugin", "neutral-grey"),

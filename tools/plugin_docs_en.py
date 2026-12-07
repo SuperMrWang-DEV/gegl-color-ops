@@ -3564,3 +3564,36 @@ PLUGIN_EN["tricks"] = dict(
     </div>
   </div>""",
 )
+
+
+PLUGIN_EN["channel-smooth"] = dict(
+    lede="""Skin has the most contrast in the blue channel — blemishes, spots and pores show up there far more than in red or green. This plugin copies the blue channel, finds where it gets locally darker than its surroundings, and smooths just those spots, leaving flat skin untouched.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What gets created</h3><span class="pill">one layer, masked</span></div>
+      <pre><code>Channel Smooth       group · pass-through (used when there is alpha)
+ └─ Smooth (masked)   copy of the layer + gaussian blur + blemish mask
+    original layer (untouched, can be hidden)</code></pre>
+      <p>The mask is painted white only where the blue channel breaks locally: there the blurred skin shows through, everywhere else the mask is black and the original shows in full. With a black mask the result is pixel-identical to the original.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Two radii, two jobs</h3></div>
+      <p><b>Smoothing radius</b> is the gaussian standard deviation — larger smooths more broadly. <b>Blemish scale</b> is the blur radius used to detect blue-channel breaks — larger treats wider spots as blemishes. They are independent: for a soft result without over-retouching, use a small blemish scale and a larger smoothing radius.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Keep editing</h3></div>
+      <p>Change the radius in the layer's filters; paint the mask with a white soft brush to smooth more or black to restore. Lower the mask strength to keep some pores.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>vs. Frequency Separation</h3></div>
+      <p>Frequency separation builds two layers you paint by hand — fine for detail work. Channel smooth finds blemishes and smooths them in one click — fast for batches. They stack: channel smooth first for spots, frequency separation after for tone.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Performance</h3><span class="pill">512 work size</span></div>
+      <p>The mask is computed at a working resolution with a 512px long edge, then scaled up. The mask is low frequency anyway, so scaling up even smooths its edges, and 4000×6000 images never stall.</p>
+    </div>
+  </div>
+""")

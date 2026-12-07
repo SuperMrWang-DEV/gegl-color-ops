@@ -47,6 +47,13 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 蓝通道磨皮</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/channel-smooth.html"/>
+    <id>tag:github.com,2026:plugin-channel-smooth</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>人皮肤在蓝通道上反差最大——痘印、色斑、毛孔在蓝通道里比红绿通道明显得多。这个插件复制蓝通道、找出「哪里比周围暗一截」，把那些点自动磨掉，平坦的皮肤一点不动。</summary>
+  </entry>
+  <entry>
     <title>插件 · 滤镜栈图（Filter Stack Graph）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/filter-graph.html"/>
     <id>tag:github.com,2026:plugin-filter-graph</id>

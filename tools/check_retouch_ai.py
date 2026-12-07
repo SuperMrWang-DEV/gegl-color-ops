@@ -218,8 +218,8 @@ def test_sources():
         src = open(path, encoding="utf-8").read()
         ok("%s 过程名" % dirname, "'" + proc + "'" in src, proc)
         ok("%s 两个菜单入口" % dirname,
-           src.count('add_menu_path("<Image>/SuperMrWang/Retouch")') == 1 and
-           src.count('add_menu_path("<Layers>/SuperMrWang/Retouch")') == 1)
+           src.count('add_menu_path("<Image>/SuperMrWang/Retouch/AI")') == 1 and
+           src.count('add_menu_path("<Layers>/SuperMrWang/Retouch/AI")') == 1)
         ok("%s 用 Choice 做参考来源" % dirname, "Gimp.Choice.new()" in src)
         ok("%s 有 local 兜底" % dirname, '"local"' in src)
         ok("%s 不直接 import ai_client" % dirname, "import ai_client" not in src)

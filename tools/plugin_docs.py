@@ -2804,6 +2804,7 @@ BRIEF = {
     "lab": "a 与 b 合一层、L* 一层，调 a 只动 a、调 b 只动 b。",
     "hsi": "I 借不到任何分量模式，三个分量合进一层、三条曲线各管一个。",
     "frequency": "低频管影调、高频管细节，叠起来就是原图；半径决定分界。",
+    "channel-smooth": "从蓝通道突变找出痘印色斑自动磨掉，平坦皮肤不动；半径和蒙版都可编辑。",
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
@@ -2867,6 +2868,7 @@ TITLE_EN = {
     "ai-frequency": "Frequency Separation (AI prep)",
     "ai-dodge": "Dodge & Burn (AI prep)",
     "ai-grey": "Neutral Grey (AI prep)",
+    "channel-smooth": "Channel Smooth",
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
@@ -2919,6 +2921,7 @@ BRIEF_EN = {
            "curves.",
     "frequency": "Low frequency carries tone, high frequency carries detail; stacked "
                  "they rebuild the original.",
+    "channel-smooth": "Finds blemishes from blue-channel breaks and smooths them; flat skin is untouched and both the blur radius and mask stay editable.",
     "dodge": "Two curves, one lightening and one darkening, under a black mask — "
              "paint where you want them.",
     "grey": "A 50% grey layer is identity under soft light: white brush lightens, "
@@ -3096,6 +3099,7 @@ DEPS = {
     "lab": ["lb:lab-dual", "lb:lab-compose", "gimp:curves"],
     "hsi": ["lb:hsi-dual", "lb:hsi-compose"],
     "frequency": ["gegl:gaussian-blur", "gegl:high-pass"],
+    "channel-smooth": ["gegl:gaussian-blur", "channel_smooth_math.py"],
     "dodge": ["gimp:curves"],
     "grey": [],
     "observe": [],
@@ -3907,6 +3911,55 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_filter_graph.py</code> 50 条，包括 collect() /
      layout() / report_text() 的纯数据路径，不需要显示环境。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='channel-smooth',
+    slug='channel-smooth',
+    title='蓝通道磨皮',
+    tag=('磨皮', 't-tone'),
+    count='一键',
+    menu='SuperMrWang → Retouch → Classic → 蓝通道磨皮',
+    pdb='lb-plugin-channel-smooth(image, drawables, radius, detect, threshold, gain, group)',
+    lede="""人皮肤在蓝通道上反差最大——痘印、色斑、毛孔在蓝通道里比红绿通道明显得多。这个插件复制蓝通道、找出「哪里比周围暗一截」，把那些点自动磨掉，平坦的皮肤一点不动。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>生成的结构</h3><span class="pill">一层 · 蒙版</span></div>
+      <pre><code>蓝通道磨皮              组 · 穿透（带 alpha 时建组）
+  └─ 磨皮（黑蒙版）       原图副本 + 高斯模糊滤镜 + 瑕疵蒙版
+     原图层（不动，可以隐藏）</code></pre>
+      <p>蒙版只在蓝通道「局部变暗」处涂白：那里显示模糊后的皮肤，其余地方蒙版黑、
+         完全露出原图。恒等时（蒙版全黑）与原图逐像素相同。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>两个半径各管什么</h3></div>
+      <p><b>平滑半径</b>是高斯模糊的标准差，越大磨得越开；<b>瑕疵尺度</b>是检测蓝通道
+         突变用的模糊半径，越大把越大的斑当作瑕疵。两者独立：想磨得柔但不误伤，
+         就把瑕疵尺度调小、平滑半径调大。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>继续编辑</h3></div>
+      <p>半径在图层面板的滤镜里改；蒙版可以用白色柔边画笔补磨、黑色画笔还原。
+         想留毛孔就降低「蒙版强度」，让磨皮只生效一部分。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>和高低频磨皮的区别</h3></div>
+      <p>高低频搭两张层靠手工涂，适合精修；通道磨皮是自动找出瑕疵一次磨好，
+         适合快速批量。两者可以叠加：先通道磨皮去痘印，再高低频修影调。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>性能</h3><span class="pill">512 工作尺寸</span></div>
+      <p>蒙版在长边 512 的工作分辨率上算完再放大——蒙版本身是低频的，512 上算
+         放大后边缘反而更顺，4000×6000 的图上也不会卡住。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_channel_smooth.py</code>（数学层，无需 GIMP）
+     与 <code>tools/check_channel_smooth_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效）。</p>""",
 ))
 
 
