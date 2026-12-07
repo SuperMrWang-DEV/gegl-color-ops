@@ -56,6 +56,7 @@ SUITES = [
     ("check_warp_gimp", "gimp"),
     ("check_mesh_warp_gimp", "gimp"),
     ("check_layer_style_gimp", "gimp"),
+    ("check_filter_graph", "gimp"),
     # GEGL 版（非破坏）的滤镜栈检查：要真 GIMP 才能 append_filter
     ("check_layer_style_gegl", "gimp"),
     ("check_perspective_gimp", "gimp"),

@@ -4427,3 +4427,64 @@ msgstr "L 通道的输出黑场。这是暗部里的那层雾。"
 #: plugin/tricks/tricks.py
 msgid "Global saturation change; old prints lose colour first in the highlights."
 msgstr "全局饱和变化；老照片先掉的是高光里的颜色。"
+
+# ---- plugin/filter-graph ----
+#: plugin/filter-graph/filter-graph.py
+msgid "Filter Stack"
+msgstr "滤镜栈图"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Filter Stack…"
+msgstr "滤镜栈图…"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Copy as text"
+msgstr "复制文本"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Filter Stack: select a layer first."
+msgstr "滤镜栈图：先选中一个图层。"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Layer: "
+msgstr "原图层："
+
+#: plugin/filter-graph/filter-graph.py
+msgid "(no non-destructive filters on this layer)"
+msgstr "（这一层没有非破坏滤镜）"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "No non-destructive filters on this layer"
+msgstr "这一层没有非破坏滤镜"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Add a filter, or run a Tricks recipe"
+msgstr "加一个滤镜，或者跑一次 Tricks 配方"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "[hidden]"
+msgstr "[隐藏]"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "no filters"
+msgstr "没有滤镜"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Layer"
+msgstr "原图层"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "%d more at default"
+msgstr "其余 %d 项默认"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "No drawable"
+msgstr "没有图层"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Draws the current layer's non-destructive filter stack as one graph: output at the top, then each filter, then the layer. Each node shows the operation, the parameters you actually changed, the blend mode and the opacity; disabled filters are dashed. The panel follows the layer you select and can copy itself as text."
+msgstr "把当前图层的非破坏滤镜画成一条图：从上到下是输出 → 各滤镜 → 原图层，标出算子名、动过的参数、混合模式与不透明度。眼睛关掉的画虚线。面板跟着当前选中的图层走，可复制成文本。"
+
+#: plugin/filter-graph/filter-graph.py
+msgid "Draw the layer's non-destructive filters as one chain."
+msgstr "把图层的非破坏滤镜画成一条链，看顺序、参数与混合模式。"
