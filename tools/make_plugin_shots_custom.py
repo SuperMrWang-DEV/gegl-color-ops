@@ -41,8 +41,14 @@ CARD = os.path.join(ROOT, "tools", "_testcard.png")
 
 sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
 for _d in ("layer-style", "puppet-warp", "mesh-warp", "vanishing-point",
-           "refine-mask", "curves", "color-range"):
+           "refine-mask", "curves", "color-range",
+           "black-white", "channel-mixer", "photo-filter"):
     sys.path.insert(0, os.path.join(ROOT, "plugin", _d))
+
+# 界面按中文出图（和别的截图一致）。插件里的 lb_i18n 是从**安装目录**找
+# ../locale 的，在仓库里直接加载源码时找不到，会静默退回英文——所以这里
+# 显式指到仓库的 locale/，否则截出来的是英文对话框。
+os.environ.setdefault("LB_LOCALEDIR", os.path.join(ROOT, "locale"))
 
 
 class Cfg(object):
@@ -76,13 +82,16 @@ def draw_title(cr, text, w, sub=""):
     cr.select_font_face("Microsoft YaHei", 0, 1)
     cr.set_font_size(14)
     cr.set_source_rgb(0.09, 0.09, 0.11)
+    # 宽度必须在**同一个字号**下量：先量再换字体。反过来（先切到 11 号再
+    # text_extents）量到的是小一号的宽度，中文标题一长，副标题就压在标题上
+    # ——「通道混合器Channel Mixer」那样。
+    ext = cr.text_extents(text)
     cr.move_to(14, 22)
     cr.show_text(text)
     if sub:
         cr.select_font_face("Microsoft YaHei", 0, 0)
         cr.set_font_size(11)
         cr.set_source_rgb(0.55, 0.55, 0.58)
-        ext = cr.text_extents(text)
         cr.move_to(14 + ext.width + 12, 22)
         cr.show_text(sub)
     cr.set_source_rgb(0.85, 0.85, 0.87)
@@ -185,6 +194,28 @@ def main():
                   output="mask", **{"work-size": 0})
         return m.build_dialog(cfg, img, layer, w, h, mask)[0]
 
+    def bw():
+        m = load("lb_bw_shot", os.path.join(ROOT, "plugin", "black-white",
+                                            "black-white.py"))
+        st = m.default_state()
+        m.apply_preset(st, "infrared")     # 红外：一眼看出六支滑块在干什么
+        return m.build_dialog(img, layer, st)[0]
+
+    def mixer():
+        m = load("lb_mixer_shot", os.path.join(ROOT, "plugin", "channel-mixer",
+                                               "channel-mixer.py"))
+        st = m.default_state()
+        m.apply_preset(st, "red-filter")   # 单色 + 红滤镜：3×3 收成一行三格
+        return m.build_dialog(img, layer, st)[0]
+
+    def pf():
+        m = load("lb_pf_shot", os.path.join(ROOT, "plugin", "photo-filter",
+                                            "photo-filter.py"))
+        st = m.default_state()
+        st["color"] = m.HEX_OF["cool-80"]  # 冷却 80：冷暖方向在预览里看得见
+        st["preset"] = "cool-80"
+        return m.build_dialog(img, layer, st)[0]
+
     CASES = [
         ("layer-style", "图层样式", "Layer Style", ls,
          "左侧效果列表、右侧参数，实时预览", "effect list, parameters, live preview"),
@@ -203,6 +234,16 @@ def main():
         ("color-range", "色彩范围", "Color Range", cr,
          "按颜色取样建选区，带红色叠加预览",
          "sample colours to build a selection, with a red overlay preview"),
+        ("black-white", "黑白", "Black & White", bw,
+         "预设下拉 + 红黄绿青蓝洋红六支权重，下面是色调与强度",
+         "preset, six hue weights, then tint and its strength"),
+        ("channel-mixer", "通道混合器", "Channel Mixer", mixer,
+         "3×3 混合矩阵（行＝输出、列＝来源）+ 常数，勾单色后收成一行",
+         "a 3×3 mixing matrix (rows out, columns source) plus constants; "
+         "monochrome folds it into one row"),
+        ("photo-filter", "照片滤镜", "Photo Filter", pf,
+         "滤镜色预设、密度与保留明度",
+         "filter preset, density and preserve luminosity"),
     ]
     for slug, tzh, ten, fn, zh, en in CASES:
         m = run(slug, tzh, ten, fn)

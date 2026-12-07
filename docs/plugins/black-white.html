@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="黑白（Black &amp; White，UI） · Python 插件 · gegl-color-ops" data-title-en="黑白（Black &amp; White，UI） · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黑白（Black &amp; White，UI） · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条" data-desc-zh="经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条" data-desc-en="The classic editor&#x27;s Black &amp; White: six hue sliders (red, yellow, green,
+   cyan, blue, magenta) decide how much each co">
+<meta property="og:title" content="黑白（Black &amp; White，UI） · Python 插件 · gegl-color-ops" data-title-zh="黑白（Black &amp; White，UI） · Python 插件 · gegl-color-ops" data-title-en="黑白（Black &amp; White，UI） · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条" data-desc-zh="经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条" data-desc-en="The classic editor&#x27;s Black &amp; White: six hue sliders (red, yellow, green,
+   cyan, blue, magenta) decide how much each co">
+<link rel="stylesheet" href="../assets/style.css?v=6f5e0f013c">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Color</p>
+  <h1>黑白（Black &amp; White，UI）</h1>
+  <div class="meta">
+    <code>plugin/black-white</code>
+    <span class="tag t-color">调色</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条路，给不了按颜色分开控制——所以这里用的是
+       本项目自己的算子 <code>lb:rgb-domain-grayscale</code>。</p>
+</section>
+<figure class="shot plugin-shot">
+  <img src="../assets/plugins/black-white/dialog.png" width="841" height="591"
+       loading="lazy" alt="对话框截图 / dialog screenshot">
+  <figcaption>插件真实的参数对话框 —— 预设下拉 + 红黄绿青蓝洋红六支权重，下面是色调与强度。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → 黑白（UI）</li><li>图层右键 → SuperMrWang → Color → 黑白（UI）</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-black-white(image, drawables, preset, red, yellow, green, cyan, blue, magenta, tint-enabled, tint-color, tint-strength)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p>
+      <ul class="deps"><li><code>lb:rgb-domain-grayscale</code></li></ul></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>六个滑块怎么参与运算</h3><span class="pill">−200…300</span></div>
+      <p>对每个像素先取 R/G/B 里的最大、中间、最小三个值，权重按<b>色族</b>取：</p>
+      <p class="mono">gray = (max − mid) · w<sub>max</sub> + (mid − min) · w<sub>mid</sub> + min</p>
+      <p>哪两个通道当 max / mid，就决定了用哪一对权重：R 与 G 是「黄」，G 与 B 是
+         「青」，R 与 B 是「洋红」，单通道则用红 / 绿 / 蓝那一组。所以六个滑块不是六条
+         通道曲线，而是<b>六对颜色组合</b>的权重。</p>
+      <p><b>这意味着中性像素对这六个滑块免疫。</b>灰阶上 max = mid = min，公式退化成
+         <code>min</code>，怎么调都不动——PS 同样如此。拿一张灰阶测试图去验证滑块，
+         会得到「完全没反应」的假象，要看效果得用有颜色的像素。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>预设从哪来</h3><span class="pill">13 组 + 自定</span></div>
+      <p>只有「默认值」是 Adobe 公开的原始值：<b>40 / 60 / 40 / 60 / 20 / 80</b>。
+         其余 12 个 Adobe 从未公开过滑杆数值——帮助文档只给了名字和效果描述。</p>
+      <p>所以这里按<b>通道混合器里公开的</b>滤镜系数换算：单色权重 = 该通道的系数，
+         复色权重 = 两个通道之和（红 + 黄 = 橙那一对），再把「较亮 / 较暗」做成整体
+         ±20、「最黑 / 最白 / 中灰密度」取模型的三个边界（全 −200 / 全 300 / 全 0）。</p>
+      <p>结论说清楚：这 12 组是<b>同一滤镜意图的等价起点</b>，不保证与某个具体版本
+         逐位相同。挑一个当起点、再拖滑块，才是这个对话框的日常用法。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>着色不是「灰度 × 颜色」</h3><span class="pill">bw-cal 标定</span></div>
+      <p>凭直觉会写成 <code>out = gray × tint</code>。那个式子的问题是<b>白会变成 tint
+         本身</b>：灰 255 乘暖橙，得到的就是暖橙，高光整片死掉。</p>
+      <p>实测 PS 的做法是编码域的 SetLum 平移，撞到立方体边界后再收缩：中段
+         <code>out = gray + tint − L</code>（L 是 tint 的 NTSC 亮度），所以白仍是白、
+         黑仍是黑；只有撞到 0 / 1 的地方另起一段，沿「tint → 灰点」方向收敛。</p>
+      <p>18 组色相 × 饱和度逐码吻合（最大 0.10 码、平均 0.01 码，即 16 位量化极限），
+         旧的乘法实现在中段平均差 58 码。</p>
+    </div>
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>着色强度</h3></div>
+      <p>滑块是 0–100%：0 等于纯黑白，100% 是算子算出来的完整着色。中间值按线性插值回
+         灰度，方便「只带一点点暖」这种用法。</p>
+      <p>颜色框用的是 sRGB 的 <code>#RRGGBB</code>。别拿 <code>rgb(0.24,…)</code>
+         的写法：Gegl 把它当线性坐标，显示会亮一档——这是本项目所有颜色参数共同的坑。</p>
+    </div>
+  </div>
+
+  <div class="dl" id="zh-sec-5">
+    <div class="dl-head"><h3>预览：缩一次，之后只重跑算子</h3><span class="pill">拖动 ~15 ms</span></div>
+    <p>带预览的对话框通常每次改参数都走一遍「复制图层 → 缩放 → 挂滤镜 → 烘焙 → 读
+       像素」，4000px 的图上拖一次滑块就是几百毫秒。这里只在<b>第一次</b>把图层缩一份
+       下来，留成一块 GEGL 缓冲；之后每次改参数只跑一遍
+       <code>buffer-source → 算子</code>，440px 的预览十几毫秒，滑块跟得住手。</p>
+    <p>拖动时先出 300px 的草稿，停手 260ms 再补一张 440px 的——先糊后清，但不会卡。</p>
+  </div>
+  <p class="note">图层上是<b>非破坏滤镜</b>：参数随时可改、眼睛图标随时可关。蒙版和通道
+     没有滤镜栈（GIMP 3 实测：往蒙版 append 一条滤镜，API 不报错但渲染不受影响），
+     所以这两类目标是直接写像素、靠撤销退回。注意<b>蒙版上黑白几乎不会变</b>：蒙版只有
+     一张中性平面，六个滑块对它无效，要看着色。回归：
+     <code>check_ps_adjustments.py</code> 64 条（三个插件一起：预设表自洽、非破坏、
+     蒙版写像素、拒绝图层组、preset 走 PDB、预览跟着参数变）。</p>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>黑白（UI）</h3><span class="pill">含 1 个模块 · 免编译</span></div>
+    <p>包里有一个 <code>.py</code>、1 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-black-white.zip">下载 黑白（UI）</a>
+    <p class="muted small">119.1 KB · 校验：<code>SHA256 0cca59af3f9fa76c07ca76c79b5a15eb…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">六个滑块怎么参与运算</a></li><li><a href="#zh-sec-2">预设从哪来</a></li><li><a href="#zh-sec-3">着色不是「灰度 × 颜色」</a></li><li><a href="#zh-sec-4">着色强度</a></li><li><a href="#zh-sec-5">预览：缩一次，之后只重跑算子</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="ring-palette.html"><span>上一篇</span>环形色板</a><a class="next" href="channel-mixer.html"><span>下一篇</span>通道混合器（Channel Mixer，UI）</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Color</p>
+  <h1>Black &amp; White (UI)</h1>
+  <div class="meta">
+    <code>plugin/black-white</code>
+    <span class="tag t-color">Color</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">The classic editor's Black & White: six hue sliders (red, yellow, green,
+   cyan, blue, magenta) decide how much each colour family contributes to the grey
+   value, plus an optional tint. GIMP's own Desaturate only offers Luminosity /
+   Lightness / Average — no per-colour control — so this uses the project's own
+   <code>lb:rgb-domain-grayscale</code> operator.</p>
+</section>
+<figure class="shot plugin-shot">
+  <img src="../assets/plugins/black-white/dialog.png" width="841" height="591"
+       loading="lazy" alt="对话框截图 / dialog screenshot">
+  <figcaption>The real parameter dialog — preset, six hue weights, then tint and its strength.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → Black & White (UI)</li><li>Layer right-click → SuperMrWang → Color → Black & White (UI)</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-black-white(image, drawables, preset, red, yellow, green, cyan, blue, magenta, tint-enabled, tint-color, tint-strength)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p>
+      <ul class="deps"><li><code>lb:rgb-domain-grayscale</code></li></ul></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>How six sliders enter the maths</h3><span class="pill">−200…300</span></div>
+      <p>Take the largest, middle and smallest of R/G/B for each pixel, then weight by
+         <b>colour family</b>:</p>
+      <p class="mono">gray = (max − mid) · w<sub>max</sub> + (mid − min) · w<sub>mid</sub> + min</p>
+      <p>Which two channels are max / mid picks the pair of weights: R+G is "yellow",
+         G+B is "cyan", R+B is "magenta", and a single channel uses red / green / blue.
+         So the six sliders are <b>six colour pairs</b>, not six channel curves.</p>
+      <p><b>Neutral pixels ignore all six.</b> On a grey ramp max = mid = min, the formula
+         collapses to <code>min</code> and nothing moves — Photoshop behaves the same way.
+         Testing the sliders on a grey step wedge therefore looks like "no effect"; you
+         need coloured pixels to see anything.</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Where the presets come from</h3><span class="pill">13 + Custom</span></div>
+      <p>Only "Default" is Adobe's published value: <b>40 / 60 / 40 / 60 / 20 / 80</b>.
+         The other twelve were never published — the help page gives names and intent,
+         not numbers.</p>
+      <p>So they are derived from the <b>published Channel Mixer coefficients</b>: a
+         monochrome weight equals that channel's coefficient, a secondary weight equals
+         the sum of the two channels in the pair. "Lighter / Darker" shift all six by ±20;
+         "Maximum Black / White / Neutral Density" take the model's three edges
+         (all −200 / all 300 / all 0).</p>
+      <p>Fair warning: these twelve are <b>equivalent starting points for the same filter
+         intent</b>, not bit-identical to any particular release. Pick one, then drag —
+         that is how the dialog is meant to be used.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Tinting is not "grey × colour"</h3><span class="pill">bw-cal</span></div>
+      <p>The obvious <code>out = gray × tint</code> turns <b>white into the tint itself</b>:
+         grey 255 times warm orange is warm orange, and the highlights die.</p>
+      <p>Measured behaviour is an encoding-domain SetLum shift with a gamut collapse at the
+         cube faces. The middle section is <code>out = gray + tint − L</code> (L being the
+         tint's NTSC luma), so white stays white and black stays black; only the parts that
+         hit 0 / 1 take a separate branch that converges from the tint towards the grey
+         point.</p>
+      <p>Eighteen hue × saturation cases match code for code (max 0.10, mean 0.01 — the
+         16-bit quantisation limit). The old multiply version was 58 codes off in the
+         midtones.</p>
+    </div>
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>Tint strength</h3></div>
+      <p>The strength slider runs 0–100%: 0 is pure black and white, 100% is the full tint
+         the operator computes, and values in between blend back to grey — handy for
+         "just a touch of warmth".</p>
+      <p>The colour button stores sRGB <code>#RRGGBB</code> on purpose: writing
+         <code>rgb(0.24,…)</code> makes Gegl treat the numbers as linear and everything
+         comes out a stop too bright. Every colour argument in this project follows the
+         same rule.</p>
+    </div>
+  </div>
+
+  <div class="dl" id="en-sec-5">
+    <div class="dl-head"><h3>Preview: shrink once, then re-run the operator</h3><span class="pill">~15 ms per drag</span></div>
+    <p>A preview normally copies the layer, scales it, attaches a filter, merges and reads
+       the pixels on every parameter change — hundreds of milliseconds on a 4000px image.
+       Here the scaled copy is made <b>once</b> and kept as a GEGL buffer; afterwards each
+       change only re-runs <code>buffer-source → operator</code>, about fifteen milliseconds
+       at 440px.</p>
+    <p>While dragging you get a 300px draft; 260 ms after you stop, a 440px version replaces
+       it. Blurry first, sharp a moment later, and never sluggish.</p>
+  </div>
+  <p class="note">On layers this is a <b>non-destructive filter</b>: parameters stay editable
+     and the eye icon turns it off. Masks and channels have no filter stack in GIMP 3
+     (appending one reports no error but changes nothing), so they are written straight into
+     the pixels and undone with Ctrl+Z. Note that black &amp; white barely moves a mask: a
+     mask is a single neutral plane, which the six sliders ignore by design — turn on the
+     tint to see something happen.</p>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Black & White (UI)</h3><span class="pill">1 modules included · no compile</span></div>
+    <p>The archive holds one <code>.py</code>, 1 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-black-white.zip">Download Black & White (UI)</a>
+    <p class="muted small">119.1 KB · checksum: <code>SHA256 0cca59af3f9fa76c07ca76c79b5a15eb…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">How six sliders enter the maths</a></li><li><a href="#en-sec-2">Where the presets come from</a></li><li><a href="#en-sec-3">Tinting is not &quot;grey × colour&quot;</a></li><li><a href="#en-sec-4">Tint strength</a></li><li><a href="#en-sec-5">Preview: shrink once, then re-run the operator</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="ring-palette.html"><span>Previous</span>Ring Palette</a><a class="next" href="channel-mixer.html"><span>Next</span>Channel Mixer (UI)</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">1452356</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

@@ -48,6 +48,20 @@
   "w": 562,
   "zh": "源通道与初始曲线"
  },
+ "black-white": {
+  "en": "preset, six hue weights, then tint and its strength",
+  "h": 591,
+  "title": "黑白",
+  "w": 841,
+  "zh": "预设下拉 + 红黄绿青蓝洋红六支权重，下面是色调与强度"
+ },
+ "channel-mixer": {
+  "en": "a 3×3 mixing matrix (rows out, columns source) plus constants; monochrome folds it into one row",
+  "h": 506,
+  "title": "通道混合器",
+  "w": 845,
+  "zh": "3×3 混合矩阵（行＝输出、列＝来源）+ 常数，勾单色后收成一行"
+ },
  "channel-to-mask": {
   "en": "channel name and invert",
   "h": 255,
@@ -66,7 +80,7 @@
   "en": "sample colours to build a selection, with a red overlay preview",
   "h": 362,
   "title": "色彩范围",
-  "w": 531,
+  "w": 430,
   "zh": "按颜色取样建选区，带红色叠加预览"
  },
  "convert": {
@@ -211,6 +225,13 @@
   "title": "观察层",
   "w": 950,
   "zh": "顶部加一层去色副本，结构和脏点在纯明暗下最清楚"
+ },
+ "photo-filter": {
+  "en": "filter preset, density and preserve luminosity",
+  "h": 492,
+  "title": "照片滤镜",
+  "w": 798,
+  "zh": "滤镜色预设、密度与保留明度"
  },
  "refine": {
   "en": "preview on the left; radius, smooth, feather and decontaminate on the right",

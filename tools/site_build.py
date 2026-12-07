@@ -2821,7 +2821,76 @@ PLUGIN_SPECS = [
                  "edge, feather, match-brightness, save-mask-channel, "
                  "auto-threshold, decontaminate, match-contrast, relight, "
                  "relight-mode, sky-scale, sky-shift-x, sky-shift-y)"),
+    dict(key="black-white", ops=["rgb-domain-grayscale"],
+         name="gegl-color-ops-plugin-black-white.zip",
+         src_dir=os.path.join(ROOT, "plugin", "black-white"),
+         py="black-white.py", menu="黑白（Black & White，UI）",
+         shared=["lb_style.py", "op_preview.py"],
+         menus="    SuperMrWang → Color → 黑白（UI）\n"
+               "    图层右键 → SuperMrWang → Color → 黑白（UI）",
+         desc="黑白：六个色相滑块（红/黄/绿/青/蓝/洋红）加权转灰，13 个 PS 预设 + "
+              "自定，可着色。着色按 bw-cal 的黑盒标定实现（编码域 SetLum + 边界收缩），"
+              "不是「灰度 × 颜色」。",
+         pdb="lb-plugin-black-white(image, drawables, preset, red, yellow, green, "
+             "cyan, blue, magenta, tint-enabled, tint-color, tint-strength)"),
+    dict(key="channel-mixer", ops=["channel-mixer-plus"],
+         name="gegl-color-ops-plugin-channel-mixer.zip",
+         src_dir=os.path.join(ROOT, "plugin", "channel-mixer"),
+         py="channel-mixer.py", menu="通道混合器（Channel Mixer，UI）",
+         shared=["lb_style.py", "op_preview.py"],
+         menus="    SuperMrWang → Color → 通道混合器（UI）\n"
+               "    图层右键 → SuperMrWang → Color → 通道混合器（UI）",
+         desc="通道混合器：每路输出 = R/G/B 三源加权和 + 常数，单色把三路合成一组系数；"
+              "六个黑白滤镜预设取自 Adobe 官方数值表，总计超过 100% 时标红。",
+         pdb="lb-plugin-channel-mixer(image, drawables, preset, monochrome, mono-r, "
+             "mono-g, mono-b, mono-offset, rr-gain, rg-gain, rb-gain, r-offset, "
+             "gr-gain, gg-gain, gb-gain, g-offset, br-gain, bg-gain, bb-gain, b-offset)"),
+    dict(key="photo-filter", ops=["xyz-multiply"],
+         name="gegl-color-ops-plugin-photo-filter.zip",
+         src_dir=os.path.join(ROOT, "plugin", "photo-filter"),
+         py="photo-filter.py", menu="照片滤镜（Photo Filter，UI）",
+         shared=["lb_style.py", "op_preview.py"],
+         menus="    SuperMrWang → Color → 照片滤镜（UI）\n"
+               "    图层右键 → SuperMrWang → Color → 照片滤镜（UI）",
+         desc="照片滤镜：滤镜色在 D50 XYZ 里按密度叠加，保留明度默认开；18 个预设"
+              "（加温 85/81、冷却 80/82、红橙黄绿青蓝紫洋红、深色系、水下）+ 自定。",
+         pdb="lb-plugin-photo-filter(image, drawables, preset, color, density, "
+             "preserve-luminosity)"),
 ]
+
+
+def shared_imports_of(py_path):
+    """这个 py 到底需要 plugin/_shared/ 里的哪几个模块（含传递依赖）。
+
+    打包和打包后的自检都用这一个函数。以前只信 PLUGIN_SPECS 里手写的
+    `shared`：2026-12-07 三个套皮插件规格里漏了 lb_style / op_preview，
+    包发出去一装就 ImportError，而自检还是绿的（它同样只看规格）。
+    扫源码就不会漏——import 到哪个、只要 _shared 里有同名 .py 就要带上。
+
+    必须**递归**：op_preview.py 自己顶上就 `import mask_io`，只扫插件那一层
+    会打出缺 mask_io 的包（extract 出来一 import 就 ModuleNotFoundError）。
+    """
+    shdir = os.path.join(ROOT, "plugin", "_shared")
+    try:
+        names = set(fn[:-3] for fn in os.listdir(shdir) if fn.endswith(".py"))
+    except OSError:
+        return set()
+    seen, out, queue = set(), set(), [py_path]
+    while queue:
+        path = queue.pop()
+        try:
+            with open(path, encoding="utf-8") as fh:
+                src = fh.read()
+        except OSError:
+            continue
+        for mod in re.findall(r"^\s*(?:import|from)\s+([A-Za-z_][\w]*)", src,
+                              re.M):
+            if mod not in names or mod in seen or mod == "lb_i18n":
+                continue
+            seen.add(mod)
+            out.add(mod)
+            queue.append(os.path.join(shdir, mod + ".py"))
+    return out
 
 
 def build_plugin_zips(out_dir):
@@ -2959,8 +3028,14 @@ GPL-3.0-or-later
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
             _zip_add_file(z, os.path.join(sp["src_dir"], sp["py"]), sp["py"])            # 这几支插件除了 lb_i18n，还要 retouch_prep / ai_client 这些共享模块；
             # 不一起打进去，用户解压出来点菜单只会得到一个 ImportError
-            # lb_dialog.py 是每个插件都要的（参数对话框），不管它有没有别的依赖
-            for shared_py in ["lb_dialog.py"] + (sp.get("shared") or []):
+            # lb_dialog.py 是每个插件都要的（参数对话框），不管它有没有别的依赖；
+            # 再加源码里真正 import 到的（规格漏写也不会打出残包）
+            _extra = list(sp.get("shared") or [])
+            for _mod in sorted(shared_imports_of(os.path.join(sp["src_dir"],
+                                                              sp["py"]))):
+                if _mod + ".py" not in _extra:
+                    _extra.append(_mod + ".py")
+            for shared_py in ["lb_dialog.py"] + _extra:
                 _zip_add_file(z, os.path.join(ROOT, "plugin", "_shared", shared_py),
                               "_shared/" + shared_py)
             for f in win_dll:
@@ -3955,12 +4030,21 @@ def main():
     # 构建后自检二：每个插件包必须自洽——.py、它 import 的 _shared 模块，
     # 还有 AI 那支的安装器（ai-setup/）都得在包里。少一样的话，用户解压完
     # 点菜单只会得到一个 ImportError 或「找不到 setup-ai.bat」，而这里全是绿的。
+    #
+    # 「它 import 的 _shared 模块」不能只信 PLUGIN_SPECS 里手写的 shared：
+    # 2026-12-07 三个套皮插件就是规格里漏了 lb_style / op_preview，包发出去
+    # 一装就 ImportError，而自检全绿（它只看规格）。所以这里直接扫源码——
+    # py 里 import 到的模块名只要在 plugin/_shared/ 下有一份，就必须在包里。
     bad = []
     for sp in PLUGIN_SPECS:
         with zipfile.ZipFile(os.path.join(DOCS, "download", sp["name"])) as z:
             names = set(z.namelist())
         need = [sp["py"]] + ["_shared/" + f for f in
                              ["lb_i18n.py", "lb_dialog.py"] + (sp.get("shared") or [])]
+        for mod in sorted(shared_imports_of(os.path.join(sp["src_dir"], sp["py"]))):
+            want = "_shared/%s.py" % mod
+            if want not in need:
+                need.append(want)
         if sp.get("setup"):
             need += ["ai-setup/setup-ai.bat", "ai-setup/setup_ai.py",
                      "ai-setup/setup-comfy.bat", "ai-setup/setup_comfy.py"]

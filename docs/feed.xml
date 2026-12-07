@@ -33,6 +33,35 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 照片滤镜（Photo Filter，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/photo-filter.html"/>
+    <id>tag:github.com,2026:plugin-photo-filter</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>经典图像编辑器的「照片滤镜」：模拟在镜头前插一片彩色滤镜。滤镜色按密度叠到
+       画面上，可选保留明度。18 个预设（加温 / 冷却 / 红橙黄绿青蓝紫洋红 / 深褐深红深蓝
+       深祖母绿深黄 / 水下）+ 自定颜色。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 通道混合器（Channel Mixer，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/channel-mixer.html"/>
+    <id>tag:github.com,2026:plugin-channel-mixer</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>经典图像编辑器的「通道混合器」：每一路输出通道都是 R / G / B 三个源通道的
+       加权和，再加一个常数；勾上「单色」就把三路合成一组系数转灰。与「黑白」的分工是：
+       黑白按色相分配权重（红的、黄的、青的各自多亮），混合器按通道分配
+       （红通道里掺多少绿）。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 黑白（Black &amp; White，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/black-white.html"/>
+    <id>tag:github.com,2026:plugin-black-white</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条路，给不了按颜色分开控制——所以这里用的是
+       本项目自己的算子 lb:rgb-domain-grayscale。</summary>
+  </entry>
+  <entry>
     <title>插件 · 环形色板</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/ring-palette.html"/>
     <id>tag:github.com,2026:plugin-ring-palette</id>

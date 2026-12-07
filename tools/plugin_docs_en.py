@@ -3228,3 +3228,182 @@ PLUGIN_EN["hue-saturation"] = dict(
   </div>""",
 )
 
+PLUGIN_EN["black-white"] = dict(
+    lede="""The classic editor's Black & White: six hue sliders (red, yellow, green,
+   cyan, blue, magenta) decide how much each colour family contributes to the grey
+   value, plus an optional tint. GIMP's own Desaturate only offers Luminosity /
+   Lightness / Average — no per-colour control — so this uses the project's own
+   <code>lb:rgb-domain-grayscale</code> operator.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>How six sliders enter the maths</h3><span class="pill">−200…300</span></div>
+      <p>Take the largest, middle and smallest of R/G/B for each pixel, then weight by
+         <b>colour family</b>:</p>
+      <p class="mono">gray = (max − mid) · w<sub>max</sub> + (mid − min) · w<sub>mid</sub> + min</p>
+      <p>Which two channels are max / mid picks the pair of weights: R+G is "yellow",
+         G+B is "cyan", R+B is "magenta", and a single channel uses red / green / blue.
+         So the six sliders are <b>six colour pairs</b>, not six channel curves.</p>
+      <p><b>Neutral pixels ignore all six.</b> On a grey ramp max = mid = min, the formula
+         collapses to <code>min</code> and nothing moves — Photoshop behaves the same way.
+         Testing the sliders on a grey step wedge therefore looks like "no effect"; you
+         need coloured pixels to see anything.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Where the presets come from</h3><span class="pill">13 + Custom</span></div>
+      <p>Only "Default" is Adobe's published value: <b>40 / 60 / 40 / 60 / 20 / 80</b>.
+         The other twelve were never published — the help page gives names and intent,
+         not numbers.</p>
+      <p>So they are derived from the <b>published Channel Mixer coefficients</b>: a
+         monochrome weight equals that channel's coefficient, a secondary weight equals
+         the sum of the two channels in the pair. "Lighter / Darker" shift all six by ±20;
+         "Maximum Black / White / Neutral Density" take the model's three edges
+         (all −200 / all 300 / all 0).</p>
+      <p>Fair warning: these twelve are <b>equivalent starting points for the same filter
+         intent</b>, not bit-identical to any particular release. Pick one, then drag —
+         that is how the dialog is meant to be used.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Tinting is not "grey × colour"</h3><span class="pill">bw-cal</span></div>
+      <p>The obvious <code>out = gray × tint</code> turns <b>white into the tint itself</b>:
+         grey 255 times warm orange is warm orange, and the highlights die.</p>
+      <p>Measured behaviour is an encoding-domain SetLum shift with a gamut collapse at the
+         cube faces. The middle section is <code>out = gray + tint − L</code> (L being the
+         tint's NTSC luma), so white stays white and black stays black; only the parts that
+         hit 0 / 1 take a separate branch that converges from the tint towards the grey
+         point.</p>
+      <p>Eighteen hue × saturation cases match code for code (max 0.10, mean 0.01 — the
+         16-bit quantisation limit). The old multiply version was 58 codes off in the
+         midtones.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Tint strength</h3></div>
+      <p>The strength slider runs 0–100%: 0 is pure black and white, 100% is the full tint
+         the operator computes, and values in between blend back to grey — handy for
+         "just a touch of warmth".</p>
+      <p>The colour button stores sRGB <code>#RRGGBB</code> on purpose: writing
+         <code>rgb(0.24,…)</code> makes Gegl treat the numbers as linear and everything
+         comes out a stop too bright. Every colour argument in this project follows the
+         same rule.</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Preview: shrink once, then re-run the operator</h3><span class="pill">~15 ms per drag</span></div>
+    <p>A preview normally copies the layer, scales it, attaches a filter, merges and reads
+       the pixels on every parameter change — hundreds of milliseconds on a 4000px image.
+       Here the scaled copy is made <b>once</b> and kept as a GEGL buffer; afterwards each
+       change only re-runs <code>buffer-source → operator</code>, about fifteen milliseconds
+       at 440px.</p>
+    <p>While dragging you get a 300px draft; 260 ms after you stop, a 440px version replaces
+       it. Blurry first, sharp a moment later, and never sluggish.</p>
+  </div>
+  <p class="note">On layers this is a <b>non-destructive filter</b>: parameters stay editable
+     and the eye icon turns it off. Masks and channels have no filter stack in GIMP 3
+     (appending one reports no error but changes nothing), so they are written straight into
+     the pixels and undone with Ctrl+Z. Note that black &amp; white barely moves a mask: a
+     mask is a single neutral plane, which the six sliders ignore by design — turn on the
+     tint to see something happen.</p>""",
+)
+
+PLUGIN_EN["channel-mixer"] = dict(
+    lede="""The classic editor's Channel Mixer: every output channel is a weighted sum of
+   the R / G / B sources plus a constant, and Monochrome folds all three outputs into one
+   grey mix. It differs from Black &amp; White in what it weights: Black &amp; White splits
+   by <b>hue</b>, the mixer splits by <b>channel</b>.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>One-to-one with Photoshop</h3><span class="pill">output / source / constant</span></div>
+      <ul class="deps">
+        <li><b>Output</b> — red / green / blue; each keeps its own set of three sliders</li>
+        <li><b>Source</b> — three sliders, −200…200%; negative inverts before adding</li>
+        <li><b>Constant</b> — −200…200% added to that output channel</li>
+        <li><b>Monochrome</b> — one set of coefficients for all three outputs</li>
+        <li><b>Total</b> — the sum of the three, shown in red past 100% (PS warns there too)</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Six presets, published values</h3><span class="pill">exact</span></div>
+      <p>Nothing is guessed here: Adobe's help centre lists the coefficients, and the
+         plug-in copies them.</p>
+      <ul class="deps">
+        <li>Infrared · −70 / +200 / −30</li>
+        <li>Blue Filter · 0 / 0 / 100</li>
+        <li>Green Filter · 0 / 100 / 0</li>
+        <li>Orange Filter · 50 / 50 / 0</li>
+        <li>Red Filter · 100 / 0 / 0</li>
+        <li>Yellow Filter · 34 / 66 / 0</li>
+      </ul>
+      <p>Each preset also switches Monochrome on, like the original.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Why the total matters</h3></div>
+      <p>At 100% the midtone grey keeps its brightness. Above it the whole image gets
+         brighter and the highlights clip first — the same thing as pulling a curve endpoint
+         past 45°. That is why the total turns red past 100%.</p>
+      <p>All six official presets sum to exactly 100% (infrared: −70 + 200 − 30), which is
+         why they change contrast without lifting the exposure.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Operator versus the native one</h3></div>
+      <p>GEGL ships <code>gegl:channel-mixer</code>, but it lacks two things Photoshop has:
+         a <b>constant per output channel</b> and a proper <b>monochrome coefficient set</b>.
+         <code>lb:channel-mixer-plus</code> adds both and deliberately drops GIMP's
+         preserve-luminosity switch, because PS has no such option.</p>
+    </div>
+  </div>
+  <p class="note">Non-destructive on layers, written into pixels on masks and channels. Note
+     that all six official presets are neutral (they sum to 100%), so on a grey mask they are
+     the identity — change a coefficient if you want to prove the mask path wrote something.</p>""",
+)
+
+PLUGIN_EN["photo-filter"] = dict(
+    lede="""The classic editor's Photo Filter: a colour filter in front of the lens. The
+   filter colour is multiplied into the image at a chosen density, with optional
+   preserve-luminosity. Eighteen presets (warming, cooling, red through magenta, the deep
+   shades, underwater) plus a custom colour.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Three steps, one white point</h3><span class="pill">photo-filter-cal</span></div>
+      <ol class="deps">
+        <li>Linearise the sRGB values and adapt to <b>D50</b> XYZ with the standard Bradford matrix</li>
+        <li>Multiply each channel by <code>k = (1 − d) + d · (filt<sub>XYZ</sub> / W<sub>50</sub>)</code></li>
+        <li>Re-encode, then optionally restore the encoded Rec.601 luma (W3C SetLum + ClipColor)</li>
+      </ol>
+      <p>Steps 1–2 collapse into one constant 3×3 matrix built once per process call, so each
+         pixel costs three lookups, nine multiplies and six adds.</p>
+      <p><b>The white point is the whole story.</b> An earlier version fed the D65→D50
+         adaptation matrix in as if it were cone response, which produced a different matrix
+         and tinted the whole D50 case. All four white points are now computed from the
+         standard cone response.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Density and preserve luminosity</h3></div>
+      <p><b>Density</b> defaults to 25%, the same as Photoshop. <b>Preserve luminosity</b> is
+         on by default: without it a warming filter also darkens the picture.</p>
+      <p>Checked against the calibration set: 12 grey steps and 6 colour patches, worst case
+         0.71 code, median 0.36.</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Why it is a filter and not a blend</h3><span class="pill">XYZ</span></div>
+    <p>Multiplying by a constant in XYZ is the same as putting a piece of glass with that
+       <b>spectral transmission</b> in front of the lens — which is what a photographic
+       filter physically does. Blending in screen RGB instead looks like a translucent colour
+       patch: skies go milky, whereas here they deepen and shift cyan, like the real thing.</p>
+    <p>Filter colours for warming 85 and cooling 80 are the widely published values
+       (<code>#EC8A00</code> / <code>#006DFF</code>); the rest use the conventional colour of
+       the named filter, because Adobe never published theirs. Presets are starting points —
+       the colour button is always editable, and editing it flips the menu to Custom.</p>
+  </div>
+  <p class="note">A non-destructive filter on layers; masks and channels are written into
+     pixels. Preview uses <code>_shared/op_preview.py</code>: the layer is scaled once into a
+     GEGL buffer, then each parameter change re-runs the operator (300px draft while
+     dragging, 440px once you stop).</p>""",
+)

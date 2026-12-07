@@ -69,6 +69,10 @@ SUITES = [
     ("check_color_scope_gimp", "gimp"),
     ("check_super_palette_gimp", "gimp"),
     ("check_ring_palette_gimp", "gimp"),
+    # 套皮对话框三支（黑白 / 通道混合器 / 照片滤镜）+ 两位前辈
+    ("check_ps_adjustments", "gimp"),
+    ("check_hue_saturation_ui", "gimp"),
+    ("check_cmyk_primary", "gimp"),
 ]
 
 # (正则, 语义)。语义有两种：'pass/total' 两个数都要对上，'pass/fail' 只要求
@@ -81,11 +85,27 @@ COUNT_RE = [
     (re.compile(r"：(\d+)\s*条断言"), "one"),                # check_retouch_ai
     (re.compile(r"全部通过：(\d+)\s*项检查"), "one"),         # check_retouch
     (re.compile(r"PASS\s+(\d+)\s+FAIL\s+(\d+)"), "pass/fail"),  # check_export_lut_gimp
+    (re.compile(r"(\d+)\s*通过\s*/\s*(\d+)\s*失败"), "pass/fail"),  # check_ps_adjustments
+    (re.compile(r"全部通过\s+(\d+)\s*条通过"), "one"),  # 套皮对话框那两支
 ]
 
 
 def script_path(name):
     return os.path.join(ROOT, "tools", name + ".py")
+
+
+def py_exe():
+    """纯 Python 套件用哪个解释器。
+
+    默认就是当前这个（`python tools/run_plugin_checks.py` 的那个），但
+    `check_layer_style` 要 numpy——机器上常有的情况是：跑脚本的解释器没有
+    numpy，而 GIMP 自带的那个有（tools/install_gimp_numpy.py 装的）。
+    用 $LB_PYTHON 指过去即可，别为了跑一条套件去改全局 site-packages。
+    """
+    env = os.environ.get("LB_PYTHON")
+    if env and os.path.exists(env):
+        return env
+    return sys.executable
 
 
 def find_gimp():
@@ -112,7 +132,7 @@ def find_gimp():
 def run_suite(name, kind, gimp):
     path = script_path(name)
     if kind == "python":
-        cmd = [sys.executable, path]
+        cmd = [py_exe(), path]
     elif kind == "gimp":
         if not gimp:
             return None, "这台机器上找不到 gimp-console（设 LB_GIMP 指过去）"
@@ -168,6 +188,14 @@ def collect(gimp):
         sys.stdout.write("· %-24s " % name)
         sys.stdout.flush()
         n, note = run_suite(name, kind, gimp)
+        if n is None:
+            # GIMP 里的套件偶发「gimp_plug_in_handle_tile_get: ERROR」——同一个脚本
+            # 单跑就过（12-07 实测 clarity 那次），是进程收尾时的竞态，不是代码问题。
+            # 重试一次：真挂的会连着挂两次，偶发的这一下就过去了。
+            print("失败，重试一次 —— %s" % note.split("\n")[0])
+            sys.stdout.write("  %-24s " % "")
+            sys.stdout.flush()
+            n, note = run_suite(name, kind, gimp)
         if n is None:
             print("失败 —— %s" % note)
             bad.append((name, note))

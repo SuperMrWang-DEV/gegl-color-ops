@@ -3613,3 +3613,357 @@ msgstr "图层样式（实时）…"
 #: ops/layer-style/layer-style.c:1698
 msgid "Photoshop's layer styles as a live filter: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. The style lives on the filter, so nothing is baked into the pixels and every slider can be reopened later."
 msgstr "PS 的图层样式，做成一条实时滤镜：投影、内阴影、外发光、内发光、斜面和浮雕（五种样式）、光泽、颜色 / 渐变 / 图案叠加、描边。样式挂在滤镜上，像素里什么都没烤进去，每根滑杆回头都能再拖"
+
+# ---- 黑白 / 通道混合器 / 照片滤镜（2026-12-07） ----
+#: plugin/black-white/black-white.py
+msgid "Reds"
+msgstr "红"
+
+#: plugin/black-white/black-white.py
+msgid "Yellows"
+msgstr "黄"
+
+#: plugin/black-white/black-white.py
+msgid "Greens"
+msgstr "绿"
+
+#: plugin/black-white/black-white.py
+msgid "Cyans"
+msgstr "青"
+
+#: plugin/black-white/black-white.py
+msgid "Blues"
+msgstr "蓝"
+
+#: plugin/black-white/black-white.py
+msgid "Magentas"
+msgstr "洋红"
+
+#: plugin/black-white/black-white.py
+msgid "Default"
+msgstr "默认值"
+
+#: plugin/black-white/black-white.py
+msgid "Blue Filter"
+msgstr "蓝色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Darker"
+msgstr "较暗"
+
+#: plugin/black-white/black-white.py
+msgid "Green Filter"
+msgstr "绿色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "High Contrast Blue Filter"
+msgstr "高对比度蓝色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "High Contrast Red Filter"
+msgstr "高对比度红色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Infrared"
+msgstr "红外线"
+
+#: plugin/black-white/black-white.py
+msgid "Lighter"
+msgstr "较亮"
+
+#: plugin/black-white/black-white.py
+msgid "Maximum Black"
+msgstr "最黑"
+
+#: plugin/black-white/black-white.py
+msgid "Maximum White"
+msgstr "最白"
+
+#: plugin/black-white/black-white.py
+msgid "Neutral Density"
+msgstr "中灰密度"
+
+#: plugin/black-white/black-white.py
+msgid "Red Filter"
+msgstr "红色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Yellow Filter"
+msgstr "黄色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Custom"
+msgstr "自定"
+
+#: plugin/black-white/black-white.py
+msgid "six hue weights · optional tint"
+msgstr "六色加权 · 可选着色"
+
+#: plugin/black-white/black-white.py
+msgid "Preview"
+msgstr "预览"
+
+#: plugin/black-white/black-white.py
+msgid "Sliders run −200…300, the same scale as the classic editor. Presets are starting points — drag from there."
+msgstr "滑块范围 −200…300，与 PS 的百分比同刻度。预设只是起点，挑完继续拖。"
+
+#: plugin/black-white/black-white.py
+msgid "Preset"
+msgstr "预设"
+
+#: plugin/black-white/black-white.py
+msgid "Colors"
+msgstr "颜色"
+
+#: plugin/black-white/black-white.py
+msgid "Tint"
+msgstr "色调"
+
+#: plugin/black-white/black-white.py
+msgid "Tint Color"
+msgstr "色调颜色"
+
+#: plugin/black-white/black-white.py
+msgid "Reset"
+msgstr "重置"
+
+#: plugin/black-white/black-white.py
+msgid "Black & White (UI)..."
+msgstr "黑白（UI）…"
+
+#: plugin/black-white/black-white.py
+msgid "Six hue sliders (red, yellow, green, cyan, blue, magenta) weight the grey conversion, with optional tinting: the classic editor's Black & White. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
+msgstr "六个色相滑块（红/黄/绿/青/蓝/洋红）加权转灰，可选着色：经典图像编辑器的黑白。图层上挂非破坏滤镜，蒙版和通道直接写像素。"
+
+#: plugin/black-white/black-white.py
+msgid "Per-hue weighted desaturation with optional tint, attached as a non-destructive drawable filter."
+msgstr "按色相加权的去色，可着色；以非破坏滤镜的形式挂在绘图对象上。"
+
+#: plugin/black-white/black-white.py
+msgid "A named starting point. 'Custom' keeps the six values below; the other entries override them with the preset's values."
+msgstr "有名字的起点。「自定」保留下面六个数；选其它项会用预设值覆盖它们。"
+
+#: plugin/black-white/black-white.py
+msgid "Weight for this hue family, same −200…300 scale as the classic editor (40 = 0.4)."
+msgstr "该色族的权重，与 PS 同刻度 −200…300（40 即 0.4）。"
+
+#: plugin/black-white/black-white.py
+msgid "Colour the result with the tint colour."
+msgstr "用色调颜色给结果着色。"
+
+#: plugin/black-white/black-white.py
+msgid "Colour used for tinting."
+msgstr "着色用的颜色。"
+
+#: plugin/black-white/black-white.py
+msgid "Tint Strength"
+msgstr "色调强度"
+
+#: plugin/black-white/black-white.py
+msgid "0 = pure black and white, 1 = full tint."
+msgstr "0 = 纯黑白，1 = 全量着色。"
+
+#: plugin/black-white/black-white.py
+msgid "Red source"
+msgstr "红色源"
+
+#: plugin/black-white/black-white.py
+msgid "Green source"
+msgstr "绿色源"
+
+#: plugin/black-white/black-white.py
+msgid "Blue source"
+msgstr "蓝色源"
+
+#: plugin/black-white/black-white.py
+msgid "Orange Filter"
+msgstr "橙色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Channel Mixer"
+msgstr "通道混合器"
+
+#: plugin/black-white/black-white.py
+msgid "each output channel is a weighted sum of R/G/B"
+msgstr "每路输出通道 = R/G/B 的加权和"
+
+#: plugin/black-white/black-white.py
+msgid "Keep the three coefficients near 100% in total — above that the image gets brighter and highlights may clip."
+msgstr "三个系数合计保持在 100% 左右——超过就会整体变亮、高光可能被裁掉。"
+
+#: plugin/black-white/black-white.py
+msgid "Monochrome"
+msgstr "单色"
+
+#: plugin/black-white/black-white.py
+msgid "Source channels"
+msgstr "源通道"
+
+#: plugin/black-white/black-white.py
+msgid "Total %.0f%%"
+msgstr "总计 %.0f%%"
+
+#: plugin/black-white/black-white.py
+msgid "Total %.0f%% — over 100%%, highlights may clip"
+msgstr "总计 %.0f%%——超过 100%%，高光可能被裁掉"
+
+#: plugin/black-white/black-white.py
+msgid "Constant"
+msgstr "常数"
+
+#: plugin/black-white/black-white.py
+msgid "Channel Mixer (UI)..."
+msgstr "通道混合器（UI）…"
+
+#: plugin/black-white/black-white.py
+msgid "Each output channel is a weighted sum of the R/G/B sources plus a constant. Monochrome folds the three outputs into one grey mix. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
+msgstr "每路输出通道都是 R/G/B 三源的加权和再加一个常数；单色把三路合成一组转灰。图层上挂非破坏滤镜，蒙版和通道直接写像素。"
+
+#: plugin/black-white/black-white.py
+msgid "Per-output-channel mixing matrix with a constant offset and a monochrome mode."
+msgstr "每路输出一个混合矩阵，带常数偏移和单色模式。"
+
+#: plugin/black-white/black-white.py
+msgid "Named starting point. 'Custom' keeps the values below."
+msgstr "有名字的起点。「自定」保留下面的数值。"
+
+#: plugin/black-white/black-white.py
+msgid "Produce a greyscale image from one set of coefficients."
+msgstr "用一组系数把画面转成灰度。"
+
+#: plugin/black-white/black-white.py
+msgid "Monochrome contribution (1.0 = 100%)."
+msgstr "单色贡献（1.0 即 100%）。"
+
+#: plugin/black-white/black-white.py
+msgid "Monochrome Offset"
+msgstr "单色偏移"
+
+#: plugin/black-white/black-white.py
+msgid "Constant added to the monochrome value."
+msgstr "加到单色值上的常数。"
+
+#: plugin/black-white/black-white.py
+msgid "%(src)s in the %(out)s channel"
+msgstr "%(out)s 通道里的 %(src)s"
+
+#: plugin/black-white/black-white.py
+msgid "Source contribution for this output channel (1.0 = 100%)."
+msgstr "源通道对这条输出通道的贡献（1.0 即 100%）。"
+
+#: plugin/black-white/black-white.py
+msgid "%(out)s Offset"
+msgstr "%(out)s 偏移"
+
+#: plugin/black-white/black-white.py
+msgid "Constant added to this output channel."
+msgstr "加到这条输出通道上的常数。"
+
+#: plugin/black-white/black-white.py
+msgid "Warming Filter (85)"
+msgstr "加温滤镜（85）"
+
+#: plugin/black-white/black-white.py
+msgid "Warming Filter (81)"
+msgstr "加温滤镜（81）"
+
+#: plugin/black-white/black-white.py
+msgid "Cooling Filter (80)"
+msgstr "冷却滤镜（80）"
+
+#: plugin/black-white/black-white.py
+msgid "Cooling Filter (82)"
+msgstr "冷却滤镜（82）"
+
+#: plugin/black-white/black-white.py
+msgid "Orange"
+msgstr "橙"
+
+#: plugin/black-white/black-white.py
+msgid "Violet"
+msgstr "紫"
+
+#: plugin/black-white/black-white.py
+msgid "Sepia"
+msgstr "深褐"
+
+#: plugin/black-white/black-white.py
+msgid "Deep Red"
+msgstr "深红"
+
+#: plugin/black-white/black-white.py
+msgid "Deep Blue"
+msgstr "深蓝"
+
+#: plugin/black-white/black-white.py
+msgid "Deep Emerald"
+msgstr "深祖母绿"
+
+#: plugin/black-white/black-white.py
+msgid "Deep Yellow"
+msgstr "深黄"
+
+#: plugin/black-white/black-white.py
+msgid "Underwater"
+msgstr "水下"
+
+#: plugin/black-white/black-white.py
+msgid "Photo Filter"
+msgstr "照片滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "a colour filter in front of the lens"
+msgstr "镜头前的一片彩色滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Density is how much of the filter colour is mixed in. Preserve luminosity keeps the image from getting darker."
+msgstr "密度是滤镜色混进画面的比例。保留明度让画面不会整体变暗。"
+
+#: plugin/black-white/black-white.py
+msgid "Filter"
+msgstr "滤镜"
+
+#: plugin/black-white/black-white.py
+msgid "Filter Color"
+msgstr "滤镜颜色"
+
+#: plugin/black-white/black-white.py
+msgid "Density"
+msgstr "密度"
+
+#: plugin/black-white/black-white.py
+msgid "Preserve luminosity"
+msgstr "保留明度"
+
+#: plugin/black-white/black-white.py
+msgid "Photo Filter (UI)..."
+msgstr "照片滤镜（UI）…"
+
+#: plugin/black-white/black-white.py
+msgid "Simulates a colour filter in front of the lens: a filter colour multiplied into the image, density as opacity, with optional preserve-luminosity. The classic editor's Photo Filter."
+msgstr "模拟镜头前的彩色滤镜：滤镜色按密度叠进画面，可保留明度。经典图像编辑器的照片滤镜。"
+
+#: plugin/black-white/black-white.py
+msgid "Filter colour + density + preserve luminosity, attached as a non-destructive drawable filter."
+msgstr "滤镜色 + 密度 + 保留明度，以非破坏滤镜的形式挂在绘图对象上。"
+
+#: plugin/black-white/black-white.py
+msgid "Named filter colour. 'Custom' uses the colour argument."
+msgstr "有名字的滤镜色。「自定」用颜色参数。"
+
+#: plugin/black-white/black-white.py
+msgid "The colour of the filter."
+msgstr "滤镜的颜色。"
+
+#: plugin/black-white/black-white.py
+msgid "How much of the filter colour is mixed in, in percent."
+msgstr "滤镜色混进画面的比例，按百分比。"
+
+#: plugin/black-white/black-white.py
+msgid "Preserve Luminosity"
+msgstr "保留明度"
+
+#: plugin/black-white/black-white.py
+msgid "Keep the original luminance, so the image does not get darker."
+msgstr "保持原来的明度，画面不会变暗。"
+

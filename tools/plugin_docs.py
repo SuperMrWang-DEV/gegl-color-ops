@@ -2834,6 +2834,12 @@ BRIEF = {
     "layer-style": "十个 PS 图层样式效果，结果是一组可编辑图层：投影在外、内阴影在内。",
     "export-lut": "把图层上挂着的一串非破坏滤镜整个烘成一个 .cube：给视频、给别的图、"
                   "给别的软件，17³ / 33³ / 65³ 三档精度。",
+    "black-white": "PS 的黑白：六个色相滑块加权转灰，13 个预设 + 自定，可着色；"
+                   "着色走编码域 SetLum，不是「灰度×颜色」。",
+    "channel-mixer": "PS 的通道混合器：每路输出 = R/G/B 加权和 + 常数，单色一组系数转灰，"
+                     "六个官方预设逐位对齐。",
+    "photo-filter": "PS 的照片滤镜：滤镜色在 XYZ 里按密度叠加，18 个预设 + 自定，"
+                    "保留明度默认开。",
     "convert": "通道、选区、蒙版、路径四者两两互转，十二个方向各一个菜单项、点一下"
                "就完事，不弹参数框；另加一条路径 / 矢量图层转位图。",
 }
@@ -2876,6 +2882,9 @@ TITLE_EN = {
     "convert": "Convert",
     "layer-style": "Layer Style",
     "export-lut": "Export 3D LUT",
+    "black-white": "Black & White (UI)",
+    "channel-mixer": "Channel Mixer (UI)",
+    "photo-filter": "Photo Filter (UI)",
 }
 
 BRIEF_EN = {
@@ -2946,6 +2955,12 @@ BRIEF_EN = {
                    "inner effects above.",
     "export-lut": "Bakes the layer's whole non-destructive filter stack into one .cube — "
                   "for video, for other images, for other software.",
+    "black-white": "Photoshop's Black & White: six hue weights, 13 presets, optional tint — "
+                   "the tint is an encoding-domain SetLum, not grey × colour.",
+    "channel-mixer": "Photoshop's Channel Mixer: each output is a weighted R/G/B sum plus a "
+                     "constant, six presets copied from Adobe's published table.",
+    "photo-filter": "Photoshop's Photo Filter: the filter colour multiplied in XYZ at a chosen "
+                    "density, 18 presets, preserve luminosity on by default.",
     "convert": "Channels, selections, layer masks and paths, all twelve directions as one-click "
                 "menu items with no dialog.",
 }
@@ -3032,7 +3047,10 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "curves": "Color",
         "super-palette": "Tools",
         "ring-palette": "Tools",
-        "export-lut": "Color"}
+        "export-lut": "Color",
+        "black-white": "Color",
+        "channel-mixer": "Color",
+        "photo-filter": "Color"}
 
 DEPS = {
     "cmyk-primary-correction": ["lb:cmyk-primary-correction"],
@@ -3073,6 +3091,9 @@ DEPS = {
     "layer-style": [],
     "export-lut": [],
     "split": [],
+    "black-white": ["lb:rgb-domain-grayscale"],
+    "channel-mixer": ["lb:channel-mixer-plus"],
+    "photo-filter": ["lb:xyz-multiply"],
 }
 
 DEPS_NOTE = {
@@ -3461,6 +3482,232 @@ PAGES.append(dict(
      <code>check_ring_palette_gimp.py</code> 23 条（真 GIMP：过程注册、像素等于配色、
      旋转后色相确实偏 90°）。真窗口探针 <code>show_ring_gui.py</code> 会点方块、
      点环、拖 40°，把前景色和旋转角都读回来比对。</p>""",
+))
+
+
+PAGES.append(dict(
+    key='black-white',
+    slug='black-white',
+    title='黑白（Black & White，UI）',
+    tag=('调色', 't-color'),
+    count='13 个预设',
+    area='Color',
+    menu='SuperMrWang → Color → 黑白（UI）',
+    menus=['SuperMrWang → Color → 黑白（UI）',
+           '图层右键 → SuperMrWang → Color → 黑白（UI）'],
+    menus_en=['SuperMrWang → Color → Black & White (UI)',
+              'Layer right-click → SuperMrWang → Color → Black & White (UI)'],
+    pdb='lb-plugin-black-white(image, drawables, preset, red, yellow, green, '
+        'cyan, blue, magenta, tint-enabled, tint-color, tint-strength)',
+    lede="""经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
+       洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
+       「去色」只有明度 / 亮度 / 平均值三条路，给不了按颜色分开控制——所以这里用的是
+       本项目自己的算子 <code>lb:rgb-domain-grayscale</code>。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>六个滑块怎么参与运算</h3><span class="pill">−200…300</span></div>
+      <p>对每个像素先取 R/G/B 里的最大、中间、最小三个值，权重按<b>色族</b>取：</p>
+      <p class="mono">gray = (max − mid) · w<sub>max</sub> + (mid − min) · w<sub>mid</sub> + min</p>
+      <p>哪两个通道当 max / mid，就决定了用哪一对权重：R 与 G 是「黄」，G 与 B 是
+         「青」，R 与 B 是「洋红」，单通道则用红 / 绿 / 蓝那一组。所以六个滑块不是六条
+         通道曲线，而是<b>六对颜色组合</b>的权重。</p>
+      <p><b>这意味着中性像素对这六个滑块免疫。</b>灰阶上 max = mid = min，公式退化成
+         <code>min</code>，怎么调都不动——PS 同样如此。拿一张灰阶测试图去验证滑块，
+         会得到「完全没反应」的假象，要看效果得用有颜色的像素。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>预设从哪来</h3><span class="pill">13 组 + 自定</span></div>
+      <p>只有「默认值」是 Adobe 公开的原始值：<b>40 / 60 / 40 / 60 / 20 / 80</b>。
+         其余 12 个 Adobe 从未公开过滑杆数值——帮助文档只给了名字和效果描述。</p>
+      <p>所以这里按<b>通道混合器里公开的</b>滤镜系数换算：单色权重 = 该通道的系数，
+         复色权重 = 两个通道之和（红 + 黄 = 橙那一对），再把「较亮 / 较暗」做成整体
+         ±20、「最黑 / 最白 / 中灰密度」取模型的三个边界（全 −200 / 全 300 / 全 0）。</p>
+      <p>结论说清楚：这 12 组是<b>同一滤镜意图的等价起点</b>，不保证与某个具体版本
+         逐位相同。挑一个当起点、再拖滑块，才是这个对话框的日常用法。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>着色不是「灰度 × 颜色」</h3><span class="pill">bw-cal 标定</span></div>
+      <p>凭直觉会写成 <code>out = gray × tint</code>。那个式子的问题是<b>白会变成 tint
+         本身</b>：灰 255 乘暖橙，得到的就是暖橙，高光整片死掉。</p>
+      <p>实测 PS 的做法是编码域的 SetLum 平移，撞到立方体边界后再收缩：中段
+         <code>out = gray + tint − L</code>（L 是 tint 的 NTSC 亮度），所以白仍是白、
+         黑仍是黑；只有撞到 0 / 1 的地方另起一段，沿「tint → 灰点」方向收敛。</p>
+      <p>18 组色相 × 饱和度逐码吻合（最大 0.10 码、平均 0.01 码，即 16 位量化极限），
+         旧的乘法实现在中段平均差 58 码。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>着色强度</h3></div>
+      <p>滑块是 0–100%：0 等于纯黑白，100% 是算子算出来的完整着色。中间值按线性插值回
+         灰度，方便「只带一点点暖」这种用法。</p>
+      <p>颜色框用的是 sRGB 的 <code>#RRGGBB</code>。别拿 <code>rgb(0.24,…)</code>
+         的写法：Gegl 把它当线性坐标，显示会亮一档——这是本项目所有颜色参数共同的坑。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>预览：缩一次，之后只重跑算子</h3><span class="pill">拖动 ~15 ms</span></div>
+    <p>带预览的对话框通常每次改参数都走一遍「复制图层 → 缩放 → 挂滤镜 → 烘焙 → 读
+       像素」，4000px 的图上拖一次滑块就是几百毫秒。这里只在<b>第一次</b>把图层缩一份
+       下来，留成一块 GEGL 缓冲；之后每次改参数只跑一遍
+       <code>buffer-source → 算子</code>，440px 的预览十几毫秒，滑块跟得住手。</p>
+    <p>拖动时先出 300px 的草稿，停手 260ms 再补一张 440px 的——先糊后清，但不会卡。</p>
+  </div>
+  <p class="note">图层上是<b>非破坏滤镜</b>：参数随时可改、眼睛图标随时可关。蒙版和通道
+     没有滤镜栈（GIMP 3 实测：往蒙版 append 一条滤镜，API 不报错但渲染不受影响），
+     所以这两类目标是直接写像素、靠撤销退回。注意<b>蒙版上黑白几乎不会变</b>：蒙版只有
+     一张中性平面，六个滑块对它无效，要看着色。回归：
+     <code>check_ps_adjustments.py</code> 64 条（三个插件一起：预设表自洽、非破坏、
+     蒙版写像素、拒绝图层组、preset 走 PDB、预览跟着参数变）。</p>""",
+))
+
+PAGES.append(dict(
+    key='channel-mixer',
+    slug='channel-mixer',
+    title='通道混合器（Channel Mixer，UI）',
+    tag=('调色', 't-color'),
+    count='6 个预设',
+    area='Color',
+    menu='SuperMrWang → Color → 通道混合器（UI）',
+    menus=['SuperMrWang → Color → 通道混合器（UI）',
+           '图层右键 → SuperMrWang → Color → 通道混合器（UI）'],
+    menus_en=['SuperMrWang → Color → Channel Mixer (UI)',
+              'Layer right-click → SuperMrWang → Color → Channel Mixer (UI)'],
+    pdb='lb-plugin-channel-mixer(image, drawables, preset, monochrome, mono-r, '
+        'mono-g, mono-b, mono-offset, rr-gain, rg-gain, rb-gain, r-offset, '
+        'gr-gain, gg-gain, gb-gain, g-offset, br-gain, bg-gain, bb-gain, b-offset)',
+    lede="""经典图像编辑器的「通道混合器」：每一路输出通道都是 R / G / B 三个源通道的
+       加权和，再加一个常数；勾上「单色」就把三路合成一组系数转灰。与「黑白」的分工是：
+       黑白按<b>色相</b>分配权重（红的、黄的、青的各自多亮），混合器按<b>通道</b>分配
+       （红通道里掺多少绿）。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>与 PS 对话框一一对应</h3><span class="pill">输出 / 源 / 常数</span></div>
+      <ul class="deps">
+        <li><b>输出通道</b> · 红 / 绿 / 蓝，切一次换一组滑块（三组各自记忆）</li>
+        <li><b>源通道</b> · 三个滑块 −200…200%，正数加、负数先反相再相加</li>
+        <li><b>常数</b> · −200…200%，直接给这条输出通道加减一个底</li>
+        <li><b>单色</b> · 勾上后三路共用一组系数；输出通道下拉变灰</li>
+        <li><b>总计</b> · 三个系数之和，超过 100% 标红——PS 在同一个位置给警告图标</li>
+      </ul>
+      <p>系数存在算子里的单位是 1.0 = 100%，界面按百分比显示。常数同理。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>六个预设是官方数值</h3><span class="pill">逐位对齐</span></div>
+      <p>这一支<b>不猜</b>：Adobe 帮助中心把六组黑白滤镜的系数写在了文档里，插件照抄：</p>
+      <ul class="deps">
+        <li>红外线 · 红 −70 / 绿 +200 / 蓝 −30</li>
+        <li>蓝色滤镜 · 0 / 0 / 100</li>
+        <li>绿色滤镜 · 0 / 100 / 0</li>
+        <li>橙色滤镜 · 50 / 50 / 0</li>
+        <li>红色滤镜 · 100 / 0 / 0</li>
+        <li>黄色滤镜 · 34 / 66 / 0</li>
+      </ul>
+      <p>六个预设都会自动勾上「单色」并把系数写进那一组（PS 的预设也是这么做的）。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>总计为什么要盯着</h3></div>
+      <p>三个系数合计 100% 时，中性灰保持原亮度；超过 100% 画面整体变亮，高光先被削平
+         ——这跟曲线把端点拉过 45° 是同一件事。所以超过 100% 时「总计」那行会变红。</p>
+      <p>六个官方预设的系数都恰好合计 100%（红外线 −70 + 200 − 30 = 100），这也是它们
+         看着「只是改了对比、整体不跑亮」的原因。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>单色：一组系数管三路</h3></div>
+      <p>勾上「单色」后，红 / 绿 / 蓝三路输出用同一组系数，结果是一张灰度图。这时
+         输出通道下拉自动禁用——没有「哪一路」的概念了。</p>
+      <p>反过来说：想把画面染成「暗部偏青、高光偏暖」这种分离色调，就该取消单色，三路
+         各调一组。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>算子与原生的差别</h3><span class="pill">lb:channel-mixer-plus</span></div>
+    <p>GEGL 官方有 <code>gegl:channel-mixer</code>，但它缺两样 PS 有的东西：<b>每通道
+       常数</b>，以及<b>单色一组系数</b>（它把单色做成三路共用开关但系数要自己对齐）。
+       本项目的 <code>lb:channel-mixer-plus</code> 把这两点补齐，同时<b>不</b>保留
+       GIMP 版的 preserve luminosity——PS 的通道混合器没有这个选项，多一个反而对不上。</p>
+    <p>算法就是 3×3 矩阵乘 + 每通道偏移，逐通道独立，所以红绿交界处不会有额外的混色。</p>
+  </div>
+  <p class="note">图层上是<b>非破坏滤镜</b>，蒙版 / 通道直接写像素。注意六个官方预设都是
+     「合计 100% 的中性系数」，对纯灰蒙版等于恒等——想验证蒙版这条路真的写了像素，得
+     自己改一组系数。回归同上：<code>check_ps_adjustments.py</code>，含「PV 回认 6/6」
+     与「数值 = Adobe 官方表」两条硬断言。</p>""",
+))
+
+PAGES.append(dict(
+    key='photo-filter',
+    slug='photo-filter',
+    title='照片滤镜（Photo Filter，UI）',
+    tag=('调色', 't-color'),
+    count='18 个预设',
+    area='Color',
+    menu='SuperMrWang → Color → 照片滤镜（UI）',
+    menus=['SuperMrWang → Color → 照片滤镜（UI）',
+           '图层右键 → SuperMrWang → Color → 照片滤镜（UI）'],
+    menus_en=['SuperMrWang → Color → Photo Filter (UI)',
+              'Layer right-click → SuperMrWang → Color → Photo Filter (UI)'],
+    pdb='lb-plugin-photo-filter(image, drawables, preset, color, density, '
+        'preserve-luminosity)',
+    lede="""经典图像编辑器的「照片滤镜」：模拟在镜头前插一片彩色滤镜。滤镜色按密度叠到
+       画面上，可选保留明度。18 个预设（加温 / 冷却 / 红橙黄绿青蓝紫洋红 / 深褐深红深蓝
+       深祖母绿深黄 / 水下）+ 自定颜色。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>三步，全在同一个白点上</h3><span class="pill">photo-filter-cal</span></div>
+      <ol class="deps">
+        <li>sRGB 编码值线性化，用标准 Bradford 转到 <b>D50</b> 的 XYZ</li>
+        <li>逐通道乘 <code>k = (1 − d) + d · (filt<sub>XYZ</sub> / W<sub>50</sub>)</code>，d = 密度</li>
+        <li>转回编码值；勾了保留明度就再做一次 W3C 的 SetLum + ClipColor</li>
+      </ol>
+      <p>前两步在线性 sRGB 里等价于一个常数 3×3 矩阵，每个 process 只算一次；逐像素只剩
+         三次查表 + 九乘六加。所以 1 亿像素也不慢。</p>
+      <p><b>白点是关键。</b>这一步原来是错的：把 D65→D50 的适配矩阵当成「锥响应」喂进去，
+         推出来的矩阵是另一个，D50 档整片偏色。现在四个白点（D50/D55/D65/D75）都按标准
+         锥响应现算。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>密度与保留明度</h3></div>
+      <p><b>密度</b>默认 25%（PS 的默认值）。0% 等于没效果，100% 是完全按滤镜色乘一遍。
+         <b>保留明度</b>默认勾上：不勾的话加温滤镜会把画面整体压暗，勾上就只改色不改亮度
+         ——这也是 PS 的默认。</p>
+      <p>与标定数据逐档对账：12 档灰阶 + 6 档彩色，最大差 0.71 码、中位 0.36 码
+         （<code>check_photo_filter.py</code>，标定目录不在时自动跳过）。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>18 个预设的色值</h3><span class="pill">85 / 80 是公开的</span></div>
+      <p>加温滤镜 85 与冷却滤镜 80 用的是被反复引用的实测色
+         （<code>#EC8A00</code> / <code>#006DFF</code>）；81 / 82 与其余具名颜色按同名滤镜
+         的常规色取值——PS 没有公开它们的 RGB。</p>
+      <p>所以预设是<b>起点</b>：挑一个方向（暖 / 冷 / 某一种偏色），颜色框随时可以改成
+         自己的色值，改完下拉自动落到「自定」。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么它是一条「滤镜」而不是混合</h3></div>
+      <p>在 XYZ 里乘一个常数，等价于换了一层光源的<b>光谱透过率</b>——这正是镜头前插一
+         片玻璃滤镜在物理上做的事。直接按屏幕 RGB 混色会得到「加了一层半透明色块」的
+         观感，蓝天会发灰，而这里的蓝天会变深、变青，跟真实滤镜一致。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>预览与落地</h3><span class="pill">440px，拖动跟手</span></div>
+    <p>预览走 <code>_shared/op_preview.py</code>：首次把图层缩一份留成 GEGL 缓冲，之后改
+       参数只重跑一遍算子。拖动先出 300px 草稿、停手补 440px 精稿。</p>
+    <p>图层上是<b>非破坏滤镜</b>；蒙版与通道没有滤镜栈，直接写像素、靠撤销退回。</p>
+  </div>
+  <p class="note">算法与 PS 的对账记在 <code>photo-filter-cal/RESULTS.md</code>：结论是
+     <code>lb:xyz-multiply</code> 就是照片滤镜，三步定死之后逐码吻合。回归：
+     <code>check_ps_adjustments.py</code> 里管插件这一层（预设回认 18/18、颜色不重复、
+     preset 走 PDB 得到 #006DFF、密度 60% 落到 0.6、预览跟着参数变）。</p>""",
 ))
 
 

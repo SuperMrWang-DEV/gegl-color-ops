@@ -147,13 +147,15 @@ def draw_title(cr, text, w, sub=""):
     cr.select_font_face("Microsoft YaHei", 0, 1)
     cr.set_font_size(14)
     cr.set_source_rgb(0.09, 0.09, 0.11)
+    # 先量再换字体：换成副标题的小字号再 text_extents，量到的是小一号的宽度，
+    # 中文标题一长副标题就压在标题上。
+    ext = cr.text_extents(text)
     cr.move_to(14, 22)
     cr.show_text(text)
     if sub:
         cr.select_font_face("Microsoft YaHei", 0, 0)
         cr.set_font_size(11)
         cr.set_source_rgb(0.55, 0.55, 0.58)
-        ext = cr.text_extents(text)
         cr.move_to(14 + ext.width + 12, 22)
         cr.show_text(sub)
     cr.set_source_rgb(0.85, 0.85, 0.87)

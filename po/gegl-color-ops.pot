@@ -191,6 +191,7 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:135
 #: ops/calculations/calculations.c:131
+#: plugin/channel-mixer/channel-mixer.py:321
 #: plugin/clarity-dehaze/clarity-dehaze.py:423
 #: plugin/curves/curves.py:712
 #: plugin/curves/curves.py:933
@@ -374,6 +375,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:62
 #: ops/calculations/calculations.c:55
 #: ops/layer-style/layer-style.c:70
+#: plugin/photo-filter/photo-filter.py:262
 msgid "Color"
 msgstr ""
 
@@ -397,7 +399,11 @@ msgstr ""
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:33
 #: plugin/alpha-curves/alpha-curves.py:88
 #: plugin/blend/blend.py:595
+#: plugin/channel-mixer/channel-mixer.py:69
+#: plugin/channel-mixer/channel-mixer.py:70
+#: plugin/channel-mixer/channel-mixer.py:651
 #: plugin/color-range/color-range.py:85
+#: plugin/photo-filter/photo-filter.py:69
 msgid "Red"
 msgstr ""
 
@@ -410,7 +416,11 @@ msgstr ""
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:45
 #: plugin/alpha-curves/alpha-curves.py:89
 #: plugin/blend/blend.py:595
+#: plugin/channel-mixer/channel-mixer.py:69
+#: plugin/channel-mixer/channel-mixer.py:71
+#: plugin/channel-mixer/channel-mixer.py:651
 #: plugin/color-range/color-range.py:87
+#: plugin/photo-filter/photo-filter.py:72
 msgid "Green"
 msgstr ""
 
@@ -423,7 +433,11 @@ msgstr ""
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:57
 #: plugin/alpha-curves/alpha-curves.py:90
 #: plugin/blend/blend.py:596
+#: plugin/channel-mixer/channel-mixer.py:69
+#: plugin/channel-mixer/channel-mixer.py:72
+#: plugin/channel-mixer/channel-mixer.py:652
 #: plugin/color-range/color-range.py:89
+#: plugin/photo-filter/photo-filter.py:74
 msgid "Blue"
 msgstr ""
 
@@ -578,6 +592,8 @@ msgid "Alpha mask"
 msgstr ""
 
 #: ops/channel-mixer-plus/channel-mixer-plus.c:28
+#: plugin/channel-mixer/channel-mixer.py:315
+#: plugin/channel-mixer/channel-mixer.py:647
 msgid "Monochrome"
 msgstr ""
 
@@ -598,6 +614,7 @@ msgid "Blue channel contribution for monochrome output"
 msgstr ""
 
 #: ops/channel-mixer-plus/channel-mixer-plus.c:45
+#: plugin/channel-mixer/channel-mixer.py:657
 msgid "Monochrome Offset"
 msgstr ""
 
@@ -1256,6 +1273,7 @@ msgstr ""
 
 #: ops/color-balance/color-balance.c:86
 #: ops/xyz-multiply/xyz-multiply.c:53
+#: plugin/photo-filter/photo-filter.py:492
 msgid "Preserve Luminosity"
 msgstr ""
 
@@ -1405,6 +1423,7 @@ msgstr ""
 
 #: ops/color-lookup/color-lookup.c:39
 #: ops/reduce-noise/reduce-noise.c:36
+#: plugin/black-white/black-white.py:436
 msgid "Strength"
 msgstr ""
 
@@ -1448,18 +1467,21 @@ msgstr ""
 #: ops/color-mask-select/color-mask-select.c:78
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:51
 #: plugin/color-range/color-range.py:88
+#: plugin/photo-filter/photo-filter.py:73
 msgid "Cyan"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:79
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:63
 #: plugin/color-range/color-range.py:90
+#: plugin/photo-filter/photo-filter.py:76
 msgid "Magenta"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:80
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:39
 #: plugin/color-range/color-range.py:86
+#: plugin/photo-filter/photo-filter.py:71
 msgid "Yellow"
 msgstr ""
 
@@ -1591,6 +1613,9 @@ msgid "Warm / cool shift, -100 to +100. Negative is cooler (blue), positive warm
 msgstr ""
 
 #: ops/color-temperature-tint/color-temperature-tint.c:41
+#: plugin/black-white/black-white.py:406
+#: plugin/black-white/black-white.py:410
+#: plugin/black-white/black-white.py:604
 msgid "Tint"
 msgstr ""
 
@@ -2503,26 +2528,32 @@ msgid "Which hue family to adjust"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:54
+#: plugin/black-white/black-white.py:79
 msgid "Reds"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:55
+#: plugin/black-white/black-white.py:80
 msgid "Yellows"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:56
+#: plugin/black-white/black-white.py:81
 msgid "Greens"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:57
+#: plugin/black-white/black-white.py:82
 msgid "Cyans"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:58
+#: plugin/black-white/black-white.py:83
 msgid "Blues"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:59
+#: plugin/black-white/black-white.py:84
 msgid "Magentas"
 msgstr ""
 
@@ -4097,6 +4128,8 @@ msgid "Enable tinting mode"
 msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:73
+#: plugin/black-white/black-white.py:415
+#: plugin/black-white/black-white.py:608
 msgid "Tint Color"
 msgstr ""
 
@@ -4105,6 +4138,7 @@ msgid "Color used for tinting"
 msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:76
+#: plugin/black-white/black-white.py:612
 msgid "Tint Strength"
 msgstr ""
 
@@ -4114,6 +4148,9 @@ msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:331
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:335
+#: plugin/black-white/black-white.py:197
+#: plugin/black-white/black-white.py:228
+#: plugin/black-white/black-white.py:242
 msgid "Black & White"
 msgstr ""
 
@@ -4304,6 +4341,8 @@ msgid "the classic editor's Vibrance, matched by measurement: dS = A(v)·S^p·(1
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:34
+#: plugin/photo-filter/photo-filter.py:267
+#: plugin/photo-filter/photo-filter.py:484
 msgid "Filter Color"
 msgstr ""
 
@@ -4336,6 +4375,8 @@ msgid "D75 Cool proof light"
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:48
+#: plugin/photo-filter/photo-filter.py:272
+#: plugin/photo-filter/photo-filter.py:488
 msgid "Density"
 msgstr ""
 
@@ -4349,6 +4390,9 @@ msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:467
 #: ops/xyz-multiply/xyz-multiply.c:471
+#: plugin/photo-filter/photo-filter.py:136
+#: plugin/photo-filter/photo-filter.py:166
+#: plugin/photo-filter/photo-filter.py:180
 msgid "Photo Filter"
 msgstr ""
 
@@ -4907,10 +4951,13 @@ msgstr ""
 
 #: plugin/ai-inpaint/ai-inpaint.py:923
 #: plugin/ai-inpaint/ai-inpaint.py:941
+#: plugin/black-white/black-white.py:229
 #: plugin/blend/blend.py:567
+#: plugin/channel-mixer/channel-mixer.py:222
 #: plugin/color-scope/color-scope.py:512
 #: plugin/curves/curves.py:612
 #: plugin/mesh-warp/mesh-warp.py:286
+#: plugin/photo-filter/photo-filter.py:167
 #: plugin/puppet-warp/puppet-warp.py:313
 #: plugin/refine-mask/refine-mask.py:365
 #: plugin/vanishing-point/vanishing-point.py:276
@@ -5674,6 +5721,164 @@ msgstr ""
 msgid "Shape the curve starts with when it is attached; change it freely afterwards."
 msgstr ""
 
+#: plugin/black-white/black-white.py:98
+#: plugin/channel-mixer/channel-mixer.py:78
+msgid "Default"
+msgstr ""
+
+#: plugin/black-white/black-white.py:99
+#: plugin/channel-mixer/channel-mixer.py:80
+msgid "Blue Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:100
+msgid "Darker"
+msgstr ""
+
+#: plugin/black-white/black-white.py:101
+#: plugin/channel-mixer/channel-mixer.py:81
+msgid "Green Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:102
+msgid "High Contrast Blue Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:104
+msgid "High Contrast Red Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:106
+#: plugin/channel-mixer/channel-mixer.py:79
+msgid "Infrared"
+msgstr ""
+
+#: plugin/black-white/black-white.py:107
+msgid "Lighter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:108
+msgid "Maximum Black"
+msgstr ""
+
+#: plugin/black-white/black-white.py:109
+msgid "Maximum White"
+msgstr ""
+
+#: plugin/black-white/black-white.py:110
+msgid "Neutral Density"
+msgstr ""
+
+#: plugin/black-white/black-white.py:111
+#: plugin/channel-mixer/channel-mixer.py:83
+msgid "Red Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:112
+#: plugin/channel-mixer/channel-mixer.py:84
+msgid "Yellow Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:113
+#: plugin/channel-mixer/channel-mixer.py:85
+#: plugin/photo-filter/photo-filter.py:83
+msgid "Custom"
+msgstr ""
+
+#: plugin/black-white/black-white.py:186
+#: plugin/channel-mixer/channel-mixer.py:175
+#: plugin/max-min/max-min.py:144
+#: plugin/photo-filter/photo-filter.py:125
+msgid "Nothing to work on: no drawable."
+msgstr ""
+
+#: plugin/black-white/black-white.py:189
+#: plugin/channel-mixer/channel-mixer.py:178
+#: plugin/max-min/max-min.py:147
+#: plugin/photo-filter/photo-filter.py:128
+msgid "A layer group has no pixels of its own; pick a raster layer or its mask."
+msgstr ""
+
+#: plugin/black-white/black-white.py:230
+#: plugin/channel-mixer/channel-mixer.py:223
+#: plugin/curves/curves.py:613
+#: plugin/mesh-warp/mesh-warp.py:287
+#: plugin/photo-filter/photo-filter.py:168
+#: plugin/puppet-warp/puppet-warp.py:314
+#: plugin/refine-mask/refine-mask.py:366
+#: plugin/vanishing-point/vanishing-point.py:277
+msgid "_Apply"
+msgstr ""
+
+#: plugin/black-white/black-white.py:244
+msgid "six hue weights · optional tint"
+msgstr ""
+
+#: plugin/black-white/black-white.py:255
+#: plugin/channel-mixer/channel-mixer.py:248
+#: plugin/curves/curves.py:631
+#: plugin/photo-filter/photo-filter.py:193
+msgid "Preview"
+msgstr ""
+
+#: plugin/black-white/black-white.py:315
+#: plugin/black-white/black-white.py:590
+#: plugin/channel-mixer/channel-mixer.py:305
+#: plugin/channel-mixer/channel-mixer.py:642
+#: plugin/photo-filter/photo-filter.py:479
+msgid "Preset"
+msgstr ""
+
+#: plugin/black-white/black-white.py:326
+msgid "Colors"
+msgstr ""
+
+#: plugin/black-white/black-white.py:468
+#: plugin/channel-mixer/channel-mixer.py:496
+#: plugin/curves/curves.py:671
+#: plugin/photo-filter/photo-filter.py:293
+msgid "Reset"
+msgstr ""
+
+#: plugin/black-white/black-white.py:574
+msgid "Black & White (UI)..."
+msgstr ""
+
+#: plugin/black-white/black-white.py:579
+msgid "Six hue sliders (red, yellow, green, cyan, blue, magenta) weight the grey conversion, with optional tinting: the classic editor's Black & White. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
+msgstr ""
+
+#: plugin/black-white/black-white.py:583
+msgid "Per-hue weighted desaturation with optional tint, attached as a non-destructive drawable filter."
+msgstr ""
+
+#: plugin/black-white/black-white.py:591
+msgid "A named starting point. 'Custom' keeps the six values below; the other entries override them with the preset's values."
+msgstr ""
+
+#: plugin/black-white/black-white.py:598
+msgid "Weight for this hue family, same −200…300 scale as the classic editor (40 = 0.4)."
+msgstr ""
+
+#: plugin/black-white/black-white.py:605
+msgid "Colour the result with the tint colour."
+msgstr ""
+
+#: plugin/black-white/black-white.py:609
+msgid "Colour used for tinting."
+msgstr ""
+
+#: plugin/black-white/black-white.py:613
+msgid "0 = pure black and white, 1 = full tint."
+msgstr ""
+
+#: plugin/black-white/black-white.py:621
+#: plugin/channel-mixer/channel-mixer.py:682
+#: plugin/max-min/max-min.py:255
+#: plugin/photo-filter/photo-filter.py:501
+msgid "Select a layer or one of its masks."
+msgstr ""
+
 #: plugin/blend/blend.py:326
 msgid "No source layer"
 msgstr ""
@@ -5872,6 +6077,92 @@ msgstr ""
 
 #: plugin/blend/blend.py:898
 msgid "Also load the computed grey as the image selection"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:70
+msgid "Red source"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:71
+msgid "Green source"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:72
+msgid "Blue source"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:82
+msgid "Orange Filter"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:186
+#: plugin/channel-mixer/channel-mixer.py:221
+#: plugin/channel-mixer/channel-mixer.py:235
+msgid "Channel Mixer"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:237
+msgid "each output channel is a weighted sum of R/G/B"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:332
+msgid "Source channels"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:381
+msgid "Total %.0f%%"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:386
+msgid "Total %.0f%% — over 100%%, highlights may clip"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:472
+msgid "Constant"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:626
+msgid "Channel Mixer (UI)..."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:631
+msgid "Each output channel is a weighted sum of the R/G/B sources plus a constant. Monochrome folds the three outputs into one grey mix. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:635
+msgid "Per-output-channel mixing matrix with a constant offset and a monochrome mode."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:643
+msgid "Named starting point. 'Custom' keeps the values below."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:648
+msgid "Produce a greyscale image from one set of coefficients."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:654
+msgid "Monochrome contribution (1.0 = 100%)."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:658
+msgid "Constant added to the monochrome value."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:665
+msgid "%(src)s in the %(out)s channel"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:667
+msgid "Source contribution for this output channel (1.0 = 100%)."
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:673
+msgid "%(out)s Offset"
+msgstr ""
+
+#: plugin/channel-mixer/channel-mixer.py:674
+msgid "Constant added to this output channel."
 msgstr ""
 
 #: plugin/channel-to-mask/channel-to-mask.py:94
@@ -6532,28 +6823,12 @@ msgstr ""
 msgid "Chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:613
-#: plugin/mesh-warp/mesh-warp.py:287
-#: plugin/puppet-warp/puppet-warp.py:314
-#: plugin/refine-mask/refine-mask.py:366
-#: plugin/vanishing-point/vanishing-point.py:277
-msgid "_Apply"
-msgstr ""
-
-#: plugin/curves/curves.py:631
-msgid "Preview"
-msgstr ""
-
 #: plugin/curves/curves.py:662
 msgid "  (by hue)"
 msgstr ""
 
 #: plugin/curves/curves.py:664
 msgid "  (hue shift)"
-msgstr ""
-
-#: plugin/curves/curves.py:671
-msgid "Reset"
 msgstr ""
 
 #: plugin/curves/curves.py:673
@@ -7732,14 +8007,6 @@ msgstr ""
 msgid "The lb:max-min operation is missing; install the module from dist/ first."
 msgstr ""
 
-#: plugin/max-min/max-min.py:144
-msgid "Nothing to work on: no drawable."
-msgstr ""
-
-#: plugin/max-min/max-min.py:147
-msgid "A layer group has no pixels of its own; pick a raster layer or its mask."
-msgstr ""
-
 #: plugin/max-min/max-min.py:151
 msgid "Maximum"
 msgstr ""
@@ -7786,10 +8053,6 @@ msgstr ""
 
 #: plugin/max-min/max-min.py:246
 msgid "Leave off to keep alpha untouched (Photoshop does not change layer opacity either)."
-msgstr ""
-
-#: plugin/max-min/max-min.py:255
-msgid "Select a layer or one of its masks."
 msgstr ""
 
 #: plugin/mesh-warp/mesh-warp.py:105
@@ -8062,6 +8325,94 @@ msgstr ""
 
 #: plugin/observe/observe.py:366
 msgid "Added \"%s\": hide or delete it when you are done — the layer underneath was not touched."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:65
+msgid "Warming Filter (85)"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:66
+msgid "Warming Filter (81)"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:67
+msgid "Cooling Filter (80)"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:68
+msgid "Cooling Filter (82)"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:70
+msgid "Orange"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:75
+msgid "Violet"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:77
+msgid "Sepia"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:78
+msgid "Deep Red"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:79
+msgid "Deep Blue"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:80
+msgid "Deep Emerald"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:81
+msgid "Deep Yellow"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:82
+msgid "Underwater"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:182
+msgid "a colour filter in front of the lens"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:250
+msgid "Filter"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:284
+msgid "Preserve luminosity"
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:464
+msgid "Photo Filter (UI)..."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:469
+msgid "Simulates a colour filter in front of the lens: a filter colour multiplied into the image, density as opacity, with optional preserve-luminosity. The classic editor's Photo Filter."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:472
+msgid "Filter colour + density + preserve luminosity, attached as a non-destructive drawable filter."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:480
+msgid "Named filter colour. 'Custom' uses the colour argument."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:485
+msgid "The colour of the filter."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:489
+msgid "How much of the filter colour is mixed in, in percent."
+msgstr ""
+
+#: plugin/photo-filter/photo-filter.py:493
+msgid "Keep the original luminance, so the image does not get darker."
 msgstr ""
 
 #: plugin/puppet-warp/puppet-warp.py:184

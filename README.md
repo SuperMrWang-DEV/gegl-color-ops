@@ -58,14 +58,17 @@ gegl-color-ops/
 ├── plugin/lens-correction/   # Python 插件：镜头校正（畸变 k1/k2 + 暗角 + 横向色差，一次重采样）
 ├── plugin/clarity-dehaze/    # Python 插件：清晰度 / 去朦胧（中频对比 + 暗通道先验，一个算子两个滑块）
 ├── plugin/sky-replace/       # Python 插件：一键换天（泛洪认天空 + 边缘去污 + 影调匹配 + 前景重打光）
+├── plugin/black-white/       # Python 插件：黑白（六色权重转灰 + 色调，13 组预设）
+├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
+├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
 ├── dist/                 # 编好的模块，给不想编译的人直接下载（windows-x64 / linux-x64）
 ├── tools/                # 测试图生成、逐算子冒烟、对照表、文件头重排、注释双语化
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 三十五个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 四十二个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  三十五个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  四十二个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
@@ -89,8 +92,8 @@ gegl-color-ops/
 Python 插件走另一条线，两种取法都行：
 
 - **整包（推荐）**：[`gegl-color-ops-plugins-windows-x64.zip`](docs/download/) /
-  [`gegl-color-ops-plugins-linux-x64.zip`](docs/download/)——三十五个 `.py` 全在里面，
-  连同它们依赖的模块。
+  [`gegl-color-ops-plugins-linux-x64.zip`](docs/download/)——全部插件（一个插件一个 `.py`）
+  连同它们依赖的模块都在里面。
 - **单装**：`docs/download/gegl-color-ops-plugin-<名字>.zip`，一个插件一个包。
 
 两种包都**自带插件内部用到的算子模块**（`lb:hsv-dual` 这类，放在 `modules-<平台>/`），
@@ -983,6 +986,119 @@ C/M/Y/K，九组同时生效。算子 `lb:cmyk-primary-correction` 一直是对�
 回归：`tools/check_cmyk_primary.py`（26 条，真 GIMP：过程注册、**九组全零逐字节等于
 原图**、红组加青只动苹果不动灰背景、滑块与数值框双向同步、切组不丢值、状态串往返、
 活滤镜写回与重开读回、九宫格命中）。
+
+### Python 插件：plugin/black-white（黑白 / Black & White）
+
+```
+SuperMrWang → Color → 黑白（UI）…
+图层右键 → SuperMrWang → Color → 黑白（UI）…
+```
+
+PS「黑白」调整图层：六支色相滑块（红黄绿青蓝洋红）按色族给权重，把彩色折算成灰度，
+外加「色调」给灰片上色。算子 `lb:rgb-domain-grayscale` 一直是全的，缺的只是界面——
+六个滑块加色调三项、再加一个预设下拉，自动参数框里就是十行数字，没人能靠
+「red 40 / yellow 60 / …」这种号码调片。
+
+算法是**按色族加权**，不是通道加权：
+
+```
+把三通道排序得 max / mid / min，再按 (max, mid) 落在哪个色族取两支权重
+gray = (max − mid)·w_max + (mid − min)·w_mid + min
+```
+
+也就是说，一支滑块管的是「这个颜色最突出的那部分」，中性像素对六支滑块**完全免疫**：
+三通道相等时退化成 `min`，权重乘在 0 上。拿纯灰渐变测「滑块生效没有」测不出来，
+要用带色阶的图（回归里就是这么区分黑白 / 混合器两家的蒙版用例的）。
+
+| 参数 | 范围 | 说明 |
+|---|---|---|
+| 预设 | 13 组命名 + 自定义 | 非「自定义」时以预设为准，覆盖下面六支 |
+| 红 / 黄 / 绿 / 青 / 蓝 / 洋红 | −200…300 | 与 PS 同量纲（40 = 40%） |
+| 色调 | 开关 | 勾上后整体上色 |
+| 色调色 | 任意色 | 默认 `#E0D4B2`（暖褐） |
+| 强度 | 0–1 | 0 = 纯黑白，1 = 全色调 |
+
+着色不是「灰 × 颜色」那么简单：`gray` 乘上去会把白压成 tint 色、把黑提亮。这里是
+**编码域 SetLum**——中段 `out = gray + tint − L`（斜率 1 平移，白仍白、黑仍黑），
+顶部 / 底部各有一段裁剪带，最亮通道钉在 1 或 0，其余沿 tint 方向收敛。18 组色调实测
+最大偏差 0.10 码、平均 0.03。
+
+预设数值的来路要说清：**只有「默认」（40/60/40/60/20/80）是 Adobe 公开值**。其余 12 个
+（蓝滤镜 / 绿滤镜 / 红滤镜 / 黄滤镜 / 高对比红蓝 / 红外 / 更暗 / 更亮 / 全黑 / 全白 /
+中性密度）是从通道混合器的公开系数按「同一滤镜意图」换算出的等价起点——方向对
+（蓝滤镜压红提蓝、红外把蓝天压到黑、全白全黑取极值），但**不保证逐位等于 PS 的隐藏值**。
+要逐位还原就照 PS 里的数字手填，或者存成自己的预设项。
+
+### Python 插件：plugin/channel-mixer（通道混合器 / Channel Mixer）
+
+```
+SuperMrWang → Color → 通道混合器（UI）…
+图层右键 → SuperMrWang → Color → 通道混合器（UI）…
+```
+
+PS「通道混合器」：三个输出通道各自是 R/G/B 三个来源的加权和，再加一个常数偏移；
+勾「单色」时三路输出合成一套灰度。算子 `lb:channel-mixer-plus` 有 9 个 gain + 3 个 offset
++ 单色 3 系数 + 1 offset，自动参数框一行一条铺下来 14 条，比原版三倍还长。
+
+界面照原版做：
+
+- **3×3 网格**，行 = 输出通道、列 = 来源，每格 −200…200，右下角一列是「常数」；
+- 勾**单色**后网格收成一行三格 + 一个偏移，与 PS 行为一致；
+- 底部实时显示当前行的合计，超过 100% 标红（PS 也是这个提示：合计偏离 100 会改亮度）；
+- 8 项预设：默认 + 6 组 + 自定义。
+
+6 组预设**逐位等于 Adobe 官方表**（红 / 绿 / 蓝 / 黄 / 橙滤镜、红外 −70/200/−30）。
+
+一个必须知道的坑：**合计恰好 100% 的单色预设对中性灰是恒等的**（33+33+34 = 100，且三路
+输出相等）。所以拿灰图验「混合器有没有生效」会得到逐字节相同的结果——回归里给蒙版用例
+专门加了特殊参数（`mono_r=1.5, mono_g=0.5, mono_b=0.0`）才写得动像素。
+
+### Python 插件：plugin/photo-filter（照片滤镜 / Photo Filter）
+
+```
+SuperMrWang → Color → 照片滤镜（UI）…
+图层右键 → SuperMrWang → Color → 照片滤镜（UI）…
+```
+
+PS「照片滤镜」：想象镜头前加了一片色片，滤镜色以正片叠底进画面，密度当不透明度，
+可勾「保留明度」让画面不变暗。算子 `lb:xyz-multiply` 的本体在 **D50 XYZ 域**做正片叠底
+（不是 sRGB 直接相乘，否则蓝色片会把整幅压成墨绿），保留明度档走 W3C SetLum。
+
+| 参数 | 范围 | 说明 |
+|---|---|---|
+| 预设 | 18 色 + 自定义 | 加温 85/81、冷却 80/82、红橙黄绿青蓝紫洋红、棕褐、深红深蓝深绿深黄、水下 |
+| 滤镜色 | 任意色 | 选「自定义」时用这个 |
+| 密度 | 0–100% | PS 默认 25 |
+| 保留明度 | 默认开 | 关掉会整体变暗（不加明度补偿时 ≤0.71 码） |
+
+色值来路：加温 85 `#EC8A00`、加温 81 `#EBB400`、冷却 80 `#006DFF`、冷却 82 `#00A8FF`
+是公开值；十二种彩色片与棕褐 / 深色 / 水下是按同名滤镜的常规色给的**近似值**——同一片
+滤镜各家色值本来就有差，这里取的是「看起来像」。
+
+**颜色参数不能传字符串**：`set_property('overlay-color', '#EC8A00')` 不报错，但被当成无效值
+吞掉，输出全 0（纯黑）。必须 `Gegl.Color.new('#RRGGBB')`；读回要用
+`get_rgba_with_space()`，`get_rgba()` 给的是线性坐标，乘 255 会暗一档。
+
+### 三个插件共用的预览与挂载
+
+实时预览走 `plugin/_shared/op_preview.py`：首次把目标图层缩到 440 px 存进一个 `Gegl.Buffer`
+（`R'G'B'A u8`），之后每次改动只跑 `buffer-source → 算子 → blit_buffer`，十几毫秒出图。
+拖动中出 300 px 草稿 + 45 ms 防抖，停手 260 ms 后补 440 px。两个容易踩的点：
+
+1. `node.blit_buffer(out, rect, 0.0, policy)` **第三参数必须 0.0**（原尺寸）。给 1.0 时只写进
+   左上角四分之一，预览就变成「小图贴左上、右下全空」；
+2. 画的时候用 `cr.scale(aw/pb_w, ah/pb_h)` 再 paint，别用 `GdkPixbuf.scale_simple`——
+   布局期先在小尺寸画过一次就把重采样结果固化了，之后窗口变大也还是糊的。配一条
+   `size-allocate → queue_draw()`。
+
+挂载按目标分两路，与 `plugin/max-min` 一致：**图层** → 非破坏 `Gimp.DrawableFilter`，
+参数随时改、可随时关掉；**蒙版 / 通道** → 直接写像素（GIMP 3 的蒙版没有滤镜栈，
+append 一条滤镜 API 不加报错但渲染不受影响），靠撤销退回。图层组两个都不收。
+
+回归：`tools/check_ps_adjustments.py`（64 条，真 GIMP）三个插件一起跑——过程注册与参数、
+预设表自洽（回认 + Adobe 官方表 + 无重复色）、非交互运行挂上滤镜、像素非破坏、蒙版写像素、
+拒绝图层组、预设经 PDB 生效、对话框建出来且预览出图、改滑块预览跟着变且预设落回「自定义」、
+混合器合计告警、照片滤镜颜色与密度联动。
 
 ### Python 插件：plugin/clarity-dehaze（清晰度 / 去朦胧）
 
@@ -2285,6 +2401,10 @@ SuperMrWang → Observe   → 黑白 / 陡峭曲线 / 波浪曲线 / 饱和度 /
                           观察层，点了就建（也是 Python 插件）
 SuperMrWang → Luminosity Masks → 生成七条明度通道（亮部/暗部各 3 档 + 中间调）
 SuperMrWang → Export    → 3D LUT…（把当前图层的滤镜栈烘成 .cube）
+SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / 照片滤镜（UI）…
+                          色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
+                          （这些是「给没有对话框的算子套界面」的 Python 插件，
+                           带实时预览，不在算子的短参数框里调）
                           （以上都是 Python 插件，不在 56 个算子里）
 ```
 
@@ -2366,8 +2486,10 @@ gimp-console -b "exec(open('tools/check_observe.py').read())"          # 观察�
 gimp-console -b "exec(open('tools/check_luminosity_mask.py').read())"  # 明度蒙版七条：映射表 / 内容 / 幂等（51 条）
 gimp-console -b "exec(open('tools/check_retouch_ai_gimp.py').read())"  # 磨皮三支（AI 预修）：结构 / 预涂蒙版 / 灰层 / 选区（67 条）
 gimp-console -b "exec(open('tools/check_ai_inpaint_gimp.py').read())"  # AI 重绘的落位与蒙版
-python tools/run_plugin_checks.py           # 上面九套一次跑完（783 条），把条数写进 tools/plugin_assertions.json
+gimp-console -b "exec(open('tools/check_ps_adjustments.py').read())"   # 黑白 / 通道混合器 / 照片滤镜三支套皮（64 条）
+python tools/run_plugin_checks.py           # 上面这些套件一次跑完，条数写进 tools/plugin_assertions.json
 python tools/run_plugin_checks.py --check   # 只核对：json 是不是比脚本旧了（站点构建会自动喊）
+LB_PYTHON="D:/fastsoftware/GIMP 3/bin/python.exe" python tools/run_plugin_checks.py  # 当前解释器没有 numpy 时（check_layer_style 要它）
 python tools/make_dist.py                   # 把 build/ 整理成 dist/（含 manifest + 校验和）
 ./tools/check-linux.sh                      # 在 Linux/WSL 里验证 .so 能加载并渲染（不开 GIMP）
 python tools/git_push_api.py --dry-run      # 推送兜底：github.com:443 不通时改走 Git Data API
