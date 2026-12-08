@@ -461,9 +461,110 @@ def main():
         check("手动拖滑杆后退回「自定义」",
               ctx["preset"].get_active_id() == "custom",
               ctx["preset"].get_active_id())
+
+        # 「On layers」：这张图只有一层，下面什么都没有 → 必须退回棋盘格并说明
+        check("看片方式里有「On layers」", "layers" in ctx["buttons"])
+        check("边缘半径滑杆放到 25",
+              ctx["scales"][0].get_adjustment().get_upper() == 25.0,
+              ctx["scales"][0].get_adjustment().get_upper())
+        ctx["buttons"]["layers"].set_active(True)
+        ctx["render"]()
+        check("单层图切 On layers 不报错",
+              "failed" not in ctx["note"].get_text(),
+              ctx["note"].get_text()[:80])
+        check("单层图会说明「下面没东西」",
+              "nothing below" in ctx["note"].get_text(),
+              ctx["note"].get_text()[:100])
         dlg.destroy()
     except Exception as exc:
         check("对话框能建出来", False, "%s: %s" % (type(exc).__name__, exc))
+
+    # ---- On layers：真的去读下层 ------------------------------------------
+    section("On layers / 下层合成")
+    try:
+        img20 = Gimp.Image.new(120, 80, Gimp.ImageBaseType.RGB)
+        under = Gimp.Layer.new(img20, "under", 120, 80, Gimp.ImageType.RGB_IMAGE,
+                               100.0, Gimp.LayerMode.NORMAL)
+        img20.insert_layer(under, None, 0)
+        under.add_alpha()
+        half = bytearray()
+        for _y in range(80):
+            for _x in range(120):
+                # 左半蓝、右半黄：用来验证偏移之后分割线跟着挪
+                half += bytes((0, 128, 255, 255)) if _x < 60 else \
+                    bytes((255, 200, 0, 255))
+        under.get_buffer().set(Gegl.Rectangle.new(0, 0, 120, 80),
+                               "R'G'B'A u8", bytes(half))
+        over = Gimp.Layer.new(img20, "over", 120, 80, Gimp.ImageType.RGB_IMAGE,
+                              100.0, Gimp.LayerMode.NORMAL)
+        img20.insert_layer(over, None, 0)
+        over.add_alpha()
+        over.get_buffer().set(Gegl.Rectangle.new(0, 0, 120, 80),
+                              "R'G'B'A u8",
+                              bytes(bytearray([220, 40, 40, 255] * (120 * 80))))
+        images.append(img20)
+
+        data = MI.read_below_rgba(img20, over, 60, 40)
+        check("下层合成读得出来", data is not None and len(data) == 60 * 40 * 4,
+              None if data is None else len(data))
+        check("读出来的是下面那层的颜色（不是本层）",
+              tuple(data[0:3]) == (0, 128, 255), tuple(data[0:3]))
+
+        def split_x(px, w, row=20):
+            """一行里第一个「黄」的列号 = 蓝/黄分割线位置。"""
+            for _x in range(w):
+                if px[(row * w + _x) * 4] > 128:
+                    return _x
+            return -1
+
+        base_split = split_x(data, 60)
+        check("蓝/黄分割线在中间（60 缩一半 → 30±1）", 29 <= base_split <= 31,
+              base_split)
+
+        check("本层就在最底下时返回 None",
+              MI.read_below_rgba(img20, under, 60, 40) is None)
+
+        under.set_visible(False)
+        check("下层全隐藏时返回 None",
+              MI.read_below_rgba(img20, over, 60, 40) is None)
+        under.set_visible(True)
+
+        # 本层有偏移：下层要从画布的对应位置开始裁，分割线要跟着左移 5 px
+        over.set_offsets(10, 0)
+        shifted = MI.read_below_rgba(img20, over, 60, 40)
+        check("有偏移时仍能读出来", shifted is not None)
+        check("偏移 10 px（缩一半 → 5 px）后分割线跟着挪",
+              abs(split_x(shifted, 60) - (base_split - 5)) <= 1,
+              (base_split, split_x(shifted, 60)))
+        over.set_offsets(0, 0)
+
+        # 端到端：对话框切到 On layers，预览必须真的变（背景是蓝/黄而不是棋盘）
+        select_box(img20, 20, 20, 100, 60, feather=4.0)
+        w20, h20, mask20, _s20 = MI.current_mask(img20, 0)
+        dlg2, ctx2 = mod.build_dialog(_Cfg({"radius": 0.0, "smart": True,
+                                           "smooth": 1.0, "feather": 1.0,
+                                           "contrast": 0.0, "shift": 0.0,
+                                           "decontaminate": 0.0,
+                                           "output": mod.OUTPUT_MASK}),
+                                     img20, over, w20, h20, mask20)
+        ctx2["buttons"]["checker"].set_active(True)
+        ctx2["render"]()
+        checker_px = ctx2["preview"].get_pixbuf().get_pixels()
+        ctx2["buttons"]["layers"].set_active(True)
+        ctx2["render"]()
+        layers_px = ctx2["preview"].get_pixbuf().get_pixels()
+        check("切到 On layers 预览真的换了",
+              checker_px != layers_px)
+        check("On layers 没报错", "failed" not in ctx2["note"].get_text(),
+              ctx2["note"].get_text()[:80])
+        check("On layers 不会说「下面没东西」",
+              "nothing below" not in ctx2["note"].get_text(),
+              ctx2["note"].get_text()[:100])
+        check("下层合成被缓存下来（第二次不再复制整张图）",
+              ctx2["below"]["rgba"] is not None)
+        dlg2.destroy()
+    except Exception as exc:
+        check("On layers 端到端", False, "%s: %s" % (type(exc).__name__, exc))
 
     for im in images:
         try:

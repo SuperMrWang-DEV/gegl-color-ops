@@ -196,6 +196,26 @@ ok("smart 一定比 loose 严格", RM.snap_need(True) > RM.snap_need(False))
 ok("ratio 传小于 1 也不会变成「越弱越吸」",
    RM.snap_need(True, 0.5) == 1.01, RM.snap_need(True, 0.5))
 
+# 半径上限从 12 放到 25：模糊很大的图（景深虚化、长毛）糊出去十几像素，
+# 12 够不着。造一个距离 18 px 的真边缘，12 应该吸不到、25 应该吸到。
+W2, H2 = 80, 20
+far_mask = RM.box_blur(mask_from(lambda x, y: 255 if x >= 10 else 0, W2, H2),
+                       W2, H2, 2)
+far_gray = mask_from(lambda x, y: 30 if x < 28 else 220, W2, H2)
+far_strength = RM.edge_strength(far_gray, W2, H2)
+far_before = crossing(far_mask, W2, 10)
+near12 = crossing(RM.snap_to_edges(far_mask, far_strength, W2, H2, radius=12),
+                  W2, 10)
+near25 = crossing(RM.snap_to_edges(far_mask, far_strength, W2, H2, radius=25),
+                  W2, 10)
+ok("半径 12 够不到 18 px 外的边缘", abs(near12 - far_before) <= 1,
+   (far_before, near12))
+ok("半径 25 能吸到 18 px 外的边缘", near25 > far_before + 6,
+   (far_before, near25))
+ok("半径超过 25 按 25 算（多给不报错也不更慢）",
+   RM.snap_to_edges(far_mask, far_strength, W2, H2, radius=40)
+   == RM.snap_to_edges(far_mask, far_strength, W2, H2, radius=25))
+
 
 # ---- 5. 主流程 -------------------------------------------------------------
 section("5. 精修主流程")
@@ -355,6 +375,41 @@ red = RM.compose_preview(gray_rgba, pmask, PW, PH, "red")
 ok("红蒙版：主体内偏红", red[(2 * PW + 12) * 4] > red[(2 * PW + 12) * 4 + 1],
    red[(2 * PW + 12) * 4:(2 * PW + 12) * 4 + 3])
 ok("红蒙版：主体外不动", red[(2 * PW + 2) * 4:(2 * PW + 2) * 4 + 3] == b"\x80\x80\x80")
+ok("红蒙版：不透明图层仍然按老公式（t = a/255 × 0.5）",
+   red[(2 * PW + 12) * 4] == RM.clamp_byte(round(0x80 + (255 - 0x80) * 0.5)))
+
+
+# ---- 7b. 「On layers」预览 -------------------------------------------------
+section("7b. On layers（叠到下层上看）")
+
+checker8 = RM.compose_preview(gray_rgba, pmask, PW, PH, "checker")
+bd = bytearray(PW * PH * 4)
+for _i in range(PW * PH):
+    bd[_i * 4:_i * 4 + 3] = b"\x00\x40\xff"
+    bd[_i * 4 + 3] = 255
+layers = RM.compose_preview(gray_rgba, pmask, PW, PH, "layers", backdrop=bd)
+ok("图层里：还是原像素",
+   layers[(2 * PW + 12) * 4:(2 * PW + 12) * 4 + 3] == b"\x80\x80\x80")
+ok("图层外：露出下面的内容",
+   layers[(2 * PW + 2) * 4:(2 * PW + 2) * 4 + 3] == b"\x00\x40\xff")
+ok("下面没有东西就退回棋盘格（不画一片黑）",
+   RM.compose_preview(gray_rgba, pmask, PW, PH, "layers") == checker8)
+ok("下层字节数不对也不炸，同样退回棋盘格",
+   RM.compose_preview(gray_rgba, pmask, PW, PH, "layers",
+                      backdrop=b"\x00") == checker8)
+
+# 图层自己就有透明区域（抠图结果）时，蒙版再实也不该把颜色当实心画出来：
+# 只按蒙版合成的话，预览里是一块脏色，导出却是透明的。
+trans = bytearray(gray_rgba)
+for _i in range(PW * PH):
+    trans[_i * 4 + 3] = 0
+tp = RM.compose_preview(trans, pmask, PW, PH, "white")
+ok("图层 alpha=0 的地方，白底就是纯白", tp[0:3] == b"\xff\xff\xff", tp[0:3])
+ok("……主体内部也一样（蒙版 255 也救不回来）",
+   tp[(2 * PW + 12) * 4:(2 * PW + 12) * 4 + 3] == b"\xff\xff\xff")
+tl = RM.compose_preview(trans, pmask, PW, PH, "layers", backdrop=bd)
+ok("On layers 也认图层自己的 alpha",
+   tl[(2 * PW + 12) * 4:(2 * PW + 12) * 4 + 3] == b"\x00\x40\xff")
 
 
 # ---- 8. 性能与边界 ---------------------------------------------------------
@@ -439,6 +494,16 @@ ok("手动拖滑杆会退回「自定义」", "def on_manual" in _plug
    and "set_active_id(PRESET_CUSTOM)" in _plug)
 ok("预设摆值时不会把自己的 value-changed 又当成手动操作",
    'applying["on"] = True' in _plug and 'if applying["on"]:' in _plug)
+
+# 五种看片方式 + 一个「原图」勾选框，塞进一行 Gtk.Box 会被压成「Checke… Whit…」。
+# 换成 FlowBox 自动换行，宽屏一行排完、窄屏换行，标签都不会被截断。
+ok("看片方式用 FlowBox（一行塞不下会截断标签）",
+   "Gtk.FlowBox.new()" in _plug)
+ok("五种看片方式都在（含 On layers）",
+   all(k in _plug for k in ('"checker"', '"white"', '"black"', '"red"',
+                            '"layers"')))
+ok("On layers 给不出下层时退回棋盘格并说明原因",
+   'nothing below' in _plug)
 
 
 print("\n" + "=" * 60)

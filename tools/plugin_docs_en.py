@@ -1446,10 +1446,11 @@ PLUGIN_EN["refine"] = dict(
         <tbody>
           <tr><td><b>Edge radius</b></td>
               <td>Searches ±N px along the normal for a real edge and moves the mask
-                  profile onto it. With “smart” on, it only moves for an edge at least
-                  1.35× stronger</td>
+                  profile onto it, up to 25. With “smart” on, it only moves for an edge
+                  at least 1.35× stronger</td>
               <td>The AI edge is one or two pixels out and there is a strong edge
-                  nearby (hair against background, collar against skin)</td></tr>
+                  nearby (hair against background, collar against skin). A defocused
+                  background or long fur that smeared out a dozen pixels needs 20+</td></tr>
           <tr><td><b>Smooth</b></td>
               <td>One box blur pass: jaggies, specks and stray dots get flattened</td>
               <td>A magic-wand / quick-select edge looks gnawed</td></tr>
@@ -1498,6 +1499,32 @@ PLUGIN_EN["refine"] = dict(
   </div>
 
   <div class="dl primary-dl">
+    <div class="dl-head"><h3>Five ways to look at it</h3><span class="pill">including On Layers</span></div>
+    <p>Checker / white / black / red overlay, plus <b>On layers</b> — Photoshop's On
+       Layers mode: the layer is cut out with the mask and composited over everything
+       below it, so what you see is what Apply will produce. When a cut-out has to go
+       back onto its original background, the first four only answer “is the edge
+       clean”; this one answers “does it sit right”.</p>
+    <p>If there is nothing below (the layer is the bottom one, every lower layer is
+       hidden, or the layer sits inside a group) it falls back to the checkerboard and
+       writes <code>nothing below</code> in the status line instead of painting
+       black.</p>
+    <p>There is no projection API to use: GIMP 3.2's Python binding has no
+       <code>Image.get_projection()</code>, and the PDB has no
+       <code>gimp-image-get-projection</code> either (<code>procedure_exists</code>
+       returns False). So it goes the long way — <b>duplicate the image, hide this
+       layer in the copy, <code>merge_visible_layers</code></b>. The copy is mandatory:
+       merging eats layers, so doing it on the original would destroy the user's layer
+       stack; and toggling visibility on the original would leave an undo step that
+       makes the first Ctrl+Z after Apply undo “hide the layer”, not the refinement.
+       The copy is expensive, so it is computed once and cached per preview size.</p>
+    <p>When the layer has an offset (pasted artwork), the backdrop is cropped from the
+       matching canvas position — note that <code>set_offsets()</code> moves the layer
+       on the canvas without touching pixels, so only the read rectangle can be
+       shifted.</p>
+  </div>
+
+  <div class="dl primary-dl">
     <div class="dl-head"><h3>Measured</h3><span class="pill">768×1024 / RMBG result</span></div>
     <p>The same pipeline wants opposite settings for the two goals, which is why the
        presets exist. On a 1024×1536 afro cut out with RMBG-2.0, counting the
@@ -1520,17 +1547,17 @@ PLUGIN_EN["refine"] = dict(
        — 400 k down to 13 k is exactly what “the wisps are gone” looks like.</p>
     <p>On the preview side (600 px long edge) a slider drag re-renders in about
        <b>200 ms</b>.</p>
-    <p>The working size defaults to 1600 px on the long edge. GIMP 3's Python has
-       <b>no numpy</b>, so blurs are written by hand with prefix sums: 1600×1067 takes
-       one to two seconds, more takes longer. 0 means full resolution — 24 MP starts at
-       about ten seconds.</p>
+    <p>The working size defaults to 1600 px on the long edge. This chain is <b>plain
+       Python</b> (box blurs run on prefix sums, no numpy): 1600×1067 takes one to two
+       seconds, more takes longer. 0 means full resolution — 24 MP starts at about ten
+       seconds.</p>
   </div>
 
   <div class="dl-grid">
     <div class="dl">
       <div class="dl-head"><h3>Where it differs from Photoshop</h3></div>
-      <p><b>Has:</b> the six sliders, a live preview, four ways to look at the result
-         (checker / white / black / red overlay), an “Original” toggle (the same idea as
+      <p><b>Has:</b> the six sliders, a live preview, five ways to look at the result
+         (checker / white / black / red overlay / on layers), an “Original” toggle (the same idea as
          holding <code>\</code> in Photoshop), four outputs. <b>Has not:</b> the subtract
          brush on the canvas, and Photoshop's “rebuild the matte” edge detection.</p>
       <p>The preview is <b>cached per stage</b>: <code>refine_mask</code> is split into

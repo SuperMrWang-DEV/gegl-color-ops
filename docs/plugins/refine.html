@@ -86,9 +86,10 @@
         <thead><tr><th>滑杆</th><th>做什么</th><th>什么时候拉</th></tr></thead>
         <tbody>
           <tr><td><b>边缘检测半径</b></td>
-              <td>沿法线在 ±N 像素里找画面中真实的边缘，把蒙版剖面推过去。
+              <td>沿法线在 ±N 像素里找画面中真实的边缘，把蒙版剖面推过去，最大 25。
                   「智能半径」勾上时，只有找到明显更强的边缘（1.35×）才动</td>
-              <td>AI 抠的边糊出去一两像素、旁边正好有强边（头发对背景、衣领对皮肤）</td></tr>
+              <td>AI 抠的边糊出去一两像素、旁边正好有强边（头发对背景、衣领对皮肤）。
+                  虚化背景、长毛那种糊出去十几像素的，要拉到 20 以上</td></tr>
           <tr><td><b>平滑</b></td>
               <td>盒式模糊一遍。锯齿、毛刺、零星飞点被摊平</td>
               <td>魔棒 / 快速选择出来的边像狗啃</td></tr>
@@ -128,6 +129,27 @@
   </div>
 
   <div class="dl" id="zh-sec-3">
+    <div class="dl-head"><h3>五种看片方式</h3><span class="pill">含 PS 的 On Layers</span></div>
+    <p>棋盘格 / 白 / 黑 / 红蒙版，再加一个<b>「叠到图层上」</b>——就是 PS 的
+       On Layers：把本层按蒙版抠出来，叠到它下面那些图层的合成上，看到的就是点
+       「确定」之后的样子。抠图结果要贴回原背景时，前四种只能看「边干不干净」，
+       这一种能看「合不合得上」。</p>
+    <p>下面没东西时（本层在最底下、下层全隐藏、或者本层在图层组里）它会老实退回
+       棋盘格，并在状态行写一句 <code>nothing below</code>，不会画一片黑。</p>
+    <p>实现上没有投影 API 可用：GIMP 3.2 的 Python 绑定里没有
+       <code>Image.get_projection()</code>，PDB 里也没有
+       <code>gimp-image-get-projection</code>（<code>procedure_exists</code>
+       返回 False）。所以走的是<b>复制整张图 → 在副本里把本层藏起来 →
+       <code>merge_visible_layers</code></b>。必须复制：合并会吃掉图层，在原图上
+       做等于毁掉用户的分层；也不能在原图上临时改可见性——那样撤销栈里会多一条
+       「把图层藏起来了」，用户点完确定按一次撤销，撤掉的不是精修。复制很贵，
+       所以只算一次，按预览尺寸缓存；跨屏改分辨率时才作废。</p>
+    <p>图层有偏移时（贴进来的素材层），下层要从画布的对应位置开始裁，否则预览里
+       的背景会整块错开——注意 <code>set_offsets()</code> 只挪图层在画布上的位置、
+       不动像素，所以只能改读取的矩形。</p>
+  </div>
+
+  <div class="dl" id="zh-sec-4">
     <div class="dl-head"><h3>实测</h3><span class="pill">768×1024 / RMBG 结果</span></div>
     <p>同一条链路在两个目标上要的参数是相反的，所以预设才有意义。拿
        1024×1536 的爆炸卷发（RMBG-2.0 抠回）跑，统计 alpha &lt; 128 的「发丝质量」：</p>
@@ -147,17 +169,17 @@
        浅色雾收干净，23416 个边缘像素换了颜色——<b>同一组数字放在头发上就是灾难</b>，
        那 40 万变 1.3 万正是「飞丝被抹掉」的意思。</p>
     <p>预览那一侧是 600 长边，拖滑杆到重画通常 <b>200 毫秒</b>上下。</p>
-    <p>工作尺寸默认 1600 长边。GIMP 3 的 Python 里<b>没有 numpy</b>，模糊只能
-       手写前缀和；1600×1067 跑一遍约 1~2 秒，再大就要等了。0 表示按原分辨率算，
+    <p>工作尺寸默认 1600 长边。这条链是<b>纯 Python</b>（盒式模糊走前缀和，不吃
+       numpy），1600×1067 跑一遍约 1~2 秒，再大就要等了。0 表示按原分辨率算，
        2400 万像素大概 10 秒起步。</p>
   </div>
 
   <div class="dl-grid">
-    <div class="dl" id="zh-sec-4">
+    <div class="dl" id="zh-sec-5">
       <div class="dl-head"><h3>和 PS 差在哪</h3></div>
-      <p><b>有：</b>六根滑杆、实时预览、四种看片方式（棋盘格 / 白 / 黑 / 红蒙版）、
-         「原图」对比（等价于 PS 里按住 <code>\</code>）、四种输出。<b>没有：</b>
-         画布上的那支减画笔、以及 PS 那种「按图重建 matte」的边缘检测。</p>
+      <p><b>有：</b>六根滑杆、实时预览、五种看片方式（棋盘格 / 白 / 黑 / 红蒙版 /
+         叠到图层上）、「原图」对比（等价于 PS 里按住 <code>\</code>）、四种输出。
+         <b>没有：</b>画布上的那支减画笔、以及 PS 那种「按图重建 matte」的边缘检测。</p>
       <p>预览是<b>分段缓存</b>的：<code>refine_mask</code> 拆成吸附 / 平滑 / 羽化 /
          曲线四段，拖对比度只重算曲线（0.2 ms），拖羽化只重算羽化和曲线（520 长边
          167 ms），改半径才从头算。缓存键里放的是上游的 bytes 本身而不是
@@ -167,7 +189,7 @@
          明显更强就把蒙版挪过去（双线性重采样）。结果一样是把糊出去的边收回来，
          但它不会像 PS 那样重新解一遍前景色和不透明度。</p>
     </div>
-    <div class="dl" id="zh-sec-5">
+    <div class="dl" id="zh-sec-6">
       <div class="dl-head"><h3>三个不下心就翻车的细节</h3></div>
       <p><b>通道读出来是线性的。</b>选区存成通道后，用 <code>"Y u8"</code> 读到的
          是线性亮度，而选区值和图层 alpha 是 sRGB 编码的（实测：通道写 128，
@@ -185,7 +207,7 @@
     <div class="dl-head"><h3>选择并遮住（精修边缘）…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-refine-mask.zip">下载 选择并遮住（精修边缘）…</a>
-    <p class="muted small">88.6 KB · 校验：<code>SHA256 6e59000af62fe547d17d915d17d9238f…</code></p>
+    <p class="muted small">90.9 KB · 校验：<code>SHA256 d32c4b357ed0aa2c9c43faa0f1c30338…</code></p>
   </div>
 </section>
 
@@ -198,7 +220,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">六根滑杆</a></li><li><a href="#zh-sec-2">输出四种</a></li><li><a href="#zh-sec-3">实测</a></li><li><a href="#zh-sec-4">和 PS 差在哪</a></li><li><a href="#zh-sec-5">三个不下心就翻车的细节</a></li>
+<li><a href="#zh-sec-1">六根滑杆</a></li><li><a href="#zh-sec-2">输出四种</a></li><li><a href="#zh-sec-3">五种看片方式</a></li><li><a href="#zh-sec-4">实测</a></li><li><a href="#zh-sec-5">和 PS 差在哪</a></li><li><a href="#zh-sec-6">三个不下心就翻车的细节</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -245,10 +267,11 @@
         <tbody>
           <tr><td><b>Edge radius</b></td>
               <td>Searches ±N px along the normal for a real edge and moves the mask
-                  profile onto it. With “smart” on, it only moves for an edge at least
-                  1.35× stronger</td>
+                  profile onto it, up to 25. With “smart” on, it only moves for an edge
+                  at least 1.35× stronger</td>
               <td>The AI edge is one or two pixels out and there is a strong edge
-                  nearby (hair against background, collar against skin)</td></tr>
+                  nearby (hair against background, collar against skin). A defocused
+                  background or long fur that smeared out a dozen pixels needs 20+</td></tr>
           <tr><td><b>Smooth</b></td>
               <td>One box blur pass: jaggies, specks and stray dots get flattened</td>
               <td>A magic-wand / quick-select edge looks gnawed</td></tr>
@@ -297,6 +320,32 @@
   </div>
 
   <div class="dl" id="en-sec-3">
+    <div class="dl-head"><h3>Five ways to look at it</h3><span class="pill">including On Layers</span></div>
+    <p>Checker / white / black / red overlay, plus <b>On layers</b> — Photoshop's On
+       Layers mode: the layer is cut out with the mask and composited over everything
+       below it, so what you see is what Apply will produce. When a cut-out has to go
+       back onto its original background, the first four only answer “is the edge
+       clean”; this one answers “does it sit right”.</p>
+    <p>If there is nothing below (the layer is the bottom one, every lower layer is
+       hidden, or the layer sits inside a group) it falls back to the checkerboard and
+       writes <code>nothing below</code> in the status line instead of painting
+       black.</p>
+    <p>There is no projection API to use: GIMP 3.2's Python binding has no
+       <code>Image.get_projection()</code>, and the PDB has no
+       <code>gimp-image-get-projection</code> either (<code>procedure_exists</code>
+       returns False). So it goes the long way — <b>duplicate the image, hide this
+       layer in the copy, <code>merge_visible_layers</code></b>. The copy is mandatory:
+       merging eats layers, so doing it on the original would destroy the user's layer
+       stack; and toggling visibility on the original would leave an undo step that
+       makes the first Ctrl+Z after Apply undo “hide the layer”, not the refinement.
+       The copy is expensive, so it is computed once and cached per preview size.</p>
+    <p>When the layer has an offset (pasted artwork), the backdrop is cropped from the
+       matching canvas position — note that <code>set_offsets()</code> moves the layer
+       on the canvas without touching pixels, so only the read rectangle can be
+       shifted.</p>
+  </div>
+
+  <div class="dl" id="en-sec-4">
     <div class="dl-head"><h3>Measured</h3><span class="pill">768×1024 / RMBG result</span></div>
     <p>The same pipeline wants opposite settings for the two goals, which is why the
        presets exist. On a 1024×1536 afro cut out with RMBG-2.0, counting the
@@ -319,17 +368,17 @@
        — 400 k down to 13 k is exactly what “the wisps are gone” looks like.</p>
     <p>On the preview side (600 px long edge) a slider drag re-renders in about
        <b>200 ms</b>.</p>
-    <p>The working size defaults to 1600 px on the long edge. GIMP 3's Python has
-       <b>no numpy</b>, so blurs are written by hand with prefix sums: 1600×1067 takes
-       one to two seconds, more takes longer. 0 means full resolution — 24 MP starts at
-       about ten seconds.</p>
+    <p>The working size defaults to 1600 px on the long edge. This chain is <b>plain
+       Python</b> (box blurs run on prefix sums, no numpy): 1600×1067 takes one to two
+       seconds, more takes longer. 0 means full resolution — 24 MP starts at about ten
+       seconds.</p>
   </div>
 
   <div class="dl-grid">
-    <div class="dl" id="en-sec-4">
+    <div class="dl" id="en-sec-5">
       <div class="dl-head"><h3>Where it differs from Photoshop</h3></div>
-      <p><b>Has:</b> the six sliders, a live preview, four ways to look at the result
-         (checker / white / black / red overlay), an “Original” toggle (the same idea as
+      <p><b>Has:</b> the six sliders, a live preview, five ways to look at the result
+         (checker / white / black / red overlay / on layers), an “Original” toggle (the same idea as
          holding <code>\</code> in Photoshop), four outputs. <b>Has not:</b> the subtract
          brush on the canvas, and Photoshop's “rebuild the matte” edge detection.</p>
       <p>The preview is <b>cached per stage</b>: <code>refine_mask</code> is split into
@@ -344,7 +393,7 @@
          the smeared edge comes back — but it does not re-solve foreground colour and
          opacity the way Photoshop does.</p>
     </div>
-    <div class="dl" id="en-sec-5">
+    <div class="dl" id="en-sec-6">
       <div class="dl-head"><h3>Three details that bite</h3></div>
       <p><b>A channel reads back linear.</b> After saving a selection to a channel,
          <code>"Y u8"</code> gives linear luminance while selection values and layer
@@ -366,7 +415,7 @@
     <div class="dl-head"><h3>Select and Mask</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-refine-mask.zip">Download Select and Mask</a>
-    <p class="muted small">88.6 KB · checksum: <code>SHA256 6e59000af62fe547d17d915d17d9238f…</code></p>
+    <p class="muted small">90.9 KB · checksum: <code>SHA256 d32c4b357ed0aa2c9c43faa0f1c30338…</code></p>
   </div>
 </section>
 
@@ -380,7 +429,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">The six sliders</a></li><li><a href="#en-sec-2">Four outputs</a></li><li><a href="#en-sec-3">Measured</a></li><li><a href="#en-sec-4">Where it differs from Photoshop</a></li><li><a href="#en-sec-5">Three details that bite</a></li>
+<li><a href="#en-sec-1">The six sliders</a></li><li><a href="#en-sec-2">Four outputs</a></li><li><a href="#en-sec-3">Five ways to look at it</a></li><li><a href="#en-sec-4">Measured</a></li><li><a href="#en-sec-5">Where it differs from Photoshop</a></li><li><a href="#en-sec-6">Three details that bite</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -401,7 +450,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">80818d52</span>
+    <span class="muted">537c2e32</span>
   </div>
 </footer>
 <script>

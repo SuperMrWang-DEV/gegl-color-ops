@@ -194,8 +194,8 @@ msgstr ""
 #: ops/calculations/calculations.c:131
 #: ops/dither/dither.c:79
 #: ops/min-mid-max/min-mid-max.c:48
-#: plugin/bg-eraser/bg-eraser.py:305
-#: plugin/bg-eraser/bg-eraser.py:447
+#: plugin/bg-eraser/bg-eraser.py:310
+#: plugin/bg-eraser/bg-eraser.py:452
 #: plugin/channel-mixer/channel-mixer.py:334
 #: plugin/clarity-dehaze/clarity-dehaze.py:437
 #: plugin/curves/curves.py:819
@@ -205,8 +205,8 @@ msgstr ""
 #: plugin/mesh-warp/mesh-warp.py:938
 #: plugin/puppet-warp/puppet-warp.py:382
 #: plugin/puppet-warp/puppet-warp.py:706
-#: plugin/refine-mask/refine-mask.py:468
-#: plugin/refine-mask/refine-mask.py:690
+#: plugin/refine-mask/refine-mask.py:469
+#: plugin/refine-mask/refine-mask.py:715
 #: plugin/split-tone/split-tone.py:417
 #: plugin/vanishing-point/vanishing-point.py:416
 #: plugin/vanishing-point/vanishing-point.py:972
@@ -488,8 +488,8 @@ msgid "the classic editor's Brightness, -150 to +150. In the legacy mode the val
 msgstr ""
 
 #: ops/brightness-contrast/lb-brightness-contrast.c:46
-#: plugin/refine-mask/refine-mask.py:459
-#: plugin/refine-mask/refine-mask.py:662
+#: plugin/refine-mask/refine-mask.py:460
+#: plugin/refine-mask/refine-mask.py:687
 #: plugin/tricks/tricks.py:274
 msgid "Contrast"
 msgstr ""
@@ -1573,8 +1573,8 @@ msgstr ""
 #: plugin/ai-inpaint/ai-inpaint.py:1430
 #: plugin/color-range/color-range.py:266
 #: plugin/cutout/cutout.py:533
-#: plugin/refine-mask/refine-mask.py:457
-#: plugin/refine-mask/refine-mask.py:658
+#: plugin/refine-mask/refine-mask.py:458
+#: plugin/refine-mask/refine-mask.py:683
 #: plugin/select-subject/select-subject.py:511
 #: plugin/sky-replace/sky-replace.py:570
 msgid "Feather"
@@ -1818,7 +1818,7 @@ msgid "Black"
 msgstr ""
 
 #: ops/displace/displace.c:65
-#: plugin/bg-eraser/bg-eraser.py:253
+#: plugin/bg-eraser/bg-eraser.py:258
 #: plugin/refine-mask/refine-mask.py:405
 msgid "White"
 msgstr ""
@@ -3516,8 +3516,8 @@ msgid "Stroke emboss"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:102
-#: plugin/refine-mask/refine-mask.py:455
-#: plugin/refine-mask/refine-mask.py:654
+#: plugin/refine-mask/refine-mask.py:456
+#: plugin/refine-mask/refine-mask.py:679
 #: plugin/tricks/tricks.py:370
 msgid "Smooth"
 msgstr ""
@@ -3580,7 +3580,7 @@ msgid "Stripes"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:142
-#: plugin/bg-eraser/bg-eraser.py:253
+#: plugin/bg-eraser/bg-eraser.py:258
 #: plugin/refine-mask/refine-mask.py:405
 msgid "Checker"
 msgstr ""
@@ -4668,6 +4668,10 @@ msgstr ""
 msgid "Failed to read the layer: expected %d bytes, got %d"
 msgstr ""
 
+#: plugin/_shared/mask_io.py:309
+msgid "Failed to read the layers below: expected %d bytes, got %d"
+msgstr ""
+
 #: plugin/_shared/op_preview.py:296
 msgid "对比"
 msgstr ""
@@ -5145,7 +5149,7 @@ msgstr ""
 
 #: plugin/ai-inpaint/ai-inpaint.py:923
 #: plugin/ai-inpaint/ai-inpaint.py:941
-#: plugin/bg-eraser/bg-eraser.py:232
+#: plugin/bg-eraser/bg-eraser.py:237
 #: plugin/black-white/black-white.py:230
 #: plugin/blend/blend.py:567
 #: plugin/channel-mixer/channel-mixer.py:223
@@ -5480,7 +5484,7 @@ msgstr ""
 
 #: plugin/ai-inpaint/ai-inpaint.py:1451
 #: plugin/alpha-curves/alpha-curves.py:276
-#: plugin/bg-eraser/bg-eraser.py:487
+#: plugin/bg-eraser/bg-eraser.py:492
 #: plugin/channel-to-mask/channel-to-mask.py:214
 #: plugin/color-range/color-range.py:501
 #: plugin/color-scope/color-scope.py:815
@@ -5491,7 +5495,7 @@ msgstr ""
 #: plugin/layer-to-selection/layer-to-selection.py:301
 #: plugin/mesh-warp/mesh-warp.py:974
 #: plugin/puppet-warp/puppet-warp.py:742
-#: plugin/refine-mask/refine-mask.py:731
+#: plugin/refine-mask/refine-mask.py:756
 #: plugin/select-subject/select-subject.py:532
 #: plugin/vanishing-point/vanishing-point.py:1009
 msgid "No image or no layer selected"
@@ -5923,17 +5927,17 @@ msgstr ""
 msgid "Nothing matched the background colour (%s). Raise the tolerance, or switch the sample source to \"Foreground colour\" and pick the colour you want gone."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:173
+#: plugin/bg-eraser/bg-eraser.py:178
 #: plugin/select-subject/select-subject.py:186
 msgid "Could not create a layer mask from the selection"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:231
-#: plugin/bg-eraser/bg-eraser.py:470
+#: plugin/bg-eraser/bg-eraser.py:236
+#: plugin/bg-eraser/bg-eraser.py:475
 msgid "Background Eraser"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:233
+#: plugin/bg-eraser/bg-eraser.py:238
 #: plugin/black-white/black-white.py:231
 #: plugin/channel-mixer/channel-mixer.py:224
 #: plugin/curves/curves.py:719
@@ -5946,183 +5950,183 @@ msgstr ""
 msgid "_Apply"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:254
+#: plugin/bg-eraser/bg-eraser.py:259
 #: plugin/refine-mask/refine-mask.py:406
 msgid "Red overlay"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:267
-#: plugin/bg-eraser/bg-eraser.py:436
+#: plugin/bg-eraser/bg-eraser.py:272
+#: plugin/bg-eraser/bg-eraser.py:441
 msgid "Sample"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:268
-#: plugin/bg-eraser/bg-eraser.py:430
+#: plugin/bg-eraser/bg-eraser.py:273
+#: plugin/bg-eraser/bg-eraser.py:435
 msgid "Auto (median of the borders)"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:269
-#: plugin/bg-eraser/bg-eraser.py:433
+#: plugin/bg-eraser/bg-eraser.py:274
+#: plugin/bg-eraser/bg-eraser.py:438
 msgid "Foreground colour"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:271
+#: plugin/bg-eraser/bg-eraser.py:276
 msgid "Auto reads a median colour from a thin band along the four borders — a stray sleeve or a strand of hair will not drag it away. Foreground colour is what you pick with the eyedropper, for when the background is not uniform"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:277
-#: plugin/bg-eraser/bg-eraser.py:411
+#: plugin/bg-eraser/bg-eraser.py:282
+#: plugin/bg-eraser/bg-eraser.py:416
 msgid "Tolerance"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:279
+#: plugin/bg-eraser/bg-eraser.py:284
 msgid "How far a pixel may sit from the background colour and still be erased. The number is roughly a per-channel difference, so 22 means \"within 22 levels on each channel\""
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:283
-#: plugin/bg-eraser/bg-eraser.py:416
+#: plugin/bg-eraser/bg-eraser.py:288
+#: plugin/bg-eraser/bg-eraser.py:421
 msgid "Soft edge"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:285
+#: plugin/bg-eraser/bg-eraser.py:290
 msgid "Width of the colour ramp above the tolerance, in the same units. This is not feathering: the subject outline does not move, only how \"background-like\" a pixel is"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:291
-#: plugin/bg-eraser/bg-eraser.py:425
+#: plugin/bg-eraser/bg-eraser.py:296
+#: plugin/bg-eraser/bg-eraser.py:430
 msgid "Only erase what touches the border"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:293
+#: plugin/bg-eraser/bg-eraser.py:298
 msgid "On: only the background connected to the canvas border is erased, so a background-coloured spot inside the subject (a white button on a white shirt) survives. Off: erase every matching pixel"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:299
+#: plugin/bg-eraser/bg-eraser.py:304
 msgid "Protect"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:301
+#: plugin/bg-eraser/bg-eraser.py:306
 msgid "Pixels close to the foreground colour are kept no matter what. 0 turns it off"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:306
-#: plugin/bg-eraser/bg-eraser.py:439
+#: plugin/bg-eraser/bg-eraser.py:311
+#: plugin/bg-eraser/bg-eraser.py:444
 msgid "Erase the pixels"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:307
-#: plugin/bg-eraser/bg-eraser.py:441
+#: plugin/bg-eraser/bg-eraser.py:312
+#: plugin/bg-eraser/bg-eraser.py:446
 msgid "Layer mask (non-destructive)"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:308
+#: plugin/bg-eraser/bg-eraser.py:313
 msgid "Selection only (subject)"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:348
+#: plugin/bg-eraser/bg-eraser.py:353
 msgid "Preview %s · layer %s · background %s\n%.1f%% erased · %.0f ms%s"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:352
+#: plugin/bg-eraser/bg-eraser.py:357
 msgid " · no numpy, preview is coarse"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:354
+#: plugin/bg-eraser/bg-eraser.py:359
 #: plugin/mesh-warp/mesh-warp.py:449
 #: plugin/puppet-warp/puppet-warp.py:478
-#: plugin/refine-mask/refine-mask.py:544
+#: plugin/refine-mask/refine-mask.py:568
 #: plugin/vanishing-point/vanishing-point.py:544
 msgid "Preview failed: %s"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:385
-#: plugin/refine-mask/refine-mask.py:617
+#: plugin/bg-eraser/bg-eraser.py:390
+#: plugin/refine-mask/refine-mask.py:642
 msgid "This build of GIMP has no GTK — running with the current values. (%s)"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:412
+#: plugin/bg-eraser/bg-eraser.py:417
 msgid "How far a pixel may sit from the background colour and still be erased; roughly a per-channel difference"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:417
+#: plugin/bg-eraser/bg-eraser.py:422
 msgid "Width of the colour ramp above the tolerance. Not a feather: the subject outline does not move"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:421
+#: plugin/bg-eraser/bg-eraser.py:426
 msgid "Protect foreground colour"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:422
+#: plugin/bg-eraser/bg-eraser.py:427
 msgid "Keep pixels close to the foreground colour no matter what; 0 turns it off"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:426
+#: plugin/bg-eraser/bg-eraser.py:431
 msgid "On: only the background connected to the canvas border is erased, so a background-coloured spot inside the subject survives"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:431
+#: plugin/bg-eraser/bg-eraser.py:436
 msgid "Read the background colour from a thin band along the four borders, per channel median"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:434
+#: plugin/bg-eraser/bg-eraser.py:439
 msgid "Use the current foreground colour as the background to erase"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:436
+#: plugin/bg-eraser/bg-eraser.py:441
 msgid "Where the background colour comes from"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:440
+#: plugin/bg-eraser/bg-eraser.py:445
 msgid "Clear the background to transparency on the current layer"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:442
+#: plugin/bg-eraser/bg-eraser.py:447
 msgid "Add a layer mask instead of touching pixels"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:443
+#: plugin/bg-eraser/bg-eraser.py:448
 #: plugin/blend/blend.py:630
 msgid "Selection only"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:444
+#: plugin/bg-eraser/bg-eraser.py:449
 msgid "Select the part that is kept (the subject). Invert the selection to get the background instead"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:447
+#: plugin/bg-eraser/bg-eraser.py:452
 msgid "What to do with the result"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:450
-#: plugin/refine-mask/refine-mask.py:693
+#: plugin/bg-eraser/bg-eraser.py:455
+#: plugin/refine-mask/refine-mask.py:718
 msgid "Working size"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:451
+#: plugin/bg-eraser/bg-eraser.py:456
 msgid "Long edge the colour test runs at, then scaled back with C code. 0 = auto: full resolution when numpy is installed, 1600 otherwise"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:472
+#: plugin/bg-eraser/bg-eraser.py:477
 msgid "Erase a plain background by colour: tolerance, soft colour ramp, border-connected only, protect foreground"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:474
+#: plugin/bg-eraser/bg-eraser.py:479
 msgid "The algorithm of Photoshop's Background Eraser without the brush — GIMP 3 plug-ins cannot register tools. Runs once over the whole layer or the current selection, with a live preview."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:492
+#: plugin/bg-eraser/bg-eraser.py:497
 msgid "A layer group has no pixels — pick a raster layer"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:514
+#: plugin/bg-eraser/bg-eraser.py:519
 msgid "Erased %.1f%% of %s (background %s) in %.1f s."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:518
+#: plugin/bg-eraser/bg-eraser.py:523
 msgid "The old layer mask was applied to the alpha first."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:521
+#: plugin/bg-eraser/bg-eraser.py:526
 msgid "No numpy: run tools/install_gimp_numpy.py for full-resolution speed."
 msgstr ""
 
@@ -6188,7 +6192,7 @@ msgstr ""
 #: plugin/black-white/black-white.py:114
 #: plugin/channel-mixer/channel-mixer.py:86
 #: plugin/photo-filter/photo-filter.py:84
-#: plugin/refine-mask/refine-mask.py:436
+#: plugin/refine-mask/refine-mask.py:437
 msgid "Custom"
 msgstr ""
 
@@ -6222,7 +6226,7 @@ msgstr ""
 #: plugin/channel-mixer/channel-mixer.py:318
 #: plugin/channel-mixer/channel-mixer.py:665
 #: plugin/photo-filter/photo-filter.py:502
-#: plugin/refine-mask/refine-mask.py:431
+#: plugin/refine-mask/refine-mask.py:432
 msgid "Preset"
 msgstr ""
 
@@ -6934,8 +6938,8 @@ msgid "OK"
 msgstr ""
 
 #: plugin/color-range/color-range.py:238
-#: plugin/refine-mask/refine-mask.py:474
-#: plugin/refine-mask/refine-mask.py:683
+#: plugin/refine-mask/refine-mask.py:475
+#: plugin/refine-mask/refine-mask.py:708
 msgid "Selection"
 msgstr ""
 
@@ -8775,150 +8779,158 @@ msgstr ""
 msgid "Select and Mask — refine the edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:417
-msgid "Original"
+#: plugin/refine-mask/refine-mask.py:407
+msgid "On layers"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:418
+msgid "Original"
+msgstr ""
+
+#: plugin/refine-mask/refine-mask.py:419
 msgid "Show the mask as it came in, before any refinement, so you can compare. Untick to go back to the result"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:437
+#: plugin/refine-mask/refine-mask.py:438
 msgid "Hair / fur"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:438
+#: plugin/refine-mask/refine-mask.py:439
 msgid "Hard edge (product)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:440
+#: plugin/refine-mask/refine-mask.py:441
 msgid "Hair keeps every wisp: no contrast, no snap. Contrast is what wipes flyaway strands out — at 30 it zeroes everything below about 27% alpha, and that is exactly where hair sits"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:447
-#: plugin/refine-mask/refine-mask.py:642
+#: plugin/refine-mask/refine-mask.py:448
+#: plugin/refine-mask/refine-mask.py:667
 msgid "Edge radius"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:449
+#: plugin/refine-mask/refine-mask.py:450
 msgid "Search within ±N px for a real edge in the picture and pull the mask to it. 0 = off (an approximation of Photoshop's Smart Radius)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:452
-#: plugin/refine-mask/refine-mask.py:649
+#: plugin/refine-mask/refine-mask.py:453
+#: plugin/refine-mask/refine-mask.py:674
 msgid "Only snap to clearly stronger edges"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:461
-#: plugin/refine-mask/refine-mask.py:667
+#: plugin/refine-mask/refine-mask.py:462
+#: plugin/refine-mask/refine-mask.py:692
 msgid "Shift edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:463
+#: plugin/refine-mask/refine-mask.py:464
 msgid "Positive expands the mask, negative contracts it"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:464
-#: plugin/refine-mask/refine-mask.py:672
+#: plugin/refine-mask/refine-mask.py:465
+#: plugin/refine-mask/refine-mask.py:697
 msgid "Decontaminate"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:472
-#: plugin/refine-mask/refine-mask.py:678
+#: plugin/refine-mask/refine-mask.py:473
+#: plugin/refine-mask/refine-mask.py:703
 msgid "Layer mask"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:473
-#: plugin/refine-mask/refine-mask.py:680
+#: plugin/refine-mask/refine-mask.py:474
+#: plugin/refine-mask/refine-mask.py:705
 msgid "New layer (transparent)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:475
-#: plugin/refine-mask/refine-mask.py:685
+#: plugin/refine-mask/refine-mask.py:476
+#: plugin/refine-mask/refine-mask.py:710
 msgid "Channel + selection"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:536
-msgid "Preview %s · refine runs at %s · image %s\n%.0f%% kept (soft edge %.1f%%) · %.0f ms%s"
+#: plugin/refine-mask/refine-mask.py:541
+msgid " · nothing below"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:542
+#: plugin/refine-mask/refine-mask.py:560
+msgid "Preview %s · refine runs at %s · image %s\n%.0f%% kept (soft edge %.1f%%) · %.0f ms%s%s"
+msgstr ""
+
+#: plugin/refine-mask/refine-mask.py:566
 msgid " · original"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:643
+#: plugin/refine-mask/refine-mask.py:668
 msgid "Search within ±N px along the normal for a real edge in the picture and pull the mask to it; 0 turns it off. This is an approximation of Photoshop's Smart Radius (it moves the profile, it does not rebuild the matte)."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:650
+#: plugin/refine-mask/refine-mask.py:675
 msgid "On: move only when the found edge is at least 1.35× stronger than the current position. Off: snap to anything stronger within the radius, which pulls harder."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:655
+#: plugin/refine-mask/refine-mask.py:680
 msgid "Round off jaggies and stray specks on the mask edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:659
+#: plugin/refine-mask/refine-mask.py:684
 msgid "Soften the transition; 0 keeps the edge hard"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:663
+#: plugin/refine-mask/refine-mask.py:688
 msgid "Push the soft part of the mask towards 0 and 255 — this is what turns a mushy edge into a crisp one"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:668
+#: plugin/refine-mask/refine-mask.py:693
 msgid "Positive expands the mask, negative contracts it; the 50% line moves, the softness stays"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:673
+#: plugin/refine-mask/refine-mask.py:698
 msgid "Pull the colour of half-transparent edge pixels back to the foreground colour (removes the white/green fringe). Only used by the \"New layer\" output, because the others do not touch pixels"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:679
+#: plugin/refine-mask/refine-mask.py:704
 msgid "Add the refined mask to the current layer"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:681
+#: plugin/refine-mask/refine-mask.py:706
 msgid "Copy the layer, bake the mask into its alpha, and decontaminate the edge colours"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:684
+#: plugin/refine-mask/refine-mask.py:709
 msgid "Replace the selection; nothing else changes"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:686
+#: plugin/refine-mask/refine-mask.py:711
 msgid "Store the result as a \"Refined Mask\" channel and keep it as the selection — paint on the channel with a brush to add or remove areas, then load it again"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:690
+#: plugin/refine-mask/refine-mask.py:715
 msgid "Where the refined mask goes"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:694
+#: plugin/refine-mask/refine-mask.py:719
 msgid "Long edge the mask is refined at, then scaled back to the canvas with C code. 0 = full resolution (slow: pure Python, no numpy in GIMP's Python)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:713
+#: plugin/refine-mask/refine-mask.py:738
 msgid "Select and Mask"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:715
+#: plugin/refine-mask/refine-mask.py:740
 msgid "Refine a selection or mask: snap to edges, smooth, feather, contrast, shift, decontaminate"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:717
+#: plugin/refine-mask/refine-mask.py:742
 msgid "Takes the current selection (or the mask channel left by Cut Out) and turns a rough edge into a usable one. Opens a dialog with a live preview; the same code runs at full resolution when you press Apply."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:752
+#: plugin/refine-mask/refine-mask.py:777
 msgid "Refined at %s in %.1f s — solid area %.0f%% → %.0f%%."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:758
+#: plugin/refine-mask/refine-mask.py:783
 msgid "Decontaminated %d edge pixels."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:761
+#: plugin/refine-mask/refine-mask.py:786
 msgid "Paint on the \"Refined Mask\" channel to add or remove areas, then load it as a selection."
 msgstr ""
 

@@ -4749,3 +4749,12 @@ msgstr "原有蒙版已先烘进 alpha。"
 
 msgid "No numpy: run tools/install_gimp_numpy.py for full-resolution speed."
 msgstr "没有 numpy：跑 tools/install_gimp_numpy.py 才能按原分辨率算。"
+
+msgid "On layers"
+msgstr "叠到图层上"
+
+msgid " · nothing below"
+msgstr " · 下面没有图层"
+
+msgid "Failed to read the layers below: expected %d bytes, got %d"
+msgstr "读取下层失败：期望 %d 字节，实际 %d"

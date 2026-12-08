@@ -400,10 +400,19 @@ def build_dialog(config, image, drawable, w, h, mask):
     preview = Gtk.Image.new()
     frame.add(preview)
     left.add(frame)
-    mode_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 4)
+    # 看片方式用 FlowBox 而不是 Box：五个单选 + 一个勾选框塞进一行时，窄屏
+    # （或预览尺寸小的时候）会被压成「Checke… Whit…」，加个看片方式就崩。流式
+    # 布局自己换行，宽了就一行排完。
+    mode_row = Gtk.FlowBox.new()
+    mode_row.set_selection_mode(Gtk.SelectionMode.NONE)
+    mode_row.set_column_spacing(6)
+    mode_row.set_row_spacing(2)
+    mode_row.set_homogeneous(False)
+    mode_row.set_valign(Gtk.Align.START)
     left.add(mode_row)
     modes = [("checker", _("Checker")), ("white", _("White")),
-             ("black", _("Black")), ("red", _("Red overlay"))]
+             ("black", _("Black")), ("red", _("Red overlay")),
+             ("layers", _("On layers"))]
     buttons = {}
     first = None
     for key, label in modes:
@@ -444,7 +453,7 @@ def build_dialog(config, image, drawable, w, h, mask):
     preset_row.add(preset)
     right.add(preset_row)
 
-    s_radius = _scale_row(right, _("Edge radius"), 0, 12, 1,
+    s_radius = _scale_row(right, _("Edge radius"), 0, 25, 1,
                           config.get_property('radius') or 0)
     s_radius.set_tooltip_text(_(
         "Search within ±N px for a real edge in the picture and pull the "
@@ -493,6 +502,21 @@ def build_dialog(config, image, drawable, w, h, mask):
     # 键里带着上游的 bytes 本身（不是 id），所以不会出现「换了一张蒙版却
     # 命中旧中间结果」这种事。分辨率一变（跨屏）就整个清掉。
     pcache = {}
+    # 「On layers」要的是本层**下面**的合成。取一次要复制整张图（合并会吃掉
+    # 图层，不能在原图上做），所以只算一次，按尺寸缓存；切回别的看片方式
+    # 也不清，切回来就不用再等一遍。
+    below = {"key": None, "rgba": None}
+
+    def below_backdrop(bw, bh):
+        key = (bw, bh)
+        if below["key"] == key:
+            return below["rgba"]
+        try:
+            data = MI.read_below_rgba(image, drawable, bw, bh)
+        except Exception:
+            data = None
+        below["key"], below["rgba"] = key, data
+        return data
 
     def values():
         return {
@@ -516,6 +540,13 @@ def build_dialog(config, image, drawable, w, h, mask):
                 mode = key
                 break
         t0 = time.time()
+        backdrop, extra = None, ""
+        if mode == "layers":
+            backdrop = below_backdrop(pw, ph)
+            if backdrop is None:
+                # 下面没东西（本层在最底下/下层全隐藏/在图层组里）：
+                # 与其画一片黑，不如老实退回棋盘格并说一句为什么。
+                mode, extra = "checker", _(" · nothing below")
         try:
             if show_orig.get_active():
                 out = bytes(pmask)
@@ -527,19 +558,20 @@ def build_dialog(config, image, drawable, w, h, mask):
                     smooth=v["smooth"] * k, feather=v["feather"] * k,
                     contrast=v["contrast"], shift=v["shift"],
                     cache=pcache)
-            composed = RM.compose_preview(prgba, out, pw, ph, mode)
+            composed = RM.compose_preview(prgba, out, pw, ph, mode,
+                                          backdrop=backdrop)
             pix = GdkPixbuf.Pixbuf.new_from_bytes(
                 GLib.Bytes.new(composed), GdkPixbuf.Colorspace.RGB,
                 True, 8, pw, ph, pw * 4)
             preview.set_from_pixbuf(pix)
             st = RM.mask_stats(out)
             note.set_text(_("Preview %s · refine runs at %s · image %s\n"
-                            "%.0f%% kept (soft edge %.1f%%) · %.0f ms%s") % (
+                            "%.0f%% kept (soft edge %.1f%%) · %.0f ms%s%s") % (
                 _fmt_size(pw, ph), _fmt_size(w, h), _fmt_size(canvas_w, canvas_h),
                 100.0 * st["solid_ratio"],
                 100.0 * st["soft"] / max(st["pixels"], 1),
                 (time.time() - t0) * 1000.0,
-                _(" · original") if show_orig.get_active() else ""))
+                _(" · original") if show_orig.get_active() else "", extra))
         except Exception as exc:
             note.set_text(_("Preview failed: %s") % exc)
         return False
@@ -596,6 +628,7 @@ def build_dialog(config, image, drawable, w, h, mask):
         pgray = RM.luma(prgba, pw, ph)
         # 分辨率和灰度图都变了，缓存里的 strength / 各阶段输出全部作废
         pcache.clear()
+        below["key"], below["rgba"] = None, None
         preview.set_size_request(pw, ph)
         GLib.idle_add(render)
 
@@ -605,7 +638,7 @@ def build_dialog(config, image, drawable, w, h, mask):
                  "buttons": buttons, "scales": (s_radius, s_smooth, s_feather,
                                                 s_contrast, s_shift, s_decon),
                  "smart": smart, "combo": combo, "show_orig": show_orig,
-                 "preset": preset, "cache": pcache}
+                 "preset": preset, "cache": pcache, "below": below}
 
 
 def show_dialog(procedure, config, image, drawable, w, h, mask):
@@ -643,7 +676,7 @@ def _add_arguments(procedure):
         _("Search within ±N px along the normal for a real edge in the "
           "picture and pull the mask to it; 0 turns it off. This is an "
           "approximation of Photoshop's Smart Radius (it moves the profile, "
-          "it does not rebuild the matte)."), 0.0, 12.0, 0.0,
+          "it does not rebuild the matte)."), 0.0, 25.0, 0.0,
         GObject.ParamFlags.READWRITE)
     procedure.add_boolean_argument(
         "smart", _("Only snap to clearly stronger edges"),

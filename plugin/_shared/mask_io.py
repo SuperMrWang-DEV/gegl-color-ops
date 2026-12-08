@@ -246,3 +246,68 @@ def read_drawable_rgba(drawable, long_edge, exact=None):
         raise RuntimeError(_("Failed to read the layer: expected %d bytes, "
                              "got %d") % (tw * th * 4, len(data)))
     return tw, th, data
+
+
+def read_below_rgba(image, drawable, tw, th):
+    """图层**下面**所有可见内容的合成，缩到 tw×th（「On layers」预览用）。
+
+    没有投影 API 可用：GIMP 3.2 的 Python 绑定里没有 `Image.get_projection()`，
+    PDB 里也没有 `gimp-image-get-projection`（`procedure_exists` 返回 False，
+    探过了）。所以走「复制整张图 → 在副本里把本层藏起来 →
+    `merge_visible_layers`」这条路。
+
+    **必须复制**：合并会吃掉图层，在原图上做等于把用户的分层毁掉；也**不能**
+    在原图上临时改可见性——那样会在撤销栈里留一条记录，用户点「确定」之后按
+    一次撤销，撤掉的不是精修，而是「把图层藏起来了」。
+
+    返回 None 表示下面没有东西（本层就在最底下、下层全隐藏、或者本层在图层
+    组里位置对不上），调用方该退回棋盘格。
+    """
+    tw, th = max(1, int(tw)), max(1, int(th))
+    layers = image.get_layers()
+    pos = image.get_item_position(drawable)
+    if pos < 0 or pos >= len(layers) - 1:
+        return None
+    if layers[pos].get_name() != drawable.get_name():
+        return None                       # 在图层组里：位置对不上，不猜
+    if not any(l.get_visible() for l in layers[pos + 1:]):
+        return None
+
+    # GIMP 3 的 get_offsets() 返回 (ok, x, y)，不是 (x, y)
+    _ok, ox, oy = drawable.get_offsets()
+    # 缩放倍率要跟图层预览一致（预览把图层长边缩到 tw），所以画布也跟着缩：
+    # 只把画布硬缩到 tw×th 的话，图层比画布小时两边比例就对不上了。
+    s = tw / float(max(drawable.get_width(), 1))
+    bw = max(1, int(round(image.get_width() * s)))
+    bh = max(1, int(round(image.get_height() * s)))
+    # 图层有偏移时（贴进来的素材层），要从画布的对应位置开始裁，否则预览里
+    # 的背景会整块错开。注意 set_offsets() 只挪图层在画布上的位置、不动像素，
+    # 所以只能改读取的矩形，不能靠挪偏移。
+    rx, ry = int(round(ox * s)), int(round(oy * s))
+
+    dup = image.duplicate()
+    try:
+        dl = dup.get_layers()
+        if pos >= len(dl):
+            return None
+        dl[pos].set_visible(False)
+        merged = dup.merge_visible_layers(Gimp.MergeType.EXPAND_AS_NECESSARY)
+        if merged is None:                # 下层全隐藏时这里给 None，不是抛错
+            return None
+        tmp = merged.copy()
+        tmp.set_name("lb-refine-below")
+        dup.insert_layer(tmp, None, 0)
+        try:
+            _pdb('gimp-layer-scale', layer=tmp, new_width=bw, new_height=bh,
+                 local_origin=False)
+            raw = tmp.get_buffer().get(Gegl.Rectangle.new(rx, ry, tw, th), 1.0,
+                                       "R'G'B'A u8", Gegl.AbyssPolicy.NONE)
+            data = bytes(bytearray(raw))
+        finally:
+            dup.remove_layer(tmp)
+        if len(data) != tw * th * 4:
+            raise RuntimeError(_("Failed to read the layers below: expected "
+                                 "%d bytes, got %d") % (tw * th * 4, len(data)))
+        return data
+    finally:
+        dup.delete()

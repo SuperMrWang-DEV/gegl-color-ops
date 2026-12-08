@@ -272,7 +272,10 @@ def snap_to_edges(mask, strength, w, h, radius=0, smart=True,
     radius = int(round(radius))
     if radius < 1 or w < 3 or h < 3:
         return bytes(mask)
-    radius = min(radius, 12)
+    # 上限 25 是「预算」而不是「算法极限」：搜索是每个边界像素 2·radius 次
+    # 采样，25 也就 50 次，比逐像素的最终重采样便宜得多。早期卡在 12 是因为
+    # 预览没有分段缓存，拖一下半径就整条链重跑；现在吸附那段只在首次算。
+    radius = min(radius, 25)
     lo, hi = band
     need = snap_need(smart, ratio)
 
@@ -465,36 +468,47 @@ def mask_stats(mask, w=0, h=0):
 
 # ---- 预览合成 / preview composite -----------------------------------------
 
-def compose_preview(rgba, mask, w, h, mode="checker", cell=8):
+def compose_preview(rgba, mask, w, h, mode="checker", cell=8, backdrop=None):
     """把精修后的蒙版合成成一张能直接塞进 Gtk.Image 的 RGBA。
 
-    mode  checker/white/black/red（red = PS 那种半透明红蒙版）。
+    mode  checker/white/black/red（red = PS 那种半透明红蒙版）/ layers。
+    layers 是 PS 那个「On Layers」：把本层按蒙版抠出来叠到**下面**的图层上，
+    也就是点「确定」之后真正会看到的样子。backdrop 由调用方给（下层合成，
+    w×h×4，alpha 恒 255）；给不出就退回棋盘格。
+
+    三种底色也乘上**图层自己的 alpha**：修的是蒙版，但图层本身可能就有透明
+    区域（抠图结果），只按蒙版画会把那些地方的颜色当实心画出来——预览里是
+    一片脏色，导出却是透明的。
     """
     out = bytearray(w * h * 4)
+    use_bd = (mode == "layers" and backdrop is not None
+              and len(backdrop) >= w * h * 4)
     for y in range(h):
         base = y * w
         for x in range(w):
             i = base + x
             j = i * 4
             a = mask[i]
+            af = a / 255.0 * (rgba[j + 3] / 255.0)
             if mode == "red":
                 r, g, b = rgba[j], rgba[j + 1], rgba[j + 2]
-                t = a / 255.0 * 0.5
+                t = af * 0.5
                 out[j] = clamp_byte(round(r + (255 - r) * t))
                 out[j + 1] = clamp_byte(round(g * (1 - t)))
                 out[j + 2] = clamp_byte(round(b * (1 - t)))
                 out[j + 3] = 255
                 continue
-            if mode == "white":
-                cr = cg = cb = 255
+            if use_bd:
+                br, bg, bb = backdrop[j], backdrop[j + 1], backdrop[j + 2]
+            elif mode == "white":
+                br = bg = bb = 255
             elif mode == "black":
-                cr = cg = cb = 0
+                br = bg = bb = 0
             else:                                   # 棋盘格
                 light = ((x // cell) + (y // cell)) % 2 == 0
-                cr = cg = cb = 230 if light else 170
-            af = a / 255.0
-            out[j] = clamp_byte(round(rgba[j] * af + cr * (1 - af)))
-            out[j + 1] = clamp_byte(round(rgba[j + 1] * af + cg * (1 - af)))
-            out[j + 2] = clamp_byte(round(rgba[j + 2] * af + cb * (1 - af)))
+                br = bg = bb = 230 if light else 170
+            out[j] = clamp_byte(round(rgba[j] * af + br * (1 - af)))
+            out[j + 1] = clamp_byte(round(rgba[j + 1] * af + bg * (1 - af)))
+            out[j + 2] = clamp_byte(round(rgba[j + 2] * af + bb * (1 - af)))
             out[j + 3] = 255
     return bytes(out)
