@@ -217,12 +217,22 @@ def build_dialog(image, drawable, st0):
     ctx = {'pixbuf': None, 'pending': False, 'upgrade': False}
     pv = (OPV.OpPreview(image, drawable, OP, PREVIEW_EDGE)
           if OPV.previewable(drawable) else None)
+    cmp = (OPV.SplitCompare(pv, lambda: ctx['pixbuf'],
+                            labels=(_('原图'), _('效果')))
+           if pv is not None else None)
+    if cmp is not None:
+        left_head.add(cmp.button())
+        ctx['cmp'] = cmp
 
     def on_draw(w, cr):
         pb = ctx['pixbuf']
         if pb is None:
             cr.set_source_rgb(*ST.GRAPH_BG)
             cr.paint()
+            return False
+        if cmp is not None and cmp.active:
+            # 分屏：左原图 / 右效果，拖动分割线看差异
+            cmp.draw(cr, w, pb)
             return False
         # 按画布尺寸缩放着画，而不是重新造一张缩好的 pixbuf：
         # 布局过程中 draw 可能先在小尺寸上发生一次，重采样结果就被固化下来，
@@ -237,6 +247,8 @@ def build_dialog(image, drawable, st0):
         return False
 
     parea.connect('draw', on_draw)
+    if cmp is not None:
+        cmp.connect(parea)
     # 尺寸一变就重画：布局期间可能先在小尺寸上画过一次，
     # 不补这一下，离屏截图 / 首帧会停在「图只有一半大」。
     parea.connect('size-allocate', lambda *_a: parea.queue_draw())

@@ -3563,7 +3563,8 @@ PAGES.append(dict(
     lede="""经典图像编辑器的「黑白」调整图层：六个色相滑块（红 / 黄 / 绿 / 青 / 蓝 /
        洋红）各自决定那一族颜色在灰度里占多重，外加一个可选的着色。GIMP 3 自带的
        「去色」只有明度 / 亮度 / 平均值三条路，给不了按颜色分开控制——所以这里用的是
-       本项目自己的算子 <code>lb:rgb-domain-grayscale</code>。""",
+       本项目自己的算子 <code>lb:rgb-domain-grayscale</code>。预览卡片标题栏的
+       「对比」按钮可切到<b>左原图 / 右效果</b>分屏，拖动中间分割线即可看差异。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>六个滑块怎么参与运算</h3><span class="pill">−200…300</span></div>
@@ -3642,7 +3643,8 @@ PAGES.append(dict(
     lede="""经典图像编辑器的「通道混合器」：每一路输出通道都是 R / G / B 三个源通道的
        加权和，再加一个常数；勾上「单色」就把三路合成一组系数转灰。与「黑白」的分工是：
        黑白按<b>色相</b>分配权重（红的、黄的、青的各自多亮），混合器按<b>通道</b>分配
-       （红通道里掺多少绿）。""",
+       （红通道里掺多少绿）。预览标题栏的「对比」按钮可切到<b>左原图 / 右效果</b>分屏，
+       拖动中间分割线看差异。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>与 PS 对话框一一对应</h3><span class="pill">输出 / 源 / 常数</span></div>
@@ -3717,7 +3719,8 @@ PAGES.append(dict(
         'preserve-luminosity)',
     lede="""经典图像编辑器的「照片滤镜」：模拟在镜头前插一片彩色滤镜。滤镜色按密度叠到
        画面上，可选保留明度。18 个预设（加温 / 冷却 / 红橙黄绿青蓝紫洋红 / 深褐深红深蓝
-       深祖母绿深黄 / 水下）+ 自定颜色。""",
+       深祖母绿深黄 / 水下）+ 自定颜色。预览标题栏的「对比」按钮可切到
+       <b>左原图 / 右效果</b>分屏，拖动分割线看差异。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>三步，全在同一个白点上</h3><span class="pill">photo-filter-cal</span></div>

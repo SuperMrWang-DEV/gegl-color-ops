@@ -3319,7 +3319,9 @@ PLUGIN_EN["black-white"] = dict(
    cyan, blue, magenta) decide how much each colour family contributes to the grey
    value, plus an optional tint. GIMP's own Desaturate only offers Luminosity /
    Lightness / Average — no per-colour control — so this uses the project's own
-   <code>lb:rgb-domain-grayscale</code> operator.""",
+   <code>lb:rgb-domain-grayscale</code> operator. The Compare button in the preview
+   header switches to a <b>left original / right result</b> split; drag the divider.
+   """,
     body="""  <div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>How six sliders enter the maths</h3><span class="pill">−200…300</span></div>
@@ -3398,7 +3400,9 @@ PLUGIN_EN["channel-mixer"] = dict(
     lede="""The classic editor's Channel Mixer: every output channel is a weighted sum of
    the R / G / B sources plus a constant, and Monochrome folds all three outputs into one
    grey mix. It differs from Black &amp; White in what it weights: Black &amp; White splits
-   by <b>hue</b>, the mixer splits by <b>channel</b>.""",
+   by <b>hue</b>, the mixer splits by <b>channel</b>. The Compare button in the preview
+   header switches to a <b>left original / right result</b> split; drag the divider.
+   """,
     body="""  <div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>One-to-one with Photoshop</h3><span class="pill">output / source / constant</span></div>
@@ -3452,7 +3456,9 @@ PLUGIN_EN["photo-filter"] = dict(
     lede="""The classic editor's Photo Filter: a colour filter in front of the lens. The
    filter colour is multiplied into the image at a chosen density, with optional
    preserve-luminosity. Eighteen presets (warming, cooling, red through magenta, the deep
-   shades, underwater) plus a custom colour.""",
+   shades, underwater) plus a custom colour. The Compare button in the preview header
+   switches to a <b>left original / right result</b> split; drag the divider.
+   """,
     body="""  <div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>Three steps, one white point</h3><span class="pill">photo-filter-cal</span></div>
