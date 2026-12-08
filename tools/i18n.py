@@ -67,6 +67,12 @@ def sources() -> list[str]:
     files = sorted(glob.glob(os.path.join(ROOT, "ops", "*", "*.c")))
     files += sorted(glob.glob(os.path.join(ROOT, "plugin", "*", "*.py")))
     files += sorted(glob.glob(os.path.join(ROOT, "plugin", "_shared", "*.py")))
+    # 曲线预设：表在 presets_data.py 里，而它比 plugin/*/*.py 深两层。
+    # 这里只补这一支——plugin/curves/<空间>/<插件>/ 那五个 split-curves 的
+    # UI 字符串一直没进 po（历史欠账，界面在中文环境下是英文），要补是另一
+    # 件事，别顺手把它们几百条一起拉进来冲掉这次的 diff。
+    files += sorted(glob.glob(os.path.join(ROOT, "plugin", "curves", "presets",
+                                           "*", "*.py")))
     return files
 
 

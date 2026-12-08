@@ -63,6 +63,7 @@ except Exception:
     def _(s):
         return s
 
+import curve_apply as CA                       # noqa: E402  滤镜挂载（与预设共用）
 import curve_math as CM                        # noqa: E402
 import mask_io as MI                           # noqa: E402
 import preview_geom as PG                      # noqa: E402  预览按当前屏算尺寸
@@ -80,10 +81,7 @@ PULL_SPACE = 'lchpull'     # 带「吸管牵引」的那个空间 / the space wi
 PULL_STRIP_W = 340         # 色相条宽度 / hue strip width
 PULL_STRIP_H = 24
 
-OUTPUT_FILTER = 'filter'
-OUTPUT_REPLACE = 'replace'
 LIVE_LAYER_NAME = '__curves_live_canvas__'   # 临时预览层，退出对话框一定删掉
-
 PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
 GRAPH = 380            # 曲线画布边长：曲线要能看出过冲和折点的位置
 GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会被框裁掉半个圆
@@ -94,63 +92,19 @@ FULL_DELAY_MS = 220    # 停手多久之后补一张全尺寸预览
 
 
 # ---- 图层与滤镜 -------------------------------------------------------------
+#
+# 找滤镜 / 读曲线 / 写曲线这三件事在 _shared/curve_apply.py 里只写一遍：
+# 预设菜单也往同一批算子上挂滤镜，两条路必须是同一份实现，否则点完预设再
+# 打开对话框会看到空白对角线，一拖就把预设盖掉。这里 import 进来，模块级
+# 的名字（find_filter / apply_curves / OUTPUT_FILTER）保持原样，回归不受影响。
 
-def find_filter(drawable, op):
-    try:
-        for filt in drawable.get_filters():
-            if filt.get_operation_name() == op:
-                return filt
-    except Exception:
-        pass
-    return None
-
-
-def load_curves(drawable, op):
-    filt = find_filter(drawable, op)
-    if filt is None:
-        return None
-    try:
-        return filt.get_config().get_property('curves') or ''
-    except Exception:
-        return None
-
-
-def apply_curves(drawable, op, curves_str, output=OUTPUT_FILTER, limit=None):
-    """把曲线串写到滤镜栈上。output=replace 时顺便烘焙进像素。
-
-    limit 是 {算子属性名: 浮点}（只有 lchpull 有），一次写进同一份配置里——
-    门槛和曲线必须同进同退，否则重开对话框时曲线还在、门槛丢了。
-    """
-    filt = find_filter(drawable, op)
-    fresh = filt is None
-    if fresh:
-        filt = Gimp.DrawableFilter.new(drawable, op, _("Curves"))
-    cfg = filt.get_config()
-    cfg.set_property('curves', curves_str)
-    for key, val in (limit or {}).items():
-        cfg.set_property(key, float(val))
-    filt.update()
-    if fresh:
-        drawable.append_filter(filt)
-    if output == OUTPUT_REPLACE:
-        drawable.merge_filter(filt)
-        return None
-    return filt
+from curve_apply import (apply_curves, find_filter, load_curves,   # noqa: E402
+                         OUTPUT_FILTER, OUTPUT_REPLACE)
 
 
 def load_limit(drawable, op):
     """从图层上已有的滤镜读回门槛。读不到就返回默认值。"""
-    filt = find_filter(drawable, op)
-    out = dict(CM.LIMIT_DEFAULT)
-    if filt is None:
-        return out
-    cfg = filt.get_config()
-    for key in out:
-        try:
-            out[key] = float(cfg.get_property(key))
-        except Exception:
-            pass
-    return out
+    return CA.load_limit(drawable, op, CM.LIMIT_DEFAULT)
 
 
 def _sync_live_layer(image, layer, op, curves_str, limit=None):

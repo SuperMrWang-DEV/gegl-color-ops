@@ -2908,6 +2908,120 @@ PLUGIN_EN["curves"] = dict(
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>""",
 )
 
+PLUGIN_EN["curves-presets"] = dict(
+    lede="""The curve dialog gives you any shape you want, and the price is starting from the
+   diagonal every single time. But the shapes you actually use day to day are maybe twenty:
+   an S-curve, a faded film look, a warm shift, a deeper sky. This plug-in writes them
+   down as a table — <b>26 presets in four groups</b> — and attaches the <b>same live filter
+   the dialog edits</b>, so you can still open the dialog afterwards and keep dragging.""",
+    body="""  <div class="dl primary-dl">
+    <div class="dl-head"><h3>26 presets, four groups</h3>
+      <span class="pill">every value checked against the range</span></div>
+    <p>The groups are not decorative — they follow <b>which axis moves</b>. Tone touches only
+       Lab <code>L</code>. Tint moves <code>a</code> and <code>b</code>, the two
+       complementary axes. Hue rotation moves LCh <code>h</code>, an offset curve. By hue is
+       LCh Pull, where three curves share one hue window.</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>Group</th><th>Presets</th><th>What moves</th></tr></thead>
+      <tbody>
+        <tr><td><b>Tone</b></td>
+            <td>S-curve · Inverse S · Lift shadows · Roll off highlights · Faded film ·
+                Matte · High key · Low key</td>
+            <td>Only Lab <code>L</code>; hue is untouched byte for byte. The S-curve pins both
+                ends and pulls the middle apart; faded film lifts pure black to 0.09 and pulls
+                pure white down to 0.94</td></tr>
+        <tr><td><b>Color cast</b></td>
+            <td>Warm shift · Cool shift · Green shift · Magenta shift ·
+                Desaturate by half</td>
+            <td>A whole-axis translation along Lab <code>a</code> (green↔magenta) or
+                <code>b</code> (blue↔yellow), with the slope kept above 0.94 — dropping the
+                slope is desaturation, a different job. “Desaturate by half” is the one that
+                deliberately pulls both ends to 0.25 / 0.75</td></tr>
+        <tr><td><b>Hue</b></td>
+            <td>+15° · −15° · Complementary (180°) · Shift greens · Shift blues · Shift reds</td>
+            <td>LCh <code>h</code>. The three “shift” entries are local windows: greens at 130°
+                move −21°, blues at 255° move +16° toward cyan, reds at 30° move +13° toward
+                orange, and outside the window the curve returns to neutral</td></tr>
+        <tr><td><b>By hue</b></td>
+            <td>Deeper sky · Bluer sky · Brighter skin · Rosier skin · Greener foliage ·
+                Autumn foliage · Desaturate magenta</td>
+            <td>LCh Pull: one Gaussian hue window drives L, C and h together. Deeper sky drops
+                250° by 8 lightness and adds 15 % chroma; autumn foliage turns 110° by −45°</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Why there is no “teal &amp; orange”.</b> That look splits tone <b>by lightness</b> —
+       cool shadows, warm highlights. Lab <code>a</code>/<code>b</code> curves look up
+       <b>their own value</b>, not lightness, so this family cannot do it. The first draft did
+       ship a preset called teal &amp; orange using <code>a 0,0.487 0.5,0.5 1,0.512</code>,
+       meaning “greens in the shadows, magenta in the highlights”; what it actually did was
+       squeeze the whole a axis into the narrow 0.487–0.512 band, driving every pixel's a to
+       zero — <b>the picture turned black and white</b>. For teal &amp; orange use
+       <code>Color → Grade → Split toning</code>, which splits by lightness.</p>
+    <p>A wrong digit in a curve string does not raise an error — it quietly draws a different
+       curve. On the Lab <code>b</code> axis, +10 units is <code>0.5 + 10/255 ≈ 0.539</code>;
+       write <code>1.039</code> and it clamps to 1.0, turning every highlight pure yellow while
+       the dialog just looks “a bit high”. So the regression checks every preset for lost
+       control points, strictly increasing x, y inside 0–1, and no sampling beyond the
+       neighbouring control points.</p>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>A live filter, not a bake</h3><span class="pill">same one as the dialog</span></div>
+      <p>One click adds an <code>lb:lab-curves</code> filter to the layer: pixels stay untouched,
+         <code>Ctrl+Z</code> undoes it, and <b>re-opening the curve dialog reads it back</b> so
+         you can keep dragging.</p>
+      <p>That part is not a nicety, it is load-bearing. If a preset wrote to a different filter
+         than the dialog looks for, clicking a preset and then opening the dialog would show a
+         blank diagonal, and the first drag would silently overwrite the preset — with both
+         curves stacked on the same layer fighting each other. So find / read / write lives in
+         <code>_shared/curve_apply.py</code> and both front ends import it.</p>
+      <p><b>Same space replaces, different space stacks.</b> S-curve then Inverse S leaves one
+         <code>lb:lab-curves</code> with the newer parameters (edited in place — appending a
+         second one raises nothing, it just computes both). S-curve then Hue +15° gives two
+         filters that can be switched off independently.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Which curves are the “special” ones</h3></div>
+      <p>The family has <b>16 channels</b>: Lab <code>L a b</code>, LCh <code>L C h</code>,
+         HSV <code>H S V</code>, CMYK <code>C M Y K</code>, LCh Pull <code>L C h</code>.
+         Only <b>five</b> of them have an x axis that is <b>not their own value</b>:</p>
+      <ul class="deps">
+        <li><b>LCh <code>h</code></b> — x is hue, y is an offset, 0.5 means “do not turn”</li>
+        <li><b>HSV <code>H</code></b> — the same thing in HSV</li>
+        <li><b>the three LCh Pull curves</b> — x is hue for all three; y is a lightness
+            offset, a chroma multiplier and a hue rotation, driven by one window</li>
+      </ul>
+      <p>The other 11 are ordinary “look up my own value” curves. <b>13 presets</b> use the five
+         special ones (6 hue rotations + 7 by-hue), the other 13 use ordinary curves.</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>A curve-kernel bug found on the way</h3>
+      <span class="pill">Fritsch–Carlson missing a sign clamp</span></div>
+    <p>While writing “Desaturate magenta”, the regression reported a 0.0035 dip: the curve fell
+       to <code>0.0977</code> at 311°, below both neighbouring control points
+       (<code>0.1012</code> / <code>0.1227</code>). The tangent limiter was missing a step.</p>
+    <p>The Fritsch–Carlson circle test is <code>α² + β² ≤ 9</code>, which compares
+       <b>squares</b> and therefore loses the sign. When a tangent points against its secant —
+       exactly the shape of a local window, i.e. every by-hue preset — the sum of squares can be
+       far below 9 while the interpolant dips past the control points and comes back. The
+       original derivation assumes α, β ≥ 0, so the sign has to be clamped first.</p>
+    <p>This affects every local-window curve, not just the presets: hand-draw a hue curve with a
+       dip in the middle and the bottom of the dip goes below its control points too. Fixed in
+       both <code>common/curve.h</code> and <code>curve_math.py</code>; the C/Python parity test
+       still matches point for point (≤2 codes).</p>
+  </div>
+  <p class="note">The result is a <b>live filter</b> on the layer: pixels untouched, the curve
+     dialog reads the preset back. Want it in pixels, pick “Bake into this layer” in the dialog
+     — it reads exactly the curve the preset wrote; the menu itself never bakes.
+     Regression: <code>check_curves_presets.py</code>, 352 checks (table, control
+     points, no overshoot, each preset's direction, glue) and
+     <code>check_curves_presets_gimp.py</code>, 28 checks (real GIMP: landing spot, same-space
+     replace, cross-space stack, lchpull limits, shared filter with the dialog, no bake).</p>""",
+)
+
 PLUGIN_EN["export-lut"] = dict(
     lede="""<code>lb:color-lookup</code> reads a .cube; this one does the opposite. Whatever
    non-destructive filter stack the layer is carrying gets baked into a single

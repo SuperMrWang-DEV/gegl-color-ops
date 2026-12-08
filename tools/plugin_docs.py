@@ -3064,6 +3064,7 @@ BRIEF = {
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
+    "curves-presets": "26 个常用曲线形状做成菜单：影调、偏色、色相旋转、按色相定向。点一下挂到图层，和对话框同一条活滤镜，撤得掉也能接着改。",
     "selection": "右键任意图层，把它转成当前选区：Gray / R / G / B / Alpha，"
                  "四种组合方式，可反相。",
     "channel": "右键任意图层，把它变成一条灰度 Alpha 通道，可反相、可自定义名。",
@@ -3141,6 +3142,7 @@ TITLE_EN = {
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
+    "curves-presets": "Curve presets",
     "ai-inpaint": "AI Inpaint",
     "ai-expand": "AI Expand (Outpaint)",
     "ai-upscale": "AI Upscale",
@@ -3195,6 +3197,7 @@ BRIEF_EN = {
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
     "super-palette": "A dockable colour panel: pick a base colour and it lays out a whole family; click a swatch to set the foreground colour.",
     "curves": "Four spaces, one arbitrary curve each (Lab / LCh / HSV / CMYK); the custom editor previews as you drag and the canvas follows. Hue is an offset curve, so the whole ring rotates without a seam.",
+    "curves-presets": "26 common curve shapes as menu items: tone, tint, hue rotation, by hue. One click attaches the same live filter the dialog edits — undoable, still tweakable.",
     "selection": "Right-click any layer and turn it into the current selection: "
                  "Gray / R / G / B / Alpha, four combine modes, optional invert.",
     "channel": "Right-click any layer and turn it into a grayscale alpha channel — "
@@ -3377,6 +3380,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "channel-to-mask": "Mask", "max-min": "Mask",
         # 曲线：单条曲线的 UI 版 + 五个空间的拆分曲线，菜单里都在 Curves 下。
         "curves": "Curves",
+        "curves-presets": "Curves",
         "hsv": "Curves", "lch": "Curves", "hsl": "Curves",
         "lab": "Curves", "hsi": "Curves",
         "luminosity": "Mask",
@@ -3435,6 +3439,7 @@ DEPS = {
                "lb:cmyk-curves"],
     "curves": ["lb:lab-curves", "lb:lch-curves", "lb:hsv-curves",
                "lb:cmyk-curves"],
+    "curves-presets": ["lb:lab-curves", "lb:lch-curves", "lb:lch-pull"],
     "convert": [],
     "layer-style": [],
     "export-lut": [],
@@ -3576,6 +3581,114 @@ PAGES.append(dict(
      <code>check_curves_live_sync.py</code> 22 项（临时层 / 同步 / 清理 / 不叠两遍）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",
+))
+
+PAGES.append(dict(
+    key='curves-presets',
+    slug='curves-presets',
+    title='曲线预设（Curve presets）',
+    tag=('调色', 't-curves'),
+    count='26 个预设',
+    area='Curves',
+    menu='SuperMrWang → Curves → Presets → Tone / Color cast / Hue / By hue',
+    menus=['SuperMrWang → Curves → Presets → Tone / Color cast / Hue / By hue'],
+    menus_en=['SuperMrWang → Curves → Presets → Tone / Color cast / Hue / By hue'],
+    pdb='lb-plugin-curves-preset-&lt;key&gt;(image, drawable)',
+    lede="""曲线对话框给你任意形状，代价是每次都得从对角线开始拖。可每天真正要用的
+       形状就那么二十来个：S 曲线、褪色胶片、暖调、天空加深。这个插件把它们写成一张表，
+       点一下直接挂到图层上——<b>26 个预设，四组</b>，挂的是和对话框<b>同一条活滤镜</b>，
+       所以点完还能打开对话框接着微调。""",
+    body="""<div class="dl primary-dl">
+    <div class="dl-head"><h3>26 个预设，四组</h3><span class="pill">一条一条对的量程</span></div>
+    <p>四组不是随便分的，是按<b>动的是哪条轴</b>：影调只动 Lab 的 L；偏色动 a/b
+       两条互补色轴；色相旋转动 LCh 的 h（偏移曲线）；按色相定向是 LCh Pull，
+       三条曲线共享同一个色相窗口。</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>组</th><th>预设</th><th>动什么</th></tr></thead>
+      <tbody>
+        <tr><td><b>Tone</b><br>影调</td>
+            <td>S 曲线 · 反 S · 提暗部 · 压高光 · 褪色胶片 · 黑白点压缩 ·
+                高调 · 低调</td>
+            <td>只动 Lab <code>L</code>，色相一个字节不动。S 曲线两端钉死、中间拉开；
+                褪色胶片把纯黑抬到 0.09、纯白压到 0.94</td></tr>
+        <tr><td><b>Color cast</b><br>偏色</td>
+            <td>暖调 · 冷调 · 偏绿 · 偏洋红 · 去一半饱和</td>
+            <td>沿 Lab <code>a</code>（绿↔洋红）或 <code>b</code>（蓝↔黄）的对角线
+                整体平移，斜率保持在 0.94 以上——把斜率压下去就是去饱和，那是另一
+                件事。「去一半饱和」才故意把两端收到 0.25 / 0.75</td></tr>
+        <tr><td><b>Hue</b><br>色相旋转</td>
+            <td>+15° · −15° · 互补 180° · 只转绿 · 只转蓝 · 只转红</td>
+            <td>动 LCh <code>h</code>。三条「只转」是局部窗口：绿在 130° 偏 −21°，
+                蓝在 255° 往青偏 +16°，红在 30° 往橙偏 +13°，窗口外一律回到中性</td></tr>
+        <tr><td><b>By hue</b><br>按色相定向</td>
+            <td>天空加深 · 天空更蓝 · 肤色提亮 · 肤色红润 · 叶子更绿 · 叶子转秋 ·
+                去洋红</td>
+            <td>LCh Pull：一个高斯色相窗口同时改 L / C / h。天空加深是
+                250° 压 −8 明度、加 15% 彩度；叶子转秋是 110° 往黄转 −45°</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>为什么没有「青橙」。</b>青橙是<b>按明度</b>分离色调——阴影偏青、高光偏橙。
+       Lab 的 <code>a</code>/<code>b</code> 曲线横轴查的是<b>自己的值</b>，不是明度，所以
+       这一族做不出按明度分离。第一版确实写了个叫青橙的预设，用的是
+       <code>a 0,0.487 0.5,0.5 1,0.512</code>，本意是「阴影偏绿、高光偏洋红」；实际效果
+       是把整条 a 轴压进 0.487~0.512 的窄带，每个像素的 a 都被压成 0，<b>画面直接变黑白</b>。
+       要青橙请用 <code>Color → Grade → 分离色调</code>，那边是按明度分的。</p>
+    <p>曲线串写错一个数字不会报错，只会安静地画出另一条曲线：Lab <code>b</code> 轴的
+       +10 单位是 <code>0.5 + 10/255 ≈ 0.539</code>，写成 <code>1.039</code> 会被
+       clamp 到 1.0，整片高光变纯黄，而对话框里看着只是「曲线稍微高了一点」。
+       所以回归里逐条查「控制点没丢、x 严格递增、y 落在 0–1、采样不越出相邻控制点」。</p>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>挂的是活滤镜，不是烘焙</h3><span class="pill">与对话框同一条</span></div>
+      <p>点一下，图层上多一条 <code>lb:lab-curves</code> 之类的滤镜：原像素一个字节不动，
+         按 <code>Ctrl+Z</code> 撤得掉，<b>再打开曲线对话框能读回来接着拖</b>。</p>
+      <p>这一条不是顺手做的，是必须做对：如果预设写的是另一条滤镜，用户点完预设再打开
+         对话框会看到一张空白对角线，第一次拖动就把预设覆盖了——而且两条曲线还叠在
+         同一个图层上互相打架。所以「找滤镜 / 读曲线 / 写曲线」抽进了
+         <code>_shared/curve_apply.py</code>，对话框和预设菜单 import 的是同一份。</p>
+      <p><b>同空间会替换，跨空间会叠加。</b>先点 S 曲线再点反 S，仍然只有一条
+         <code>lb:lab-curves</code>，参数换成后者（就地改，不 append——append 第二条
+         不报错，是两条叠着算）。先点 S 曲线再点色相 +15°，那是两条滤镜，用户可以
+         单独关掉其中一条。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>「特殊曲线」到底是哪几条</h3></div>
+      <p>整个曲线族有 <b>16 条通道</b>：Lab <code>L a b</code>、LCh <code>L C h</code>、
+         HSV <code>H S V</code>、CMYK <code>C M Y K</code>、LCh Pull <code>L C h</code>。
+         其中只有 <b>5 条</b>的横轴<b>不是自己的值</b>：</p>
+      <ul class="deps">
+        <li><b>LCh <code>h</code></b> · 横轴色相，纵轴偏移，0.5 = 不转</li>
+        <li><b>HSV <code>H</code></b> · 同上，HSV 空间版</li>
+        <li><b>LCh Pull 的三条</b> · 横轴都是色相，纵轴是明度偏移 / 彩度倍率 /
+            色相旋转，三条同时按同一个窗口动</li>
+      </ul>
+      <p>其余 11 条是普通的「查自己」曲线。预设里 <b>13 个</b>用那 5 条特殊的
+         （色相旋转 6 个 + 按色相定向 7 个），另外 13 个是普通曲线。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>顺带修掉一个曲线内核的 bug</h3>
+      <span class="pill">Fritsch–Carlson 少了符号钳制</span></div>
+    <p>写「去洋红」这条预设时，回归报了个 0.0035 的下探：曲线在 311° 处掉到
+       <code>0.0977</code>，比两侧控制点（<code>0.1012</code> / <code>0.1227</code>）
+       都低。查下去是单调三次插值的切线限制漏了一步。</p>
+    <p>Fritsch–Carlson 的圆判据是 <code>α² + β² ≤ 9</code>，比的是<b>平方</b>，把负号
+       吃掉了。当切线跟割线<b>反号</b>时（先降后升的局部窗口——按色相定向那批曲线
+       全是这个形状），平方和可能远小于 9 而插值在谷底先冲出去再拐回来。原论文的
+       前提是 α、β 非负，所以要先单独钳一次。</p>
+    <p>这个 bug 影响所有局部窗口曲线，不只是预设：手画一条「中间凹下去」的色相曲线，
+       谷底同样会比控制点更低。C 侧 <code>common/curve.h</code> 与 Python 侧
+       <code>curve_math.py</code> 一起改，改完 C/Python 对拍照旧逐点一致（≤2 码）。</p>
+  </div>
+  <p class="note">结果是图层上的<b>活滤镜</b>：原像素不动，重开曲线对话框能把预设读回来
+     接着改。想要像素结果，就在对话框里选「Bake into this layer」——它读到的正是预设
+     写进去的那条曲线，菜单本身从不烘焙。回归：<code>check_curves_presets.py</code>
+     352 项（表结构 / 控制点 / 不过冲 / 每条预设的语义方向 / 胶水），
+     <code>check_curves_presets_gimp.py</code> 28 项（真 GIMP：落点 / 同空间替换 /
+     跨空间并存 / lchpull 门槛 / 与对话框共用同一条滤镜 / 不烘焙）。</p>""",
 ))
 
 PAGES.append(dict(

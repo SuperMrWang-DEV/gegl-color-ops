@@ -141,7 +141,19 @@ lb_curve_build (LbCurve *c)
 
   /* 限制：把切线圆夹进 3·|割线| 的圆里，插值就不会冲出相邻控制点
    * Limit each tangent pair to a circle of radius 3·|secant|; this is what
-   * keeps the interpolant monotone between control points. */
+   * keeps the interpolant monotone between control points.
+   *
+   * 但圆判据不够：它比的是平方，把负号吃掉了。切线跟割线**反号**时
+   * （先降后升的局部窗口，按色相定向那批曲线全是这个形状），α²+β² 可能
+   * 远小于 9 而插值在谷底先冲出去再拐回来——实测 310° 的去饱和窗口在
+   * 311° 处掉到 0.0977，比两侧控制点（0.1012 / 0.1227）都低。
+   * Fritsch–Carlson 的前提是 α、β 非负，所以先单独钳一次。
+   *
+   * The circle test alone is not enough: it compares squares, so it loses
+   * the sign. When a tangent points against its secant — which is exactly
+   * the shape of every local window, i.e. all the by-hue presets — the
+   * interpolant dips past the control points before coming back. Clamp the
+   * sign first, as the original Fritsch–Carlson derivation requires. */
   for (gint i = 0; i < n - 1; i++)
   {
     if (fabs (d[i]) < 1e-12)
@@ -152,6 +164,16 @@ lb_curve_build (LbCurve *c)
     }
     gdouble a = m[i]     / d[i];
     gdouble b = m[i + 1] / d[i];
+    if (a < 0.0)
+    {
+      m[i] = 0.0;
+      a = 0.0;
+    }
+    if (b < 0.0)
+    {
+      m[i + 1] = 0.0;
+      b = 0.0;
+    }
     gdouble s = a * a + b * b;
     if (s > 9.0)
     {

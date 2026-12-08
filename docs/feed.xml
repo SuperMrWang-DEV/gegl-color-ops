@@ -195,6 +195,16 @@
        九个色带 × 四个滑块，纵向是</summary>
   </entry>
   <entry>
+    <title>插件 · 曲线预设（Curve presets）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/curves-presets.html"/>
+    <id>tag:github.com,2026:plugin-curves-presets</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>曲线对话框给你任意形状，代价是每次都得从对角线开始拖。可每天真正要用的
+       形状就那么二十来个：S 曲线、褪色胶片、暖调、天空加深。这个插件把它们写成一张表，
+       点一下直接挂到图层上——26 个预设，四组，挂的是和对话框同一条活滤镜，
+       所以点完还能打开对话框接着微调。</summary>
+  </entry>
+  <entry>
     <title>插件 · 曲线（Curves，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/curves.html"/>
     <id>tag:github.com,2026:plugin-curves</id>

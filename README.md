@@ -46,7 +46,8 @@ gegl-color-ops/
 │   ├── lch/lch-split-curves/ #   HSV / LCh / HSL / Lab / HSI 分量分层 + 曲线（菜单 Curves）；
 │   ├── hsv/hsv-split-curves/ #   菜单里两条：· single = 一层数据图三条曲线，
 │   ├── hsl/hsl-split-curves/ #   · multi = 两三张分量层走原生分量混合模式（HSI 只有 single）
-│   └── hsi/hsi-split-curves/ #   安装时仍平铺成 plug-ins/<插件名>/，GIMP 运行时不受影响
+│   ├── hsi/hsi-split-curves/ #   安装时仍平铺成 plug-ins/<插件名>/，GIMP 运行时不受影响
+│   └── presets/curves-presets/ # 曲线预设：26 个常用形状做成菜单，点一下挂到图层
 ├── plugin/frequency-separation/ # Python 插件：高低频磨皮（低频 + 高频两层，合成即原图）
 ├── plugin/dodge-burn/        # Python 插件：双曲线磨皮（提亮 / 压暗两层，黑蒙版）
 ├── plugin/neutral-grey/      # Python 插件：中性灰磨皮（50% 灰 + 柔光）
@@ -2652,6 +2653,49 @@ python tools/set_menu_group.py           # 写入
 > 根本不出现（2026-11-20 锐化 / 杂色四个算子就是这样，装了一个多月没人提是因为
 > 它们压根没进过菜单）。`tools/check_menu.py` 把这条钉成断言，CI 也会跑。
 
+## 曲线预设（`plugin/curves/presets/curves-presets/`）
+
+曲线对话框给你任意形状，代价是每次从对角线开始拖。可每天真正要用的形状就那么
+二十来个，所以另做一支插件把常用形状写成表，**26 个预设分四组**，菜单在
+`Curves → Presets` 下：
+
+| 组 | 预设 | 动什么 |
+| --- | --- | --- |
+| Tone 影调 | S 曲线 / 反 S / 提暗部 / 压高光 / 褪色胶片 / 黑白点压缩 / 高调 / 低调 | 只动 Lab `L` |
+| Color cast 偏色 | 暖调 / 冷调 / 偏绿 / 偏洋红 / 去一半饱和 | 沿 Lab `a`（绿↔洋红）或 `b`（蓝↔黄）的对角线整体平移 |
+| Hue 色相旋转 | ±15° / 互补 180° / 只转绿 / 只转蓝 / 只转红 | LCh `h` 偏移曲线 |
+| By hue 按色相定向 | 天空加深 / 天空更蓝 / 肤色提亮 / 肤色红润 / 叶子更绿 / 叶子转秋 / 去洋红 | LCh Pull，三条曲线共用一个色相窗口 |
+
+四组里只有后两组用得上「特殊曲线」：整族 16 条通道里，横轴查的**不是自己**的只有
+5 条——LCh 的 `h`、HSV 的 `H`，加上 LCh Pull 的 `L`/`C`/`h`。其余 11 条都是普通曲线，
+所以影调和偏色两组照样能写，只是写成「查自己」的形状。
+
+**为什么没有「青橙」**：青橙是**按明度**分离色调（阴影偏青、高光偏橙），而 Lab 的
+`a`/`b` 曲线横轴查的是**自己的值**，不是明度，这一族做不出来。第一版真写了一个叫青橙
+的预设，用 `a 0,0.487 0.5,0.5 1,0.512` 想表达「阴影偏绿、高光偏洋红」，实际效果是把整
+条 a 轴压进 0.487~0.512 的窄带——每个像素的 a 都被压成 0，**画面直接变黑白**。要青橙
+用 `Color → Grade → 分离色调`。这个错误留了一条回归：偏色组的曲线在 x=0.25→0.75 的落
+差必须 > 0.44（斜率 ≥ 0.88），压饱和度会掉到 0.25 左右，跑不过。
+
+**挂的是活滤镜，不是烘焙**：点一下，图层上多一条 `lb:lab-curves` 之类的滤镜，
+原像素不动、`Ctrl+Z` 撤得掉、再打开曲线对话框能读回来接着拖。这一点必须做对——
+如果预设写的是另一条滤镜，用户点完预设再开对话框会看到空白对角线，第一次拖动
+就把预设覆盖了。所以「找滤镜 / 读曲线 / 写曲线」抽进了 `_shared/curve_apply.py`，
+对话框和预设菜单 import 同一份。同空间再点一条是**替换**（就地改参数，不 append
+第二条），跨空间是**叠加**（两条滤镜可以单独关掉）。
+
+顺手修了曲线内核一个 bug：Fritsch–Carlson 的圆判据 `α² + β² ≤ 9` 比的是平方，
+把负号吃掉了。切线跟割线**反号**时（先降后升的局部窗口，按色相定向那批全是这个
+形状）平方和可能远小于 9，而插值在谷底先冲出去再拐回来——实测「去洋红」修前在
+311° 掉到 0.0977，比两侧控制点（0.1012 / 0.1227）都低。原论文的前提是 α、β 非负，
+所以要先单独钳一次。`common/curve.h` 与 `curve_math.py` 一起改，C/Python 对拍
+仍逐点一致（≤2 码）。
+
+回归：`tools/check_curves_presets.py`（352 条，纯 Python：表结构 / 控制点 /
+不过冲 / 每条预设的语义方向 / 胶水）+ `tools/check_curves_presets_gimp.py`
+（28 条，真 GIMP：落点 / 同空间替换 / 跨空间并存 / lchpull 门槛 / 与对话框共用
+同一条滤镜 / 不烘焙）。
+
 ## 验证与回归（tools/）
 
 ```bash
@@ -2678,6 +2722,7 @@ python tools/normalize_headers.py           # 预览文件头/命名重排，加
 python tools/set_menu_group.py --check      # 核对菜分组映射表与 ops 目录是否一一对应
 python tools/check_menu.py                  # 每个算子都有 id / menu-path / menu-label，且路径与分组表一致
 python tools/check_ai_inpaint.py            # AI 重绘的 HTTP/PNG 链路（对着 mock ComfyUI，不需要显卡）
+python tools/check_curves_presets.py        # 曲线预设表：结构 / 控制点 / 不过冲 / 每条预设的方向（352 条，不用 GIMP）
 python tools/check_export_lut_gimp.py       # 滤镜栈 → .cube：布局 / 恒等 / 插值误差 / 格式（gimp-console 跑，33 项）
 python tools/check_setup_comfy.py           # AI 依赖安装器：台账 / 档位 / 找 ComfyUI / 断点续传 / 体检（53 条）
 python tools/check_comfy_launcher.py        # ComfyUI 目录探测、自动启动、真起进程（54 条）
@@ -2689,6 +2734,7 @@ gimp-console -b "exec(open('tools/check_luminosity_mask.py').read())"  # 明度�
 gimp-console -b "exec(open('tools/check_retouch_ai_gimp.py').read())"  # 磨皮三支（AI 预修）：结构 / 预涂蒙版 / 灰层 / 选区（67 条）
 gimp-console -b "exec(open('tools/check_ai_inpaint_gimp.py').read())"  # AI 重绘的落位与蒙版
 gimp-console -b "exec(open('tools/check_ps_adjustments.py').read())"   # 黑白 / 通道混合器 / 照片滤镜三支套皮（64 条）
+gimp-console -b "exec(open('tools/check_curves_presets_gimp.py').read())"  # 曲线预设：落点 / 同空间替换 / 跨空间叠加 / 共用滤镜（28 条）
 python tools/run_plugin_checks.py           # 上面这些套件一次跑完，条数写进 tools/plugin_assertions.json
 python tools/run_plugin_checks.py --check   # 只核对：json 是不是比脚本旧了（站点构建会自动喊）
 LB_PYTHON="D:/fastsoftware/GIMP 3/bin/python.exe" python tools/run_plugin_checks.py  # 当前解释器没有 numpy 时（check_layer_style 要它）

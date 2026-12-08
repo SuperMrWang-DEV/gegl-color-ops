@@ -2338,6 +2338,16 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
 
 # 每个 Python 插件：一个 .py 加上它内部依赖的算子模块。清单放在模块级，
 # 是因为主页的「插件整包」也要用它，不能再抄一遍。
+def spec_files(sp):
+    """一个插件包里该带的顶层 .py。
+
+    多数插件只有一个文件；curves-presets 把预设表拆到 presets_data.py 里
+    （那边不 import gi，纯 Python 回归才能直接跑），所以规格里用 files
+    补一条。漏掉的话包是「能下、能装、点菜单就 ImportError」。
+    """
+    return [sp["py"]] + list(sp.get("files") or [])
+
+
 PLUGIN_SPECS = [
         dict(key="selection", ops=[],
              name="gegl-color-ops-plugin-layer-to-selection.zip",
@@ -2736,6 +2746,22 @@ PLUGIN_SPECS = [
              shared=["curve_math.py", "mask_io.py"],
              pdb="lb-plugin-curves-lab(image, drawable, curves, output)\n"
                  "    lb-plugin-curves-lch / -hsv / -cmyk 同签名"),
+        dict(key="curves-presets", ops=[],
+             name="gegl-color-ops-plugin-curves-presets.zip",
+             src_dir=os.path.join(ROOT, "plugin", "curves", "presets",
+                                  "curves-presets"),
+             py="curves-presets.py", files=["presets_data.py"],
+             menu="曲线预设 (Curve presets)",
+             menus="    SuperMrWang → Curves → Presets → Tone / Color cast / Hue / By hue\n"
+                   "    图层右键 → SuperMrWang → Curves → Presets → 同上",
+             desc="曲线预设：26 个常用曲线形状做成菜单，点一下直接挂到图层上。"
+                  "四组：影调（S 曲线 / 褪色 / 低调…）、偏色（暖 / 冷 / 偏绿 / 偏洋红 / "
+                  "去一半饱和）、色相旋转（±15° / 互补 / 只转绿蓝红）、按色相定向"
+                  "（天空、肤色、叶子、去某色）。挂的是和曲线对话框<b>同一条活滤镜</b>——"
+                  "原像素不动，Ctrl+Z 撤得掉，点完再打开对话框能接着微调。",
+             shared=["curve_math.py", "curve_apply.py"],
+             pdb="lb-plugin-curves-preset-<key>(image, drawable)\n"
+                 "    26 个过程，见插件页的预设表"),
         dict(key="warp", ops=[],
              name="gegl-color-ops-plugin-puppet-warp.zip",
              src_dir=os.path.join(ROOT, "plugin", "puppet-warp"),
@@ -3173,7 +3199,9 @@ GPL-3.0-or-later
 """
         path = os.path.join(out_dir, sp["name"])
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-            _zip_add_file(z, os.path.join(sp["src_dir"], sp["py"]), sp["py"])            # 这几支插件除了 lb_i18n，还要 retouch_prep / ai_client 这些共享模块；
+            for _f in spec_files(sp):
+                _zip_add_file(z, os.path.join(sp["src_dir"], _f), _f)
+            # 这几支插件除了 lb_i18n，还要 retouch_prep / ai_client 这些共享模块；
             # 不一起打进去，用户解压出来点菜单只会得到一个 ImportError
             # lb_dialog.py 是每个插件都要的（参数对话框），不管它有没有别的依赖；
             # 再加源码里真正 import 到的（规格漏写也不会打出残包）
@@ -3297,8 +3325,9 @@ GPL-3.0-or-later
         path = os.path.join(out_dir, name)
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
             for sp in PLUGIN_SPECS:
-                _zip_add_file(z, os.path.join(sp["src_dir"], sp["py"]),
-                              "plugins/" + sp["py"])
+                for _f in spec_files(sp):
+                    _zip_add_file(z, os.path.join(sp["src_dir"], _f),
+                                  "plugins/" + _f)
             for f in mods:
                 _zip_add_file(z, os.path.join(src_of[plat], f),
                               "modules-%s/%s" % (plat, f))
@@ -4238,7 +4267,7 @@ def main():
     for sp in PLUGIN_SPECS:
         with zipfile.ZipFile(os.path.join(DOCS, "download", sp["name"])) as z:
             names = set(z.namelist())
-        need = [sp["py"]] + ["_shared/" + f for f in
+        need = spec_files(sp) + ["_shared/" + f for f in
                              ["lb_i18n.py", "lb_dialog.py"] + (sp.get("shared") or [])]
         for mod in sorted(shared_imports_of(os.path.join(sp["src_dir"], sp["py"]))):
             want = "_shared/%s.py" % mod

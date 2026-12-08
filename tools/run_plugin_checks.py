@@ -44,6 +44,8 @@ SUITES = [
     ("check_layer_style", "python"),
     ("check_perspective", "python"),
     ("check_curves", "python"),
+    ("check_curves_presets", "python"),
+    ("check_curves_presets_gimp", "gimp"),
     ("check_curves_live_sync", "gimp"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
@@ -115,6 +117,30 @@ COUNT_RE = [
 ]
 
 
+def count_from(out):
+    """从输出里认出「跑了几条、挂了几条」。
+
+    返回 (条数, 失败说明)：条数非 None 表示全过；条数为 None 且说明非 None
+    表示断言有失败；两个都是 None 表示输出里根本没写条数（脚本崩在半路，
+    或者改了收尾提示）。
+    """
+    for pat, kind in COUNT_RE:
+        m = pat.search(out)
+        if not m:
+            continue
+        if kind == "one":
+            return int(m.group(1)), None
+        first, second = int(m.group(1)), int(m.group(2))
+        if kind == "pass/fail":
+            if second:
+                return None, "失败了 %d 条" % second
+            return first, None
+        if first != second:
+            return None, "只过了 %d/%d" % (first, second)
+        return second, None
+    return None, None
+
+
 def script_path(name):
     return os.path.join(ROOT, "tools", name + ".py")
 
@@ -181,29 +207,20 @@ def run_suite(name, kind, gimp):
         return None, "超时（>900 s）"
     out = proc.stdout.decode("utf-8", "replace")
     dt = time.time() - t0
-
-    if proc.returncode != 0:
-        tail = "\n".join(out.strip().splitlines()[-6:])
-        return None, "退出码 %d，最后几行：\n%s" % (proc.returncode, tail)
-
-    for pat, kind in COUNT_RE:
-        m = pat.search(out)
-        if not m:
-            continue
-        if kind == "one":
-            return int(m.group(1)), "%.0f s" % dt
-        first, second = int(m.group(1)), int(m.group(2))
-        if kind == "pass/fail":
-            if second:
-                tail = "\n".join(out.strip().splitlines()[-6:])
-                return None, "失败了 %d 条：\n%s" % (second, tail)
-            return first, "%.0f s" % dt
-        if first != second:
-            tail = "\n".join(out.strip().splitlines()[-6:])
-            return None, "只过了 %d/%d：\n%s" % (first, second, tail)
-        return second, "%.0f s" % dt
-
     tail = "\n".join(out.strip().splitlines()[-6:])
+
+    # 先认输出里的断言条数，退出码只用来兜「还没打印条数就死了」。
+    # 原因：GIMP 套件断言失败时用 raise SystemExit(1) 收尾，而 python-fu-eval
+    # 里抛 SystemExit 会让插件进程直接断线——GIMP 打「Plug-in crashed」、退出码
+    # 变成 64。于是「有一条断言没过」和「进程真崩了」在退出码上长得一模一样，
+    # 光看退出码会把一条失败报成一场崩溃（2026-12-08 曲线预设那次就是这样）。
+    n, why = count_from(out)
+    if n is not None:
+        return n, "%.0f s" % dt
+    if why:
+        return None, "%s：\n%s" % (why, tail)
+    if proc.returncode != 0:
+        return None, "退出码 %d，最后几行：\n%s" % (proc.returncode, tail)
     return None, "输出里找不到断言条数（脚本改了收尾提示？）：\n%s" % tail
 
 
