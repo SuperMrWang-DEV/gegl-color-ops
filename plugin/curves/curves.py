@@ -82,6 +82,7 @@ PULL_STRIP_H = 24
 
 OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
+LIVE_LAYER_NAME = '__curves_live_canvas__'   # 临时预览层，退出对话框一定删掉
 
 PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
 GRAPH = 380            # 曲线画布边长：曲线要能看出过冲和折点的位置
@@ -152,6 +153,104 @@ def load_limit(drawable, op):
     return out
 
 
+def _sync_live_layer(image, layer, op, curves_str, limit=None):
+    """把临时预览层上的曲线滤镜同步到当前参数。
+
+    copy() 会把原图层的滤镜一起带过来，所以先找再建：原图层本来就有同一条
+    曲线滤镜时只改它的参数，绝不叠第二条（应用时走的也是 find_filter）。
+    """
+    image.undo_disable()
+    try:
+        filt = find_filter(layer, op)
+        fresh = filt is None
+        if fresh:
+            filt = Gimp.DrawableFilter.new(layer, op, "curves live")
+        cfg = filt.get_config()
+        cfg.set_property('curves', curves_str)
+        for key, val in (limit or {}).items():
+            cfg.set_property(key, float(val))
+        filt.update()
+        if fresh:
+            layer.append_filter(filt)
+        return filt
+    finally:
+        image.undo_enable()
+
+
+def live_begin(image, drawable, op, curves_str, limit=None):
+    """原图层上方插一条临时副本，让主画布跟着曲线实时变。
+
+    插的是副本不是给原图层挂滤镜：这一版 GIMP 没有 remove_filter，一旦挂上
+    就撤不掉了。副本可以直接 remove_layer，取消时原图一个字节都不会变。
+    创建/删除都包在 undo_disable 里，用户撤销历史里不该出现这层。
+    """
+    parent = None
+    try:
+        parent = drawable.get_parent()
+    except Exception:
+        pass
+    try:
+        pos = max(0, image.get_item_position(drawable))
+    except Exception:
+        pos = 0
+    try:
+        active = image.get_active_layer()
+    except Exception:
+        active = None
+
+    layer = None
+    image.undo_disable()
+    try:
+        layer = drawable.copy()
+        image.insert_layer(layer, parent, pos)   # 同 idx 插 = 压在原图层上方
+        layer.set_name(LIVE_LAYER_NAME)
+    finally:
+        image.undo_enable()
+
+    _sync_live_layer(image, layer, op, curves_str, limit)
+    try:
+        Gimp.displays_flush()
+    except Exception:
+        pass
+    return {'image': image, 'layer': layer, 'op': op, 'active': active}
+
+
+def live_sync(state, curves_str, limit=None):
+    if state is None or state.get('layer') is None:
+        return
+    _sync_live_layer(state['image'], state['layer'], state['op'],
+                     curves_str, limit)
+    try:
+        Gimp.displays_flush()
+    except Exception:
+        pass
+
+
+def live_end(state):
+    """退出对话框：删掉临时层，恢复原来的活动图层。"""
+    if not state:
+        return
+    image, layer = state['image'], state.get('layer')
+    if layer is not None:
+        image.undo_disable()
+        try:
+            image.remove_layer(layer)
+        except Exception:
+            pass
+        finally:
+            image.undo_enable()
+    active = state.get('active')
+    if active is not None:
+        try:
+            image.set_active_layer(active)
+        except Exception:
+            pass
+    try:
+        Gimp.displays_flush()
+    except Exception:
+        pass
+
+
 def _fit(w, h, edge):
     if w >= h:
         return max(1, edge), max(1, int(round(h * edge / float(w))))
@@ -181,13 +280,19 @@ def preview_rgba(image, drawable, op, curves_str, edge=PREVIEW_EDGE,
                 tmp.scale(pw, ph, False)
             except Exception:
                 pass
-        filt = Gimp.DrawableFilter.new(tmp, op, "curves preview")
+        # copy() 会把原图层已有的滤镜带过来；重开对话框时只改那条，
+        # 不然同一条曲线叠两遍，缩略图和画布/应用结果就会对不上。
+        filt = find_filter(tmp, op)
+        fresh = filt is None
+        if fresh:
+            filt = Gimp.DrawableFilter.new(tmp, op, "curves preview")
         cfg = filt.get_config()
         cfg.set_property('curves', curves_str)
         for key, val in (limit or {}).items():
             cfg.set_property(key, float(val))
         filt.update()
-        tmp.append_filter(filt)
+        if fresh:
+            tmp.append_filter(filt)
         try:
             tmp.merge_filter(filt)
         except Exception:
@@ -724,13 +829,22 @@ def build_dialog(procedure, config, image, drawable, space):
         'dlg': dlg, 'state': state, 'space': space, 'op': op,
         'chan': 0, 'drag': None, 'pending': False, 'upgrade': False,
         'edge': full, 'full': full,
-        'pixbuf': None, 'parea': parea, 'garea': garea,
+        'pixbuf': None, 'parea': parea, 'garea': garea, 'live': None,
         'combo': combo, 'combo_out': combo_out, 'config': config,
         'pull': pull,
         'limit': lambda: (dict(pull['limit']) if space == PULL_SPACE else None),
         'text': lambda: CM.format_set(
             {n: state[n] for n, _r in parts}),
     }
+
+    # 开对话框就把画布也接上：拖曲线时主画布和左边缩略图走同一串参数，
+    # 不再是「左边动了、图上要等确定才动」。失败也不能挡住对话框。
+    try:
+        ctx['live'] = live_begin(image, drawable, op, ctx['text'](),
+                                 ctx['limit']())
+    except Exception as exc:
+        ctx['live'] = None
+        Gimp.message("curves live canvas: %s" % exc)
 
     def ring_of(idx):
         return parts[idx][1]
@@ -741,6 +855,12 @@ def build_dialog(procedure, config, image, drawable, space):
     # -- 预览：去抖，避免每个 motion 都复制一次图层
     def refresh_preview():
         ctx['pending'] = False
+        try:
+            if ctx['live'] is not None:
+                live_sync(ctx['live'], ctx['text'](), ctx['limit']())
+        except Exception as exc:
+            ctx['live'] = None
+            Gimp.message("curves live canvas: %s" % exc)
         try:
             w, h, rgba = preview_rgba(image, drawable, op, ctx['text'](),
                                       edge=ctx['edge'], limit=ctx['limit']())
@@ -927,7 +1047,13 @@ def show_dialog(procedure, config, image, drawable, space):
         GimpUi.window_set_transient(dlg)
     except Exception:
         pass
-    ok = bool(dlg.run())
+    try:
+        response = dlg.run()
+    finally:
+        # 无论点应用、取消还是直接关窗，临时预览层都必须走掉
+        live_end(ctx.get('live'))
+    from gi.repository import Gtk
+    ok = (response == Gtk.ResponseType.OK)
     text = ctx['text']()
     lim = ctx['limit']()
     output = ctx['combo_out'].get_active_id() or OUTPUT_FILTER

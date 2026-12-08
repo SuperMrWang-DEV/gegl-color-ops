@@ -1239,6 +1239,78 @@ def cutout_available(client, timeout=2.0):
     return bool(cutout_models(client, timeout=timeout))
 
 
+# 显存软阈值（MiB）：只用来在下拉里提示「这张卡可能吃不下」，**不阻止选择**。
+# 真跑不动时把 AI working size 降一档通常就过了，所以禁用选项反而挡路。
+# 数字是 1024 输入 / fp16 的峰值再留三成余量，是估算不是官方指标。
+CUTOUT_MODEL_VRAM_MB = {
+    "RMBG-2.0": 3000,
+    "INSPYRENET": 3000,
+    "BEN": 3600,
+    "BEN2": 3600,
+    "BEN3": 4200,
+    "RMBG-3.0": 12000,
+}
+
+
+def vram_mb(client, timeout=1.5):
+    """服务端最大的一块显存（MiB）；读不到或纯 CPU 返回 0。
+
+    /system_stats 里 devices[].vram_total 是**字节**（torch 的 total_memory），
+    不是 MiB —— 直接当 MB 用会得出「显卡有 12 GB 显存」变「12 TB」这种结论。
+    """
+    try:
+        data = client._request("/system_stats", timeout=timeout)
+    except Exception:                                   # noqa: BLE001
+        return 0
+    if not isinstance(data, dict):
+        return 0
+    best = 0
+    for dev in (data.get("devices") or ()):
+        if not isinstance(dev, dict):
+            continue
+        if str(dev.get("type", "")).lower() == "cpu":
+            continue
+        try:
+            total = int(dev.get("vram_total") or 0)
+        except (TypeError, ValueError):
+            continue
+        best = max(best, total // (1024 * 1024))
+    return best
+
+
+def resolution_for_vram(vram, native=1024, low=512, high=2048):
+    """按显存挑一个「AI working size」默认值。
+
+    先说结论，免得高配用户白等：1024 → 2048 对**分割精度**几乎没提升（同一张
+    合影实测腿宽 81 vs 83 px，差在噪声里）。所以往上抬只在「原图很大、主体
+    很小」时才有意义。1536 是折中——小主体能多留点像素，耗时还在两倍以内；
+    2048 留给人手动选，不设为默认。
+
+    vram=0（没读到 / CPU 推理）时不动默认值：猜错比不猜更烦人。
+    """
+    if not vram:
+        return int(native)
+    if vram < 6000:
+        want = 768                       # 6 GB 以下：1024 容易在别的节点抢显存时 OOM
+    elif vram < 12000:
+        want = native
+    else:
+        want = 1536
+    return max(int(low), min(int(high), int(want)))
+
+
+def model_vram_gb(model):
+    """这个模型大概要几 GB 显存；不认识的模型返回 0（= 不提示）。"""
+    need = CUTOUT_MODEL_VRAM_MB.get(str(model or ""))
+    return (need + 1023) // 1024 if need else 0
+
+
+def vram_fits(model, vram):
+    """这张卡够不够跑这个模型。读不到显存时一律算「够」——别乱报警。"""
+    gb = model_vram_gb(model)
+    return (not gb) or (not vram) or int(vram) >= gb * 1024
+
+
 def preferred_model(models, want=""):
     """挑一个默认模型：want 命中就用它，否则按「能用优先」的顺序挑。"""
     names = [str(m) for m in (models or [])]

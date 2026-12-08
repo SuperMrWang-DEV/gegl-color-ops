@@ -477,8 +477,12 @@ try:
         default = cfg.get_property("checkpoint")
         cfg.set_property("checkpoint", "definitely-not-a-model.safetensors")
         got = cfg.get_property("checkpoint")
-        online = bool(mod._available_checkpoints())
-        if online:
+        # 这里**不能**用「现在能不能连上 ComfyUI」来选分支：下拉是在 GIMP
+        # 启动、插件注册的那一刻决定的（探活超时 1.5 秒），而这条测试可能
+        # 在服务刚起来、/object_info 还没热的时候跑——注册时没探到，参数就
+        # 退化成文本框，之后服务再快也改不回来。所以按**参数实际长什么样**
+        # 判断：默认值是 auto 就是下拉，否则就是文本框。
+        if default == mod.AUTO_CKPT:
             check("有底模时是下拉（乱写的名字被拒回默认值）", got == default,
                   "default=%r got=%r" % (default, got))
             check("有底模时默认值是 auto", default == mod.AUTO_CKPT, repr(default))

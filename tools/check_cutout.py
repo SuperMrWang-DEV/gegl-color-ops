@@ -32,6 +32,7 @@ import cutout_math as CM  # noqa: E402
 import mock_comfy  # noqa: E402
 
 PLUG = os.path.join(ROOT, "plugin", "cutout", "cutout.py")
+PLUG_SUBJECT = os.path.join(ROOT, "plugin", "select-subject", "select-subject.py")
 
 PASS = 0
 FAIL = []
@@ -305,6 +306,73 @@ def test_model_notes():
     ok("空错误串不会炸", AC.explain_cutout_error("", "") == "")
 
 
+def test_vram_tiers():
+    section("8c. 显存档位（决定默认 working size、标出吃不下的模型）")
+
+    class Stats:
+        """只认 /system_stats 的假 client，vram_total 按 ComfyUI 的原样给字节。"""
+
+        def __init__(self, devices):
+            self.devices = devices
+
+        def _request(self, path, timeout=None):
+            if path == "/system_stats":
+                return {"devices": self.devices}
+            raise AssertionError("unexpected " + path)
+
+    gpu12 = Stats([{"name": "cuda:0 RTX 4070", "type": "cuda",
+                    "vram_total": 12804371200}])
+    ok("字节换成 MiB（12.8e9 → 12211，不是 12211e3）",
+       AC.vram_mb(gpu12) == 12804371200 // (1024 * 1024), AC.vram_mb(gpu12))
+    ok("多卡取最大那块",
+       AC.vram_mb(Stats([{"type": "cuda", "vram_total": 4294967296},
+                         {"type": "cuda", "vram_total": 8589934592}])) == 8192)
+    ok("跳过 CPU 设备（CPU 推理时 vram_total 是 0，别当成显卡）",
+       AC.vram_mb(Stats([{"type": "cpu", "vram_total": 0},
+                         {"type": "cuda", "vram_total": 2147483648}])) == 2048)
+    ok("没有 devices 字段不崩", AC.vram_mb(Stats([])) == 0)
+
+    class Dead:
+        def _request(self, path, timeout=None):
+            raise AC.ComfyError("连不上")
+
+    ok("服务连不上时返回 0 而不是抛", AC.vram_mb(Dead()) == 0)
+    ok("返回的不是 dict 也不崩",
+       AC.vram_mb(type("X", (), {"_request": lambda s, p, timeout=None: []})()) == 0)
+
+    ok("读不到显存就不动默认值（猜错比不猜烦人）",
+       AC.resolution_for_vram(0) == 1024, AC.resolution_for_vram(0))
+    ok("4 GB 卡降到 768", AC.resolution_for_vram(4000) == 768)
+    ok("8 GB 卡保持原生 1024", AC.resolution_for_vram(8000) == 1024)
+    ok("12 GB 卡抬到 1536（2048 实测无额外收益，不设默认）",
+       AC.resolution_for_vram(12211) == 1536, AC.resolution_for_vram(12211))
+    ok("24 GB 卡也停在 1536，不擅自拉满", AC.resolution_for_vram(24576) == 1536)
+    ok("超小显存被 low 兜住", AC.resolution_for_vram(1000, low=768) == 768)
+    ok("原生值超过 high 时被截断",
+       AC.resolution_for_vram(8000, native=4096, high=2048) == 2048,
+       AC.resolution_for_vram(8000, native=4096, high=2048))
+
+    ok("RMBG-2.0 估算 3 GB", AC.model_vram_gb("RMBG-2.0") == 3,
+       AC.model_vram_gb("RMBG-2.0"))
+    ok("RMBG-3.0 估算 12 GB", AC.model_vram_gb("RMBG-3.0") == 12)
+    ok("不认识的模型不提示", AC.model_vram_gb("SOMETHING") == 0)
+
+    ok("6 GB 卡跑 RMBG-2.0 够", AC.vram_fits("RMBG-2.0", 6144))
+    ok("4 GB 卡跑 RMBG-3.0 不够", not AC.vram_fits("RMBG-3.0", 4096))
+    ok("读不到显存时一律算够（别乱报警）", AC.vram_fits("RMBG-3.0", 0))
+    ok("不认识的模型一律算够", AC.vram_fits("SOMETHING", 1024))
+
+    # 源码约束：两个插件都得真去读显存，且不许把模型 disabled
+    for path, tag in ((PLUG, "cutout"), (PLUG_SUBJECT, "select-subject")):
+        src = open(path, encoding="utf-8").read()
+        ok("%s 注册时读显存" % tag, "vram_mb(" in src)
+        ok("%s 用档位决定默认 working size" % tag,
+           "resolution_for_vram(" in src)
+        ok("%s 显存不够只标注、不禁用" % tag,
+           "vram_fits(" in src and "set_sensitive" not in src,
+           "disabled?")
+
+
 def main():
     test_seeds()
     test_offset()
@@ -315,6 +383,7 @@ def main():
     test_mock_roundtrip()
     test_missing_node()
     test_model_notes()
+    test_vram_tiers()
     test_sources()
     print("\n" + ("全部通过：%d 条断言" % PASS if not FAIL
                   else "失败 %d / %d：\n  " % (len(FAIL), len(FAIL) + PASS)

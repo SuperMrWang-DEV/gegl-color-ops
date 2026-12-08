@@ -89,6 +89,8 @@ DEFAULT_FEATHER = 1.5
 # 上传给 RMBG 的长边上限。它的 process_res 最大 2048，给 2048 已经超过模型
 # 的实际工作分辨率（1024），再大只是让上传变慢。
 MAX_UPLOAD_EDGE = 2048
+# working size 的基准值；大显存会被 _resolution_default() 抬一档。
+DEFAULT_RESOLUTION = 1024
 
 
 # ---- PDB 小工具 -------------------------------------------------------------
@@ -438,14 +440,33 @@ _MODEL_NOTES = {
 }
 
 
-def _add_model_argument(procedure):
+def _resolution_default(probe):
+    """working size 的默认值：大显存抬一档，读不到就按模型原生 1024。"""
+    if ai_client is None:
+        return DEFAULT_RESOLUTION
+    return ai_client.resolution_for_vram(probe.get("vram") or 0,
+                                         native=DEFAULT_RESOLUTION)
+
+
+def _probe_server():
+    """注册时问一次服务：可用模型 + 显存（两个请求合成一次，别让菜单等两遍）。"""
+    out = {"models": [], "vram": 0}
+    if ai_client is None:
+        return out
+    try:
+        client = ai_client.ComfyClient(timeout=1.5)
+        out["models"] = ai_client.cutout_models(client)
+        if out["models"]:
+            out["vram"] = ai_client.vram_mb(client)
+    except Exception:                                   # noqa: BLE001
+        pass
+    return out
+
+
+def _add_model_argument(procedure, probe):
     """抠图模型下拉：连得上 ComfyUI 就把可选模型列出来，连不上退回文本框。"""
-    names = []
-    if ai_client is not None:
-        try:
-            names = ai_client.cutout_models(ai_client.ComfyClient(timeout=1.5))
-        except Exception:
-            names = []
+    names = list(probe.get("models") or [])
+    vram = int(probe.get("vram") or 0)
     help_text = _("RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs "
                   "no extra download. INSPYRENET is faster but needs the "
                   "transparent-background Python package; BEN/BEN2 need a "
@@ -459,6 +480,10 @@ def _add_model_argument(procedure):
                 # 名字后面挂注解：下拉里一眼能看出「这个点了会等下载」。
                 # 值仍然是裸名字，写回 config 的是 name，不是 label。
                 shown = name + ("  — " + _(label) if label else "")
+                # 显存不够的标出来但不禁用：把 working size 降一档通常就能跑。
+                if ai_client is not None and not ai_client.vram_fits(name, vram):
+                    shown += "  — " + _("needs ~%d GB VRAM") \
+                        % ai_client.model_vram_gb(name)
                 choice.add(name, idx, shown,
                            _(blurb) or _("From this ComfyUI installation"))
             default = ai_client.preferred_model(names) if ai_client else names[0]
@@ -540,12 +565,14 @@ class CutoutPlugin(Gimp.PlugIn):
                   "alpha into a feathered layer mask, and can put a flat "
                   "colour or a picture underneath. Best for hair and fur."),
                 name)
-            _add_model_argument(procedure)
+            probe = _probe_server()
+            _add_model_argument(procedure, probe)
             procedure.add_int_argument(
                 "resolution", _("AI working size"),
                 _("Long edge sent to ComfyUI (and RMBG's process_res); "
-                  "1024 is the model's native size"),
-                512, 2048, 1024, GObject.ParamFlags.READWRITE)
+                  "1024 is the model's native size. Defaults one step higher "
+                  "on a big GPU, which helps hair on a large photo"),
+                512, 2048, _resolution_default(probe), GObject.ParamFlags.READWRITE)
             procedure.add_double_argument(
                 "sensitivity", _("Sensitivity"),
                 _("Higher keeps more of the subject's soft edges"),
