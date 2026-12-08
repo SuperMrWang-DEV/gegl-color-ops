@@ -45,7 +45,7 @@ outputs/tricks/inv-test.png
 outputs/tricks/red-top.png
 outputs/tricks/sketch-direct.png
 outputs/tricks/sketch-merged.png
-tools/_*_probe.py
+tools/_*.py
 
 # 视频工程中间产物（成片在 ../outputs/video，不进仓库）
 tools/video/shots/
