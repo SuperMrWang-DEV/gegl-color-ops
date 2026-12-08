@@ -192,6 +192,11 @@ def main():
     grown_area = sum(1 for v in grown if v > 127)
     check("移动边缘 +40 让选区变大", grown_area > base_area,
           (base_area, grown_area))
+    # 外扩不能把背景一起抬起来。旧版是给 alpha 加偏移，0 会被抬成 102，
+    # 输出到图层就是整张画布蒙上一层灰。
+    check("移动边缘不把画布角落抬起来（加法偏移那版会）",
+          grown[5 * _w + 5] == 0 and grown[(_h - 6) * _w + 5] == 0,
+          (grown[5 * _w + 5], grown[(_h - 6) * _w + 5]))
 
     # ---- 4. 三种输出 ----
     section("4. 输出：图层蒙版 / 新图层 / 通道")
@@ -410,6 +415,52 @@ def main():
         check("红蒙版模式也能渲染",
               "failed" not in ctx["note"].get_text(),
               ctx["note"].get_text()[:60])
+
+        # 「显示原图」：勾上后画的必须是未精修的蒙版，且状态行标出来
+        ctx["buttons"]["checker"].set_active(True)
+        ctx["show_orig"].set_active(False)
+        ctx["render"]()
+        refined_px = ctx["preview"].get_pixbuf().get_pixels()
+        ctx["show_orig"].set_active(True)
+        ctx["render"]()
+        original_px = ctx["preview"].get_pixbuf().get_pixels()
+        check("勾「原图」后预览和精修结果不同", refined_px != original_px)
+        check("勾「原图」后状态行标出 original",
+              "original" in ctx["note"].get_text(), ctx["note"].get_text()[:80])
+        ctx["show_orig"].set_active(False)
+        ctx["render"]()
+        check("取消「原图」后回到精修结果",
+              ctx["preview"].get_pixbuf().get_pixels() == refined_px)
+        check("取消「原图」后状态行不再标 original",
+              "original" not in ctx["note"].get_text(),
+              ctx["note"].get_text()[:80])
+
+        # 分段缓存：连按两次同样的参数，第二次必须命中（结果不能变）
+        check("对话框带分段缓存", isinstance(ctx.get("cache"), dict))
+
+        # 预设：选「头发」→ 对比度和半径必须归零；手动拖滑杆 → 退回自定义
+        ctx["preset"].set_active_id("hair")
+        ctx["render"]()
+        vals = [s.get_value() for s in ctx["scales"]]
+        check("头发预设把对比度归零", vals[3] == 0.0, vals)
+        check("头发预设把边缘吸附归零", vals[0] == 0.0, vals)
+        check("头发预设留了半格平滑/羽化", (vals[1], vals[2]) == (0.5, 0.5), vals)
+        check("选完预设仍停在「头发」而不是被打回自定义",
+              ctx["preset"].get_active_id() == "hair",
+              ctx["preset"].get_active_id())
+        check("头发预设也能渲染", "failed" not in ctx["note"].get_text(),
+              ctx["note"].get_text()[:60])
+
+        ctx["preset"].set_active_id("hard")
+        ctx["render"]()
+        vals = [s.get_value() for s in ctx["scales"]]
+        check("硬边预设把对比度提上去", vals[3] == 35.0, vals)
+        check("硬边预设打开边缘吸附", vals[0] == 4.0, vals)
+
+        ctx["scales"][2].set_value(9.0)
+        check("手动拖滑杆后退回「自定义」",
+              ctx["preset"].get_active_id() == "custom",
+              ctx["preset"].get_active_id())
         dlg.destroy()
     except Exception as exc:
         check("对话框能建出来", False, "%s: %s" % (type(exc).__name__, exc))

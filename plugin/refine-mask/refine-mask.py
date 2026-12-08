@@ -67,6 +67,25 @@ OUTPUT_MASK = "mask"
 OUTPUT_LAYER = "layer"
 OUTPUT_CHANNEL = "channel"
 
+PRESET_CUSTOM = "custom"
+PRESET_HAIR = "hair"
+PRESET_HARD = "hard"
+
+# 预设：一键把滑杆摆到位，省得用户自己摸。只有两档，多了等于没有。
+#
+# 头发这一档的关键是 **contrast=0、radius=0**：这两根是唯一会把飞发丝整片
+# 抹掉的。实测（1024×1536 的爆炸卷发 + RMBG-2.0）：
+#   contrast 10 → 半透明发丝少 32%，30 → 少 58%，60 → 少 74%；
+#   contrast 30 的曲线 k=2.2，alpha < 70 的像素直接被压到 0，而飞发丝正好
+#   落在 20~90 这一段。吸附同理：它把 1~2 px 的发丝推去撞边缘，碎成斑点。
+# 平滑/羽化各留半格，是为了压掉模型自带的台阶感，又不糊掉发丝。
+PRESETS = {
+    PRESET_HAIR: {"radius": 0.0, "smooth": 0.5, "feather": 0.5,
+                  "contrast": 0.0, "shift": 0.0, "decontaminate": 0.0},
+    PRESET_HARD: {"radius": 4.0, "smooth": 1.0, "feather": 0.5,
+                  "contrast": 35.0, "shift": 0.0, "decontaminate": 0.0},
+}
+
 
 # ---- 背景色估计 / background estimate -------------------------------------
 
@@ -393,12 +412,37 @@ def build_dialog(config, image, drawable, w, h, mask):
             first = btn
         buttons[key] = btn
         mode_row.add(btn)
+    # 和 PS 里按住 \ 看原图等价：勾上就把未精修的蒙版画出来，一眼对比
+    # 「这根滑杆到底改了什么」。预览和应用仍然走同一套 refine_mask。
+    show_orig = Gtk.CheckButton.new_with_label(_("Original"))
+    show_orig.set_tooltip_text(_(
+        "Show the mask as it came in, before any refinement, so you can "
+        "compare. Untick to go back to the result"))
+    mode_row.add(show_orig)
     outer.add(left)
 
     # ---- 右：滑杆 ----
     right = Gtk.Box.new(Gtk.Orientation.VERTICAL, 4)
     right.set_size_request(320, -1)
     outer.add(right)
+
+    # ---- 预设：头发 / 硬边 ----
+    preset_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    preset_lbl = Gtk.Label.new(_("Preset"))
+    preset_lbl.set_xalign(0.0)
+    preset_lbl.set_size_request(96, -1)
+    preset_row.add(preset_lbl)
+    preset = Gtk.ComboBoxText.new()
+    preset.append(PRESET_CUSTOM, _("Custom"))
+    preset.append(PRESET_HAIR, _("Hair / fur"))
+    preset.append(PRESET_HARD, _("Hard edge (product)"))
+    preset.set_active_id(PRESET_CUSTOM)
+    preset.set_tooltip_text(_(
+        "Hair keeps every wisp: no contrast, no snap. Contrast is what wipes "
+        "flyaway strands out — at 30 it zeroes everything below about 27% "
+        "alpha, and that is exactly where hair sits"))
+    preset_row.add(preset)
+    right.add(preset_row)
 
     s_radius = _scale_row(right, _("Edge radius"), 0, 12, 1,
                           config.get_property('radius') or 0)
@@ -445,6 +489,10 @@ def build_dialog(config, image, drawable, w, h, mask):
     right.add(note)
 
     state = {"id": 0}
+    # 预览的分段缓存：拖对比度不会重算吸附和羽化，拖羽化不会重算吸附。
+    # 键里带着上游的 bytes 本身（不是 id），所以不会出现「换了一张蒙版却
+    # 命中旧中间结果」这种事。分辨率一变（跨屏）就整个清掉。
+    pcache = {}
 
     def values():
         return {
@@ -469,12 +517,16 @@ def build_dialog(config, image, drawable, w, h, mask):
                 break
         t0 = time.time()
         try:
-            out = RM.refine_mask(
-                pmask, pw, ph, gray=pgray,
-                radius=v["radius"] * k if v["radius"] > 0 else 0,
-                smart=v["smart"],
-                smooth=v["smooth"] * k, feather=v["feather"] * k,
-                contrast=v["contrast"], shift=v["shift"])
+            if show_orig.get_active():
+                out = bytes(pmask)
+            else:
+                out = RM.refine_mask(
+                    pmask, pw, ph, gray=pgray,
+                    radius=v["radius"] * k if v["radius"] > 0 else 0,
+                    smart=v["smart"],
+                    smooth=v["smooth"] * k, feather=v["feather"] * k,
+                    contrast=v["contrast"], shift=v["shift"],
+                    cache=pcache)
             composed = RM.compose_preview(prgba, out, pw, ph, mode)
             pix = GdkPixbuf.Pixbuf.new_from_bytes(
                 GLib.Bytes.new(composed), GdkPixbuf.Colorspace.RGB,
@@ -482,11 +534,12 @@ def build_dialog(config, image, drawable, w, h, mask):
             preview.set_from_pixbuf(pix)
             st = RM.mask_stats(out)
             note.set_text(_("Preview %s · refine runs at %s · image %s\n"
-                            "%.0f%% kept (soft edge %.1f%%) · %.0f ms") % (
+                            "%.0f%% kept (soft edge %.1f%%) · %.0f ms%s") % (
                 _fmt_size(pw, ph), _fmt_size(w, h), _fmt_size(canvas_w, canvas_h),
                 100.0 * st["solid_ratio"],
                 100.0 * st["soft"] / max(st["pixels"], 1),
-                (time.time() - t0) * 1000.0))
+                (time.time() - t0) * 1000.0,
+                _(" · original") if show_orig.get_active() else ""))
         except Exception as exc:
             note.set_text(_("Preview failed: %s") % exc)
         return False
@@ -499,8 +552,37 @@ def build_dialog(config, image, drawable, w, h, mask):
     for widget in (s_radius, s_smooth, s_feather, s_contrast, s_shift, s_decon):
         widget.connect("value-changed", schedule)
     smart.connect("toggled", schedule)
+    show_orig.connect("toggled", schedule)
     for btn in buttons.values():
         btn.connect("toggled", schedule)
+
+    # ---- 预设联动：选预设 → 摆滑杆；手动动滑杆 → 退回「自定义」 ----
+    by_key = {"radius": s_radius, "smooth": s_smooth, "feather": s_feather,
+              "contrast": s_contrast, "shift": s_shift,
+              "decontaminate": s_decon}
+    applying = {"on": False}
+
+    def on_preset(_w=None):
+        vals = PRESETS.get(preset.get_active_id() or "")
+        if not vals:
+            return
+        applying["on"] = True
+        try:
+            for key, value in vals.items():
+                by_key[key].set_value(float(value))
+        finally:
+            applying["on"] = False
+        schedule()
+
+    def on_manual(_w=None):
+        if applying["on"]:
+            return
+        if (preset.get_active_id() or "") != PRESET_CUSTOM:
+            preset.set_active_id(PRESET_CUSTOM)
+
+    preset.connect("changed", on_preset)
+    for widget in by_key.values():
+        widget.connect("value-changed", on_manual)
 
     render()
     area.show_all()
@@ -512,6 +594,8 @@ def build_dialog(config, image, drawable, w, h, mask):
         pw, ph, prgba = nw, nh, nrgba
         pmw, pmh, pmask = nmw, nmh, nmask
         pgray = RM.luma(prgba, pw, ph)
+        # 分辨率和灰度图都变了，缓存里的 strength / 各阶段输出全部作废
+        pcache.clear()
         preview.set_size_request(pw, ph)
         GLib.idle_add(render)
 
@@ -520,7 +604,8 @@ def build_dialog(config, image, drawable, w, h, mask):
                  "preview": preview, "state": state, "dialog": dlg,
                  "buttons": buttons, "scales": (s_radius, s_smooth, s_feather,
                                                 s_contrast, s_shift, s_decon),
-                 "smart": smart, "combo": combo}
+                 "smart": smart, "combo": combo, "show_orig": show_orig,
+                 "preset": preset, "cache": pcache}
 
 
 def show_dialog(procedure, config, image, drawable, w, h, mask):

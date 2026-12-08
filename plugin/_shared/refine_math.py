@@ -19,6 +19,7 @@
  ==========================================================================="""
 
 import math
+from array import array
 from itertools import accumulate
 
 # 工作尺寸默认值：再大就要等好几秒，再小发丝就糊了。
@@ -161,18 +162,35 @@ def curve_lut(contrast=0.0, shift=0.0):
     """一条表搞定「对比度」和「移动边缘」。
 
     contrast 0..100 → 斜率 1..5，绕 0.5 转，两端夹死（硬边）。
-    shift   -100..100 → 整体加/减最多 0.4 的 alpha：正值外扩、负值内缩，
-            和 PS 的 Shift Edge 同向。
+
+    shift -100..100 → 用**幂函数**把中间调整体抬起/压低，正值外扩、负值内缩。
+
+    为什么不是「给 alpha 加一个偏移」（`a + off`）：那样 0 也会被加上 off，
+    纯背景从 0 变成 51（shift=20）——蒙版外圈整片泛白，输出到图层就是一圈
+    灰雾。同理内缩会把实心区的 255 压成 204。加法偏移的 0 和 1 都不是
+    不动点，这是数学上必然的，不是参数没调好。
+
+    幂函数 a^g 的 0 和 1 天然是不动点，只动中间调：g<1 抬（外扩）、g>1 压
+    （内缩）。代价是软边宽度会跟着变一点（不是严格平移），但边界不会渗出
+    背景色，这个取舍是对的。
     """
     k = 1.0 + max(0.0, float(contrast)) / 100.0 * 4.0
     # 位移量按「整个 alpha 量程」算：100% 就能把 50% 线推过整条软边
-    # （PS 的 Shift Edge 也是按羽化宽度给百分比）。0.4 那版只挪了 40%，
-    # 4 px 羽化的边在 100% 时才动 1.6 px，滑杆像坏的一样。
+    # （PS 的 Shift Edge 也是按羽化宽度给百分比）。
     off = max(-1.0, min(1.0, float(shift) / 100.0))
+    if off > 0:
+        gamma = 1.0 / (1.0 + off)      # < 1：抬中间调 → 边界外扩
+    elif off < 0:
+        gamma = 1.0 - off              # > 1：压中间调 → 边界内缩
+    else:
+        gamma = 1.0
     table = bytearray(256)
     for v in range(256):
         a = v / 255.0
-        a = 0.5 + (a - 0.5) * k + off
+        a = 0.5 + (a - 0.5) * k
+        a = 0.0 if a < 0.0 else (1.0 if a > 1.0 else a)
+        if gamma != 1.0:
+            a = a ** gamma
         table[v] = clamp_byte(round(a * 255.0))
     return bytes(table)
 
@@ -221,6 +239,19 @@ def _sample(src, w, h, x, y):
     return int(a * (1 - fy) + b * fy + 0.5)
 
 
+def snap_need(smart, ratio=1.35):
+    """吸附阈值：找到的边缘要比当前位置强多少倍才值得动。
+
+    smart=True 要求**明显更强**（ratio 倍），免得被噪点和纹理拉走；
+    smart=False 只要比当前位置强就动，边界会被拉得更凶。
+
+    早期版本写成 `1.0 if smart else 1/ratio`：两个分支都偏激进（loose 甚至
+    只要 0.74 倍，等于「更弱也吸」），而且和界面上那句「只吸附明显更强的
+    边缘」正好相反。
+    """
+    return max(ratio, 1.01) if smart else 1.0
+
+
 def snap_to_edges(mask, strength, w, h, radius=0, smart=True,
                   ratio=1.35, band=(BAND_LO, BAND_HI)):
     """把蒙版的 50% 等值线往画面里真实的边缘上推。
@@ -243,10 +274,10 @@ def snap_to_edges(mask, strength, w, h, radius=0, smart=True,
         return bytes(mask)
     radius = min(radius, 12)
     lo, hi = band
-    need = 1.0 if smart else 1.0 / max(ratio, 1.01)
+    need = snap_need(smart, ratio)
 
-    dx = [0.0] * (w * h)
-    dy = [0.0] * (w * h)
+    dx = array('f', bytes(4 * w * h))
+    dy = array('f', bytes(4 * w * h))
     moved = bytearray(w * h)
 
     for y in range(1, h - 1):
@@ -333,28 +364,101 @@ def decontaminate(rgba, mask, bg, w, h, strength=1.0,
 
 # ---- 主流程 / pipeline -----------------------------------------------------
 
+def stage_snap(mask, w, h, strength, radius, smart=True):
+    """阶段 1：边缘吸附。strength 为 None 时原样返回。"""
+    if radius <= 0 or strength is None:
+        return bytes(mask)
+    return snap_to_edges(mask, strength, w, h, radius=radius, smart=smart)
+
+
+def stage_smooth(mask, w, h, smooth):
+    """阶段 2：一遍盒式模糊，摊平锯齿。"""
+    if smooth <= 0:
+        return bytes(mask)
+    return box_blur(mask, w, h, smooth, passes=1)
+
+
+def stage_feather(mask, w, h, feather):
+    """阶段 3：高斯羽化（feather 是半径，sigma 取一半）。"""
+    if feather <= 0:
+        return bytes(mask)
+    return gaussian_blur(mask, w, h, feather / 2.0)
+
+
+def stage_curve(mask, contrast, shift):
+    """阶段 4：对比度 + 移动边缘（同一条 LUT）。"""
+    if not contrast and not shift:
+        return bytes(mask)
+    return apply_lut(mask, curve_lut(contrast, shift))
+
+
+def _cached(cache, slot, token, fn):
+    """按参数元组缓存某一阶段的输出。token 里带着上游 bytes，比较是 C 的。
+
+    为什么用 bytes 本身当 token 而不是 id()：bytes 被回收后 id 会被复用，
+    上一个蒙版和这一个撞上就会拿到错的中间结果，而且只在特定拖动顺序下
+    复现——这种 bug 最难查。27 万字节的相等比较是亚毫秒级，值得。
+    """
+    hit = cache.get(slot)
+    if hit is not None and hit[0] == token:
+        return hit[1]
+    out = fn()
+    cache[slot] = (token, out)
+    return out
+
+
 def refine_mask(mask, w, h, gray=None, radius=0, smart=True, smooth=0.0,
-                feather=0.0, contrast=0.0, shift=0.0):
-    """蒙版精修主流程。gray 是 w×h 的灰度图，只有 radius>0 时才需要。"""
+                feather=0.0, contrast=0.0, shift=0.0, cache=None):
+    """蒙版精修主流程。gray 是 w×h 的灰度图，只有 radius>0 时才需要。
+
+    cache 给定时按阶段复用中间结果（对话框预览用）：拖对比度不会重算吸附
+    和羽化，拖羽化不会重算吸附。参数和顺序与不传 cache 完全一致——预览和
+    应用仍然是同一套代码，只是预览省掉了重复计算。
+    """
     cur = bytes(mask)
+    strength = None
     if radius > 0 and gray is not None:
-        st = edge_strength(gray, w, h)
-        cur = snap_to_edges(cur, st, w, h, radius=radius, smart=smart)
-    if smooth > 0:
-        cur = box_blur(cur, w, h, smooth, passes=1)
-    if feather > 0:
-        cur = gaussian_blur(cur, w, h, feather / 2.0)
-    if contrast or shift:
-        cur = apply_lut(cur, curve_lut(contrast, shift))
-    return cur
+        strength = cache.get("strength") if cache is not None else None
+        if strength is None:
+            strength = edge_strength(gray, w, h)
+            if cache is not None:
+                cache["strength"] = strength
+
+    if cache is None:
+        cur = stage_snap(cur, w, h, strength, radius, smart)
+        cur = stage_smooth(cur, w, h, smooth)
+        cur = stage_feather(cur, w, h, feather)
+        return stage_curve(cur, contrast, shift)
+
+    cur = _cached(cache, "snap",
+                  (round(float(radius), 3), bool(smart), cur),
+                  lambda m=cur: stage_snap(m, w, h, strength, radius, smart))
+    cur = _cached(cache, "smooth", (round(float(smooth), 3), cur),
+                  lambda m=cur: stage_smooth(m, w, h, smooth))
+    cur = _cached(cache, "feather", (round(float(feather), 3), cur),
+                  lambda m=cur: stage_feather(m, w, h, feather))
+    return _cached(cache, "curve",
+                   (round(float(contrast), 3), round(float(shift), 3), cur),
+                   lambda m=cur: stage_curve(m, contrast, shift))
 
 
 def mask_stats(mask, w=0, h=0):
-    """覆盖率统计：给提示文案和回归用。"""
+    """覆盖率统计：给提示文案和回归用。
+
+    三个桶**互斥**（solid ≥250 / empty ≤5 / 其余算 soft），加起来恒等于
+    像素数。早期版本 soft 写的是 `0 < v < 255`，和 solid/empty 在 1..5、
+    250..254 这两段上重叠，三项之和会超过总像素数——统计栏里那个百分比
+    就是这么偏出去的。单次遍历，比三次 sum 快一倍多。
+    """
     n = len(mask)
-    soft = sum(1 for v in mask if 0 < v < 255)
-    full = sum(1 for v in mask if v >= 250)
-    empty = sum(1 for v in mask if v <= 5)
+    soft = full = empty = 0
+    for v in mask:
+        if v >= 250:
+            full += 1
+        elif v <= 5:
+            empty += 1
+        else:
+            soft += 1
     return {"pixels": n, "solid": full, "empty": empty, "soft": soft,
             "solid_ratio": (full / n) if n else 0.0}
 

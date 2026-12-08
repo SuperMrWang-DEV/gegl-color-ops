@@ -85,8 +85,20 @@ lut_up = RM.curve_lut(0, 40)
 lut_dn = RM.curve_lut(0, -40)
 ok("移动边缘 +40 = 外扩（127 → 更亮）", lut_up[127] > 127, lut_up[127])
 ok("移动边缘 -40 = 内缩（127 → 更暗）", lut_dn[127] < 127, lut_dn[127])
-ok("移动边缘会连 0 一起抬（外扩就该这样），255 仍夹在 255",
-   (lut_up[0] > 0, lut_up[255]) == (True, 255), (lut_up[0], lut_up[255]))
+ok("移动边缘不动 0 和 255（早期版本是加法偏移，背景会被抬成 51，"
+   "蒙版外圈整片泛白——这是 bug，不是「外扩就该这样」）",
+   (lut_up[0], lut_up[255], lut_dn[0], lut_dn[255]) == (0, 255, 0, 255),
+   (lut_up[0], lut_up[255], lut_dn[0], lut_dn[255]))
+for _sh in (-100, -60, 60, 100):
+    _t = RM.curve_lut(0, _sh)
+    ok("移动边缘 %+d 极端值仍夹死两端" % _sh,
+       (_t[0], _t[255]) == (0, 255), (_t[0], _t[255]))
+_t = RM.curve_lut(100, 80)
+ok("对比度拉满 + 外扩 80，两端仍然是 0 / 255",
+   (_t[0], _t[255]) == (0, 255), (_t[0], _t[255]))
+ok("移动边缘单调（不会出现倒挂）",
+   all(lut_up[i] <= lut_up[i + 1] for i in range(255))
+   and all(lut_dn[i] <= lut_dn[i + 1] for i in range(255)))
 ok("apply_lut 走 C 的 translate（24 MP 也不慢）",
    RM.apply_lut(b"\x00\x80\xff", lut_c) == bytes([lut_c[0], lut_c[128], lut_c[255]]))
 
@@ -177,6 +189,13 @@ still = RM.snap_to_edges(soft, flat_strength, W, H, radius=8, smart=True)
 ok("画面没有边缘时不乱动", abs(crossing(still, W, 10) - before) <= 1,
    (before, crossing(still, W, 10)))
 
+# smart 的阈值方向（早期版本两个分支都偏激进，loose 甚至 0.74 倍）
+ok("smart 要求 1.35 倍强度", RM.snap_need(True) == 1.35, RM.snap_need(True))
+ok("loose 只要比现在强就动", RM.snap_need(False) == 1.0, RM.snap_need(False))
+ok("smart 一定比 loose 严格", RM.snap_need(True) > RM.snap_need(False))
+ok("ratio 传小于 1 也不会变成「越弱越吸」",
+   RM.snap_need(True, 0.5) == 1.01, RM.snap_need(True, 0.5))
+
 
 # ---- 5. 主流程 -------------------------------------------------------------
 section("5. 精修主流程")
@@ -210,6 +229,61 @@ ok("平滑不改变 50% 位置（±1）",
 st = RM.mask_stats(base)
 ok("mask_stats 三项加起来等于像素数",
    st["solid"] + st["empty"] + st["soft"] == st["pixels"], st)
+
+# 统计桶必须互斥：250..254 曾同时算进 solid 和 soft，1..5 同时算进 empty
+# 和 soft，三项之和会超过总像素数。
+_odd = bytes([0, 1, 3, 5, 6, 128, 249, 250, 253, 255])
+_st = RM.mask_stats(_odd)
+ok("mask_stats 的桶在边界值上互斥（1/3/5 只算 empty，250/253 只算 solid）",
+   (_st["empty"], _st["solid"], _st["soft"]) == (4, 3, 3),
+   (_st["empty"], _st["solid"], _st["soft"]))
+ok("mask_stats 三项和恒等于像素数（含边界值）",
+   _st["solid"] + _st["empty"] + _st["soft"] == _st["pixels"], _st)
+
+
+# ---- 5b. 分段缓存 ----------------------------------------------------------
+section("5b. 分段缓存（预览用，结果必须和不带缓存完全一样）")
+
+_params = dict(gray=gray, radius=6, smart=True,
+               smooth=2.0, feather=3.0, contrast=20.0, shift=10.0)
+_plain = RM.refine_mask(base, W, H, **_params)
+_cache = {}
+_first = RM.refine_mask(base, W, H, cache=_cache, **_params)
+ok("带 cache 的首次结果 == 不带 cache", _first == _plain)
+ok("同参数再算一次还是同一个结果",
+   RM.refine_mask(base, W, H, cache=_cache, **_params) == _plain)
+
+_changed = RM.refine_mask(base, W, H, cache=_cache,
+                          **dict(_params, contrast=60.0))
+ok("改对比度后结果 == 不带 cache 的同一组参数",
+   _changed == RM.refine_mask(base, W, H, **dict(_params, contrast=60.0)))
+
+_changed2 = RM.refine_mask(base, W, H, cache=_cache,
+                           **dict(_params, feather=8.0, contrast=60.0))
+ok("改羽化后结果 == 不带 cache 的同一组参数",
+   _changed2 == RM.refine_mask(base, W, H,
+                               **dict(_params, feather=8.0, contrast=60.0)))
+
+ok("参数改回去能命中缓存并得到原结果",
+   RM.refine_mask(base, W, H, cache=_cache, **_params) == _plain)
+
+# 换一张蒙版必须让缓存失效（用 id() 当键就会在这里翻车）
+_other = RM.box_blur(mask_from(lambda x, y: 255 if x >= 30 else 0, W, H), W, H, 2)
+_c = {}
+RM.refine_mask(base, W, H, cache=_c, **_params)
+_second = RM.refine_mask(_other, W, H, cache=_c, **_params)
+ok("换蒙版后不会命中上一张的中间结果",
+   _second == RM.refine_mask(_other, W, H, **_params))
+
+# 分段函数串起来必须等于 refine_mask
+_chain = RM.stage_curve(
+    RM.stage_feather(
+        RM.stage_smooth(
+            RM.stage_snap(base, W, H, RM.edge_strength(gray, W, H), 6, True),
+            W, H, 2.0),
+        W, H, 3.0),
+    20.0, 10.0)
+ok("四个 stage 手串 == refine_mask", _chain == _plain)
 
 
 # ---- 6. 去色边 -------------------------------------------------------------
@@ -298,6 +372,73 @@ ok("半径大于图宽的模糊不炸", len(RM.box_blur(bytes(4), 2, 2, 7)) == 4
 ok("luma 权重和为 256", 77 + 150 + 29 == 256)
 ok("luma 黑白端点", (RM.luma(b"\x00\x00\x00\xff", 1, 1)[0],
                     RM.luma(b"\xff\xff\xff\xff", 1, 1)[0]) == (0, 255))
+
+
+# ---- 9. 头发：对比度会把发丝整片抹掉 ---------------------------------------
+section("9. 头发 / 发丝保留")
+
+# 实测背景：1024×1536 爆炸卷发 + RMBG-2.0，半透明发丝（alpha<128）的质量
+# 在 contrast=10 时掉 32%、30 时掉 58%、60 时掉 74%。原因是曲线 k=1+4c，
+# contrast=30 时 k=2.2，alpha<70（27%）全被压到 0，而飞发丝正好落在 20~90。
+_l10 = RM.curve_lut(10, 0)
+_l30 = RM.curve_lut(30, 0)
+_l60 = RM.curve_lut(60, 0)
+ok("对比度 30 把 alpha 60 直接压成 0（27% 以下全灭）",
+   _l30[60] == 0 and _l30[80] > 0, (_l30[60], _l30[80]))
+ok("对比度 60 连 alpha 80 也不放过",
+   _l60[80] == 0, _l60[80])
+ok("出厂默认的对比度 10 已经在削发丝（60 → 33）",
+   _l10[60] == 33, _l10[60])
+ok("对比度是单调的（0/255 各自夹死）",
+   all(_l30[i] <= _l30[i + 1] for i in range(255))
+   and (_l30[0], _l30[255]) == (0, 255))
+
+
+def _strand_mask(w, h):
+    """一根 1 px 宽、alpha=70 的发丝网 + 一块实心主体。"""
+    m = bytearray(w * h)
+    for y in range(h):
+        base = y * w
+        for x in range(w):
+            if 200 <= x < 260:
+                m[base + x] = 255
+            elif x % 9 == 0 and 20 < y < h - 20:
+                m[base + x] = 70
+    return bytes(m)
+
+
+_sm = _strand_mask(400, 200)
+_wisp = lambda a: sum(v for v in a if v < 128)      # noqa: E731
+_w0 = _wisp(_sm)
+ok("合成蒙版确实有发丝", _w0 > 100000, _w0)
+ok("对比度 30 把发丝抹到 1%（这就是「头发不能用对比度」）",
+   _wisp(RM.refine_mask(_sm, 400, 200, contrast=30)) / _w0 < 0.05,
+   _wisp(RM.refine_mask(_sm, 400, 200, contrast=30)) / _w0)
+_hair = RM.refine_mask(_sm, 400, 200, smooth=0.5, feather=0.5)
+ok("头发预设（无对比度）保住 95% 以上的发丝质量",
+   _wisp(_hair) / _w0 > 0.95, _wisp(_hair) / _w0)
+
+# ---- 10. 预设表与对话框接线 ------------------------------------------------
+section("10. 预设 / 接线（源码约束）")
+
+import re                                                  # noqa: E402
+_plug = open(os.path.join(ROOT, "plugin", "refine-mask",
+                          "refine-mask.py"), encoding="utf-8").read()
+_m = re.search(r"PRESETS = \{(.*?)\n\}", _plug, re.S)
+ok("插件里有 PRESETS 表", _m is not None)
+_tbl = _m.group(1) if _m else ""
+_hair_block = _tbl.split("PRESET_HARD")[0]
+ok("头发预设把 contrast 关掉（这是它唯一的作用）",
+   '"contrast": 0.0' in _hair_block, _hair_block[:120])
+ok("头发预设把 radius 关掉（吸附会把 1~2 px 发丝推碎）",
+   '"radius": 0.0' in _hair_block, _hair_block[:120])
+ok("硬边预设保留对比度", '"contrast": 35.0' in _tbl)
+ok("预设下拉有三个选项（自定义 / 头发 / 硬边）",
+   all(k in _plug for k in ("PRESET_CUSTOM", "PRESET_HAIR", "PRESET_HARD")))
+ok("手动拖滑杆会退回「自定义」", "def on_manual" in _plug
+   and "set_active_id(PRESET_CUSTOM)" in _plug)
+ok("预设摆值时不会把自己的 value-changed 又当成手动操作",
+   'applying["on"] = True' in _plug and 'if applying["on"]:' in _plug)
 
 
 print("\n" + "=" * 60)

@@ -124,13 +124,37 @@ def scale_mask(mask, w, h, tw, th):
     return tw, th, data[0::3]
 
 
-def selection_from_mask(image, mask, mw, mh):
+def selection_to_mask(image, mw, mh):
+    """当前选区 → mw×mh 的灰度蒙版。没有选区返回 None。
+
+    给「按选区取主体」用：用户圈的范围就是答案，插件只把它换成和 AI 蒙版
+    同一分辨率的字节，好在同一坐标系里求交。缩放走 scale_mask（C 的
+    layer-scale），Python 不插值。
+    """
+    if not has_selection(image):
+        return None
+    w, h = image.get_width(), image.get_height()
+    sel = image.get_selection()
+    raw = sel.get_buffer().get(Gegl.Rectangle.new(0, 0, w, h), 1.0, "Y u8",
+                               Gegl.AbyssPolicy.NONE)
+    data = bytes(bytearray(raw))
+    if (w, h) != (int(mw), int(mh)):
+        _, _, data = scale_mask(data, w, h, int(mw), int(mh))
+    return data
+
+
+def selection_from_mask(image, mask, mw, mh, size=None, offset=None):
     """蒙版 → 画布上的选区（软边保留）。
 
     建一个 mw×mh 的临时图层（RGB=白、A=蒙版），插进**用户图像**后缩放到
     画布尺寸，再 gimp-image-select-item 取 alpha。缩放是 C 的；用完就删。
+
+    size / offset：蒙版对应的其实是「某个图层」而不是整张画布时传进来
+    （图层比画布小、或不在原点）。缺省就是整张画布，行为与以前一致。
     """
     canvas_w, canvas_h = image.get_width(), image.get_height()
+    tw, th = (int(size[0]), int(size[1])) if size else (canvas_w, canvas_h)
+    ox, oy = (int(offset[0]), int(offset[1])) if offset else (0, 0)
     n = mw * mh
     tmp = Gimp.Layer.new(image, "lb-refine-mask", mw, mh,
                          Gimp.ImageType.RGBA_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
@@ -144,9 +168,11 @@ def selection_from_mask(image, mask, mw, mh):
         buf = tmp.get_buffer()
         buf.set(Gegl.Rectangle.new(0, 0, mw, mh), "R'G'B'A u8", bytes(data))
         buf.flush()
-        if (mw, mh) != (canvas_w, canvas_h):
-            _pdb('gimp-layer-scale', layer=tmp, new_width=canvas_w,
-                 new_height=canvas_h, local_origin=False)
+        if (mw, mh) != (tw, th):
+            _pdb('gimp-layer-scale', layer=tmp, new_width=tw,
+                 new_height=th, local_origin=False)
+        if (ox, oy) != (0, 0):
+            tmp.set_offsets(ox, oy)
         _pdb('gimp-image-select-item', image=image,
              operation=int(Gimp.ChannelOps.REPLACE), item=tmp)
     finally:
