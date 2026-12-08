@@ -1162,6 +1162,61 @@ CUTOUT_NODE = "RMBG"
 CUTOUT_MODELS = ("RMBG-2.0", "INSPYRENET", "BEN", "BEN2")
 CUTOUT_PREFIX = "lb-cutout"
 
+# 同一个节点包里还有第二个抠图节点 BiRefNetRMBG，是作者后来单独加的：下拉里
+# 是十几个 BiRefNet 变体（general / HR / matting / lite / portrait …）。
+# 它和 RMBG 节点不只是「模型更多」，接口也不一样：
+#   * **没有 process_res 输入** —— 分辨率写死在模型的 default_res 里
+#     （HR / HR-matting / lite-2K 是 2048，其余 1024）。传 process_res 进去
+#     会被 /prompt 的输入校验拒掉，所以 build_cutout_workflow 要按节点分流。
+#   * 多一个 background_color，我们走 Alpha 用不上。
+# 两个节点的模型名不重叠，所以光凭模型名就能反查该用哪个节点。
+BIREFNET_NODE = "BiRefNetRMBG"
+BIREFNET_MODELS = ("BiRefNet-general", "BiRefNet_512x512", "BiRefNet-HR",
+                   "BiRefNet-portrait", "BiRefNet-matting",
+                   "BiRefNet-HR-matting", "BiRefNet_lite", "BiRefNet_lite-2K",
+                   "BiRefNet_dynamic", "BiRefNet_lite-matting",
+                   "BiRefNet_toonout", "Lucida")
+
+# 模型名 → 跑它的节点。表里没有的按前缀猜：节点包升级后新加的变体（比如
+# 又出了 BiRefNet-xxx）不用改代码也能落到对的节点上。
+CUTOUT_MODEL_NODE = dict(
+    [(m, CUTOUT_NODE) for m in CUTOUT_MODELS] +
+    [(m, BIREFNET_NODE) for m in BIREFNET_MODELS])
+
+
+def node_for_model(model):
+    """这个模型该塞进哪个节点。认不出来就退回 RMBG（老路径不会因此断掉）。"""
+    name = str(model or "")
+    if name in CUTOUT_MODEL_NODE:
+        return CUTOUT_MODEL_NODE[name]
+    if name.startswith("BiRefNet") or name == "Lucida":
+        return BIREFNET_NODE
+    return CUTOUT_NODE
+
+
+def takes_process_res(model):
+    """这个模型的分辨率能不能由我们指定。
+
+    RMBG 节点能（process_res），BiRefNetRMBG 不能（写死在模型配置里）。插件
+    用这个决定「工作尺寸」那根滑杆是不是摆设，以及状态行要不要提示。
+    """
+    return node_for_model(model) == CUTOUT_NODE
+
+
+# BiRefNet 各变体内部实际跑的分辨率。只有这几个是真 2048，其余 1024；
+# 512x512 那个强制 512（它训练时就是 512，拉高只会更糊）。
+BIREFNET_NATIVE_RES = {
+    "BiRefNet-HR": 2048,
+    "BiRefNet-HR-matting": 2048,
+    "BiRefNet_lite-2K": 2048,
+    "BiRefNet_512x512": 512,
+}
+
+
+def native_res(model, default=1024):
+    """模型内部实际使用的分辨率。RMBG 节点的由 process_res 定，这里给默认值。"""
+    return BIREFNET_NATIVE_RES.get(str(model or ""), int(default))
+
 # 节点把四个模型摆在同一个下拉里，但它们**不等价**（2026-11-23 在本机逐个实测，
 # 见 tools/check_cutout_models.py）：
 #   RMBG-2.0    开箱即用。BiRefNet，发丝/毛绒最干净，权重 844 MB，默认选它。
@@ -1177,6 +1232,20 @@ CUTOUT_WEIGHT_MB = {
     "INSPYRENET": 350,
     "BEN": 1080,
     "BEN2": 1080,
+    # BiRefNet 变体：完整骨干（general / portrait / matting / dynamic /
+    # toonout）约 844 MB，HR 那两个是 fp16 存的，反而只有 424 MB；lite 系
+    # 走小骨干，170 MB 上下。数字来自 HF 的 content-length，不是估的。
+    "BiRefNet-general": 844,
+    "BiRefNet-HR": 424,
+    "BiRefNet-HR-matting": 424,
+    "BiRefNet_lite": 170,
+    "BiRefNet_lite-2K": 170,
+    "BiRefNet_lite-matting": 170,
+    "BiRefNet-portrait": 844,
+    "BiRefNet-matting": 844,
+    "BiRefNet_dynamic": 844,
+    "BiRefNet_toonout": 844,
+    "BiRefNet_512x512": 170,
 }
 # 默认模型的优先级：先挑真的能跑的，再考虑效果。
 CUTOUT_PREFERRED = ("RMBG-2.0", "BEN2", "BEN", "INSPYRENET")
@@ -1185,24 +1254,30 @@ CUTOUT_PREFERRED = ("RMBG-2.0", "BEN2", "BEN", "INSPYRENET")
 def build_cutout_workflow(image_name, model="RMBG-2.0", sensitivity=1.0,
                           process_res=1024, mask_blur=0, mask_offset=0,
                           refine_foreground=True, prefix=CUTOUT_PREFIX):
-    """LoadImage → RMBG → SaveImage，只有三个节点。
+    """LoadImage → RMBG/BiRefNetRMBG → SaveImage，只有三个节点。
 
     background 固定 "Alpha"：要的是透明底，不是它自带的换色。
     refine_foreground 默认开——它就是「前景颜色估计」，把边缘半透明像素的
     颜色按邻近前景重算，能明显压掉白边/绿边（绿幕照片尤其明显）。
+
+    两个节点共用一个签名（image / model / sensitivity / mask_blur /
+    mask_offset / invert_output / refine_foreground / unload_model /
+    background），只有 process_res 是 RMBG 独有的，所以按节点分流。
     """
+    node = node_for_model(model)
+    inputs = {"image": ["1", 0], "model": model,
+              "sensitivity": float(sensitivity),
+              "mask_blur": int(mask_blur),
+              "mask_offset": int(mask_offset),
+              "invert_output": False,
+              "refine_foreground": bool(refine_foreground),
+              "unload_model": False,
+              "background": "Alpha"}
+    if node == CUTOUT_NODE:
+        inputs["process_res"] = int(process_res)
     return {
         "1": {"class_type": "LoadImage", "inputs": {"image": image_name}},
-        "2": {"class_type": CUTOUT_NODE,
-              "inputs": {"image": ["1", 0], "model": model,
-                         "sensitivity": float(sensitivity),
-                         "process_res": int(process_res),
-                         "mask_blur": int(mask_blur),
-                         "mask_offset": int(mask_offset),
-                         "invert_output": False,
-                         "refine_foreground": bool(refine_foreground),
-                         "unload_model": False,
-                         "background": "Alpha"}},
+        "2": {"class_type": node, "inputs": inputs},
         "3": {"class_type": "SaveImage",
               "inputs": {"images": ["2", 0], "filename_prefix": prefix}},
     }
@@ -1226,12 +1301,22 @@ def _input_names(object_info, node_id):
 
 
 def cutout_models(client, timeout=2.0):
-    """服务上可用哪些抠图模型；节点包没装就空表（不抛）。"""
-    try:
-        info = client._request("/object_info/" + CUTOUT_NODE, timeout=timeout)
-    except ComfyError:
-        return []
-    return _input_names(info, CUTOUT_NODE)
+    """服务上可用哪些抠图模型；节点包没装就空表（不抛）。
+
+    两个节点分开问、按 RMBG 在前 BiRefNet 在后拼起来：老节点是开箱即用的
+    那一档，排在前面用户第一眼看到的就是能直接用的；BiRefNet 那十几个是
+    「更强但要先下权重」，靠后不碍事。名字重复的只留一份。
+    """
+    names = []
+    for node in (CUTOUT_NODE, BIREFNET_NODE):
+        try:
+            info = client._request("/object_info/" + node, timeout=timeout)
+        except ComfyError:
+            continue
+        for name in _input_names(info, node):
+            if name not in names:
+                names.append(name)
+    return names
 
 
 def cutout_available(client, timeout=2.0):
@@ -1249,6 +1334,23 @@ CUTOUT_MODEL_VRAM_MB = {
     "BEN2": 3600,
     "BEN3": 4200,
     "RMBG-3.0": 12000,
+    # BiRefNet 变体。**这些数字是实测的，不是估的**：RTX 3070 Ti (8 GB)、
+    # 1024×1536 的图、ComfyUI 开动态显存加载，轮询 /system_stats 记到的峰值
+    # —— BiRefNet-HR-matting @2048 只有 2.4 GB，比我一开始拍的 9 GB 低得多
+    # （2048 听起来吓人，但 BiRefNet 是 CNN 骨干，注意力只在最后几层，不像
+    # 扩散模型那样爆）。表里留了约一半余量给更大的图和别的节点驻留。
+    "BiRefNet-general": 2400,
+    "BiRefNet-portrait": 2400,
+    "BiRefNet-matting": 2400,
+    "BiRefNet_dynamic": 2400,
+    "BiRefNet_toonout": 2400,
+    "BiRefNet_512x512": 1400,
+    "BiRefNet_lite": 1800,
+    "BiRefNet_lite-matting": 1800,
+    "BiRefNet_lite-2K": 2200,
+    "BiRefNet-HR": 4000,
+    "BiRefNet-HR-matting": 4000,
+    "Lucida": 2600,
 }
 
 
@@ -1383,7 +1485,8 @@ def cutout(client, image_png, model="", sensitivity=1.0, process_res=1024,
     models = cutout_models(client, timeout=3.0)
     if not models:
         raise ComfyError(
-            "ComfyUI 里没有 RMBG 节点。抠图需要 ComfyUI-RMBG 这个自定义节点包：\n"
+            "ComfyUI 里没有抠图节点（RMBG 和 BiRefNetRMBG 都没找到）。抠图需要 "
+            "ComfyUI-RMBG 这个自定义节点包：\n"
             "  1. 打开 ComfyUI 的 custom_nodes 目录；\n"
             "  2. git clone https://github.com/1038lab/ComfyUI-RMBG\n"
             "  3. 重启 ComfyUI（会自动下载 RMBG-2.0 模型，约 900 MB）\n"
@@ -1413,6 +1516,9 @@ def cutout(client, image_png, model="", sensitivity=1.0, process_res=1024,
                            img.get("type", "output"))
     return blob, {"prompt_id": pid, "model": model,
                   "fallback_from": fallback_from,
+                  "node": node_for_model(model),
+                  # 实际跑的分辨率：RMBG 节点听我们的，BiRefNet 节点听模型自己的
+                  "res": native_res(model, process_res),
                   "seconds": round(time.time() - t0, 2),
                   "filename": img.get("filename", "")}
 

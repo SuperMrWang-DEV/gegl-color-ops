@@ -1153,8 +1153,8 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
         <thead><tr><th>菜单项</th><th>怎么找主体</th><th>什么时候用</th></tr></thead>
         <tbody>
           <tr><td><b>抠图（AI）</b></td>
-              <td>缩略图发给本机 ComfyUI 的 <code>RMBG</code> 节点
-                  （BiRefNet / RMBG-2.0），拿回来的 alpha 当蒙版</td>
+              <td>缩略图发给本机 ComfyUI 的 <code>RMBG</code> /
+                  <code>BiRefNetRMBG</code> 节点，拿回来的 alpha 当蒙版</td>
               <td>头发、毛绒、透明玻璃、绿幕、复杂背景。单张 4~6 秒</td></tr>
           <tr><td><b>抠图（本地）</b></td>
               <td>从四条边的多个种子点泛洪选背景，再反选。已有选区时
@@ -1175,26 +1175,55 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
   </div>
 
   <div class="dl primary-dl">
-    <div class="dl-head"><h3>实测</h3><span class="pill">RTX 3070 Ti</span></div>
-    <p>SDXL 生成的一张 768×1024 卷发人像，RMBG-2.0 抠图：<b>4.6 秒</b>（含模型加载），
-       主体占比 59.6%，发丝成缕保留，白衬衫边缘干净；<code>shrink=1</code> 收掉
-       RMBG 边界外扩的半像素，白底上看不到白边。</p>
+    <div class="dl-head"><h3>实测</h3><span class="pill">RTX 3070 Ti · 1024×1536 卷发</span></div>
+    <p>同一张爆炸卷发人像，两个节点各跑一遍（含模型加载、峰值显存靠轮询
+       <code>/system_stats</code> 记）：</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>模型</th><th>耗时</th><th>显存峰值</th><th>半透明像素</th></tr></thead>
+      <tbody>
+        <tr><td>RMBG-2.0 @1024</td><td>4.7 s</td><td>1.7 GB</td><td>109 万</td></tr>
+        <tr><td><b>BiRefNet-HR-matting @2048</b></td><td>4.1 s</td><td>2.4 GB</td>
+            <td><b>133 万</b></td></tr>
+        <tr><td>BiRefNet_lite-2K @2048</td><td>21.2 s</td><td>1.6 GB</td><td>79 万</td></tr>
+      </tbody>
+    </table></div>
+    <p>放大到 2 倍看头顶那圈散开的细丝：RMBG 的丝成缕但偏粗，BiRefNet-HR-matting
+       多出一层更细、更连贯的散丝，<b>丝数多约两成</b>；lite-2K 则明显吃掉了一片，
+       还更慢。所以「要发丝」选 <b>BiRefNet-HR-matting</b>，「要快、开箱即用」还是
+       RMBG-2.0——两者只差 0.6 秒，差的是那 424 MB 的第一次下载。</p>
+    <p>主体占比 59.6%，白衬衫边缘干净；<code>shrink=1</code> 收掉 AI 边界外扩的
+       半像素，白底上看不到白边。</p>
     <p>本地版在一张 400×300 的「白底 + 红方块」上：泛洪覆盖四边 100%，
        主体内部蒙版 255、四角 0，全程没有 Python 逐像素循环——
        <code>gimp-image-select-contiguous-color</code> 是 C 实现，24MP 也是毫秒级。</p>
   </div>
 
   <div class="dl primary-dl">
-    <div class="dl-head"><h3>四个模型，门槛不一样</h3><span class="pill">2026-11 逐个实测</span></div>
-    <p>ComfyUI-RMBG 的节点把四个模型摆在同一个下拉里，但它们的准备成本差得远。
-       插件会把差别写在选项后面，选错时也会说清缺什么，而不是甩一句
-       <code>No module named …</code>。</p>
+    <div class="dl-head"><h3>两个节点，十六个模型</h3><span class="pill">2026-12 逐个实测</span></div>
+    <p>ComfyUI-RMBG 这个包里有<b>两个</b>抠图节点：老的 <code>RMBG</code>（4 个模型）和
+       后来加的 <code>BiRefNetRMBG</code>（12 个 BiRefNet 变体）。插件两个都问，
+       模型按「开箱即用的排前面」拼成一个下拉。</p>
+    <p>它们的<b>接口不一样</b>，这不是小事：<code>BiRefNetRMBG</code>
+       <b>没有 <code>process_res</code> 输入</b>，分辨率写死在模型配置里。所以插件要按
+       模型反查该塞哪个节点，而不是把同一份参数塞给两边——塞错了 <code>/prompt</code>
+       会以输入校验失败拒掉，报错还看不出是这个原因。</p>
     <div class="table-wrap"><table class="op-table">
       <thead><tr><th>模型</th><th>第一次用要做什么</th><th>实测</th></tr></thead>
       <tbody>
         <tr><td><b>RMBG-2.0</b></td>
             <td>无。装 ComfyUI-RMBG 时就连带下好了（812 MB）</td>
             <td>768×1024 人像 4.6 秒，发丝最干净 —— 默认选它</td></tr>
+        <tr><td><b>BiRefNet-HR-matting</b></td>
+            <td>首次下 424 MB。2048 原生，固定分辨率</td>
+            <td>同一张图 4.1 秒、峰值 2.4 GB；散开的细发丝比 RMBG 多约 22%
+                （半透明像素 133 万 vs 109 万）—— <b>发丝最完整的一个</b></td></tr>
+        <tr><td><b>BiRefNet-HR</b></td>
+            <td>首次下 424 MB。2048 原生</td>
+            <td>和上面同一个骨干，没有 matting 头，边缘更硬一点</td></tr>
+        <tr><td><b>BiRefNet_lite-2K</b></td>
+            <td>首次下 170 MB。2048 原生</td>
+            <td>小骨干，同一张图 21 秒，细丝掉了约 27%——比 HR 慢还比它差，
+                只有显存实在紧才用</td></tr>
         <tr><td><b>BEN2</b></td><td>首次下约 1.1 GB 权重</td>
             <td>批量推理快，边缘略软；人像、商品都可以</td></tr>
         <tr><td><b>BEN</b></td><td>首次下约 1.1 GB 权重（实测下载 8 分钟）</td>
@@ -1205,8 +1234,18 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
             <td>没装必炸；装了也比 RMBG-2.0 慢，不推荐</td></tr>
       </tbody>
     </table></div>
+    <p><b>「AI 工作尺寸」对 BiRefNet 那批无效。</b>它们的分辨率由模型自己定
+       （HR / HR-matting / lite-2K 是 2048，其余 1024），下拉里已经写在名字后面。
+       上传给 ComfyUI 的图仍然是长边 ≤ 2048 的原图，所以 2048 那三个是真的按 2048
+       在跑，不会因为工作尺寸设成 1024 就白丢细节。</p>
+    <p><b>matting 头给的是 254 不是 255。</b>实测 BiRefNet-HR-matting 的输出，
+       整张图<b>一个 255 都没有</b>，主体内部恒为 254。254/255 = 99.6%，屏幕上
+       看不出来，但贴到深色背景上会透出 0.4% 的底色——主体轻微发灰。所以插件拿到
+       alpha 后先把 250 以上吸附成实心（<code>snap_solid</code>），再转蒙版。
+       真正的飞发丝在 30~200 这一段，一个都不动。RMBG-2.0 也有这个问题，只是
+       只有两成像素是 254，不那么显眼。</p>
     <p>下载那几分钟里 ComfyUI 窗口只多出几行 <code>Downloading…</code>，进度条不动，
-       插件这边只能等。所以超时提示写的是「正在下约 1.1 GB 权重，再等等」，
+       插件这边只能等。所以超时提示写的是「正在下约 N MB 权重，再等等」，
        而不是「图太大或步数太多」。等不了就换 RMBG-2.0。</p>
     <p><b>显存。</b>插件启动时会读一次 ComfyUI 的 <code>/system_stats</code>，
        把当前这张卡的显存记下来：装不下的模型在下拉里会多一句「需要约 N GB 显存」，
@@ -1214,7 +1253,11 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
        工作尺寸的默认值：6 GB 以下降到 768，8~11 GB 保持 1024，12 GB 以上抬到
        1536。实测 1024 → 2048 对分割精度几乎没有提升（同一张合影腿宽 81 vs 83 px），
        所以 2048 只留给人手动选，不设为默认。</p>
-    <p>想自己核对：<code>python tools/check_cutout_models.py</code> 会把四个模型逐个
+    <p><b>2048 没想象中吃显存。</b>BiRefNet-HR-matting 在 8 GB 的 3070 Ti 上跑
+       1024×1536 的图，<code>/system_stats</code> 轮询到的峰值只有 <b>2.4 GB</b>
+       （RMBG-2.0 是 1.7 GB）。它终究是 CNN 骨干，注意力只在最后几层，不像扩散
+       模型那样随分辨率平方爆掉——表里写 4 GB 是留了余量给更大的图和别的节点驻留。</p>
+    <p>想自己核对：<code>python tools/check_cutout_models.py</code> 会把每个模型逐个
        真跑一遍，打印每个的耗时与失败原因。</p>
   </div>
 

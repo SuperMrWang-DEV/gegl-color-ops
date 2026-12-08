@@ -4758,3 +4758,12 @@ msgstr " · 下面没有图层"
 
 msgid "Failed to read the layers below: expected %d bytes, got %d"
 msgstr "读取下层失败：期望 %d 字节，实际 %d"
+
+msgid "Cut-out model (RMBG-2.0 / BEN2 / BiRefNet-HR …)"
+msgstr "抠图模型（RMBG-2.0 / BEN2 / BiRefNet-HR …）"
+
+msgid "RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs no extra download. The BiRefNet-* entries are the same node pack's second cut-out node: BiRefNet-HR and BiRefNet-HR-matting run at a fixed 2048, which is the sharpest on fine hair but wants a big GPU. Needs the ComfyUI-RMBG custom node pack."
+msgstr "RMBG-2.0（BiRefNet）的发丝和毛绒最干净，而且不用额外下载。BiRefNet-* 那几条是同一个节点包里第二个抠图节点：BiRefNet-HR 和 BiRefNet-HR-matting 固定按 2048 跑，细发丝最锐利，但吃显存。需要 ComfyUI-RMBG 这个自定义节点包。"
+
+msgid "Long edge sent to ComfyUI and RMBG's process_res; 1024 is the model's native size. Defaults one step higher on a big GPU, which helps hair on a large photo. Ignored by the BiRefNet-* models — they run at a fixed size of their own"
+msgstr "传给 ComfyUI 的长边，也是 RMBG 的 process_res；1024 是模型的原生尺寸。显存大时默认高一档，大图上的发丝能多留点像素。BiRefNet-* 那几条忽略这个值——它们按自己固定的尺寸跑"

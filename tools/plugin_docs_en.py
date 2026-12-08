@@ -1224,8 +1224,8 @@ PLUGIN_EN["cutout"] = dict(
         <thead><tr><th>Menu item</th><th>How it finds the subject</th><th>When to use it</th></tr></thead>
         <tbody>
           <tr><td><b>Cut Out (AI)</b></td>
-              <td>A downscaled copy goes to the local ComfyUI <code>RMBG</code> node
-                  (BiRefNet / RMBG-2.0); the returned alpha becomes the mask</td>
+              <td>A downscaled copy goes to the local ComfyUI <code>RMBG</code> or
+                  <code>BiRefNetRMBG</code> node; the returned alpha becomes the mask</td>
               <td>Hair, fur, glass, green screen, busy backgrounds. 4–6 s per image</td></tr>
           <tr><td><b>Cut Out (Local)</b></td>
               <td>Flood-fills the background from several seeds per border, then inverts.
@@ -1250,11 +1250,25 @@ PLUGIN_EN["cutout"] = dict(
   </div>
 
   <div class="dl primary-dl">
-    <div class="dl-head"><h3>Measured</h3><span class="pill">RTX 3070 Ti</span></div>
-    <p>A 768×1024 SDXL portrait with curly hair, cut out with RMBG-2.0: <b>4.6 s</b>
-       including model load, 59.6 % of the pixels kept, individual strands preserved, the
-       white shirt edge clean. <code>shrink=1</code> removes the half-pixel the model adds
-       outward, so no white fringe shows on a light background.</p>
+    <div class="dl-head"><h3>Measured</h3><span class="pill">RTX 3070 Ti · 1024×1536 curls</span></div>
+    <p>The same portrait through both nodes, model load included, peak VRAM sampled from
+       <code>/system_stats</code>:</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>Model</th><th>Time</th><th>Peak VRAM</th><th>Soft pixels</th></tr></thead>
+      <tbody>
+        <tr><td>RMBG-2.0 @1024</td><td>4.7 s</td><td>1.7 GB</td><td>1.09 M</td></tr>
+        <tr><td><b>BiRefNet-HR-matting @2048</b></td><td>4.1 s</td><td>2.4 GB</td>
+            <td><b>1.33 M</b></td></tr>
+        <tr><td>BiRefNet_lite-2K @2048</td><td>21.2 s</td><td>1.6 GB</td><td>0.79 M</td></tr>
+      </tbody>
+    </table></div>
+    <p>Zoomed 2× on the loose strands above the head: RMBG keeps them in clumps but a bit
+       thick, BiRefNet-HR-matting adds a finer, more continuous layer — <b>about 20 % more
+       strands</b> — while lite-2K plainly eats a patch of them and is slower. So pick
+       <b>BiRefNet-HR-matting</b> when hair is the point, RMBG-2.0 for speed out of the box;
+       they differ by 0.6 s and by that 424 MB first download.</p>
+    <p>59.6 % of the pixels kept, the white shirt edge clean, <code>shrink=1</code> removing
+       the half-pixel the model adds outward.</p>
     <p>The local route on a 400×300 “white background + red block” test image: border
        coverage 100 %, mask 255 inside the subject and 0 at all four corners, with no
        per-pixel Python loop — <code>gimp-image-select-contiguous-color</code> is C, so even
@@ -1262,17 +1276,33 @@ PLUGIN_EN["cutout"] = dict(
   </div>
 
   <div class="dl primary-dl">
-    <div class="dl-head"><h3>Four models, four different thresholds</h3>
-      <span class="pill">tested one by one, Nov 2026</span></div>
-    <p>The ComfyUI-RMBG node lists four models in one dropdown, but getting them to run is
-       not the same job. The plug-in appends the difference to each entry and, when one
-       fails, says what is missing instead of echoing <code>No module named …</code>.</p>
+    <div class="dl-head"><h3>Two nodes, sixteen models</h3>
+      <span class="pill">tested one by one, Dec 2026</span></div>
+    <p>ComfyUI-RMBG ships <b>two</b> cut-out nodes: the older <code>RMBG</code> (four models)
+       and the later <code>BiRefNetRMBG</code> (twelve BiRefNet variants). The plug-in asks
+       both and merges them into one dropdown, ready-to-use first.</p>
+    <p>Their <b>interfaces differ</b>, and that matters: <code>BiRefNetRMBG</code> has
+       <b>no <code>process_res</code> input</b> — the resolution is baked into the model
+       config. So the plug-in resolves the node from the model name instead of handing the
+       same inputs to both; sending <code>process_res</code> to the BiRefNet node gets the
+       prompt rejected by input validation, with an error that hides the real cause.</p>
     <div class="table-wrap"><table class="op-table">
       <thead><tr><th>Model</th><th>First run needs</th><th>Measured</th></tr></thead>
       <tbody>
         <tr><td><b>RMBG-2.0</b></td>
             <td>Nothing — downloaded along with ComfyUI-RMBG (812 MB)</td>
             <td>4.6 s on a 768×1024 portrait, cleanest hair. The default</td></tr>
+        <tr><td><b>BiRefNet-HR-matting</b></td>
+            <td>424 MB once. 2048 native, fixed resolution</td>
+            <td>4.1 s, 2.4 GB peak; about 22 % more loose strands than RMBG
+                (1.33 M vs 1.09 M soft pixels) — <b>the best hair of the lot</b></td></tr>
+        <tr><td><b>BiRefNet-HR</b></td>
+            <td>424 MB once. 2048 native</td>
+            <td>Same backbone without the matting head; edges a touch harder</td></tr>
+        <tr><td><b>BiRefNet_lite-2K</b></td>
+            <td>170 MB once. 2048 native</td>
+            <td>Small backbone: 21 s on the same image, ~27 % fewer strands — slower
+                <em>and</em> worse, only for tight VRAM</td></tr>
         <tr><td><b>BEN2</b></td><td>A one-time ~1.1 GB weight download</td>
             <td>Faster in batches, slightly softer edges; fine for people and products</td></tr>
         <tr><td><b>BEN</b></td><td>A one-time ~1.1 GB weight download (8 min here)</td>
@@ -1284,9 +1314,21 @@ PLUGIN_EN["cutout"] = dict(
                 recommended</td></tr>
       </tbody>
     </table></div>
+    <p><b>“AI working size” does nothing for the BiRefNet batch.</b> Their resolution is
+       fixed by the model (2048 for HR / HR-matting / lite-2K, 1024 for the rest) and is
+       written after each name in the dropdown. The image sent to ComfyUI is still the
+       original capped at 2048 on the long edge, so those three really do run at 2048 — a
+       working size of 1024 does not throw detail away.</p>
+    <p><b>The matting head gives 254, not 255.</b> Measured on BiRefNet-HR-matting: the
+       output has <b>not a single 255</b>; the inside of the subject sits at 254.
+       254/255 = 99.6 %, invisible on screen, but composited onto a dark background it
+       leaks 0.4 % of the backdrop and the subject looks slightly washed. So the plug-in
+       snaps everything at or above 250 to solid (<code>snap_solid</code>) before turning
+       the alpha into a mask. Real flyaway strands live at 30–200 and are untouched.
+       RMBG-2.0 has the same issue, just on 20 % of the pixels instead of all of them.</p>
     <p>While the weights download, the ComfyUI console only prints a few
        <code>Downloading…</code> lines and the progress bar does not move — the plug-in can
-       only wait. So the timeout message reads “downloading about 1.1 GB, give it a few more
+       only wait. So the timeout message reads “downloading about N MB, give it a few more
        minutes” rather than “image too large or too many steps”. If you would rather not
        wait, switch back to RMBG-2.0.</p>
     <p><b>VRAM.</b> At start-up the plug-in reads <code>/system_stats</code> once and
@@ -1295,6 +1337,11 @@ PLUGIN_EN["cutout"] = dict(
        step usually makes it run. The same number picks the default working size: 768 below
        6 GB, 1024 for 8–11 GB, 1536 from 12 GB up. Measured 1024 → 2048 barely moves
        accuracy (81 vs 83 px across the same leg), so 2048 stays a manual choice.</p>
+    <p><b>2048 is cheaper than it sounds.</b> BiRefNet-HR-matting on an 8 GB 3070 Ti with a
+       1024×1536 image peaked at <b>2.4 GB</b> (RMBG-2.0: 1.7 GB). It is a CNN backbone with
+       attention only in the last few layers, so it does not blow up with the square of the
+       resolution the way a diffusion model does. The 4 GB in the table leaves room for
+       bigger images and other resident nodes.</p>
     <p>To check for yourself: <code>python tools/check_cutout_models.py</code> runs every
        model once for real and prints its time and failure reason.</p>
   </div>

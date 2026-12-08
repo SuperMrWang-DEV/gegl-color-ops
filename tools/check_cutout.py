@@ -117,6 +117,22 @@ def test_alpha_mask():
     ok("mask_stats 的 min/max", (lo, hi) == (0, 255), (lo, hi))
     ok("空蒙版不炸", CM.mask_stats(b"") == (0.0, 0, 0))
 
+    # BiRefNet 的 matting 头把主体内部压成 254，整图一个 255 都没有。
+    # 250 以上吸附成实心，发丝（30~200）一个都不许动。
+    snapped = CM.snap_solid(bytes([0, 30, 100, 200, 249, 250, 252, 254, 255]))
+    ok("250 及以上吸附成 255",
+       list(snapped[5:]) == [255, 255, 255, 255], list(snapped[5:]))
+    ok("249 不动（阈值卡在 250）", snapped[4] == 249, snapped[4])
+    ok("发丝 30/100/200 一个都没动",
+       list(snapped[1:4]) == [30, 100, 200], list(snapped[1:4]))
+    ok("全透明不动", snapped[0] == 0)
+    ok("空 alpha 不炸", CM.snap_solid(b"") == b"")
+    ok("floor=255 时原样返回（不把 254 也吸掉）",
+       CM.snap_solid(bytes([254, 255]), floor=255) == bytes([254, 255]))
+    # 真实数据：HR-matting 整图 0 个 255，吸附后主体内部应该都是 255
+    ok("实测形状：254 一片吸完",
+       set(CM.snap_solid(bytes([254] * 100))) == {255})
+
 
 def test_coverage():
     section("4. 覆盖率与 cover")
@@ -172,8 +188,106 @@ def test_workflow():
        wf["3"]["inputs"]["images"] == ["2", 0], wf["3"]["inputs"])
 
 
-# ---- 3. mock 端到端 ---------------------------------------------------------
+def test_birefnet():
+    section("6b. BiRefNet 分支（节点包里的第二个抠图节点）")
+    # 节点反查：两个节点的模型名不重叠，靠名字就能定该塞哪个
+    ok("RMBG-2.0 走 RMBG 节点", AC.node_for_model("RMBG-2.0") == "RMBG",
+       AC.node_for_model("RMBG-2.0"))
+    ok("BEN2 走 RMBG 节点", AC.node_for_model("BEN2") == "RMBG")
+    ok("BiRefNet-HR 走 BiRefNetRMBG 节点",
+       AC.node_for_model("BiRefNet-HR") == "BiRefNetRMBG",
+       AC.node_for_model("BiRefNet-HR"))
+    ok("表里没有的 BiRefNet 变体按前缀兜底（节点包升级不用改代码）",
+       AC.node_for_model("BiRefNet-whatever-2030") == "BiRefNetRMBG",
+       AC.node_for_model("BiRefNet-whatever-2030"))
+    ok("Lucida 也归 BiRefNet 节点", AC.node_for_model("Lucida") == "BiRefNetRMBG")
+    ok("完全不认识的名字退回 RMBG（老路径不断）",
+       AC.node_for_model("MysteryModel") == "RMBG")
+    ok("空模型名不炸", AC.node_for_model("") == "RMBG")
 
+    # process_res 只有 RMBG 节点吃
+    ok("RMBG 节点吃 process_res", AC.takes_process_res("RMBG-2.0") is True)
+    ok("BiRefNet 节点不吃 process_res",
+       AC.takes_process_res("BiRefNet-HR") is False)
+
+    # 原生分辨率
+    ok("BiRefNet-HR 原生 2048", AC.native_res("BiRefNet-HR") == 2048)
+    ok("BiRefNet-HR-matting 原生 2048", AC.native_res("BiRefNet-HR-matting") == 2048)
+    ok("BiRefNet_lite-2K 原生 2048", AC.native_res("BiRefNet_lite-2K") == 2048)
+    ok("BiRefNet_512x512 就是 512", AC.native_res("BiRefNet_512x512") == 512)
+    ok("BiRefNet-general 是 1024", AC.native_res("BiRefNet-general") == 1024)
+    ok("RMBG-2.0 没写死，按传进来的 default",
+       AC.native_res("RMBG-2.0", 1536) == 1536)
+
+    # 工作流：按节点分流
+    wf = AC.build_cutout_workflow("src.png", model="BiRefNet-HR-matting",
+                                  process_res=1024, refine_foreground=True)
+    ok("BiRefNet 工作流还是三个节点", len(wf) == 3, sorted(wf))
+    node = wf["2"]
+    ok("class_type 是 BiRefNetRMBG", node["class_type"] == "BiRefNetRMBG",
+       node["class_type"])
+    ok("不往 BiRefNet 节点塞 process_res（塞了会被 /prompt 的输入校验拒掉）",
+       "process_res" not in node["inputs"], sorted(node["inputs"]))
+    ok("BiRefNet 也走 Alpha 背景", node["inputs"]["background"] == "Alpha")
+    for key in ("image", "model", "sensitivity", "mask_blur", "mask_offset",
+                "invert_output", "refine_foreground", "unload_model"):
+        ok("BiRefNet 工作流带 %s" % key, key in node["inputs"], sorted(node["inputs"]))
+    ok("BiRefNet 的模型名原样透传",
+       node["inputs"]["model"] == "BiRefNet-HR-matting")
+
+    wf2 = AC.build_cutout_workflow("src.png", model="RMBG-2.0", process_res=1536)
+    ok("RMBG 工作流仍然带 process_res",
+       wf2["2"]["inputs"].get("process_res") == 1536, wf2["2"]["inputs"])
+    ok("RMBG 工作流的 class_type 没变", wf2["2"]["class_type"] == "RMBG")
+
+    # 权重与显存表
+    ok("BiRefNet-HR 的权重大小记了（424 MB，HF 的 content-length）",
+       AC.CUTOUT_WEIGHT_MB.get("BiRefNet-HR") == 424,
+       AC.CUTOUT_WEIGHT_MB.get("BiRefNet-HR"))
+    ok("每个 BiRefNet 变体都有显存估计",
+       all(m in AC.CUTOUT_MODEL_VRAM_MB for m in AC.BIREFNET_MODELS),
+       [m for m in AC.BIREFNET_MODELS if m not in AC.CUTOUT_MODEL_VRAM_MB])
+    ok("BiRefNet-HR 在 8 GB 卡上算够（实测 3070 Ti 只用了 2.4 GB）",
+       AC.vram_fits("BiRefNet-HR", 8192),
+       "%d GB" % AC.model_vram_gb("BiRefNet-HR"))
+    ok("BiRefNet-HR 在 3 GB 卡上标不够",
+       not AC.vram_fits("BiRefNet-HR", 3072))
+    ok("BiRefNet-general 在 8 GB 卡上算够",
+       AC.vram_fits("BiRefNet-general", 8192))
+    ok("BiRefNet_lite-2K 在 8 GB 卡上算够",
+       AC.vram_fits("BiRefNet_lite-2K", 8192))
+
+    # mock 端到端
+    srv = mock_comfy.start_mock()
+    try:
+        client = AC.ComfyClient(srv.url, timeout=10)
+        models = AC.cutout_models(client)
+        ok("模型列表合并了两个节点",
+           "RMBG-2.0" in models and "BiRefNet-HR" in models, models)
+        ok("RMBG 节点那批排在前面（开箱即用的先看到）",
+           models.index("RMBG-2.0") < models.index("BiRefNet-HR"), models)
+        ok("合并后不重复", len(models) == len(set(models)), models)
+        ok("默认仍挑 RMBG-2.0", AC.preferred_model(models) == "RMBG-2.0",
+           AC.preferred_model(models))
+
+        w, h = 80, 50
+        rgba = bytearray(w * h * 4)
+        for i in range(w * h):
+            rgba[i * 4:i * 4 + 4] = bytes((10, 200, 30, 255))
+        blob, info = AC.cutout(client, AC.rgba_png(w, h, bytes(rgba)),
+                               model="BiRefNet-HR-matting", process_res=512)
+        dw, dh, dch, dpx = AC.decode_png(blob)
+        ok("BiRefNet 走 mock 能取回同尺寸的图", (dw, dh) == (w, h), (dw, dh))
+        ok("BiRefNet 回来的也带 alpha", dch == 4, dch)
+        ok("info 记了实际用的节点", info.get("node") == "BiRefNetRMBG",
+           info.get("node"))
+        ok("info 的 res 是模型原生的 2048（不是我们传的 512）",
+           info.get("res") == 2048, info.get("res"))
+    finally:
+        srv.stop()
+
+
+# ---- 3. mock 端到端 ---------------------------------------------------------
 class _NoNodeClient(object):
     """只答 /upload 与 /prompt，没有 /object_info/RMBG 的假客户端。"""
 
@@ -187,8 +301,9 @@ def test_mock_roundtrip():
     try:
         client = AC.ComfyClient(srv.url, timeout=10)
         ok("mock 报告节点包在位", AC.cutout_available(client) is True)
-        ok("mock 的模型列表有两个",
-           AC.cutout_models(client) == ["RMBG-2.0", "INSPYRENET"],
+        # mock 的两个节点各给一批模型，合并后 RMBG 那两个在前
+        ok("mock 的模型列表是两个节点拼起来的",
+           AC.cutout_models(client)[:2] == ["RMBG-2.0", "INSPYRENET"],
            AC.cutout_models(client))
 
         w, h = 100, 60
@@ -380,6 +495,7 @@ def main():
     test_coverage()
     test_background()
     test_workflow()
+    test_birefnet()
     test_mock_roundtrip()
     test_missing_node()
     test_model_notes()

@@ -231,6 +231,34 @@ def main():
     finally:
         srv.stop()
 
+    # ---- 5b. BiRefNet 节点：主体内部 254 要吸附成 255 ----
+    section("5b. BiRefNet 节点（matting 头给 254）")
+    srv = mock_comfy.start_mock()
+    try:
+        client = AC.ComfyClient(srv.url, timeout=10)
+        models = AC.cutout_models(client)
+        check("服务上能看到 BiRefNet 的模型",
+              "BiRefNet-HR-matting" in models, models)
+
+        img5b, layer5b = make_image()
+        images.append(img5b)
+        out5b, info5b = mod.cutout_ai(img5b, layer5b, client=client,
+                                      model="BiRefNet-HR-matting",
+                                      resolution=512, shrink=0, feather=0.0,
+                                      background="transparent")
+        check("BiRefNet 分支跑通，info 记的节点对",
+              info5b.get("model") == "BiRefNet-HR-matting",
+              info5b.get("model"))
+        if layer5b.get_mask() is not None:
+            right = mask_rect(layer5b, 300, 10, 100, 20)
+            # mock 的 BiRefNet 主体给 254；不吸附的话这里会是 254，
+            # 贴到深色背景上就透 0.4% 底色。
+            check("主体内部被吸附成 255（不是 254）", min(right) == 255, min(right))
+            left = mask_rect(layer5b, 0, 10, 100, 20)
+            check("背景仍然是 0", max(left) == 0, max(left))
+    finally:
+        srv.stop()
+
     # ---- 6. 失败路径 ----
     section("6. 失败路径")
     img6, layer6 = make_image(bg=(250, 250, 250), box=(0, 0, 400, 300))

@@ -205,8 +205,8 @@ msgstr ""
 #: plugin/mesh-warp/mesh-warp.py:938
 #: plugin/puppet-warp/puppet-warp.py:382
 #: plugin/puppet-warp/puppet-warp.py:706
-#: plugin/refine-mask/refine-mask.py:469
-#: plugin/refine-mask/refine-mask.py:715
+#: plugin/refine-mask/refine-mask.py:477
+#: plugin/refine-mask/refine-mask.py:723
 #: plugin/split-tone/split-tone.py:417
 #: plugin/vanishing-point/vanishing-point.py:416
 #: plugin/vanishing-point/vanishing-point.py:972
@@ -488,8 +488,8 @@ msgid "the classic editor's Brightness, -150 to +150. In the legacy mode the val
 msgstr ""
 
 #: ops/brightness-contrast/lb-brightness-contrast.c:46
-#: plugin/refine-mask/refine-mask.py:460
-#: plugin/refine-mask/refine-mask.py:687
+#: plugin/refine-mask/refine-mask.py:468
+#: plugin/refine-mask/refine-mask.py:695
 #: plugin/tricks/tricks.py:274
 msgid "Contrast"
 msgstr ""
@@ -1572,9 +1572,9 @@ msgstr ""
 #: ops/color-mask-select/color-mask-select.c:124
 #: plugin/ai-inpaint/ai-inpaint.py:1430
 #: plugin/color-range/color-range.py:266
-#: plugin/cutout/cutout.py:533
-#: plugin/refine-mask/refine-mask.py:458
-#: plugin/refine-mask/refine-mask.py:683
+#: plugin/cutout/cutout.py:555
+#: plugin/refine-mask/refine-mask.py:466
+#: plugin/refine-mask/refine-mask.py:691
 #: plugin/select-subject/select-subject.py:511
 #: plugin/sky-replace/sky-replace.py:570
 msgid "Feather"
@@ -1807,19 +1807,19 @@ msgstr ""
 
 #: ops/displace/displace.c:63
 #: ops/lens-correction/lens-correction.c:41
-#: plugin/cutout/cutout.py:504
+#: plugin/cutout/cutout.py:526
 msgid "Transparent"
 msgstr ""
 
 #: ops/displace/displace.c:64
 #: ops/lens-correction/lens-correction.c:43
-#: plugin/refine-mask/refine-mask.py:406
+#: plugin/refine-mask/refine-mask.py:414
 msgid "Black"
 msgstr ""
 
 #: ops/displace/displace.c:65
 #: plugin/bg-eraser/bg-eraser.py:258
-#: plugin/refine-mask/refine-mask.py:405
+#: plugin/refine-mask/refine-mask.py:413
 msgid "White"
 msgstr ""
 
@@ -3516,8 +3516,8 @@ msgid "Stroke emboss"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:102
-#: plugin/refine-mask/refine-mask.py:456
-#: plugin/refine-mask/refine-mask.py:679
+#: plugin/refine-mask/refine-mask.py:464
+#: plugin/refine-mask/refine-mask.py:687
 #: plugin/tricks/tricks.py:370
 msgid "Smooth"
 msgstr ""
@@ -3581,7 +3581,7 @@ msgstr ""
 
 #: ops/layer-style/layer-style.c:142
 #: plugin/bg-eraser/bg-eraser.py:258
-#: plugin/refine-mask/refine-mask.py:405
+#: plugin/refine-mask/refine-mask.py:413
 msgid "Checker"
 msgstr ""
 
@@ -4747,7 +4747,7 @@ msgstr ""
 #: plugin/ai-neutral-grey/ai-neutral-grey.py:80
 #: plugin/alpha-curves/alpha-curves.py:187
 #: plugin/channel-smooth/channel-smooth.py:79
-#: plugin/cutout/cutout.py:391
+#: plugin/cutout/cutout.py:394
 #: plugin/dodge-burn/dodge-burn.py:179
 #: plugin/highpass-sharpen/highpass-sharpen.py:75
 #: plugin/luminosity-mask/luminosity-mask.py:190
@@ -5317,7 +5317,7 @@ msgstr ""
 #: plugin/ai-inpaint/ai-inpaint.py:1221
 #: plugin/ai-outpaint/ai-outpaint.py:472
 #: plugin/ai-upscale/ai-upscale.py:203
-#: plugin/cutout/cutout.py:488
+#: plugin/cutout/cutout.py:510
 #: plugin/select-subject/select-subject.py:416
 msgid "From this ComfyUI installation"
 msgstr ""
@@ -5466,7 +5466,7 @@ msgid "How long to wait for ComfyUI before giving up"
 msgstr ""
 
 #: plugin/ai-inpaint/ai-inpaint.py:1438
-#: plugin/cutout/cutout.py:537
+#: plugin/cutout/cutout.py:559
 msgid "Keep mask channel"
 msgstr ""
 
@@ -5489,13 +5489,13 @@ msgstr ""
 #: plugin/color-range/color-range.py:501
 #: plugin/color-scope/color-scope.py:815
 #: plugin/curves/curves.py:1132
-#: plugin/cutout/cutout.py:623
+#: plugin/cutout/cutout.py:646
 #: plugin/layer-style/layer-style.py:1053
 #: plugin/layer-to-channel/layer-to-channel.py:297
 #: plugin/layer-to-selection/layer-to-selection.py:301
 #: plugin/mesh-warp/mesh-warp.py:974
 #: plugin/puppet-warp/puppet-warp.py:742
-#: plugin/refine-mask/refine-mask.py:756
+#: plugin/refine-mask/refine-mask.py:764
 #: plugin/select-subject/select-subject.py:532
 #: plugin/vanishing-point/vanishing-point.py:1009
 msgid "No image or no layer selected"
@@ -5951,7 +5951,7 @@ msgid "_Apply"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:259
-#: plugin/refine-mask/refine-mask.py:406
+#: plugin/refine-mask/refine-mask.py:414
 msgid "Red overlay"
 msgstr ""
 
@@ -6034,13 +6034,13 @@ msgstr ""
 #: plugin/bg-eraser/bg-eraser.py:359
 #: plugin/mesh-warp/mesh-warp.py:449
 #: plugin/puppet-warp/puppet-warp.py:478
-#: plugin/refine-mask/refine-mask.py:568
+#: plugin/refine-mask/refine-mask.py:576
 #: plugin/vanishing-point/vanishing-point.py:544
 msgid "Preview failed: %s"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:390
-#: plugin/refine-mask/refine-mask.py:642
+#: plugin/refine-mask/refine-mask.py:650
 msgid "This build of GIMP has no GTK — running with the current values. (%s)"
 msgstr ""
 
@@ -6098,7 +6098,7 @@ msgid "What to do with the result"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:455
-#: plugin/refine-mask/refine-mask.py:718
+#: plugin/refine-mask/refine-mask.py:726
 msgid "Working size"
 msgstr ""
 
@@ -6192,7 +6192,7 @@ msgstr ""
 #: plugin/black-white/black-white.py:114
 #: plugin/channel-mixer/channel-mixer.py:86
 #: plugin/photo-filter/photo-filter.py:84
-#: plugin/refine-mask/refine-mask.py:437
+#: plugin/refine-mask/refine-mask.py:445
 msgid "Custom"
 msgstr ""
 
@@ -6226,7 +6226,7 @@ msgstr ""
 #: plugin/channel-mixer/channel-mixer.py:318
 #: plugin/channel-mixer/channel-mixer.py:665
 #: plugin/photo-filter/photo-filter.py:502
-#: plugin/refine-mask/refine-mask.py:432
+#: plugin/refine-mask/refine-mask.py:440
 msgid "Preset"
 msgstr ""
 
@@ -6938,8 +6938,8 @@ msgid "OK"
 msgstr ""
 
 #: plugin/color-range/color-range.py:238
-#: plugin/refine-mask/refine-mask.py:475
-#: plugin/refine-mask/refine-mask.py:708
+#: plugin/refine-mask/refine-mask.py:483
+#: plugin/refine-mask/refine-mask.py:716
 msgid "Selection"
 msgstr ""
 
@@ -7389,7 +7389,7 @@ msgid "Mask size mismatch: %d values for %d×%d"
 msgstr ""
 
 #: plugin/cutout/cutout.py:210
-#: plugin/cutout/cutout.py:389
+#: plugin/cutout/cutout.py:392
 msgid "The layer is empty — nothing to cut out"
 msgstr ""
 
@@ -7418,192 +7418,191 @@ msgstr ""
 msgid "RMBG returned an image without alpha — the ComfyUI-RMBG node may be an incompatible build"
 msgstr ""
 
-#: plugin/cutout/cutout.py:356
+#: plugin/cutout/cutout.py:359
 msgid "RMBG found no subject (%.1f%% of the pixels kept). Try another model or the local route."
 msgstr ""
 
-#: plugin/cutout/cutout.py:360
+#: plugin/cutout/cutout.py:363
 msgid "RMBG kept the whole image — probably no clear subject. Try another model or the local route."
 msgstr ""
 
-#: plugin/cutout/cutout.py:470
-msgid "RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs no extra download. INSPYRENET is faster but needs the transparent-background Python package; BEN/BEN2 need a one-time ~1 GB weight download. Needs the ComfyUI-RMBG custom node pack."
+#: plugin/cutout/cutout.py:492
+msgid "RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs no extra download. The BiRefNet-* entries are the same node pack's second cut-out node: BiRefNet-HR and BiRefNet-HR-matting run at a fixed 2048, which is the sharpest on fine hair but wants a big GPU. Needs the ComfyUI-RMBG custom node pack."
 msgstr ""
 
-#: plugin/cutout/cutout.py:485
+#: plugin/cutout/cutout.py:507
 #: plugin/select-subject/select-subject.py:413
 msgid "needs ~%d GB VRAM"
 msgstr ""
 
-#: plugin/cutout/cutout.py:491
+#: plugin/cutout/cutout.py:513
 #: plugin/select-subject/select-subject.py:419
 msgid "Cut-out model"
 msgstr ""
 
-#: plugin/cutout/cutout.py:497
-#: plugin/select-subject/select-subject.py:425
-msgid "Cut-out model (RMBG-2.0 / INSPYRENET / BEN / BEN2)"
+#: plugin/cutout/cutout.py:519
+msgid "Cut-out model (RMBG-2.0 / BEN2 / BiRefNet-HR …)"
 msgstr ""
 
-#: plugin/cutout/cutout.py:505
+#: plugin/cutout/cutout.py:527
 msgid "Just add the mask; export as PNG to keep transparency"
 msgstr ""
 
-#: plugin/cutout/cutout.py:506
+#: plugin/cutout/cutout.py:528
 msgid "Solid colour"
 msgstr ""
 
-#: plugin/cutout/cutout.py:507
+#: plugin/cutout/cutout.py:529
 msgid "Put a flat colour layer under the cut-out"
 msgstr ""
 
-#: plugin/cutout/cutout.py:508
+#: plugin/cutout/cutout.py:530
 msgid "Image"
 msgstr ""
 
-#: plugin/cutout/cutout.py:509
+#: plugin/cutout/cutout.py:531
 msgid "Put a picture under the cut-out, scaled to cover the canvas"
 msgstr ""
 
-#: plugin/cutout/cutout.py:511
+#: plugin/cutout/cutout.py:533
 msgid "Output background"
 msgstr ""
 
-#: plugin/cutout/cutout.py:511
+#: plugin/cutout/cutout.py:533
 msgid "What goes behind the subject"
 msgstr ""
 
-#: plugin/cutout/cutout.py:516
+#: plugin/cutout/cutout.py:538
 msgid "Background colour"
 msgstr ""
 
-#: plugin/cutout/cutout.py:517
+#: plugin/cutout/cutout.py:539
 msgid "Used when the output background is \"Solid colour\""
 msgstr ""
 
-#: plugin/cutout/cutout.py:520
+#: plugin/cutout/cutout.py:542
 msgid "Background image"
 msgstr ""
 
-#: plugin/cutout/cutout.py:521
+#: plugin/cutout/cutout.py:543
 msgid "Used when the output background is \"Image\"; scaled to cover"
 msgstr ""
 
-#: plugin/cutout/cutout.py:528
+#: plugin/cutout/cutout.py:550
 msgid "Shrink edge"
 msgstr ""
 
-#: plugin/cutout/cutout.py:529
+#: plugin/cutout/cutout.py:551
 msgid "Pull the mask in by n pixels — removes the background-coloured fringe around the subject"
 msgstr ""
 
-#: plugin/cutout/cutout.py:534
+#: plugin/cutout/cutout.py:556
 msgid "Softens the mask edge; 0 keeps it hard"
 msgstr ""
 
-#: plugin/cutout/cutout.py:538
+#: plugin/cutout/cutout.py:560
 msgid "Store the mask as a \"Cutout Mask\" channel so a selection can be rebuilt later"
 msgstr ""
 
-#: plugin/cutout/cutout.py:560
+#: plugin/cutout/cutout.py:582
 msgid "Cut Out (AI)"
 msgstr ""
 
-#: plugin/cutout/cutout.py:562
+#: plugin/cutout/cutout.py:584
 msgid "Cut out the subject with RMBG (BiRefNet) on a local ComfyUI, then mask the layer"
 msgstr ""
 
-#: plugin/cutout/cutout.py:564
+#: plugin/cutout/cutout.py:586
 msgid "Sends a downscaled copy to ComfyUI-RMBG, turns the returned alpha into a feathered layer mask, and can put a flat colour or a picture underneath. Best for hair and fur."
 msgstr ""
 
-#: plugin/cutout/cutout.py:571
+#: plugin/cutout/cutout.py:593
 #: plugin/select-subject/select-subject.py:473
 msgid "AI working size"
 msgstr ""
 
-#: plugin/cutout/cutout.py:572
-msgid "Long edge sent to ComfyUI (and RMBG's process_res); 1024 is the model's native size. Defaults one step higher on a big GPU, which helps hair on a large photo"
+#: plugin/cutout/cutout.py:594
+msgid "Long edge sent to ComfyUI and RMBG's process_res; 1024 is the model's native size. Defaults one step higher on a big GPU, which helps hair on a large photo. Ignored by the BiRefNet-* models — they run at a fixed size of their own"
 msgstr ""
 
-#: plugin/cutout/cutout.py:577
+#: plugin/cutout/cutout.py:600
 #: plugin/select-subject/select-subject.py:480
 msgid "Sensitivity"
 msgstr ""
 
-#: plugin/cutout/cutout.py:578
+#: plugin/cutout/cutout.py:601
 #: plugin/select-subject/select-subject.py:481
 msgid "Higher keeps more of the subject's soft edges"
 msgstr ""
 
-#: plugin/cutout/cutout.py:581
+#: plugin/cutout/cutout.py:604
 #: plugin/select-subject/select-subject.py:484
 msgid "Clean edge colour"
 msgstr ""
 
-#: plugin/cutout/cutout.py:582
+#: plugin/cutout/cutout.py:605
 #: plugin/select-subject/select-subject.py:485
 msgid "RMBG's foreground colour estimation — removes the background colour bleeding into the edge"
 msgstr ""
 
-#: plugin/cutout/cutout.py:589
+#: plugin/cutout/cutout.py:612
 msgid "Cut Out (Local)"
 msgstr ""
 
-#: plugin/cutout/cutout.py:591
+#: plugin/cutout/cutout.py:614
 msgid "Cut out the subject by flood-filling the background from the border (or use the current selection as the subject)"
 msgstr ""
 
-#: plugin/cutout/cutout.py:593
+#: plugin/cutout/cutout.py:616
 msgid "Classic route, no ComfyUI. Plain, gradient or studio backgrounds work well; use the AI route for busy scenes. If a selection exists it is treated as the subject."
 msgstr ""
 
-#: plugin/cutout/cutout.py:598
+#: plugin/cutout/cutout.py:621
 msgid "Background threshold"
 msgstr ""
 
-#: plugin/cutout/cutout.py:599
+#: plugin/cutout/cutout.py:622
 msgid "Colour tolerance of the border flood fill (0..0.5); raise it for noisy backgrounds, lower it if the subject is being eaten"
 msgstr ""
 
-#: plugin/cutout/cutout.py:604
+#: plugin/cutout/cutout.py:627
 msgid "Seed points per edge"
 msgstr ""
 
-#: plugin/cutout/cutout.py:605
+#: plugin/cutout/cutout.py:628
 msgid "How many points per border are used to start the flood fill; more helps with gradient backgrounds"
 msgstr ""
 
-#: plugin/cutout/cutout.py:609
+#: plugin/cutout/cutout.py:632
 msgid "Use existing selection as the subject"
 msgstr ""
 
-#: plugin/cutout/cutout.py:610
+#: plugin/cutout/cutout.py:633
 msgid "When a selection exists, treat it as the subject and only refine its edge (no flood fill)"
 msgstr ""
 
-#: plugin/cutout/cutout.py:644
+#: plugin/cutout/cutout.py:667
 msgid "Cut out with %s in %.1f s — subject kept %.0f%%."
 msgstr ""
 
-#: plugin/cutout/cutout.py:649
+#: plugin/cutout/cutout.py:672
 #: plugin/select-subject/select-subject.py:569
 msgid "Model \"%s\" is not on this ComfyUI, used %s instead. "
 msgstr ""
 
-#: plugin/cutout/cutout.py:664
+#: plugin/cutout/cutout.py:687
 msgid "Cut out locally."
 msgstr ""
 
-#: plugin/cutout/cutout.py:666
+#: plugin/cutout/cutout.py:689
 msgid "Export as PNG to keep the transparency."
 msgstr ""
 
-#: plugin/cutout/cutout.py:668
+#: plugin/cutout/cutout.py:691
 msgid "A solid colour layer was added underneath."
 msgstr ""
 
-#: plugin/cutout/cutout.py:670
+#: plugin/cutout/cutout.py:693
 msgid "The background image was added underneath."
 msgstr ""
 
@@ -8779,158 +8778,158 @@ msgstr ""
 msgid "Select and Mask — refine the edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:407
+#: plugin/refine-mask/refine-mask.py:415
 msgid "On layers"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:418
+#: plugin/refine-mask/refine-mask.py:426
 msgid "Original"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:419
+#: plugin/refine-mask/refine-mask.py:427
 msgid "Show the mask as it came in, before any refinement, so you can compare. Untick to go back to the result"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:438
+#: plugin/refine-mask/refine-mask.py:446
 msgid "Hair / fur"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:439
+#: plugin/refine-mask/refine-mask.py:447
 msgid "Hard edge (product)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:441
+#: plugin/refine-mask/refine-mask.py:449
 msgid "Hair keeps every wisp: no contrast, no snap. Contrast is what wipes flyaway strands out — at 30 it zeroes everything below about 27% alpha, and that is exactly where hair sits"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:448
-#: plugin/refine-mask/refine-mask.py:667
+#: plugin/refine-mask/refine-mask.py:456
+#: plugin/refine-mask/refine-mask.py:675
 msgid "Edge radius"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:450
+#: plugin/refine-mask/refine-mask.py:458
 msgid "Search within ±N px for a real edge in the picture and pull the mask to it. 0 = off (an approximation of Photoshop's Smart Radius)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:453
-#: plugin/refine-mask/refine-mask.py:674
+#: plugin/refine-mask/refine-mask.py:461
+#: plugin/refine-mask/refine-mask.py:682
 msgid "Only snap to clearly stronger edges"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:462
-#: plugin/refine-mask/refine-mask.py:692
+#: plugin/refine-mask/refine-mask.py:470
+#: plugin/refine-mask/refine-mask.py:700
 msgid "Shift edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:464
+#: plugin/refine-mask/refine-mask.py:472
 msgid "Positive expands the mask, negative contracts it"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:465
-#: plugin/refine-mask/refine-mask.py:697
+#: plugin/refine-mask/refine-mask.py:473
+#: plugin/refine-mask/refine-mask.py:705
 msgid "Decontaminate"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:473
-#: plugin/refine-mask/refine-mask.py:703
+#: plugin/refine-mask/refine-mask.py:481
+#: plugin/refine-mask/refine-mask.py:711
 msgid "Layer mask"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:474
-#: plugin/refine-mask/refine-mask.py:705
+#: plugin/refine-mask/refine-mask.py:482
+#: plugin/refine-mask/refine-mask.py:713
 msgid "New layer (transparent)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:476
-#: plugin/refine-mask/refine-mask.py:710
+#: plugin/refine-mask/refine-mask.py:484
+#: plugin/refine-mask/refine-mask.py:718
 msgid "Channel + selection"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:541
+#: plugin/refine-mask/refine-mask.py:549
 msgid " · nothing below"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:560
+#: plugin/refine-mask/refine-mask.py:568
 msgid "Preview %s · refine runs at %s · image %s\n%.0f%% kept (soft edge %.1f%%) · %.0f ms%s%s"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:566
+#: plugin/refine-mask/refine-mask.py:574
 msgid " · original"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:668
+#: plugin/refine-mask/refine-mask.py:676
 msgid "Search within ±N px along the normal for a real edge in the picture and pull the mask to it; 0 turns it off. This is an approximation of Photoshop's Smart Radius (it moves the profile, it does not rebuild the matte)."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:675
+#: plugin/refine-mask/refine-mask.py:683
 msgid "On: move only when the found edge is at least 1.35× stronger than the current position. Off: snap to anything stronger within the radius, which pulls harder."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:680
+#: plugin/refine-mask/refine-mask.py:688
 msgid "Round off jaggies and stray specks on the mask edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:684
+#: plugin/refine-mask/refine-mask.py:692
 msgid "Soften the transition; 0 keeps the edge hard"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:688
+#: plugin/refine-mask/refine-mask.py:696
 msgid "Push the soft part of the mask towards 0 and 255 — this is what turns a mushy edge into a crisp one"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:693
+#: plugin/refine-mask/refine-mask.py:701
 msgid "Positive expands the mask, negative contracts it; the 50% line moves, the softness stays"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:698
+#: plugin/refine-mask/refine-mask.py:706
 msgid "Pull the colour of half-transparent edge pixels back to the foreground colour (removes the white/green fringe). Only used by the \"New layer\" output, because the others do not touch pixels"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:704
+#: plugin/refine-mask/refine-mask.py:712
 msgid "Add the refined mask to the current layer"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:706
+#: plugin/refine-mask/refine-mask.py:714
 msgid "Copy the layer, bake the mask into its alpha, and decontaminate the edge colours"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:709
+#: plugin/refine-mask/refine-mask.py:717
 msgid "Replace the selection; nothing else changes"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:711
+#: plugin/refine-mask/refine-mask.py:719
 msgid "Store the result as a \"Refined Mask\" channel and keep it as the selection — paint on the channel with a brush to add or remove areas, then load it again"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:715
+#: plugin/refine-mask/refine-mask.py:723
 msgid "Where the refined mask goes"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:719
+#: plugin/refine-mask/refine-mask.py:727
 msgid "Long edge the mask is refined at, then scaled back to the canvas with C code. 0 = full resolution (slow: pure Python, no numpy in GIMP's Python)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:738
+#: plugin/refine-mask/refine-mask.py:746
 msgid "Select and Mask"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:740
+#: plugin/refine-mask/refine-mask.py:748
 msgid "Refine a selection or mask: snap to edges, smooth, feather, contrast, shift, decontaminate"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:742
+#: plugin/refine-mask/refine-mask.py:750
 msgid "Takes the current selection (or the mask channel left by Cut Out) and turns a rough edge into a usable one. Opens a dialog with a live preview; the same code runs at full resolution when you press Apply."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:777
+#: plugin/refine-mask/refine-mask.py:785
 msgid "Refined at %s in %.1f s — solid area %.0f%% → %.0f%%."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:783
+#: plugin/refine-mask/refine-mask.py:791
 msgid "Decontaminated %d edge pixels."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:786
+#: plugin/refine-mask/refine-mask.py:794
 msgid "Paint on the \"Refined Mask\" channel to add or remove areas, then load it as a selection."
 msgstr ""
 
@@ -9168,6 +9167,10 @@ msgstr ""
 
 #: plugin/select-subject/select-subject.py:402
 msgid "RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs no extra download. Needs the ComfyUI-RMBG custom node pack."
+msgstr ""
+
+#: plugin/select-subject/select-subject.py:425
+msgid "Cut-out model (RMBG-2.0 / INSPYRENET / BEN / BEN2)"
 msgstr ""
 
 #: plugin/select-subject/select-subject.py:444

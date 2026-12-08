@@ -350,7 +350,10 @@ def cutout_ai(image, drawable, server="", model="", resolution=1024,
     if dch != 4:
         raise RuntimeError(_("RMBG returned an image without alpha — the "
                              "ComfyUI-RMBG node may be an incompatible build"))
-    mask = CM.alpha_to_mask(bytes(dpx[3::4]))
+    # BiRefNet 的 matting 头把主体内部压成 254（整图没有一个 255），贴到
+    # 新背景上会透 0.4% 底色。250 以上一律当实心，发丝（30~200）不动。
+    alpha = CM.snap_solid(bytes(dpx[3::4]))
+    mask = CM.alpha_to_mask(alpha)
     ratio, lo, hi = CM.mask_stats(mask)
     if ratio < 0.005:
         raise RuntimeError(_("RMBG found no subject (%.1f%% of the pixels kept). "
@@ -437,6 +440,25 @@ _MODEL_NOTES = {
     "INSPYRENET": ("needs transparent-background", "needs an extra Python package"),
     "BEN": ("first run downloads 1.1 GB", "first run downloads the weights"),
     "BEN2": ("first run downloads 1.1 GB", "first run downloads the weights"),
+    # BiRefNet 那一支（BiRefNetRMBG 节点）。和 RMBG 节点最大的区别是分辨率
+    # 写死在模型里：HR / HR-matting / lite-2K 是 2048，其余 1024。所以注解
+    # 里直接写清楚「跑多大」，用户才知道工作尺寸那根滑杆对它们无效。
+    "BiRefNet-HR-matting": ("2048 native · first run 424 MB",
+                            "2048 + matting head: the best hair detail of the lot"),
+    "BiRefNet-HR": ("2048 native · first run 424 MB",
+                    "2048 native; best for fine hair on a large photo"),
+    "BiRefNet_lite-2K": ("2048 native · first run 170 MB",
+                         "2048 with a small backbone: faster than HR, a bit softer"),
+    "BiRefNet-general": ("first run 844 MB", "the plain BiRefNet at 1024"),
+    "BiRefNet-matting": ("first run 844 MB",
+                         "1024 with a matting head — good for hair, cheaper than HR"),
+    "BiRefNet-portrait": ("first run 844 MB", "tuned for people"),
+    "BiRefNet_dynamic": ("first run 844 MB", "picks its own working resolution"),
+    "BiRefNet_512x512": ("512 only · first run 170 MB", "fast, low detail"),
+    "BiRefNet_lite": ("first run 170 MB", "small backbone at 1024"),
+    "BiRefNet_lite-matting": ("first run 170 MB", "small backbone with a matting head"),
+    "BiRefNet_toonout": ("first run 844 MB", "for anime / line art"),
+    "Lucida": ("first run 844 MB", "another BiRefNet variant from the same node"),
 }
 
 
@@ -468,10 +490,10 @@ def _add_model_argument(procedure, probe):
     names = list(probe.get("models") or [])
     vram = int(probe.get("vram") or 0)
     help_text = _("RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs "
-                  "no extra download. INSPYRENET is faster but needs the "
-                  "transparent-background Python package; BEN/BEN2 need a "
-                  "one-time ~1 GB weight download. Needs the ComfyUI-RMBG "
-                  "custom node pack.")
+                  "no extra download. The BiRefNet-* entries are the same node "
+                  "pack's second cut-out node: BiRefNet-HR and BiRefNet-HR-matting "
+                  "run at a fixed 2048, which is the sharpest on fine hair but "
+                  "wants a big GPU. Needs the ComfyUI-RMBG custom node pack.")
     if names:
         try:
             choice = Gimp.Choice.new()
@@ -494,7 +516,7 @@ def _add_model_argument(procedure, probe):
         except Exception:
             pass
     procedure.add_string_argument(
-        "model", _("Cut-out model (RMBG-2.0 / INSPYRENET / BEN / BEN2)"),
+        "model", _("Cut-out model (RMBG-2.0 / BEN2 / BiRefNet-HR …)"),
         help_text, "RMBG-2.0", GObject.ParamFlags.READWRITE)
 
 
@@ -569,9 +591,10 @@ class CutoutPlugin(Gimp.PlugIn):
             _add_model_argument(procedure, probe)
             procedure.add_int_argument(
                 "resolution", _("AI working size"),
-                _("Long edge sent to ComfyUI (and RMBG's process_res); "
-                  "1024 is the model's native size. Defaults one step higher "
-                  "on a big GPU, which helps hair on a large photo"),
+                _("Long edge sent to ComfyUI and RMBG's process_res; 1024 is "
+                  "the model's native size. Defaults one step higher on a big "
+                  "GPU, which helps hair on a large photo. Ignored by the "
+                  "BiRefNet-* models — they run at a fixed size of their own"),
                 512, 2048, _resolution_default(probe), GObject.ParamFlags.READWRITE)
             procedure.add_double_argument(
                 "sensitivity", _("Sensitivity"),

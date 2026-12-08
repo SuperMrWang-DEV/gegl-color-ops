@@ -107,6 +107,7 @@ class MockState(object):
         loads = {}
         prefix = "mock"
         is_cutout = False
+        is_birefnet = False
         is_upscale = False
         scale_to = None
         for node in workflow.values():
@@ -115,6 +116,9 @@ class MockState(object):
                 loads[node["inputs"].get("image", "")] = node["inputs"].get("image")
             elif kind == "RMBG":
                 is_cutout = True
+            elif kind == "BiRefNetRMBG":
+                is_cutout = True
+                is_birefnet = True
             elif kind in ("ImageUpscaleWithModel", "UpscaleModelLoader"):
                 is_upscale = True
             elif kind == "ImageScale":
@@ -156,7 +160,11 @@ class MockState(object):
                     elif x < split + ramp:
                         out[j4 + 3] = int(255 * (x - split) / float(ramp))
                     else:
-                        out[j4 + 3] = 255
+                        # BiRefNet 的 matting 头给的是 **254 不是 255**（真机
+                        # 实测整图一个 255 都没有）。mock 照着真节点来，插件
+                        # 那边必须 snap_solid，否则贴到深色背景上会透 0.4%
+                        # 底色。RMBG 节点给 255，保持老行为。
+                        out[j4 + 3] = 254 if is_birefnet else 255
             return self._emit(prefix, sw, sh, bytes(out))
         if len(names) == 1:
             # img2img 工作流只有一张 LoadImage：原样返回。
@@ -247,6 +255,20 @@ def _make_handler(state):
                                            "model": [["RMBG-2.0",
                                                       "INSPYRENET"]]},
                               "optional": {}},
+                    "output": ["IMAGE", "MASK", "IMAGE"],
+                    "output_name": ["IMAGE", "MASK", "MASK_IMAGE"]}})
+
+            # 同一节点包里的第二个抠图节点。**故意不给 process_res**，
+            # 和真节点一致——回归要能抓出「不小心往它身上塞 process_res」。
+            if path == "/object_info/BiRefNetRMBG":
+                return self._send(200, {"BiRefNetRMBG": {
+                    "input": {"required": {"image": ["IMAGE", {}],
+                                           "model": [["BiRefNet-general",
+                                                      "BiRefNet-HR",
+                                                      "BiRefNet-HR-matting",
+                                                      "BiRefNet_lite-2K"]]},
+                              "optional": {"sensitivity": ["FLOAT", {}],
+                                           "background": [["Alpha", "Color"]]}},
                     "output": ["IMAGE", "MASK", "IMAGE"],
                     "output_name": ["IMAGE", "MASK", "MASK_IMAGE"]}})
 

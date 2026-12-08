@@ -86,6 +86,25 @@ def alpha_to_mask(alpha, floor=8):
     return bytes(alpha).translate(table)
 
 
+def snap_solid(alpha, floor=250):
+    """把接近不透明的 alpha 吸附到 255（主体内部变实心）。
+
+    BiRefNet 的 matting 头（BiRefNet-HR-matting 等）给出的主体内部**恒为
+    254，整图一个 255 都没有**。254/255 = 99.6%，屏幕上完全看不出来，但
+    贴到新背景上会透出 0.4% 的底色——深色背景上主体会轻微发灰，浅色背景上
+    边缘发白。RMBG-2.0 也有这个问题，只是只有两成像素是 254，不那么明显。
+
+    250 以上本来就不是「有意的软边」：真正的飞发丝在 30~200 这一段，250
+    往上的全是主体内部。吸附掉不会伤边缘，但会让导出结果的 alpha 干净。
+    阈值给 250 而不是 254，是为了连 251~253 这种抖动一起收掉。
+    """
+    floor = max(1, min(255, int(floor)))
+    if floor >= 255:
+        return bytes(alpha)
+    table = bytes(255 if v >= floor else v for v in range(256))
+    return bytes(alpha).translate(table)
+
+
 def mask_stats(mask):
     """(前景占比 0..1, 最小 alpha, 最大 alpha)。回归和提示文案都用它。"""
     if not mask:
