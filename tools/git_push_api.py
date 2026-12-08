@@ -261,22 +261,34 @@ def build_tree(api: Api, local_sha: str, base_sha: str | None, label: str) -> st
     payload = {"tree": changed}
     if base_sha:
         payload["base_tree"] = base_sha
-    # 422「tree.sha X is not a valid blob」= 某个 blob 远端根本没有。12-08 撞到
-    # 过一次：预取那轮并发上传报告成功，远端却查不到（40 个里丢 1 个）。整轮
-    # 白跑太亏，所以按报错里的 sha 反查本地对象、重传一次再试。
-    for attempt in range(4):
+    # 两类 422，都是 GitHub 侧的「刚写进去还读不到」，整轮白跑太亏，自己重试：
+    #   「tree.sha X is not a valid blob」——预取那轮并发上传报告成功、远端却
+    #   查不到（40 个里丢 1 个）。按报错里的 sha 反查本地对象、重传再试。
+    #   「tree.sha X is not a valid tree」——子树的 POST 刚返回 sha，父树立刻
+    #   引用它却说这棵树不存在。等几秒再试。
+    data = None
+    for attempt in range(6):
         try:
             data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/trees",
                             payload)
             break
         except SystemExit as exc:
-            m = re.search(r"tree\.sha ([0-9a-f]{40}) is not a valid blob", str(exc))
+            msg = str(exc)
+            m = re.search(r"tree\.sha ([0-9a-f]{40}) is not a valid blob", msg)
             local_obj = m.group(1) if m else None
-            if local_obj not in pending.values() or attempt == 3:
-                raise
-            print(f"    ! {label or '<root>'}: blob {local_obj[:8]} 远端没有，"
-                  f"重传后重试")
-            upload_blob(api, local_obj, force=True)
+            if local_obj in pending.values():
+                print(f"    ! {label or '<root>'}: blob {local_obj[:8]} 远端没有，"
+                      f"重传后重试")
+                upload_blob(api, local_obj, force=True)
+                continue
+            if "is not a valid tree" in msg and attempt < 5:
+                wait = 2 + 2 * attempt
+                print(f"    ! {label or '<root>'}: 子树还读不到，{wait}s 后重试")
+                time.sleep(wait)
+                continue
+            raise
+    if data is None:
+        raise SystemExit("✗ 建树反复失败")
     print(f"    tree {label or '<root>'}: {len(changed)}/{len(local)} 项 -> {data['sha'][:8]}")
     api.tree_cache[local_sha] = data["sha"]
     return data["sha"]
