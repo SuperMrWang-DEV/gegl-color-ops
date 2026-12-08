@@ -1208,6 +1208,12 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     <p>下载那几分钟里 ComfyUI 窗口只多出几行 <code>Downloading…</code>，进度条不动，
        插件这边只能等。所以超时提示写的是「正在下约 1.1 GB 权重，再等等」，
        而不是「图太大或步数太多」。等不了就换 RMBG-2.0。</p>
+    <p><b>显存。</b>插件启动时会读一次 ComfyUI 的 <code>/system_stats</code>，
+       把当前这张卡的显存记下来：装不下的模型在下拉里会多一句「需要约 N GB 显存」，
+       但<b>不禁用</b>——把「AI 工作尺寸」降一档通常就过了。同一个数字还决定
+       工作尺寸的默认值：6 GB 以下降到 768，8~11 GB 保持 1024，12 GB 以上抬到
+       1536。实测 1024 → 2048 对分割精度几乎没有提升（同一张合影腿宽 81 vs 83 px），
+       所以 2048 只留给人手动选，不设为默认。</p>
     <p>想自己核对：<code>python tools/check_cutout_models.py</code> 会把四个模型逐个
        真跑一遍，打印每个的耗时与失败原因。</p>
   </div>
@@ -1228,6 +1234,115 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
          报错让人调阈值或换 AI 版。</p>
       <p><b>背景层插错位置会盖住照片</b>：<code>insert_layer</code> 的 position 从
          顶部数，插到照片的 pos 是插在它<b>上面</b>。要插 <code>pos + 1</code>。</p>
+    </div>
+  </div>""",
+    ),
+    dict(
+        key='select-subject',
+        slug='select-subject',
+        title='选择主体',
+        tag=('蒙版', 't-mask'),
+        count='AI 认主体 · 一主体一层',
+        menu='SuperMrWang → Mask → 选择主体（AI）…',
+        menus=['SuperMrWang → Mask → 选择主体（AI）…'],
+        menus_en=['SuperMrWang → Mask → Select Subject (AI)…'],
+        pdb='lb-plugin-select-subject(image, drawables, model, resolution, '
+            'sensitivity,\n    refine, mode, margin, gap, min-area, '
+            'max-subjects, feather,\n    hide-source, keep-selection)',
+        lede="""PS 的「选择主体」只给你一张合并的蒙版：合影里有三个人，你还是得自己
+   一块块抠。这个往前走一步——AI 认出整幅主体之后按连通域拆成实例，一个主体
+   一层，全装进同一个图层组，各自一张蒙版。原图一个字节不动。两人轮廓重叠、
+   连通域拆不开时，换成「按选区」：圈住谁就只切谁。""",
+        body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>从一张蒙版到 N 层</h3><span class="pill">五步</span></div>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>步骤</th><th>做什么</th><th>为什么这么做</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 AI 认主体</b></td>
+              <td>缩略图发给本机 ComfyUI 的 <code>RMBG</code>（BiRefNet / RMBG-2.0），
+                  拿回带 alpha 的整幅主体</td>
+              <td>发丝、毛绒这些没有明确边界的东西，只有分割模型靠谱</td></tr>
+          <tr><td><b>2 二值</b></td>
+              <td>alpha ≥ 128 记为主体，其余算背景</td>
+              <td>和 PS 的默认阈值一致；软边留到第 5 步再处理</td></tr>
+          <tr><td><b>3 腐蚀</b></td>
+              <td>按 <code>gap</code> 像素做方形腐蚀，把「手拉手」「衣角搭着」
+                  这类细连接咬断</td>
+              <td>不腐蚀的话，两个人只要碰在一起就是一个连通域，拆不开</td></tr>
+          <tr><td><b>4 连通域</b></td>
+              <td>8 邻域标记，按面积过滤、排序、截断</td>
+              <td>「有几个主体」这件事，二值图上就是数连通域，不需要第二个模型</td></tr>
+          <tr><td><b>5 软边长回来</b></td>
+              <td>从每个连通域做多源 BFS，把 alpha &gt; 0 的半透明边缘按最近的
+                  主体分配</td>
+              <td>二值只用来<b>认</b>主体；最终蒙版的值直接取原 alpha，发丝的半透明
+                  一点没丢，两张蒙版也不会重叠</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>单主体不复制</h3></div>
+      <p>只有一个人时，建组、复制层都是噪音：直接把蒙版加在当前图层上，和「抠图」
+         的行为一致。</p>
+      <p>两个及以上才建 <code>Subjects</code> 组（PASS_THROUGH），按面积从大到小
+         复制层、各自上蒙版，最大的放最上面，层名带占比：
+         <code>Subject 1 (57%)</code>。占比是判断「拆得对不对」的第一眼依据——
+         两个人应该是 6:4 左右，出现 99% 就说明根本没拆开。</p>
+      <p>源图层保持不动，默认也不隐藏。复制层在各自蒙版范围内和原图逐像素一致，
+         所以画面上看不出变化；想挪开某个主体时，把「隐藏源图层」勾上就不会
+         在底下留一个原样的影子。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>参数各管一段</h3></div>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>参数</th><th>默认</th><th>调它的时候</th></tr></thead>
+      <tbody>
+        <tr><td><b>取什么</b></td><td>自动</td>
+            <td>自动拆不开（两人轮廓重叠）→ 换成「选区」，先圈住要的那个人</td></tr>
+        <tr><td><b>AI 工作尺寸</b></td><td>1024<br><span class="muted">大显存 1536</span></td>
+            <td>原图很大、主体只占一小块时提到 1536/2048，小主体能多留点像素。
+                但别指望它解决「两个人粘在一起」——1024 → 2048 实测腿宽 81 vs
+                83 px，精度受模型上限约束，不受这个参数约束</td></tr>
+        <tr><td><b>选区留白（%）</b></td><td>0</td>
+            <td>只对选区模式有效。切掉发梢、脚尖 → 加到 2~5；别大到把旁边的人
+                也圈进矩形</td></tr>
+        <tr><td><b>分开粘连（px）</b></td><td>2</td>
+            <td>两个人手拉手还粘在一起 → 加到 3~5；手指、耳朵被啃掉 → 降到 0~1。
+                腐蚀过头（主体整个消失）会自动退回未腐蚀的结果，不会给你空图层</td></tr>
+        <tr><td><b>最小主体（%）</b></td><td>0.3</td>
+            <td>反光点、远处的路人被当成主体 → 调大；杯子、手机这类小件被漏掉 →
+                调小。全被滤掉时会保底留下最大的那一个</td></tr>
+        <tr><td><b>最多几个</b></td><td>8</td>
+            <td>合影人数多、只想要前排 → 调小，按面积留最大的几个</td></tr>
+        <tr><td><b>羽化</b></td><td>1.5</td>
+            <td>AI 的边本来就软，一般 1~2 就够；贴到另一张图上怕「剪纸感」再加</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl">
+      <div class="dl-head"><h3>两种取法</h3><span class="pill">先试自动</span></div>
+      <p><b>自动</b>（默认）把整幅图交给 RMBG，数连通域拆开。人站得开的合影、
+         多件商品、多只宠物都用它，一次到位。</p>
+      <p><b>按选区</b>只切当前选区里的那一个。先用矩形选框（或套索）圈住人，
+         再运行，插件取选区的外接矩形和 AI 蒙版求交——边界仍然由 AI 给，选区
+         只负责回答「是哪个人」。结果<b>总是复制一层</b>，原图留着。</p>
+      <p>为什么用外接矩形而不是选区形状本身：随手圈的椭圆在人身上会收窄，
+         直接求交会把脚尖、发梢切成一条突兀的圆弧。矩形只回答「在哪一块」，
+         比椭圆好用得多。切边了就把「选区留白」往上加一点。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么要按选区</h3></div>
+      <p>两人轮廓在画面上<b>重叠</b>时（一个人站在另一个人身后偏一点），alpha
+         连成一整块，腐蚀和分水岭都只能猜一条缝出来。实测一张 1536×962 的四人
+         场景：男人和女人合并成 65%，<code>gap</code> 加到 40 都不裂；加到 52
+         勉强裂开，但那时女人的腿已经被腐蚀掉了。</p>
+      <p>猜边界一定会有人的手臂被切给对方。这时唯一可靠的信息是「用户圈的是
+         谁」，所以边界交回给用户指认。</p>
     </div>
   </div>""",
     ),
@@ -1261,10 +1376,11 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
               <td>三次盒式逼近高斯，软化过渡</td>
               <td>要贴到另一张图上，硬边会看出「剪纸」</td></tr>
           <tr><td><b>对比度</b></td>
-              <td>把软边往 0 和 255 推（S 曲线，斜率最高 5×）</td>
+              <td>把软边往 0 和 255 推（S 曲线，斜率最高 5×）。<b>头发别用它</b>：
+                  c=30 时斜率 2.2，alpha &lt; 70 的像素直接压成 0，而飞发丝正好落在 20~90</td>
               <td>羽化过头、边缘一圈雾；或者 AI 的 alpha 太软</td></tr>
           <tr><td><b>移动边缘</b></td>
-              <td>整体加/减 alpha：正值外扩、负值内缩，软硬不变</td>
+              <td>中间调按幂函数抬/压：正值外扩、负值内缩，0 和 255 不动（软边会略变宽）</td>
               <td>整体差半像素（白边、吃掉一圈轮廓）</td></tr>
           <tr><td><b>去色边</b></td>
               <td>半透明像素的颜色沿 alpha 梯度往里取「实心前景色」替换</td>
@@ -1274,6 +1390,9 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
       <p>顺序是 <b>吸附 → 平滑 → 羽化 → 对比度 → 移动边缘</b>。羽化放在对比度
          之前，是为了让对比度还能把软边重新压硬；反过来做，羽化永远压在上面，
          那根滑杆就白给了。</p>
+      <p>右边最上面多了一行<b>预设</b>：选「头发 / 毛发」把对比度和吸附归零、
+         平滑羽化各半格；选「硬边（产品）」打开吸附 4 + 对比度 35。动一下滑杆
+         就自动退回「自定义」，不会假装还站在预设上。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>输出四种</h3></div>
@@ -1290,10 +1409,24 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
 
   <div class="dl primary-dl">
     <div class="dl-head"><h3>实测</h3><span class="pill">768×1024 / RMBG 结果</span></div>
-    <p>拿 SDXL 生成、RMBG-2.0 抠好的一张卷发人像当输入（alpha 就是蒙版）：
-       <b>1.03 秒</b>跑完六项（半径 2 / 平滑 1 / 羽化 1 / 对比度 35 / 去色边 60），
-       半透明像素从 40 万降到 1.3 万，边缘的浅色雾被收干净，23416 个边缘像素
-       换了颜色。预览那一侧是 600 长边，拖滑杆到重画通常 <b>200 毫秒</b>上下。</p>
+    <p>同一条链路在两个目标上要的参数是相反的，所以预设才有意义。拿
+       1024×1536 的爆炸卷发（RMBG-2.0 抠回）跑，统计 alpha &lt; 128 的「发丝质量」：</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>参数</th><th>发丝质量</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>原蒙版</td><td>100%</td><td>2.74% 的像素是半透明发丝</td></tr>
+        <tr><td>对比度 10（出厂默认）</td><td><b>68%</b></td><td>已经吃掉三分之一</td></tr>
+        <tr><td>对比度 30</td><td><b>42%</b></td><td>飞丝大面积消失</td></tr>
+        <tr><td>对比度 60</td><td><b>26%</b></td><td>只剩发团，飞丝全无</td></tr>
+        <tr><td>移动边缘 −20</td><td>97%</td><td>幂函数曲线温和，只暗一点</td></tr>
+        <tr><td><b>头发预设</b>（对比度 0 / 吸附 0）</td><td><b>100%</b></td><td>只压掉台阶感，发丝一根不少</td></tr>
+      </tbody>
+    </table></div>
+    <p>硬边那条路正好相反：半径 2 / 平滑 1 / 羽化 1 / 对比度 35 / 去色边 60，
+       768×1024 跑完六项 <b>1.03 秒</b>，半透明像素从 40 万降到 1.3 万，边缘的
+       浅色雾收干净，23416 个边缘像素换了颜色——<b>同一组数字放在头发上就是灾难</b>，
+       那 40 万变 1.3 万正是「飞丝被抹掉」的意思。</p>
+    <p>预览那一侧是 600 长边，拖滑杆到重画通常 <b>200 毫秒</b>上下。</p>
     <p>工作尺寸默认 1600 长边。GIMP 3 的 Python 里<b>没有 numpy</b>，模糊只能
        手写前缀和；1600×1067 跑一遍约 1~2 秒，再大就要等了。0 表示按原分辨率算，
        2400 万像素大概 10 秒起步。</p>
@@ -1303,8 +1436,13 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
     <div class="dl">
       <div class="dl-head"><h3>和 PS 差在哪</h3></div>
       <p><b>有：</b>六根滑杆、实时预览、四种看片方式（棋盘格 / 白 / 黑 / 红蒙版）、
-         四种输出。<b>没有：</b>画布上的那支减画笔、以及 PS 那种「按图重建 matte」
-         的边缘检测。</p>
+         「原图」对比（等价于 PS 里按住 <code>\</code>）、四种输出。<b>没有：</b>
+         画布上的那支减画笔、以及 PS 那种「按图重建 matte」的边缘检测。</p>
+      <p>预览是<b>分段缓存</b>的：<code>refine_mask</code> 拆成吸附 / 平滑 / 羽化 /
+         曲线四段，拖对比度只重算曲线（0.2 ms），拖羽化只重算羽化和曲线（520 长边
+         167 ms），改半径才从头算。缓存键里放的是上游的 bytes 本身而不是
+         <code>id()</code>——bytes 回收后 id 会复用，撞上就拿到错的中间结果，而且
+         只在特定拖动顺序下复现。</p>
       <p>边缘检测这里是<b>沿法线平移剖面</b>：每个半透明像素在 ±半径内找最强边缘，
          明显更强就把蒙版挪过去（双线性重采样）。结果一样是把糊出去的边收回来，
          但它不会像 PS 那样重新解一遍前景色和不透明度。</p>
@@ -1318,6 +1456,74 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
          只有分辨率不同。各写一套实现，早晚会漂成「预览好看、确定后不一样」。</p>
       <p><b>吸附要把位移沿法线传播到 ±半径。</b>只改半透明带的话，剖面搬过去没有
          地方接住，边界会塌成一道硬跳变。</p>
+    </div>
+  </div>""",
+    ),
+    dict(
+        key='bg-eraser',
+        slug='bg-eraser',
+        title='背景橡皮擦',
+        tag=('蒙版', 't-mask'),
+        count='按颜色擦背景',
+        menu='SuperMrWang → Mask → 背景橡皮擦…',
+        menus=['SuperMrWang → Mask → 背景橡皮擦…'],
+        pdb='lb-plugin-bg-eraser(image, drawables, tolerance, softness, protect,\n'
+            '    contiguous, sample, output, work-size)',
+        lede="""纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「哪片算背景」由全局
+   连通性判断，而不是笔尖附近。""",
+        body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>五个参数</h3><span class="pill">对应 PS 的取样/容差/限制</span></div>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>参数</th><th>默认</th><th>什么时候动它</th></tr></thead>
+        <tbody>
+          <tr><td><b>取样</b></td><td>自动</td>
+              <td>背景不是纯色 → 换成「前景色」，用吸管点一下要擦掉的那种颜色</td></tr>
+          <tr><td><b>容差</b></td><td>22</td>
+              <td>刻度就是「每通道差几级」：22 表示差 22 级以内都算背景。擦不干净往上加，
+                  主体被啃往下降</td></tr>
+          <tr><td><b>软边</b></td><td>8</td>
+              <td>容差之上再留多宽的颜色过渡带。<b>不是羽化</b>：主体轮廓不动，动的只是
+                  「有多像背景」</td></tr>
+          <tr><td><b>只擦连到边框的</b></td><td>开</td>
+              <td>关掉就变成「整张图里所有同色像素都擦」——主体内部有同色块时会穿孔</td></tr>
+          <tr><td><b>保护前景色</b></td><td>0</td>
+              <td>离前景色足够近的像素强制保留。容差必须拉很大时才需要它兜底</td></tr>
+        </tbody>
+      </table></div>
+      <p>输出三档：<b>擦掉像素</b>（写 alpha）、<b>图层蒙版</b>（非破坏，随时改）、
+         <b>只做选区</b>（选中的是<b>主体</b>，反选就是背景）。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么没有笔</h3></div>
+      <p>PS 那支笔的价值在「局部判断」：笔尖扫到哪里，就在附近取样。GIMP 的插件
+         体系里没有这个东西——<code>dir(Gimp)</code> 里连一个 <code>register_*</code>
+         都没有，和画笔相关的全是 <code>context_get_brush_size</code> 这类属性读写。</p>
+      <p>换掉笔之后反而多了一个 PS 没有的能力：<b>只擦与画布边框连通的那一片</b>。
+         这是全局判断，所以白衬衫上的白扣子、眼睛里的高光——只要不连到边框，
+         一颗都不会被擦穿。PS 的连续取样是笔尖附近的局部判断，反而更容易出事。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>软边不是羽化</h3><span class="pill">这是最容易搞混的一处</span></div>
+      <p>羽化是按<b>像素</b>把边界糊开，主体轮廓跟着糊，一圈半透明灰边；这里的软边
+         是按<b>颜色差</b>给渐变——差得越少越透明。所以背景和主体颜色接近的地方会自然
+         过渡，主体本身不动。</p>
+      <p>连通判据用的是「容差 + 软边」的外沿，不是只判容差以内。只判容差的话，
+         渐变带会被硬切成台阶，主体边上反而留一圈擦不掉的灰边。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>实测</h3><span class="pill">1600×1067</span></div>
+      <p>装了 numpy（<code>tools/install_gimp_numpy.py</code>）：整条链路
+         <b>0.08 秒</b>，24 MP 约 1 秒，所以工作尺寸默认就是原分辨率。
+         没装 numpy 走纯 Python：同样尺寸 <b>0.84 秒</b>，工作尺寸自动压到 1600。</p>
+      <p>擦像素不自己乘 alpha，而是把「擦哪里」做成软选区再调
+         <code>gimp-drawable-edit-clear</code>——它对软选区做的就是
+         <code>alpha *= (1 - sel)</code>，C 速度，而且和图层原有透明度自动复合。</p>
     </div>
   </div>""",
     ),
@@ -2792,8 +2998,7 @@ BRIEF = {
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
-    "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
-    "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览；色相是偏移曲线，整体旋转不留接缝。",
+    "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
     "selection": "右键任意图层，把它转成当前选区：Gray / R / G / B / Alpha，"
                  "四种组合方式，可反相。",
     "channel": "右键任意图层，把它变成一条灰度 Alpha 通道，可反相、可自定义名。",
@@ -2821,7 +3026,10 @@ BRIEF = {
     "ai-dodge": "两条曲线的蒙版按参考图的差值预先涂好七成，打开就能继续补。",
     "ai-grey": "灰层不再是平的 128：按参考图反解出偏移，已做一轮中性灰。",
     "cutout": "两条路：AI（RMBG）连发丝一起抠，本地版从四边泛洪吃纯色背景。",
+    "select-subject": "AI 认出主体后按连通域拆实例：一个主体一层；两人重叠时改用选区指认。",
     "refine": "选区做完了边还是糊的：六根滑杆 + 实时预览，把边缘收干净。",
+    "bg-eraser": "纯色背景按颜色一次擦掉：容差按每通道差几级给刻度，只擦连到边框的那片。",
+    "bg-eraser": "纯色背景按颜色一次擦掉：容差按每通道差几级给刻度，只擦连到边框的那片。",
     "warp": "点几个钉子拖住画面走：钉子之间平滑过渡，圈外一个字节都不动。",
     "vanishing-point": "拖一个四边形标出透视平面：网格朝消失点收敛，能把图贴上去、也能拉正。",
     "mesh-warp": "盖一张贝塞尔网格：拖交点改形状，选中交点拖把手把网格线弯成曲线。",
@@ -2887,7 +3095,10 @@ TITLE_EN = {
     "filter-graph": "Filter Stack Graph",
     "color-scope": "Color Scope (Lab cloud)",
     "cutout": "Cut Out / Remove Background",
+    "select-subject": "Select Subject (AI)",
     "refine": "Select and Mask",
+    "bg-eraser": "Background Eraser",
+    "bg-eraser": "Background Eraser",
     "warp": "Puppet Warp (UI)",
     "mesh-warp": "Free Transform (Mesh, UI)",
     "lens-correction": "Lens Correction (UI)",
@@ -2918,6 +3129,7 @@ BRIEF_EN = {
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
     "super-palette": "A dockable colour panel: pick a base colour and it lays out a whole family; click a swatch to set the foreground colour.",
+    "curves": "Four spaces, one arbitrary curve each (Lab / LCh / HSV / CMYK); the custom editor previews as you drag and the canvas follows. Hue is an offset curve, so the whole ring rotates without a seam.",
     "selection": "Right-click any layer and turn it into the current selection: "
                  "Gray / R / G / B / Alpha, four combine modes, optional invert.",
     "channel": "Right-click any layer and turn it into a grayscale alpha channel — "
@@ -2950,8 +3162,17 @@ BRIEF_EN = {
                   "midtones — double-click one to load it as a selection.",
     "cutout": "Two routes: AI (RMBG) keeps hair and fur, the local one "
               "flood-fills a plain background from the border.",
+    "select-subject": "AI finds the subject area, then connected components "
+                      "split it into one masked layer each; overlapping people "
+                      "use a selection instead.",
     "refine": "The selection is done but the edge is mush: six sliders and a "
               "live preview to clean it up.",
+    "bg-eraser": "Erase a plain background by colour in one pass; only what "
+                 "touches the border goes, so same-coloured spots inside the "
+                 "subject survive.",
+    "bg-eraser": "Erase a plain background by colour in one pass; only what "
+                 "touches the border goes, so same-coloured spots inside the "
+                 "subject survive.",
     "warp": "Drop a few pins and drag the picture with them: smooth in between, "
             "and byte-for-byte untouched outside the falloff.",
     "mesh-warp": "Lay a Bezier grid on the layer: drag the points to reshape it, "
@@ -3076,7 +3297,10 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "ai-expand": "AI",
         "ai-upscale": "AI",
         "cutout": "Mask",
+        "select-subject": "Mask",
         "refine": "Mask",
+        "bg-eraser": "Mask",
+        "bg-eraser": "Mask",
         "warp": "Distort",
         "mesh-warp": "Distort",
         "lens-correction": "Distort",
@@ -3108,7 +3332,10 @@ DEPS = {
     "ai-expand": [],
     "ai-upscale": [],
     "cutout": [],
+    "select-subject": [],
     "refine": [],
+    "bg-eraser": [],
+    "bg-eraser": [],
     "warp": [],
     "mesh-warp": [],
     "lens-correction": ["lb:lens-correction"],
@@ -3267,15 +3494,21 @@ PAGES.append(dict(
     </div>
     <div class="dl">
       <div class="dl-head"><h3>预览怎么来的</h3></div>
-      <p>GEGL 滤镜是<b>显示层</b>：直接读 drawable 拿到的是没有滤镜的原始像素。所以预览
+      <p>GEGL 滤镜是<b>显示层</b>：直接读 drawable 拿到的是没有滤镜的原始像素。所以缩略图
          走「复制图层 → 挂滤镜 → <code>merge_filter</code> 烘焙 → 读像素 → 删副本」，
-         整段关掉 undo（临时图层不该出现在用户的历史里）。拖动时按 70 ms 去抖，
+         整段关掉 undo（临时图层不该出现在用户的历史里）。拖动时按 45 ms 去抖，
          不是为了省算力，是为了别让每秒几十次图层复制把界面拖住。</p>
+      <p>主画布另走一条<b>临时预览层</b>：打开对话框就在原图层上方插一份副本，拖曲线时
+         改它身上的那条滤镜，画布和缩略图同步更新；取消或关窗就把副本删掉，原图层一个
+         字节不动。这一版 GIMP 没有 <code>remove_filter</code>，所以绝不往原图层上
+         先挂了再撤——副本可以直接 <code>remove_layer</code>。重开对话框时 <code>copy()</code>
+         会带上旧滤镜，两边都先查再改，不会出现同一条曲线叠两遍。</p>
     </div>
   </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
-     <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍）。
+     <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
+     <code>check_curves_live_sync.py</code> 22 项（临时层 / 同步 / 清理 / 不叠两遍）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",
 ))

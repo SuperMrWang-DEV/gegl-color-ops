@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="背景橡皮擦 · Python 插件 · gegl-color-ops" data-title-en="背景橡皮擦 · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>背景橡皮擦 · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「" data-desc-zh="纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「" data-desc-en="A plain background — studio white, ID photo, green screen, product shot — gone in
+   one pass, subject intact. Same algo">
+<meta property="og:title" content="背景橡皮擦 · Python 插件 · gegl-color-ops" data-title-zh="背景橡皮擦 · Python 插件 · gegl-color-ops" data-title-en="背景橡皮擦 · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「" data-desc-zh="纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「" data-desc-en="A plain background — studio white, ID photo, green screen, product shot — gone in
+   one pass, subject intact. Same algo">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Mask</p>
+  <h1>背景橡皮擦</h1>
+  <div class="meta">
+    <code>plugin/bg-eraser</code>
+    <span class="tag t-mask">蒙版</span>
+    <span>Mask</span>
+  </div>
+  <p class="lede">纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「哪片算背景」由全局
+   连通性判断，而不是笔尖附近。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Mask → 背景橡皮擦…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-bg-eraser(image, drawables, tolerance, softness, protect,
+    contiguous, sample, output, work-size)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>五个参数</h3><span class="pill">对应 PS 的取样/容差/限制</span></div>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>参数</th><th>默认</th><th>什么时候动它</th></tr></thead>
+        <tbody>
+          <tr><td><b>取样</b></td><td>自动</td>
+              <td>背景不是纯色 → 换成「前景色」，用吸管点一下要擦掉的那种颜色</td></tr>
+          <tr><td><b>容差</b></td><td>22</td>
+              <td>刻度就是「每通道差几级」：22 表示差 22 级以内都算背景。擦不干净往上加，
+                  主体被啃往下降</td></tr>
+          <tr><td><b>软边</b></td><td>8</td>
+              <td>容差之上再留多宽的颜色过渡带。<b>不是羽化</b>：主体轮廓不动，动的只是
+                  「有多像背景」</td></tr>
+          <tr><td><b>只擦连到边框的</b></td><td>开</td>
+              <td>关掉就变成「整张图里所有同色像素都擦」——主体内部有同色块时会穿孔</td></tr>
+          <tr><td><b>保护前景色</b></td><td>0</td>
+              <td>离前景色足够近的像素强制保留。容差必须拉很大时才需要它兜底</td></tr>
+        </tbody>
+      </table></div>
+      <p>输出三档：<b>擦掉像素</b>（写 alpha）、<b>图层蒙版</b>（非破坏，随时改）、
+         <b>只做选区</b>（选中的是<b>主体</b>，反选就是背景）。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>为什么没有笔</h3></div>
+      <p>PS 那支笔的价值在「局部判断」：笔尖扫到哪里，就在附近取样。GIMP 的插件
+         体系里没有这个东西——<code>dir(Gimp)</code> 里连一个 <code>register_*</code>
+         都没有，和画笔相关的全是 <code>context_get_brush_size</code> 这类属性读写。</p>
+      <p>换掉笔之后反而多了一个 PS 没有的能力：<b>只擦与画布边框连通的那一片</b>。
+         这是全局判断，所以白衬衫上的白扣子、眼睛里的高光——只要不连到边框，
+         一颗都不会被擦穿。PS 的连续取样是笔尖附近的局部判断，反而更容易出事。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>软边不是羽化</h3><span class="pill">这是最容易搞混的一处</span></div>
+      <p>羽化是按<b>像素</b>把边界糊开，主体轮廓跟着糊，一圈半透明灰边；这里的软边
+         是按<b>颜色差</b>给渐变——差得越少越透明。所以背景和主体颜色接近的地方会自然
+         过渡，主体本身不动。</p>
+      <p>连通判据用的是「容差 + 软边」的外沿，不是只判容差以内。只判容差的话，
+         渐变带会被硬切成台阶，主体边上反而留一圈擦不掉的灰边。</p>
+    </div>
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>实测</h3><span class="pill">1600×1067</span></div>
+      <p>装了 numpy（<code>tools/install_gimp_numpy.py</code>）：整条链路
+         <b>0.08 秒</b>，24 MP 约 1 秒，所以工作尺寸默认就是原分辨率。
+         没装 numpy 走纯 Python：同样尺寸 <b>0.84 秒</b>，工作尺寸自动压到 1600。</p>
+      <p>擦像素不自己乘 alpha，而是把「擦哪里」做成软选区再调
+         <code>gimp-drawable-edit-clear</code>——它对软选区做的就是
+         <code>alpha *= (1 - sel)</code>，C 速度，而且和图层原有透明度自动复合。</p>
+    </div>
+  </div>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>背景橡皮擦…</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-bg-eraser.zip">下载 背景橡皮擦…</a>
+    <p class="muted small">87.0 KB · 校验：<code>SHA256 1895b8949afa6f59133f0d19411d751f…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">五个参数</a></li><li><a href="#zh-sec-2">为什么没有笔</a></li><li><a href="#zh-sec-3">软边不是羽化</a></li><li><a href="#zh-sec-4">实测</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="refine.html"><span>上一篇</span>选择并遮住</a><a class="next" href="warp.html"><span>下一篇</span>木偶变形（UI）</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Mask</p>
+  <h1>Background Eraser</h1>
+  <div class="meta">
+    <code>plugin/bg-eraser</code>
+    <span class="tag t-mask">Mask</span>
+    <span>Mask</span>
+  </div>
+  <p class="lede">A plain background — studio white, ID photo, green screen, product shot — gone in
+   one pass, subject intact. Same algorithm as Photoshop's Background Eraser, but <b>without
+   the brush</b>: GIMP 3.2's Python bindings have no tool-registration API at all, so it runs
+   once over the whole layer. What you get in exchange is a global decision about “which part
+   counts as background” instead of a local one under the cursor.</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Mask → Background Eraser…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-bg-eraser(image, drawables, tolerance, softness, protect,
+    contiguous, sample, output, work-size)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p></dd>
+</dl>
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>Five knobs</h3><span class="pill">sampling / tolerance / limits</span></div>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>Parameter</th><th>Default</th><th>When to touch it</th></tr></thead>
+        <tbody>
+          <tr><td><b>Sample</b></td><td>Auto</td>
+              <td>Background is not uniform → switch to Foreground colour and eyedropper the
+                  colour you want gone</td></tr>
+          <tr><td><b>Tolerance</b></td><td>22</td>
+              <td>The scale is literally “per-channel difference”: 22 means anything within
+                  22 levels counts as background. Raise it when leftovers stay, lower it when
+                  the subject gets chewed</td></tr>
+          <tr><td><b>Soft edge</b></td><td>8</td>
+              <td>Width of the colour ramp above the tolerance. <b>Not a feather</b>: the
+                  subject outline does not move, only how “background-like” a pixel is</td></tr>
+          <tr><td><b>Only what touches the border</b></td><td>on</td>
+              <td>Turn it off and every matching pixel anywhere is erased — which punches
+                  holes through same-coloured spots inside the subject</td></tr>
+          <tr><td><b>Protect</b></td><td>0</td>
+              <td>Force-keep pixels close to the foreground colour; only needed when the
+                  tolerance has to go very high</td></tr>
+        </tbody>
+      </table></div>
+      <p>Three outputs: <b>erase the pixels</b>, <b>layer mask</b> (non-destructive), or
+         <b>selection only</b> — and that selection is the <b>subject</b>, so invert it to
+         get the background.</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Why there is no brush</h3></div>
+      <p>What the Photoshop brush really buys you is a local decision: sample near the
+         cursor. GIMP's plug-in API has no such thing — <code>dir(Gimp)</code> has not a
+         single <code>register_*</code>, and everything brush-related is property
+         access like <code>context_get_brush_size</code>.</p>
+      <p>Losing the brush adds something Photoshop does not have: <b>erase only what is
+         connected to the canvas border</b>. That is a global test, so a white button on a
+         white shirt, or a catchlight inside an eye, survives untouched as long as it does
+         not touch the border. Photoshop's contiguous sampling is local, and fails there.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Soft edge is not feather</h3><span class="pill">the easy mix-up</span></div>
+      <p>Feathering blurs the boundary in <b>pixels</b>, so the subject outline blurs with
+         it and you get a grey halo. Here the ramp is in <b>colour distance</b>: the less a
+         pixel looks like the background, the more opaque it stays. Where background and
+         subject colours are close, the transition is natural and the subject itself never
+         moves.</p>
+      <p>The connected test uses the <b>tolerance plus soft edge</b> outline, not the
+         tolerance alone. Using only the tolerance cuts the ramp off into a hard step and
+         leaves a ring of un-erasable grey right next to the subject.</p>
+    </div>
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>Measured</h3><span class="pill">1600×1067</span></div>
+      <p>With numpy installed (<code>tools/install_gimp_numpy.py</code>) the whole chain
+         takes <b>0.08 s</b>, about a second at 24 MP — which is why the working size
+         defaults to full resolution. Without numpy the same size takes <b>0.84 s</b> in
+         pure Python and the working size drops to 1600 automatically.</p>
+      <p>Erasing does not multiply alpha in Python: the “erase here” area becomes a soft
+         selection and <code>gimp-drawable-edit-clear</code> does the rest — it performs
+         <code>alpha *= (1 - sel)</code> in C and composes correctly with any transparency
+         the layer already had.</p>
+    </div>
+  </div>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Background Eraser</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-bg-eraser.zip">Download Background Eraser</a>
+    <p class="muted small">87.0 KB · checksum: <code>SHA256 1895b8949afa6f59133f0d19411d751f…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">Five knobs</a></li><li><a href="#en-sec-2">Why there is no brush</a></li><li><a href="#en-sec-3">Soft edge is not feather</a></li><li><a href="#en-sec-4">Measured</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="refine.html"><span>Previous</span>Select and Mask</a><a class="next" href="warp.html"><span>Next</span>Puppet Warp (UI)</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">80818d52</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

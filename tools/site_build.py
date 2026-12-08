@@ -2681,6 +2681,21 @@ PLUGIN_SPECS = [
                  "    feather, background, color, bg-file, keep-mask, use-selection)\n"
                  "lb-plugin-cutout-ai(image, drawable, model, resolution, sensitivity,\n"
                  "    refine, shrink, feather, background, color, bg-file, keep-mask)"),
+        dict(key="select-subject", ops=[],
+             name="gegl-color-ops-plugin-select-subject.zip",
+             src_dir=os.path.join(ROOT, "plugin", "select-subject"),
+             py="select-subject.py",
+             menu="选择主体 (Select Subject)",
+             menus="    SuperMrWang → Mask → 选择主体（AI）…",
+             desc="选择主体：AI 认出整幅主体之后按连通域拆成实例——一个主体一层，"
+                  "全部装进同一个图层组，各自一张蒙版。软边直接取原 alpha（发丝"
+                  "半透明不丢），两张蒙版互不重叠；只有一个主体时原地加蒙版，"
+                  "不复制。粘连的主体可以用「分开粘连」咬断。",
+             shared=["ai_client.py", "comfy_launcher.py", "cutout_math.py",
+                     "subject_math.py", "mask_io.py"],
+             pdb="lb-plugin-select-subject(image, drawables, model, resolution, "
+                 "sensitivity,\n    refine, mode, margin, gap, min-area, "
+                 "max-subjects, feather,\n    hide-source, keep-selection)"),
         dict(key="refine", ops=[],
              name="gegl-color-ops-plugin-refine-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "refine-mask"),
@@ -2693,6 +2708,19 @@ PLUGIN_SPECS = [
              shared=["refine_math.py", "mask_io.py"],
              pdb="lb-plugin-refine-mask(image, drawables, radius, smart, smooth,\n"
                  "    feather, contrast, shift, decontaminate, output, work-size)"),
+        dict(key="bg-eraser", ops=[],
+             name="gegl-color-ops-plugin-bg-eraser.zip",
+             src_dir=os.path.join(ROOT, "plugin", "bg-eraser"),
+             py="bg-eraser.py",
+             menu="背景橡皮擦 (Background Eraser)",
+             menus="    SuperMrWang → Mask → 背景橡皮擦…",
+             desc="背景橡皮擦：按颜色一次擦掉纯色背景（影棚白底、证件照、绿幕、"
+                  "商品图）。容差按「每通道差几级」给刻度，软边是按颜色差过渡"
+                  "而不是羽化；只擦与画布边框连通的那片，主体内部同色的小块不会"
+                  "被擦穿。输出擦掉像素、图层蒙版或选区。",
+             shared=["key_math.py", "mask_io.py", "refine_math.py"],
+             pdb="lb-plugin-bg-eraser(image, drawables, tolerance, softness, "
+                 "protect,\n    contiguous, sample, output, work-size)"),
         dict(key="curves", ops=["lab-curves", "lch-curves", "hsv-curves",
                                 "cmyk-curves", "lch-pull"],
              name="gegl-color-ops-plugin-curves.zip",

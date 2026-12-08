@@ -358,6 +358,16 @@
    离钉子远的地方一个字节都不动。</summary>
   </entry>
   <entry>
+    <title>插件 · 背景橡皮擦</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/bg-eraser.html"/>
+    <id>tag:github.com,2026:plugin-bg-eraser</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>纯色背景（影棚白底、证件照、绿幕、商品图）想一键擦掉，主体留下。
+   和 PS 的背景橡皮擦同一套算法，但**没有那支笔**——GIMP 3.2 的 Python 绑定里
+   没有任何工具注册 API，所以只能整层算一次，换来的好处是「哪片算背景」由全局
+   连通性判断，而不是笔尖附近。</summary>
+  </entry>
+  <entry>
     <title>插件 · 选择并遮住</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/refine.html"/>
     <id>tag:github.com,2026:plugin-refine</id>
@@ -365,6 +375,16 @@
     <summary>选区做完了，边还是糊的：AI 抠图回来的 alpha 半透明、魔棒选出来的边
    像狗啃、羽化过的边上挂着背景色。这个对话框就是拿来收尾的——左边一块预览、
    右边六根滑杆，拖一下立刻重算，满意了点应用。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 选择主体</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/select-subject.html"/>
+    <id>tag:github.com,2026:plugin-select-subject</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>PS 的「选择主体」只给你一张合并的蒙版：合影里有三个人，你还是得自己
+   一块块抠。这个往前走一步——AI 认出整幅主体之后按连通域拆成实例，一个主体
+   一层，全装进同一个图层组，各自一张蒙版。原图一个字节不动。两人轮廓重叠、
+   连通域拆不开时，换成「按选区」：圈住谁就只切谁。</summary>
   </entry>
   <entry>
     <title>插件 · 抠图 / 移除背景</title>

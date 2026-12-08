@@ -145,6 +145,12 @@ lb-plugin-cutout-ai(
     <p>下载那几分钟里 ComfyUI 窗口只多出几行 <code>Downloading…</code>，进度条不动，
        插件这边只能等。所以超时提示写的是「正在下约 1.1 GB 权重，再等等」，
        而不是「图太大或步数太多」。等不了就换 RMBG-2.0。</p>
+    <p><b>显存。</b>插件启动时会读一次 ComfyUI 的 <code>/system_stats</code>，
+       把当前这张卡的显存记下来：装不下的模型在下拉里会多一句「需要约 N GB 显存」，
+       但<b>不禁用</b>——把「AI 工作尺寸」降一档通常就过了。同一个数字还决定
+       工作尺寸的默认值：6 GB 以下降到 768，8~11 GB 保持 1024，12 GB 以上抬到
+       1536。实测 1024 → 2048 对分割精度几乎没有提升（同一张合影腿宽 81 vs 83 px），
+       所以 2048 只留给人手动选，不设为默认。</p>
     <p>想自己核对：<code>python tools/check_cutout_models.py</code> 会把四个模型逐个
        真跑一遍，打印每个的耗时与失败原因。</p>
   </div>
@@ -174,7 +180,7 @@ lb-plugin-cutout-ai(
     <div class="dl-head"><h3>抠图 / 移除背景（本地 / AI）</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-cutout.zip">下载 抠图 / 移除背景（本地 / AI）</a>
-    <p class="muted small">108.5 KB · 校验：<code>SHA256 b6b58118ef0c92cb81e9c582d9320eb0…</code></p>
+    <p class="muted small">112.5 KB · 校验：<code>SHA256 77e1535553624f0f2910b7566e0422e9…</code></p>
   </div>
 </section>
 
@@ -194,7 +200,7 @@ lb-plugin-cutout-ai(
 </div>
 <nav class="pager">
   <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
-  <a class="prev" href="ai-upscale.html"><span>上一篇</span>AI 超分放大</a><a class="next" href="refine.html"><span>下一篇</span>选择并遮住</a>
+  <a class="prev" href="ai-upscale.html"><span>上一篇</span>AI 超分放大</a><a class="next" href="select-subject.html"><span>下一篇</span>选择主体</a>
 </nav></div>
 <div class="l-en"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">Home</a> /
@@ -302,6 +308,12 @@ lb-plugin-cutout-ai(
        only wait. So the timeout message reads “downloading about 1.1 GB, give it a few more
        minutes” rather than “image too large or too many steps”. If you would rather not
        wait, switch back to RMBG-2.0.</p>
+    <p><b>VRAM.</b> At start-up the plug-in reads <code>/system_stats</code> once and
+       remembers this GPU's memory: a model that will not fit gets “needs ~N GB VRAM”
+       appended in the dropdown but is <b>not disabled</b> — dropping AI working size one
+       step usually makes it run. The same number picks the default working size: 768 below
+       6 GB, 1024 for 8–11 GB, 1536 from 12 GB up. Measured 1024 → 2048 barely moves
+       accuracy (81 vs 83 px across the same leg), so 2048 stays a manual choice.</p>
     <p>To check for yourself: <code>python tools/check_cutout_models.py</code> runs every
        model once for real and prints its time and failure reason.</p>
   </div>
@@ -333,7 +345,7 @@ lb-plugin-cutout-ai(
     <div class="dl-head"><h3>Cut Out / Remove Background</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-cutout.zip">Download Cut Out / Remove Background</a>
-    <p class="muted small">108.5 KB · checksum: <code>SHA256 b6b58118ef0c92cb81e9c582d9320eb0…</code></p>
+    <p class="muted small">112.5 KB · checksum: <code>SHA256 77e1535553624f0f2910b7566e0422e9…</code></p>
   </div>
 </section>
 
@@ -354,7 +366,7 @@ lb-plugin-cutout-ai(
 </div>
 <nav class="pager">
   <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
-  <a class="prev" href="ai-upscale.html"><span>Previous</span>AI Upscale</a><a class="next" href="refine.html"><span>Next</span>Select and Mask</a>
+  <a class="prev" href="ai-upscale.html"><span>Previous</span>AI Upscale</a><a class="next" href="select-subject.html"><span>Next</span>Select Subject (AI)</a>
 </nav></div>
 </main>
 <footer class="site-foot">
@@ -368,7 +380,7 @@ lb-plugin-cutout-ai(
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">85d50d6d</span>
+    <span class="muted">80818d52</span>
   </div>
 </footer>
 <script>

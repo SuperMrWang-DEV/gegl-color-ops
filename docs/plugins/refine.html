@@ -96,10 +96,11 @@
               <td>三次盒式逼近高斯，软化过渡</td>
               <td>要贴到另一张图上，硬边会看出「剪纸」</td></tr>
           <tr><td><b>对比度</b></td>
-              <td>把软边往 0 和 255 推（S 曲线，斜率最高 5×）</td>
+              <td>把软边往 0 和 255 推（S 曲线，斜率最高 5×）。<b>头发别用它</b>：
+                  c=30 时斜率 2.2，alpha &lt; 70 的像素直接压成 0，而飞发丝正好落在 20~90</td>
               <td>羽化过头、边缘一圈雾；或者 AI 的 alpha 太软</td></tr>
           <tr><td><b>移动边缘</b></td>
-              <td>整体加/减 alpha：正值外扩、负值内缩，软硬不变</td>
+              <td>中间调按幂函数抬/压：正值外扩、负值内缩，0 和 255 不动（软边会略变宽）</td>
               <td>整体差半像素（白边、吃掉一圈轮廓）</td></tr>
           <tr><td><b>去色边</b></td>
               <td>半透明像素的颜色沿 alpha 梯度往里取「实心前景色」替换</td>
@@ -109,6 +110,9 @@
       <p>顺序是 <b>吸附 → 平滑 → 羽化 → 对比度 → 移动边缘</b>。羽化放在对比度
          之前，是为了让对比度还能把软边重新压硬；反过来做，羽化永远压在上面，
          那根滑杆就白给了。</p>
+      <p>右边最上面多了一行<b>预设</b>：选「头发 / 毛发」把对比度和吸附归零、
+         平滑羽化各半格；选「硬边（产品）」打开吸附 4 + 对比度 35。动一下滑杆
+         就自动退回「自定义」，不会假装还站在预设上。</p>
     </div>
     <div class="dl" id="zh-sec-2">
       <div class="dl-head"><h3>输出四种</h3></div>
@@ -125,10 +129,24 @@
 
   <div class="dl" id="zh-sec-3">
     <div class="dl-head"><h3>实测</h3><span class="pill">768×1024 / RMBG 结果</span></div>
-    <p>拿 SDXL 生成、RMBG-2.0 抠好的一张卷发人像当输入（alpha 就是蒙版）：
-       <b>1.03 秒</b>跑完六项（半径 2 / 平滑 1 / 羽化 1 / 对比度 35 / 去色边 60），
-       半透明像素从 40 万降到 1.3 万，边缘的浅色雾被收干净，23416 个边缘像素
-       换了颜色。预览那一侧是 600 长边，拖滑杆到重画通常 <b>200 毫秒</b>上下。</p>
+    <p>同一条链路在两个目标上要的参数是相反的，所以预设才有意义。拿
+       1024×1536 的爆炸卷发（RMBG-2.0 抠回）跑，统计 alpha &lt; 128 的「发丝质量」：</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>参数</th><th>发丝质量</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>原蒙版</td><td>100%</td><td>2.74% 的像素是半透明发丝</td></tr>
+        <tr><td>对比度 10（出厂默认）</td><td><b>68%</b></td><td>已经吃掉三分之一</td></tr>
+        <tr><td>对比度 30</td><td><b>42%</b></td><td>飞丝大面积消失</td></tr>
+        <tr><td>对比度 60</td><td><b>26%</b></td><td>只剩发团，飞丝全无</td></tr>
+        <tr><td>移动边缘 −20</td><td>97%</td><td>幂函数曲线温和，只暗一点</td></tr>
+        <tr><td><b>头发预设</b>（对比度 0 / 吸附 0）</td><td><b>100%</b></td><td>只压掉台阶感，发丝一根不少</td></tr>
+      </tbody>
+    </table></div>
+    <p>硬边那条路正好相反：半径 2 / 平滑 1 / 羽化 1 / 对比度 35 / 去色边 60，
+       768×1024 跑完六项 <b>1.03 秒</b>，半透明像素从 40 万降到 1.3 万，边缘的
+       浅色雾收干净，23416 个边缘像素换了颜色——<b>同一组数字放在头发上就是灾难</b>，
+       那 40 万变 1.3 万正是「飞丝被抹掉」的意思。</p>
+    <p>预览那一侧是 600 长边，拖滑杆到重画通常 <b>200 毫秒</b>上下。</p>
     <p>工作尺寸默认 1600 长边。GIMP 3 的 Python 里<b>没有 numpy</b>，模糊只能
        手写前缀和；1600×1067 跑一遍约 1~2 秒，再大就要等了。0 表示按原分辨率算，
        2400 万像素大概 10 秒起步。</p>
@@ -138,8 +156,13 @@
     <div class="dl" id="zh-sec-4">
       <div class="dl-head"><h3>和 PS 差在哪</h3></div>
       <p><b>有：</b>六根滑杆、实时预览、四种看片方式（棋盘格 / 白 / 黑 / 红蒙版）、
-         四种输出。<b>没有：</b>画布上的那支减画笔、以及 PS 那种「按图重建 matte」
-         的边缘检测。</p>
+         「原图」对比（等价于 PS 里按住 <code>\</code>）、四种输出。<b>没有：</b>
+         画布上的那支减画笔、以及 PS 那种「按图重建 matte」的边缘检测。</p>
+      <p>预览是<b>分段缓存</b>的：<code>refine_mask</code> 拆成吸附 / 平滑 / 羽化 /
+         曲线四段，拖对比度只重算曲线（0.2 ms），拖羽化只重算羽化和曲线（520 长边
+         167 ms），改半径才从头算。缓存键里放的是上游的 bytes 本身而不是
+         <code>id()</code>——bytes 回收后 id 会复用，撞上就拿到错的中间结果，而且
+         只在特定拖动顺序下复现。</p>
       <p>边缘检测这里是<b>沿法线平移剖面</b>：每个半透明像素在 ±半径内找最强边缘，
          明显更强就把蒙版挪过去（双线性重采样）。结果一样是把糊出去的边收回来，
          但它不会像 PS 那样重新解一遍前景色和不透明度。</p>
@@ -162,7 +185,7 @@
     <div class="dl-head"><h3>选择并遮住（精修边缘）…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-refine-mask.zip">下载 选择并遮住（精修边缘）…</a>
-    <p class="muted small">82.7 KB · 校验：<code>SHA256 8576109e4d734ace40e4ab1d967cec20…</code></p>
+    <p class="muted small">88.6 KB · 校验：<code>SHA256 6e59000af62fe547d17d915d17d9238f…</code></p>
   </div>
 </section>
 
@@ -182,7 +205,7 @@
 </div>
 <nav class="pager">
   <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
-  <a class="prev" href="cutout.html"><span>上一篇</span>抠图 / 移除背景</a><a class="next" href="warp.html"><span>下一篇</span>木偶变形（UI）</a>
+  <a class="prev" href="select-subject.html"><span>上一篇</span>选择主体</a><a class="next" href="bg-eraser.html"><span>下一篇</span>背景橡皮擦</a>
 </nav></div>
 <div class="l-en"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">Home</a> /
@@ -233,12 +256,14 @@
               <td>Three box passes approximating a Gaussian</td>
               <td>Pasting onto another picture, where a hard edge reads as cut paper</td></tr>
           <tr><td><b>Contrast</b></td>
-              <td>Pushes the soft part towards 0 and 255 (S-curve, up to 5× slope)</td>
+              <td>Pushes the soft part towards 0 and 255 (S-curve, up to 5× slope).
+                  <b>Not for hair</b>: at 30 the slope is 2.2, so everything below
+                  alpha 70 becomes 0 — and that is exactly where flyaway strands live</td>
               <td>Over-feathered, a band of fog around the subject; or alpha that is
                   simply too soft</td></tr>
           <tr><td><b>Shift edge</b></td>
-              <td>Adds or subtracts alpha: positive expands, negative contracts, the
-                  softness stays</td>
+              <td>Raises or lowers the midtones with a power curve: positive expands, negative
+                  contracts; 0 and 255 stay put (the soft edge widens a little)</td>
               <td>The whole mask is half a pixel out (a white fringe, or eating into
                   the outline)</td></tr>
           <tr><td><b>Decontaminate</b></td>
@@ -251,6 +276,10 @@
       <p>The order is <b>snap → smooth → feather → contrast → shift</b>. Feather sits
          before contrast on purpose: contrast has to be able to harden a softened edge,
          otherwise feather always wins and that slider does nothing.</p>
+      <p>Above the sliders there is a <b>preset</b> row: “Hair / fur” zeroes contrast
+         and snap and leaves half a step of smooth and feather; “Hard edge (product)”
+         turns on snap 4 and contrast 35. Touch a slider afterwards and it drops back to
+         “Custom” instead of pretending it is still on the preset.</p>
     </div>
     <div class="dl" id="en-sec-2">
       <div class="dl-head"><h3>Four outputs</h3></div>
@@ -269,11 +298,26 @@
 
   <div class="dl" id="en-sec-3">
     <div class="dl-head"><h3>Measured</h3><span class="pill">768×1024 / RMBG result</span></div>
-    <p>Input: an SDXL portrait cut out with RMBG-2.0 (its alpha is the mask).
-       All six steps in <b>1.03 s</b> (radius 2 / smooth 1 / feather 1 / contrast 35 /
-       decontaminate 60): half-transparent pixels dropped from 400 k to 13 k, the pale
-       haze on the edge was cleaned up, and 23 416 edge pixels changed colour. On the
-       preview side (600 px long edge) a slider drag re-renders in about
+    <p>The same pipeline wants opposite settings for the two goals, which is why the
+       presets exist. On a 1024×1536 afro cut out with RMBG-2.0, counting the
+       “strand mass” (alpha &lt; 128):</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>Setting</th><th>Strand mass</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Original mask</td><td>100%</td><td>2.74% of pixels are semi-transparent strands</td></tr>
+        <tr><td>Contrast 10 (factory default)</td><td><b>68%</b></td><td>a third is already gone</td></tr>
+        <tr><td>Contrast 30</td><td><b>42%</b></td><td>large areas of wisp disappear</td></tr>
+        <tr><td>Contrast 60</td><td><b>26%</b></td><td>only the hair mass is left</td></tr>
+        <tr><td>Shift edge −20</td><td>97%</td><td>the power curve is gentle, it only dims</td></tr>
+        <tr><td><b>Hair preset</b> (contrast 0 / snap 0)</td><td><b>100%</b></td><td>stairs smoothed, every strand kept</td></tr>
+      </tbody>
+    </table></div>
+    <p>The hard-edge path is the mirror image: radius 2 / smooth 1 / feather 1 /
+       contrast 35 / decontaminate 60 takes <b>1.03 s</b> at 768×1024 and drops
+       half-transparent pixels from 400 k to 13 k, cleaning the pale haze off the edge
+       and recolouring 23 416 edge pixels. <b>The same numbers on hair are a disaster</b>
+       — 400 k down to 13 k is exactly what “the wisps are gone” looks like.</p>
+    <p>On the preview side (600 px long edge) a slider drag re-renders in about
        <b>200 ms</b>.</p>
     <p>The working size defaults to 1600 px on the long edge. GIMP 3's Python has
        <b>no numpy</b>, so blurs are written by hand with prefix sums: 1600×1067 takes
@@ -285,9 +329,15 @@
     <div class="dl" id="en-sec-4">
       <div class="dl-head"><h3>Where it differs from Photoshop</h3></div>
       <p><b>Has:</b> the six sliders, a live preview, four ways to look at the result
-         (checker / white / black / red overlay), four outputs. <b>Has not:</b> the
-         subtract brush on the canvas, and Photoshop's “rebuild the matte” edge
-         detection.</p>
+         (checker / white / black / red overlay), an “Original” toggle (the same idea as
+         holding <code>\</code> in Photoshop), four outputs. <b>Has not:</b> the subtract
+         brush on the canvas, and Photoshop's “rebuild the matte” edge detection.</p>
+      <p>The preview is <b>cached per stage</b>: <code>refine_mask</code> is split into
+         snap / smooth / feather / curve, so dragging contrast only recomputes the curve
+         (0.2 ms) and dragging feather recomputes feather plus curve (167 ms at 520 px);
+         only a radius change starts over. The cache key holds the upstream bytes, not
+         <code>id()</code> — a recycled bytes object would otherwise hit a stale entry,
+         and only for some drag orders.</p>
       <p>Edge detection here <b>slides the profile along the normal</b>: every
          half-transparent pixel looks for the strongest edge within ±radius and, if it
          is clearly stronger, the mask is resampled onto it. Same visible result —
@@ -316,7 +366,7 @@
     <div class="dl-head"><h3>Select and Mask</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-refine-mask.zip">Download Select and Mask</a>
-    <p class="muted small">82.7 KB · checksum: <code>SHA256 8576109e4d734ace40e4ab1d967cec20…</code></p>
+    <p class="muted small">88.6 KB · checksum: <code>SHA256 6e59000af62fe547d17d915d17d9238f…</code></p>
   </div>
 </section>
 
@@ -337,7 +387,7 @@
 </div>
 <nav class="pager">
   <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
-  <a class="prev" href="cutout.html"><span>Previous</span>Cut Out / Remove Background</a><a class="next" href="warp.html"><span>Next</span>Puppet Warp (UI)</a>
+  <a class="prev" href="select-subject.html"><span>Previous</span>Select Subject (AI)</a><a class="next" href="bg-eraser.html"><span>Next</span>Background Eraser</a>
 </nav></div>
 </main>
 <footer class="site-foot">
@@ -351,7 +401,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">85d50d6d</span>
+    <span class="muted">80818d52</span>
   </div>
 </footer>
 <script>

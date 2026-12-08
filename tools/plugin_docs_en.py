@@ -1289,6 +1289,12 @@ PLUGIN_EN["cutout"] = dict(
        only wait. So the timeout message reads “downloading about 1.1 GB, give it a few more
        minutes” rather than “image too large or too many steps”. If you would rather not
        wait, switch back to RMBG-2.0.</p>
+    <p><b>VRAM.</b> At start-up the plug-in reads <code>/system_stats</code> once and
+       remembers this GPU's memory: a model that will not fit gets “needs ~N GB VRAM”
+       appended in the dropdown but is <b>not disabled</b> — dropping AI working size one
+       step usually makes it run. The same number picks the default working size: 768 below
+       6 GB, 1024 for 8–11 GB, 1536 from 12 GB up. Measured 1024 → 2048 barely moves
+       accuracy (81 vs 83 px across the same leg), so 2048 stays a manual choice.</p>
     <p>To check for yourself: <code>python tools/check_cutout_models.py</code> runs every
        model once for real and prints its time and failure reason.</p>
   </div>
@@ -1314,6 +1320,119 @@ PLUGIN_EN["cutout"] = dict(
     </div>
   </div>""")
 
+PLUGIN_EN["select-subject"] = dict(
+    lede="""Photoshop's Select Subject hands you one merged mask: three people in a group
+   photo and you still cut each one out by hand. This goes one step further — after the AI
+   finds the whole subject area, connected components split it into instances: one layer
+   per subject, all inside one group, each with its own mask. The original is untouched.
+   When two outlines overlap and the blobs will not come apart, switch to Selection mode:
+   circle the person you want and only that person is cut out.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>One mask to N layers</h3><span class="pill">five steps</span></div>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>Step</th><th>What happens</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 AI</b></td>
+              <td>A downscaled copy goes to the local ComfyUI <code>RMBG</code> node
+                  (BiRefNet / RMBG-2.0) and comes back as a soft alpha</td>
+              <td>Hair and fur have no crisp boundary; only a segmentation model gets them</td></tr>
+          <tr><td><b>2 Threshold</b></td>
+              <td>alpha ≥ 128 counts as subject, the rest is background</td>
+              <td>Same default as Photoshop; the soft edge is handled in step 5</td></tr>
+          <tr><td><b>3 Erode</b></td>
+              <td>A square erosion of <code>gap</code> px breaks thin links such as
+                  hand-in-hand or a sleeve touching a neighbour</td>
+              <td>Without it, anyone touching is a single blob and cannot be split</td></tr>
+          <tr><td><b>4 Components</b></td>
+              <td>8-connected labelling, then area filter, sort and cap</td>
+              <td>“How many subjects” is just counting blobs on the binary mask — no second
+                  model needed</td></tr>
+          <tr><td><b>5 Soft edge</b></td>
+              <td>A multi-source BFS from each blob assigns every pixel with alpha &gt; 0 to
+                  its nearest subject</td>
+              <td>The binary mask only <b>finds</b> subjects; the final mask takes the
+                  original alpha, so strand transparency survives and the masks never overlap</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>A single subject is not duplicated</h3></div>
+      <p>One person: a group and a copy would be noise, so the mask is added to the current
+         layer — exactly what Cut Out does.</p>
+      <p>Two or more: a PASS_THROUGH <code>Subjects</code> group is created, copies are made
+         largest-first, each gets its own mask, and the biggest sits on top. Layer names
+         carry the share: <code>Subject 1 (57%)</code>. That number is the quickest sanity
+         check — two people should read roughly 6:4, and 99% means nothing was split.</p>
+      <p>The source layer stays untouched and visible by default. Each copy matches the
+         original pixel for pixel inside its mask, so the canvas looks unchanged; tick
+         “Hide the source layer” before moving a subject, otherwise the original shows
+         through underneath.</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Six knobs</h3></div>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>Parameter</th><th>Default</th><th>When to touch it</th></tr></thead>
+      <tbody>
+        <tr><td><b>What to extract</b></td><td>Auto</td>
+            <td>Auto cannot split two overlapping people → switch to Selection and circle
+                the one you want first</td></tr>
+        <tr><td><b>AI working size</b></td><td>1024<br><span class="muted">1536 on a big GPU</span></td>
+            <td>Raise to 1536/2048 when the subject is small in a very large photo. Do not
+                expect it to fix “two people fused”: 1024 → 2048 measured 81 vs 83 px
+                across a leg, so accuracy is capped by the model, not by this knob</td></tr>
+        <tr><td><b>Selection margin (%)</b></td><td>0</td>
+            <td>Selection mode only. Clipped hair tips or toes → 2–5; not so far that the
+                box reaches the neighbour</td></tr>
+        <tr><td><b>Separate touching subjects (px)</b></td><td>2</td>
+            <td>Hand-in-hand still fused → 3–5; fingers or ears eaten → 0–1. If the
+                erosion wipes a subject out, the code falls back to the un-eroded mask
+                instead of handing you empty layers</td></tr>
+        <tr><td><b>Minimum subject size (%)</b></td><td>0.3</td>
+            <td>Reflections or distant passers-by become subjects → raise it; a cup or a
+                phone is missed → lower it. If everything is filtered, the largest blob is
+                kept as a fallback</td></tr>
+        <tr><td><b>At most</b></td><td>8</td>
+            <td>Big group photo and you only want the front row → lower it; the largest
+                blobs win</td></tr>
+        <tr><td><b>Feather</b></td><td>1.5</td>
+            <td>The AI edge is already soft, 1–2 is plenty; raise it if a cut-out pasted
+                onto another picture looks like paper</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl">
+      <div class="dl-head"><h3>Two modes</h3><span class="pill">try Auto first</span></div>
+      <p><b>Auto</b> (default) sends the whole image to RMBG and counts blobs. Group photos
+         with space between people, several products, several pets — done in one go.</p>
+      <p><b>Selection</b> cuts only the subject inside the current selection. Draw a
+         rectangle (or a lasso) around the person, then run: the plugin intersects the
+         selection's bounding box with the AI mask, so the edge still comes from the AI
+         while the selection only answers “which one”. The result is always a
+         <b>new copy</b>; the original stays put.</p>
+      <p>Why the bounding box and not the selection shape: a hand-drawn ellipse narrows
+         around a standing person, and intersecting with it slices toes and hair tips into
+         a conspicuous arc. A rectangle only answers “where”, which is all we need. If the
+         cut still clips, raise Selection margin a little.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why selection is needed</h3></div>
+      <p>When two outlines <b>overlap</b> on screen — one person standing slightly behind
+         another — the alpha becomes a single blob, and both erosion and watershed can only
+         guess a seam. On a 1536×962 four-subject test, the man and the woman merged into
+         65%: <code>gap</code> up to 40 never split them, and at 52 they finally cracked but
+         her legs had already been eroded away.</p>
+      <p>Guessing an edge always cuts somebody's arm off and hands it to the neighbour. The
+         only reliable information left is “which one did the user circle”, so that is what
+         Selection mode asks for.</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["refine"] = dict(
     lede="""The selection is there, the edge is not: alpha from an AI cut-out is
    half-transparent, a magic-wand edge looks gnawed, a feathered edge carries the old
@@ -1338,12 +1457,14 @@ PLUGIN_EN["refine"] = dict(
               <td>Three box passes approximating a Gaussian</td>
               <td>Pasting onto another picture, where a hard edge reads as cut paper</td></tr>
           <tr><td><b>Contrast</b></td>
-              <td>Pushes the soft part towards 0 and 255 (S-curve, up to 5× slope)</td>
+              <td>Pushes the soft part towards 0 and 255 (S-curve, up to 5× slope).
+                  <b>Not for hair</b>: at 30 the slope is 2.2, so everything below
+                  alpha 70 becomes 0 — and that is exactly where flyaway strands live</td>
               <td>Over-feathered, a band of fog around the subject; or alpha that is
                   simply too soft</td></tr>
           <tr><td><b>Shift edge</b></td>
-              <td>Adds or subtracts alpha: positive expands, negative contracts, the
-                  softness stays</td>
+              <td>Raises or lowers the midtones with a power curve: positive expands, negative
+                  contracts; 0 and 255 stay put (the soft edge widens a little)</td>
               <td>The whole mask is half a pixel out (a white fringe, or eating into
                   the outline)</td></tr>
           <tr><td><b>Decontaminate</b></td>
@@ -1356,6 +1477,10 @@ PLUGIN_EN["refine"] = dict(
       <p>The order is <b>snap → smooth → feather → contrast → shift</b>. Feather sits
          before contrast on purpose: contrast has to be able to harden a softened edge,
          otherwise feather always wins and that slider does nothing.</p>
+      <p>Above the sliders there is a <b>preset</b> row: “Hair / fur” zeroes contrast
+         and snap and leaves half a step of smooth and feather; “Hard edge (product)”
+         turns on snap 4 and contrast 35. Touch a slider afterwards and it drops back to
+         “Custom” instead of pretending it is still on the preset.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Four outputs</h3></div>
@@ -1374,11 +1499,26 @@ PLUGIN_EN["refine"] = dict(
 
   <div class="dl primary-dl">
     <div class="dl-head"><h3>Measured</h3><span class="pill">768×1024 / RMBG result</span></div>
-    <p>Input: an SDXL portrait cut out with RMBG-2.0 (its alpha is the mask).
-       All six steps in <b>1.03 s</b> (radius 2 / smooth 1 / feather 1 / contrast 35 /
-       decontaminate 60): half-transparent pixels dropped from 400 k to 13 k, the pale
-       haze on the edge was cleaned up, and 23 416 edge pixels changed colour. On the
-       preview side (600 px long edge) a slider drag re-renders in about
+    <p>The same pipeline wants opposite settings for the two goals, which is why the
+       presets exist. On a 1024×1536 afro cut out with RMBG-2.0, counting the
+       “strand mass” (alpha &lt; 128):</p>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>Setting</th><th>Strand mass</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Original mask</td><td>100%</td><td>2.74% of pixels are semi-transparent strands</td></tr>
+        <tr><td>Contrast 10 (factory default)</td><td><b>68%</b></td><td>a third is already gone</td></tr>
+        <tr><td>Contrast 30</td><td><b>42%</b></td><td>large areas of wisp disappear</td></tr>
+        <tr><td>Contrast 60</td><td><b>26%</b></td><td>only the hair mass is left</td></tr>
+        <tr><td>Shift edge −20</td><td>97%</td><td>the power curve is gentle, it only dims</td></tr>
+        <tr><td><b>Hair preset</b> (contrast 0 / snap 0)</td><td><b>100%</b></td><td>stairs smoothed, every strand kept</td></tr>
+      </tbody>
+    </table></div>
+    <p>The hard-edge path is the mirror image: radius 2 / smooth 1 / feather 1 /
+       contrast 35 / decontaminate 60 takes <b>1.03 s</b> at 768×1024 and drops
+       half-transparent pixels from 400 k to 13 k, cleaning the pale haze off the edge
+       and recolouring 23 416 edge pixels. <b>The same numbers on hair are a disaster</b>
+       — 400 k down to 13 k is exactly what “the wisps are gone” looks like.</p>
+    <p>On the preview side (600 px long edge) a slider drag re-renders in about
        <b>200 ms</b>.</p>
     <p>The working size defaults to 1600 px on the long edge. GIMP 3's Python has
        <b>no numpy</b>, so blurs are written by hand with prefix sums: 1600×1067 takes
@@ -1390,9 +1530,15 @@ PLUGIN_EN["refine"] = dict(
     <div class="dl">
       <div class="dl-head"><h3>Where it differs from Photoshop</h3></div>
       <p><b>Has:</b> the six sliders, a live preview, four ways to look at the result
-         (checker / white / black / red overlay), four outputs. <b>Has not:</b> the
-         subtract brush on the canvas, and Photoshop's “rebuild the matte” edge
-         detection.</p>
+         (checker / white / black / red overlay), an “Original” toggle (the same idea as
+         holding <code>\</code> in Photoshop), four outputs. <b>Has not:</b> the subtract
+         brush on the canvas, and Photoshop's “rebuild the matte” edge detection.</p>
+      <p>The preview is <b>cached per stage</b>: <code>refine_mask</code> is split into
+         snap / smooth / feather / curve, so dragging contrast only recomputes the curve
+         (0.2 ms) and dragging feather recomputes feather plus curve (167 ms at 520 px);
+         only a radius change starts over. The cache key holds the upstream bytes, not
+         <code>id()</code> — a recycled bytes object would otherwise hit a stale entry,
+         and only for some drag orders.</p>
       <p>Edge detection here <b>slides the profile along the normal</b>: every
          half-transparent pixel looks for the strongest edge within ±radius and, if it
          is clearly stronger, the mask is resampled onto it. Same visible result —
@@ -1412,6 +1558,78 @@ PLUGIN_EN["refine"] = dict(
       <p><b>The snap has to propagate its offset along the normal to ±radius.</b>
          Moving only the half-transparent band leaves nothing to receive the shifted
          profile, and the edge collapses into a hard step.</p>
+    </div>
+  </div>""")
+
+PLUGIN_EN["bg-eraser"] = dict(
+    lede="""A plain background — studio white, ID photo, green screen, product shot — gone in
+   one pass, subject intact. Same algorithm as Photoshop's Background Eraser, but <b>without
+   the brush</b>: GIMP 3.2's Python bindings have no tool-registration API at all, so it runs
+   once over the whole layer. What you get in exchange is a global decision about “which part
+   counts as background” instead of a local one under the cursor.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Five knobs</h3><span class="pill">sampling / tolerance / limits</span></div>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>Parameter</th><th>Default</th><th>When to touch it</th></tr></thead>
+        <tbody>
+          <tr><td><b>Sample</b></td><td>Auto</td>
+              <td>Background is not uniform → switch to Foreground colour and eyedropper the
+                  colour you want gone</td></tr>
+          <tr><td><b>Tolerance</b></td><td>22</td>
+              <td>The scale is literally “per-channel difference”: 22 means anything within
+                  22 levels counts as background. Raise it when leftovers stay, lower it when
+                  the subject gets chewed</td></tr>
+          <tr><td><b>Soft edge</b></td><td>8</td>
+              <td>Width of the colour ramp above the tolerance. <b>Not a feather</b>: the
+                  subject outline does not move, only how “background-like” a pixel is</td></tr>
+          <tr><td><b>Only what touches the border</b></td><td>on</td>
+              <td>Turn it off and every matching pixel anywhere is erased — which punches
+                  holes through same-coloured spots inside the subject</td></tr>
+          <tr><td><b>Protect</b></td><td>0</td>
+              <td>Force-keep pixels close to the foreground colour; only needed when the
+                  tolerance has to go very high</td></tr>
+        </tbody>
+      </table></div>
+      <p>Three outputs: <b>erase the pixels</b>, <b>layer mask</b> (non-destructive), or
+         <b>selection only</b> — and that selection is the <b>subject</b>, so invert it to
+         get the background.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why there is no brush</h3></div>
+      <p>What the Photoshop brush really buys you is a local decision: sample near the
+         cursor. GIMP's plug-in API has no such thing — <code>dir(Gimp)</code> has not a
+         single <code>register_*</code>, and everything brush-related is property
+         access like <code>context_get_brush_size</code>.</p>
+      <p>Losing the brush adds something Photoshop does not have: <b>erase only what is
+         connected to the canvas border</b>. That is a global test, so a white button on a
+         white shirt, or a catchlight inside an eye, survives untouched as long as it does
+         not touch the border. Photoshop's contiguous sampling is local, and fails there.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Soft edge is not feather</h3><span class="pill">the easy mix-up</span></div>
+      <p>Feathering blurs the boundary in <b>pixels</b>, so the subject outline blurs with
+         it and you get a grey halo. Here the ramp is in <b>colour distance</b>: the less a
+         pixel looks like the background, the more opaque it stays. Where background and
+         subject colours are close, the transition is natural and the subject itself never
+         moves.</p>
+      <p>The connected test uses the <b>tolerance plus soft edge</b> outline, not the
+         tolerance alone. Using only the tolerance cuts the ramp off into a hard step and
+         leaves a ring of un-erasable grey right next to the subject.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Measured</h3><span class="pill">1600×1067</span></div>
+      <p>With numpy installed (<code>tools/install_gimp_numpy.py</code>) the whole chain
+         takes <b>0.08 s</b>, about a second at 24 MP — which is why the working size
+         defaults to full resolution. Without numpy the same size takes <b>0.84 s</b> in
+         pure Python and the working size drops to 1600 automatically.</p>
+      <p>Erasing does not multiply alpha in Python: the “erase here” area becomes a soft
+         selection and <code>gimp-drawable-edit-clear</code> does the rest — it performs
+         <code>alpha *= (1 - sel)</code> in C and composes correctly with any transparency
+         the layer already had.</p>
     </div>
   </div>""")
 
@@ -2593,17 +2811,26 @@ PLUGIN_EN["curves"] = dict(
     <div class="dl">
       <div class="dl-head"><h3>How the preview works</h3></div>
       <p>A GEGL filter is a <b>display layer</b>: reading a drawable gives you the pixels without
-         it. The preview therefore copies the layer, attaches the filter,
+         it. The thumbnail therefore copies the layer, attaches the filter,
          <code>merge_filter</code>s it, reads the pixels and deletes the copy — all with undo
          disabled, because a temporary layer has no business in the user's history. Dragging is
-         debounced at 70 ms, not to save CPU but to keep dozens of layer copies per second from
+         debounced at 45 ms, not to save CPU but to keep dozens of layer copies per second from
          stalling the UI.</p>
+      <p>The main canvas gets its own <b>temporary preview layer</b>: opening the dialog inserts
+         a copy above the source layer, and dragging the curve edits that one filter so the
+         canvas and the thumbnail move together. Cancel or close removes the copy — the source
+         pixels never change. This GIMP has no <code>remove_filter</code>, so nothing is attached
+         to the source just to be taken off again; <code>remove_layer</code> on a copy is enough.
+         On re-open, <code>copy()</code> brings the old filter along, and both paths look it up
+         before adding, so the same curve is never applied twice.</p>
     </div>
   </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
-     no overshoot, alpha, tolerance, C–Python parity). The operators also run from the command
+     no overshoot, alpha, tolerance, C–Python parity), plus
+     <code>check_curves_live_sync.py</code>, 22 checks (temporary layer, sync, cleanup,
+     no double application). The operators also run from the command
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>""",
 )
 

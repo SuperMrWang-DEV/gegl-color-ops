@@ -2908,8 +2908,14 @@ msgstr "传一张缩略图给 ComfyUI-RMBG，把返回的 alpha 变成羽化蒙�
 msgid "AI working size"
 msgstr "AI 工作尺寸"
 
-msgid "Long edge sent to ComfyUI (and RMBG's process_res); 1024 is the model's native size"
-msgstr "传给 ComfyUI 的长边（也是 RMBG 的 process_res）；1024 是模型的原生尺寸"
+msgid "Long edge sent to ComfyUI (and RMBG's process_res); 1024 is the model's native size. Defaults one step higher on a big GPU, which helps hair on a large photo"
+msgstr "传给 ComfyUI 的长边（也是 RMBG 的 process_res）；1024 是模型的原生尺寸。显存大时默认高一档，大图上的发丝能多留点像素"
+
+msgid "Long edge sent to ComfyUI (and RMBG's process_res); 1024 is the model's native size. Defaults one step higher on a big GPU, which helps when the subject is small in a large photo"
+msgstr "传给 ComfyUI 的长边（也是 RMBG 的 process_res）；1024 是模型的原生尺寸。显存大时默认高一档，大图里的小主体能多留点像素"
+
+msgid "needs ~%d GB VRAM"
+msgstr "需要约 %d GB 显存"
 
 msgid "Sensitivity"
 msgstr "灵敏度"
@@ -3038,8 +3044,17 @@ msgstr "透明新图层"
 msgid "Channel + selection"
 msgstr "通道 + 选区"
 
-msgid "Preview %s · refine runs at %s · image %s\n%.0f%% kept (soft edge %.1f%%) · %.0f ms"
-msgstr "预览 %s · 精修在 %s 上算 · 原图 %s\n保留 %.0f%%（软边 %.1f%%）· %.0f 毫秒"
+msgid "Preview %s · refine runs at %s · image %s\n%.0f%% kept (soft edge %.1f%%) · %.0f ms%s"
+msgstr "预览 %s · 精修在 %s 上算 · 原图 %s\n保留 %.0f%%（软边 %.1f%%）· %.0f 毫秒%s"
+
+msgid "Original"
+msgstr "原图"
+
+msgid " · original"
+msgstr " · 原图"
+
+msgid "Show the mask as it came in, before any refinement, so you can compare. Untick to go back to the result"
+msgstr "显示未经精修的原蒙版，用来对比「这根滑杆到底改了什么」；取消勾选回到结果"
 
 msgid "Preview failed: %s"
 msgstr "预览失败：%s"
@@ -4488,3 +4503,249 @@ msgstr "把当前图层的非破坏滤镜画成一条图：从上到下是输出
 #: plugin/filter-graph/filter-graph.py
 msgid "Draw the layer's non-destructive filters as one chain."
 msgstr "把图层的非破坏滤镜画成一条链，看顺序、参数与混合模式。"
+
+msgid "Cut Out (AI) uses the same ComfyUI; the local route needs no server."
+msgstr "「抠图（AI）」用的是同一个 ComfyUI；本地那条路不需要服务。"
+
+msgid "RMBG found no subject (%.1f%% of the pixels kept). Try another model or select the subject by hand."
+msgstr "RMBG 没找到主体（只保留了 %.1f%% 的像素）。换一个模型，或者手动圈出主体。"
+
+msgid "Could not create a layer mask from the selection"
+msgstr "无法从选区创建图层蒙版"
+
+msgid "No subject found in the mask — try lowering the minimum area or using another model."
+msgstr "蒙版里没有主体——把「最小主体占比」调小，或者换一个模型。"
+
+msgid "Subject %d (%d%%)"
+msgstr "主体 %d（%d%%）"
+
+msgid "The layer is empty — nothing to select"
+msgstr "图层是空的——没有可选的内容"
+
+msgid "RMBG-2.0 (BiRefNet) gives the cleanest hair and fur and needs no extra download. Needs the ComfyUI-RMBG custom node pack."
+msgstr "RMBG-2.0（BiRefNet）的发丝和毛绒最干净，也不用额外下载。需要 ComfyUI-RMBG 节点包。"
+
+msgid "Select Subject (AI)"
+msgstr "选择主体（AI）"
+
+msgid "Find the subjects with RMBG on a local ComfyUI and split them into one masked layer each"
+msgstr "用本机 ComfyUI 的 RMBG 找出主体，再拆成一层一个主体、各自带蒙版"
+
+msgid "Sends a downscaled copy to ComfyUI-RMBG, takes the returned alpha, splits it into instances by connected components, and builds a \"Subjects\" group with one masked copy per subject. A single subject is masked in place instead of duplicated."
+msgstr "把缩略图发给 ComfyUI-RMBG，拿回 alpha 后按连通域拆成实例，建一个「Subjects」组，一个主体一层、各自带蒙版。只有一个主体时原地加蒙版，不复制。"
+
+msgid "Separate touching subjects (px)"
+msgstr "分开粘连主体（px）"
+
+msgid "Erodes the mask by n pixels before looking for separate blobs — 2 breaks hand-in-hand or shelf-neighbour contacts; 0 keeps everything that touches as one subject"
+msgstr "找连通域之前先腐蚀 n 像素——2 能咬断手拉手、货架挨着这类连接；0 表示碰在一起就算一个主体"
+
+msgid "Minimum subject size (%)"
+msgstr "最小主体占比（%）"
+
+msgid "Blobs smaller than this share of the image are dropped (reflections, distant passers-by)"
+msgstr "小于整幅这个比例的连通域会被丢掉（反光点、远处的路人）"
+
+msgid "At most"
+msgstr "最多几个"
+
+msgid "Keep this many subjects, largest first"
+msgstr "最多保留这么多个主体，按面积从大到小"
+
+msgid "Softens each layer mask's edge; 0 keeps the AI edge as is"
+msgstr "柔化每张图层蒙版的边缘；0 表示保留 AI 原来的边"
+
+msgid "Hide the source layer"
+msgstr "隐藏源图层"
+
+msgid "Hides the original after splitting, so only the masked copies show (they look identical, this just avoids the duplicate underneath when you move a subject)"
+msgstr "拆完把原图层隐藏，只留带蒙版的副本（两者看起来一样，这只是避免挪动主体时底下还留一个影子）"
+
+msgid "Leave a selection"
+msgstr "保留选区"
+
+msgid "Keeps the whole subject area selected afterwards, ready for copy / transform"
+msgstr "跑完保留整片主体选区，方便接着复制 / 变换"
+
+msgid "Found %d subjects — added %d masked layers to the \"%s\" group."
+msgstr "找到 %d 个主体——已在「%s」组里加好 %d 层带蒙版的副本。"
+
+msgid "Found one subject — the mask was added to the current layer (no duplicate)."
+msgstr "只找到一个主体——蒙版已加到当前图层（没有复制）。"
+
+msgid "AI took %.1f s."
+msgstr "AI 用了 %.1f 秒。"
+
+msgid "Model \"%s\" is not on this ComfyUI, used %s instead. "
+msgstr "这台 ComfyUI 上没有模型「%s」，改用 %s。"
+
+msgid "The layer's existing mask was applied to the pixels first, because a layer can only carry one mask."
+msgstr "图层原来就有蒙版，已先把它应用到像素上——一个图层只能带一张蒙版。"
+
+msgid "Subjects"
+msgstr "主体"
+
+msgid "What to extract"
+msgstr "取什么"
+
+msgid "Auto — split every subject"
+msgstr "自动 — 把每个主体拆开"
+
+msgid "RMBG finds the subjects and each connected blob becomes its own masked layer. Fast, but two people whose outlines overlap come out as one."
+msgstr "RMBG 找出主体，每块连通区域成为一层带蒙版的副本。快，但两个人轮廓重叠时会合成一个。"
+
+msgid "Selection — only what I selected"
+msgstr "选区 — 只取我圈的那一个"
+
+msgid "Cuts out just the subject inside the current selection, so the edge is wherever you drew it. Use this when two people overlap and Auto merges them."
+msgstr "只切出当前选区里的那个主体，边界就在你圈的地方。两个人轮廓重叠、自动模式把他们并成一个时用它。"
+
+msgid "Auto splits the whole image; Selection takes only what is inside the current selection (draw one with any selection tool first)"
+msgstr "自动会把整幅图拆开；选区模式只取当前选区里的东西（先用任意选择工具圈一个）"
+
+msgid "Selection margin (%)"
+msgstr "选区留白（%）"
+
+msgid "In Selection mode, the selection only says which subject; the box around it is grown by this much before taking the AI mask. Raise it when the cut clips hair tips or toes, but not so far that it reaches the neighbour"
+msgstr "选区模式里选区只负责「指认是谁」，取 AI 蒙版前会把这个矩形外扩这么多。切掉发梢、脚尖时加大；别大到把旁边的人也圈进来"
+
+msgid "Subject (selection)"
+msgstr "主体（选区）"
+
+msgid "The selection holds no subject — select the person or object you want to cut out, then run again."
+msgstr "选区里没有主体——先圈出你要抠的人或物，再跑一次。"
+
+msgid "Nothing is selected — pick the subject with any selection tool (ellipse, lasso, quick mask), then run again."
+msgstr "当前没有选区——用任意选择工具（椭圆、套索、快速蒙版）圈出主体，再跑一次。"
+
+msgid "Cut out one subject from the selection into \"%s\"."
+msgstr "已从选区切出一个主体，存为「%s」。"
+
+msgid "Hair / fur"
+msgstr "头发 / 毛发"
+
+msgid "Hard edge (product)"
+msgstr "硬边（产品）"
+
+msgid "Hair keeps every wisp: no contrast, no snap. Contrast is what wipes flyaway strands out — at 30 it zeroes everything below about 27% alpha, and that is exactly where hair sits"
+msgstr "头发档保住每一根飞丝：不开对比度、不吸附。对比度正是抹掉飞丝的那根——开到 30 时，27% 透明度以下的像素全被压成 0，而飞丝恰好就落在那一段"
+
+msgid "The layer is empty — nothing to erase"
+msgstr "图层是空的——没有可擦的东西"
+
+msgid "Nothing matched the background colour (%s). Raise the tolerance, or switch the sample source to \"Foreground colour\" and pick the colour you want gone."
+msgstr "没有任何像素匹配背景色（%s）。把容差调大，或者把取样改成「前景色」并吸一下你想擦掉的颜色。"
+
+msgid "Background Eraser"
+msgstr "背景橡皮擦"
+
+msgid "Sample"
+msgstr "取样"
+
+msgid "Auto (median of the borders)"
+msgstr "自动（四边中位色）"
+
+msgid "Foreground colour"
+msgstr "前景色"
+
+msgid "Auto reads a median colour from a thin band along the four borders — a stray sleeve or a strand of hair will not drag it away. Foreground colour is what you pick with the eyedropper, for when the background is not uniform"
+msgstr "自动会在四边取一条窄带算中位色——边框上压着一只袖子或一缕头发也拖不歪它。背景不均匀时换成「前景色」，用吸管点一下要擦掉的那种颜色。"
+
+msgid "Tolerance"
+msgstr "容差"
+
+msgid "How far a pixel may sit from the background colour and still be erased. The number is roughly a per-channel difference, so 22 means \"within 22 levels on each channel\""
+msgstr "离背景色多远以内还允许被擦掉。这个数值约等于每通道差多少级：22 就是「每个通道差 22 级以内」。"
+
+msgid "Soft edge"
+msgstr "软边"
+
+msgid "Width of the colour ramp above the tolerance, in the same units. This is not feathering: the subject outline does not move, only how \"background-like\" a pixel is"
+msgstr "容差之上再留多宽的颜色过渡带，单位相同。这不是羽化：主体轮廓不动，变的只是「有多像背景」。"
+
+msgid "Only erase what touches the border"
+msgstr "只擦连到边框的"
+
+msgid "On: only the background connected to the canvas border is erased, so a background-coloured spot inside the subject (a white button on a white shirt) survives. Off: erase every matching pixel"
+msgstr "开：只擦与画布边框连通的背景，主体内部恰好同色的地方（白衬衫上的白扣子）会留下。关：整张图里所有匹配的像素都擦。"
+
+msgid "Protect"
+msgstr "保护"
+
+msgid "Pixels close to the foreground colour are kept no matter what. 0 turns it off"
+msgstr "离前景色足够近的像素强制保留。0 表示关闭。"
+
+msgid "Erase the pixels"
+msgstr "擦掉像素"
+
+msgid "Layer mask (non-destructive)"
+msgstr "图层蒙版（非破坏）"
+
+msgid "Selection only (subject)"
+msgstr "只做选区（主体）"
+
+msgid "Selection only"
+msgstr "只做选区"
+
+msgid "Preview %s · layer %s · background %s\n%.1f%% erased · %.0f ms%s"
+msgstr "预览 %s · 图层 %s · 背景色 %s\n擦掉 %.1f%% · %.0f 毫秒%s"
+
+msgid " · no numpy, preview is coarse"
+msgstr " · 没有 numpy，预览是粗的"
+
+msgid "How far a pixel may sit from the background colour and still be erased; roughly a per-channel difference"
+msgstr "离背景色多远以内还允许被擦掉；大致等于每通道差多少级"
+
+msgid "Width of the colour ramp above the tolerance. Not a feather: the subject outline does not move"
+msgstr "容差之上再留多宽的颜色过渡带。不是羽化：主体轮廓不动"
+
+msgid "Protect foreground colour"
+msgstr "保护前景色"
+
+msgid "Keep pixels close to the foreground colour no matter what; 0 turns it off"
+msgstr "离前景色足够近的像素强制保留；0 表示关闭"
+
+msgid "On: only the background connected to the canvas border is erased, so a background-coloured spot inside the subject survives"
+msgstr "开：只擦与画布边框连通的背景，主体内部同色的地方会留下"
+
+msgid "Read the background colour from a thin band along the four borders, per channel median"
+msgstr "从四边窄带按通道取中位数作为背景色"
+
+msgid "Use the current foreground colour as the background to erase"
+msgstr "用当前前景色作为要擦掉的背景色"
+
+msgid "Where the background colour comes from"
+msgstr "背景色从哪来"
+
+msgid "Clear the background to transparency on the current layer"
+msgstr "把当前图层的背景擦成透明"
+
+msgid "Add a layer mask instead of touching pixels"
+msgstr "加一张图层蒙版，不动像素"
+
+msgid "Select the part that is kept (the subject). Invert the selection to get the background instead"
+msgstr "选中被保留下来的部分（主体）。反选就得到背景"
+
+msgid "What to do with the result"
+msgstr "结果怎么落地"
+
+msgid "Long edge the colour test runs at, then scaled back with C code. 0 = auto: full resolution when numpy is installed, 1600 otherwise"
+msgstr "颜色判断跑在哪个长边上，再交给 C 缩回画布。0 = 自动：装了 numpy 就原分辨率，否则 1600"
+
+msgid "Erase a plain background by colour: tolerance, soft colour ramp, border-connected only, protect foreground"
+msgstr "按颜色擦掉纯色背景：容差、软边、只擦连通边框的、保护前景色"
+
+msgid "The algorithm of Photoshop's Background Eraser without the brush — GIMP 3 plug-ins cannot register tools. Runs once over the whole layer or the current selection, with a live preview."
+msgstr "PS 背景橡皮擦的算法，但没有那支笔——GIMP 3 的插件不能注册工具。整层或选区一次算完，带实时预览。"
+
+msgid "A layer group has no pixels — pick a raster layer"
+msgstr "图层组没有像素——请选一个普通图层"
+
+msgid "Erased %.1f%% of %s (background %s) in %.1f s."
+msgstr "擦掉 %s 的 %.1f%%（背景色 %s），用时 %.1f 秒。"
+
+msgid "The old layer mask was applied to the alpha first."
+msgstr "原有蒙版已先烘进 alpha。"
+
+msgid "No numpy: run tools/install_gimp_numpy.py for full-resolution speed."
+msgstr "没有 numpy：跑 tools/install_gimp_numpy.py 才能按原分辨率算。"

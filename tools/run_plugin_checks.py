@@ -36,12 +36,15 @@ SUITES = [
     ("check_comfy_launcher", "python"),
     ("check_setup_comfy", "python"),
     ("check_cutout", "python"),
+    ("check_select_subject", "python"),
     ("check_refine", "python"),
+    ("check_bg_eraser", "python"),
     ("check_warp", "python"),
     ("check_mesh_warp", "python"),
     ("check_layer_style", "python"),
     ("check_perspective", "python"),
     ("check_curves", "python"),
+    ("check_curves_live_sync", "gimp"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),
@@ -66,7 +69,9 @@ SUITES = [
     ("check_observe", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),
+    ("check_select_subject_gimp", "gimp"),
     ("check_refine_gimp", "gimp"),
+    ("check_bg_eraser_gimp", "gimp"),
     ("check_warp_gimp", "gimp"),
     ("check_mesh_warp_gimp", "gimp"),
     ("check_layer_style_gimp", "gimp"),
@@ -105,6 +110,8 @@ COUNT_RE = [
     (re.compile(r"PASS\s+(\d+)\s+FAIL\s+(\d+)"), "pass/fail"),  # check_export_lut_gimp
     (re.compile(r"(\d+)\s*通过\s*/\s*(\d+)\s*失败"), "pass/fail"),  # check_ps_adjustments
     (re.compile(r"全部通过\s+(\d+)\s*条通过"), "one"),  # 套皮对话框那两支
+    (re.compile(r"(\d+)\s+passed,\s*0\s+failed"), "one"),   # 新一批 Python 套件
+    (re.compile(r"(\d+)\s+checks,\s*0\s+failed"), "one"),
 ]
 
 
