@@ -195,8 +195,8 @@ def remote_tree(api: Api, sha: str) -> dict[str, dict]:
     return got
 
 
-def upload_blob(api: Api, sha: str) -> str:
-    if sha in api.blob_cache:
+def upload_blob(api: Api, sha: str, force: bool = False) -> str:
+    if sha in api.blob_cache and not force:
         return api.blob_cache[sha]
     content = git("cat-file", "blob", sha, binary=True)
     if api.dry_run:
@@ -207,6 +207,7 @@ def upload_blob(api: Api, sha: str) -> str:
     data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/blobs",
                     {"content": base64.b64encode(content).decode(), "encoding": "base64"})
     api.blob_cache[sha] = data["sha"]
+    api.remote_blobs.add(data["sha"])
     api.uploaded += len(content)
     if not api.quiet:
         print(f"    blob {sha[:8]} {len(content):>9,} B -> {data['sha'][:8]}")
@@ -230,6 +231,7 @@ def build_tree(api: Api, local_sha: str, base_sha: str | None, label: str) -> st
     local_paths = {e[0] for e in local}
 
     changed = []
+    pending = {}          # path -> 本地 blob sha，建树失败时用来重传
     for path, mode, typ, obj in local:
         b = base.get(path)
         if typ == "tree":
@@ -240,6 +242,7 @@ def build_tree(api: Api, local_sha: str, base_sha: str | None, label: str) -> st
             continue
         if b and b["type"] == "blob" and b["sha"] == obj and b["mode"] == mode:
             continue
+        pending[path] = obj
         changed.append({"path": path, "mode": mode, "type": typ,
                         "sha": upload_blob(api, obj)})
 
@@ -258,7 +261,22 @@ def build_tree(api: Api, local_sha: str, base_sha: str | None, label: str) -> st
     payload = {"tree": changed}
     if base_sha:
         payload["base_tree"] = base_sha
-    data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/trees", payload)
+    # 422「tree.sha X is not a valid blob」= 某个 blob 远端根本没有。12-08 撞到
+    # 过一次：预取那轮并发上传报告成功，远端却查不到（40 个里丢 1 个）。整轮
+    # 白跑太亏，所以按报错里的 sha 反查本地对象、重传一次再试。
+    for attempt in range(4):
+        try:
+            data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/trees",
+                            payload)
+            break
+        except SystemExit as exc:
+            m = re.search(r"tree\.sha ([0-9a-f]{40}) is not a valid blob", str(exc))
+            local_obj = m.group(1) if m else None
+            if local_obj not in pending.values() or attempt == 3:
+                raise
+            print(f"    ! {label or '<root>'}: blob {local_obj[:8]} 远端没有，"
+                  f"重传后重试")
+            upload_blob(api, local_obj, force=True)
     print(f"    tree {label or '<root>'}: {len(changed)}/{len(local)} 项 -> {data['sha'][:8]}")
     api.tree_cache[local_sha] = data["sha"]
     return data["sha"]
@@ -338,6 +356,26 @@ def adopt_remote(api: Api, new_head: str, branch: str, remote: str) -> None:
         print(f"· 本地工作区与远端不一致，未移动本地分支；origin/{branch} 已指向 {new_head[:8]}")
 
 
+def create_commit(api: Api, payload: dict) -> dict:
+    """建 commit，遇到「Tree SHA does not exist」就退避重试。
+
+    刚 POST 出来的 tree 不保证立刻可读——12-08 连着撞了两次：树的 POST 返回
+    了 sha，紧接着建 commit 却 422 说这棵树不存在。等一两秒再试就好，属于
+    GitHub 侧的读后写延迟，不是我们发错了东西。
+    """
+    for attempt in range(6):
+        try:
+            return api.call("POST", f"/repos/{api.owner}/{api.repo}/git/commits",
+                            payload)
+        except SystemExit as exc:
+            if "Tree SHA does not exist" not in str(exc) or attempt == 5:
+                raise
+            wait = 2 + 3 * attempt
+            print(f"    ! 新树还读不到，{wait}s 后重试建 commit")
+            time.sleep(wait)
+    raise SystemExit("✗ 建 commit 反复失败")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--branch", default="main")
@@ -388,10 +426,9 @@ def main():
             print(f"    commit -> (dry-run) parent {parent[:8]}")
             parent = rev
             continue
-        data = api.call("POST", f"/repos/{owner}/{repo}/git/commits",
-                        {"message": meta["message"], "tree": new_tree,
-                         "parents": [parent], "author": meta["author"],
-                         "committer": meta["committer"]})
+        data = create_commit(api, {"message": meta["message"], "tree": new_tree,
+                                   "parents": [parent], "author": meta["author"],
+                                   "committer": meta["committer"]})
         parent = data["sha"]
         print(f"    commit -> {parent[:8]}")
 
