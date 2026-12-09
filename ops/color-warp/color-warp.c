@@ -1,0 +1,297 @@
+/* ===========================================================================
+ * SuperMrWang · GEGL 算子 / GEGL Operation
+ * ---------------------------------------------------------------------------
+ * id         lb:color-warp
+ * menu       Colour Warp
+ * purpose    在 Lab 空间里推一族颜色：选一个颜色当起点、另一个当终点，滑杆把
+ *            起点色推向终点色，附近颜色像云一样被一起带走，远处的颜色原地不动。
+ *            Push one family of colours through Lab space: pick a colour as the
+ *            start and another as the end, and a slider carries the first
+ *            towards the second, dragging its neighbours along like a cloud
+ *            while distant colours stay where they are.
+ * input      R'G'B'A float（sRGB 编码值），alpha 原样透传
+ *            R'G'B'A float, alpha passes straight through
+ * output     R'G'B'A float
+ * algorithm  每个像素先转 Lab。设源色 S、目标色 T，位移 D = α(T−S)，权重
+ *            w = exp(−(ΔE(C,S)/σ)^p)，输出 C' = C + w·D。w 在 C = S 处为 1，
+ *            所以 amount = 100 时起点色精确落在终点色上。
+ *            ΔE 取 Lab 欧氏距离（ΔE76），三个轴一起算：同色相但明度差得远的
+ *            像素不会被卷进来。这是它和「色相/饱和度」「色彩范围」最本质的区别
+ *            ——那两个按色相或通道区间圈人，这个按三维距离。
+ *            Each pixel goes to Lab. With source S, target T, the shift is
+ *            D = α(T−S) and the weight w = exp(−(ΔE(C,S)/σ)^p), so C' = C + w·D.
+ *            w is 1 at C = S, so Amount 100 lands the start colour exactly on
+ *            the end colour. ΔE is plain Euclidean distance in Lab over all
+ *            three axes, which is what separates this from Hue/Saturation and
+ *            from a colour-range selection: those key on hue or on channel
+ *            intervals, this keys on 3-D proximity.
+ * type       GeglOperationPointFilter（逐像素 / per-pixel）
+ * note       σ 远小于 |T−S| 时映射会折返：整族颜色被搬走，它和邻居之间的渐变
+ *            被压扁，可能出现硬边。想要云朵感，半径给到两色距离的 1.2 倍以上。
+ *            折返阈值 α < 1.166·σ/|T−S|，在 tools/check_color_warp.py 里有断言。
+ *            When σ is much smaller than |T−S| the map folds: the family is
+ *            translated as a block and the gradient to its neighbours gets
+ *            squashed, which can leave a hard seam. For a cloud, keep the
+ *            radius at 1.2× the colour distance or more; the fold threshold is
+ *            α < 1.166·σ/|T−S|, asserted in tools/check_color_warp.py.
+ * license    GPL-3.0-or-later，见工程根目录 LICENSE
+ *            GPL-3.0-or-later, see LICENSE at the project root
+ * ======================================================================== */
+
+#include "config.h"
+#include <glib/gi18n-lib.h>
+#include <math.h>
+#include <string.h>
+
+#ifdef GEGL_PROPERTIES
+
+property_color (source, _("Source colour"), "#b0202a")
+    description (_("The colour that travels. Pick it off the image with the "
+                   "eyedropper in the colour dialog."))
+
+property_color (target, _("Target colour"), "#2f6fa8")
+    description (_("Where that colour ends up. At Amount 100 the source colour "
+                   "lands exactly here, and everything near it has been dragged "
+                   "along by a fraction of the same shift."))
+
+property_double (amount, _("Amount"), 100.0)
+    description (_("How far the source colour travels towards the target, in "
+                   "percent. 100 puts it exactly on the target; past 100 it "
+                   "overshoots, which is sometimes what you want for a push."))
+    value_range (0.0, 150.0)
+    ui_range (0.0, 150.0)
+    ui_gamma (1.4)
+
+property_double (radius, _("Cloud radius"), 12.0)
+    description (_("How far the cloud reaches, as a Lab distance (ΔE76). "
+                   "Colours within this distance of the source move almost as "
+                   "much as the source itself; beyond roughly two radii they "
+                   "stay put. Raise it to take in a wider family of colours, "
+                   "lower it to key on one narrow tone."))
+    value_range (0.5, 80.0)
+    ui_range (1.0, 40.0)
+    ui_gamma (1.6)
+
+property_double (falloff, _("Falloff"), 2.0)
+    description (_("Shape of the edge of the cloud. 2 is a gaussian: soft, "
+                   "cloud-like. Higher keeps a plateau in the middle and drops "
+                   "off sharply at the rim; 1 leaves a long tail, which blends "
+                   "more gently but reaches further than the radius suggests."))
+    value_range (0.5, 8.0)
+    ui_range (1.0, 6.0)
+    ui_steps (1, 10)
+
+property_boolean (keep_lightness, _("Keep lightness"), FALSE)
+    description (_("Move only a and b, leaving L alone: the colour shifts, the "
+                   "shading does not. The weight still uses the full 3-D "
+                   "distance, so a much darker or lighter version of the source "
+                   "colour stays out of the cloud."))
+
+#else
+
+#define GEGL_OP_POINT_FILTER
+#define GEGL_OP_NAME     lb_color_warp
+#define GEGL_OP_C_SOURCE color-warp.c
+#include "gegl-op.h"
+
+#define LB_L_MAX    100.0f
+#define LB_L_MIN      0.0f
+#define LB_AB_MIN  (-128.0f)
+#define LB_AB_MAX   127.0f
+
+/* 权重小到这个地步就不用算了：exp(−30) ≈ 9e-14，位移在 8 位图上不到 1/255。 */
+#define LB_W_EPS    (1.0e-9f)
+#define LB_R2_CUT   (30.0f)
+
+/* 一次处理多少像素：Lab 暂存按块分配，不按整幅。 */
+#define LB_CHUNK    (65536)
+
+static inline gfloat
+clampf (gfloat v, gfloat lo, gfloat hi)
+{
+  if (!isfinite (v))
+    return lo;
+  return v < lo ? lo : (v > hi ? hi : v);
+}
+
+/* ---- 色彩转换 / colour conversion --------------------------------------
+ * 源色和像素走同一条 babl 管道，所以「起点色落在终点色上」是逐位成立的，
+ * 不会因为两条转换路径的舍入差出半个码。
+ * The source colour and the pixels share one babl path, so "the start colour
+ * lands on the end colour" holds bit for bit instead of drifting by a code
+ * value between two conversion routes.
+ */
+static gsize       fish_once = 0;
+static const Babl *fish_rgb2lab = NULL;
+static const Babl *fish_lab2rgb = NULL;
+
+static void
+make_fish (void)
+{
+  fish_rgb2lab = babl_fish ("R'G'B'A float", "CIE Lab float");
+  fish_lab2rgb = babl_fish ("CIE Lab float", "R'G'B'A float");
+}
+
+static void
+ensure_fish (void)
+{
+  if (g_once_init_enter (&fish_once))
+    {
+      make_fish ();
+      g_once_init_leave (&fish_once, 1);
+    }
+}
+
+static void
+prepare (GeglOperation *operation)
+{
+  gegl_operation_set_format (operation, "input",  babl_format ("R'G'B'A float"));
+  gegl_operation_set_format (operation, "output", babl_format ("R'G'B'A float"));
+}
+
+/* 颜色 → Lab。走 RGBA 再转，是为了和像素用同一条 fish。 */
+static void
+colour_to_lab (GeglColor *c, const Babl *fish, gfloat lab[3])
+{
+  gfloat px[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+  lab[0] = lab[1] = lab[2] = 0.0f;
+  if (!c)
+    return;
+
+  gegl_color_get_pixel (c, babl_format ("R'G'B'A float"), px);
+  babl_process (fish, px, lab, 1);
+}
+
+static gboolean
+process (GeglOperation       *operation,
+         void                *in_buf,
+         void                *out_buf,
+         glong                n_pixels,
+         const GeglRectangle *roi,
+         gint                 level)
+{
+  GeglProperties *o = GEGL_PROPERTIES (operation);
+  gfloat * GEGL_ALIGNED in  = in_buf;
+  gfloat * GEGL_ALIGNED out = out_buf;
+  const Babl *fish_in, *fish_out;
+  gfloat      src[3], dst[3], disp[3];
+  gfloat      d, sigma, inv2, p, a;
+  gfloat     *lab;
+  glong       i, off;
+
+  if (n_pixels <= 0)
+    return TRUE;
+
+  ensure_fish ();
+  fish_in  = fish_rgb2lab;
+  fish_out = fish_lab2rgb;
+
+  colour_to_lab (o->source, fish_in, src);
+  colour_to_lab (o->target, fish_in, dst);
+
+  d = sqrtf ((dst[0] - src[0]) * (dst[0] - src[0]) +
+             (dst[1] - src[1]) * (dst[1] - src[1]) +
+             (dst[2] - src[2]) * (dst[2] - src[2]));
+
+  /* 源色就是目标色（或者滑杆在 0）：没有可搬的东西，原样透传。
+   * Source equals target, or Amount is 0: nothing to move, pass through. */
+  a = (gfloat) CLAMP (o->amount, 0.0, 150.0) * 0.01f;
+  if (d < 1.0e-3f || a <= 0.0f)
+    {
+      memcpy (out, in, (gsize) n_pixels * 4 * sizeof (gfloat));
+      return TRUE;
+    }
+
+  sigma = (gfloat) MAX (o->radius, 0.5);
+  inv2  = 1.0f / (sigma * sigma);
+  p     = (gfloat) CLAMP (o->falloff, 0.5, 8.0);
+
+  disp[0] = (dst[0] - src[0]) * a;
+  disp[1] = (dst[1] - src[1]) * a;
+  disp[2] = (dst[2] - src[2]) * a;
+  if (o->keep_lightness)
+    disp[0] = 0.0f;
+
+  lab = g_new (gfloat, (gsize) MIN (n_pixels, LB_CHUNK) * 3);
+
+  /* 分块：GIMP 有时一次把整幅交进来，2400 万像素 × 3 个 float 就是 288 MB。
+   * 一块 64K 像素，Lab 暂存 768 KB，和整幅多大无关。
+   * Chunked: GIMP can hand over the whole image at once, and 24 Mpx × 3 floats
+   * is 288 MB. A 64K-pixel chunk needs 768 KB regardless of image size. */
+  for (off = 0; off < n_pixels; off += LB_CHUNK)
+    {
+      glong m = MIN (LB_CHUNK, n_pixels - off);
+
+      babl_process (fish_in, in + off * 4, lab, m);
+
+      for (i = 0; i < m; i++)
+        {
+          gfloat *q  = lab + i * 3;
+          gfloat  dl = q[0] - src[0];
+          gfloat  da = q[1] - src[1];
+          gfloat  db = q[2] - src[2];
+          gfloat  r2 = dl * dl + da * da + db * db;
+          gfloat  w;
+
+          /* 远到权重已经低于 1e-9：整段跳过。绝大多数像素走这条路，所以
+           * 一个 exp 都不用算。Far enough that w is below 1e-9: skip. Most
+           * pixels take this branch, so no exp is evaluated at all. */
+          if (r2 * inv2 > LB_R2_CUT)
+            continue;
+
+          if (r2 <= 1.0e-12f)
+            w = 1.0f;                  /* 就是起点色本身 / the start colour */
+          else if (p == 2.0f)
+            w = expf (-r2 * inv2);     /* 高斯：不用 sqrt、不用 pow */
+          else
+            w = expf (-powf (sqrtf (r2) / sigma, p));
+
+          if (w < LB_W_EPS)
+            continue;
+
+          q[0] = clampf (q[0] + w * disp[0], LB_L_MIN,  LB_L_MAX);
+          q[1] = clampf (q[1] + w * disp[1], LB_AB_MIN, LB_AB_MAX);
+          q[2] = clampf (q[2] + w * disp[2], LB_AB_MIN, LB_AB_MAX);
+        }
+
+      babl_process (fish_out, lab, out + off * 4, m);
+    }
+
+  g_free (lab);
+
+  for (i = 0; i < n_pixels; i++)
+    {
+      /* Lab 能表示的色域比 sRGB 宽，推出去的颜色会落在显示范围外。
+       * 夹回 0…1，和 lb:lab-compose 的处理一致。 */
+      out[i * 4 + 0] = clampf (out[i * 4 + 0], 0.0f, 1.0f);
+      out[i * 4 + 1] = clampf (out[i * 4 + 1], 0.0f, 1.0f);
+      out[i * 4 + 2] = clampf (out[i * 4 + 2], 0.0f, 1.0f);
+      out[i * 4 + 3] = in[i * 4 + 3];   /* alpha 原样带过去 */
+    }
+
+  return TRUE;
+}
+
+static void
+gegl_op_class_init (GeglOpClass *klass)
+{
+  GeglOperationClass            *oclass = GEGL_OPERATION_CLASS (klass);
+  GeglOperationPointFilterClass *fclass = GEGL_OPERATION_POINT_FILTER_CLASS (klass);
+
+  oclass->prepare = prepare;
+  fclass->process = process;
+
+  gegl_operation_class_set_keys (oclass,
+    "name",            "lb:color-warp",
+    "title",           _("Colour Warp"),
+    "categories",      "color",
+    "description",     _("Push one family of colours through Lab space: a "
+                         "slider carries the source colour to the target and "
+                         "drags nearby colours along like a cloud."),
+    "gimp:menu-path",  "<Image>/SuperMrWang/Color/Grade",
+    "gimp:menu-label", _("Colour Warp"),
+    NULL);
+}
+
+#endif

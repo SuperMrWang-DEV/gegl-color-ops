@@ -5112,3 +5112,59 @@ msgstr "程序纹理"
 #: ops/procedural-texture/procedural-texture.c:321
 msgid "Grow a texture from a formula: noise, cell, fbm and turb over the pixel coordinates, one expression per channel. Affinity Photo's Procedural Texture."
 msgstr "用公式长出纹理：在像素坐标上取 noise、cell、fbm、turb，每个通道一条表达式。Affinity Photo 的 Procedural Texture。"
+
+#: ops/color-warp/color-warp.c:48
+msgid "Source colour"
+msgstr "源色"
+
+#: ops/color-warp/color-warp.c:49
+msgid "The colour that travels. Pick it off the image with the eyedropper in the colour dialog."
+msgstr "要搬走的那个颜色。用颜色对话框里的吸管从画面上取。"
+
+#: ops/color-warp/color-warp.c:52
+msgid "Target colour"
+msgstr "目标色"
+
+#: ops/color-warp/color-warp.c:53
+msgid "Where that colour ends up. At Amount 100 the source colour lands exactly here, and everything near it has been dragged along by a fraction of the same shift."
+msgstr "搬到哪里。推进量 100 时源色精确落在这里，附近颜色也按距离被带过来一部分。"
+
+#: ops/color-warp/color-warp.c:58
+msgid "How far the source colour travels towards the target, in percent. 100 puts it exactly on the target; past 100 it overshoots, which is sometimes what you want for a push."
+msgstr "源色朝目标色走了多少，按百分比。100 精确落在目标上；超过 100 是过冲，推色时有时正需要。"
+
+#: ops/color-warp/color-warp.c:65
+msgid "Cloud radius"
+msgstr "云团半径"
+
+#: ops/color-warp/color-warp.c:66
+msgid "How far the cloud reaches, as a Lab distance (ΔE76). Colours within this distance of the source move almost as much as the source itself; beyond roughly two radii they stay put. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
+msgstr "云能伸多远，单位是 Lab 距离（ΔE76）。半径以内的颜色几乎和源色走一样远，两倍半径以外基本不动。开大圈进更大一族颜色，开小只锁住一个窄调子。"
+
+#: ops/color-warp/color-warp.c:75
+#: ops/puppet-warp/puppet-warp.c:54
+#: plugin/puppet-warp/puppet-warp.py:365
+#: plugin/puppet-warp/puppet-warp.py:690
+msgid "Falloff"
+msgstr "衰减"
+
+#: ops/color-warp/color-warp.c:76
+msgid "Shape of the edge of the cloud. 2 is a gaussian: soft, cloud-like. Higher keeps a plateau in the middle and drops off sharply at the rim; 1 leaves a long tail, which blends more gently but reaches further than the radius suggests."
+msgstr "云的边缘形状。2 是高斯，柔和、像云；更大时中间留一段平台、到边上骤然落下；1 尾巴最长，过渡更缓，但伸得比半径暗示的更远。"
+
+#: ops/color-warp/color-warp.c:84
+msgid "Keep lightness"
+msgstr "保留明度"
+
+#: ops/color-warp/color-warp.c:85
+msgid "Move only a and b, leaving L alone: the colour shifts, the shading does not. The weight still uses the full 3-D distance, so a much darker or lighter version of the source colour stays out of the cloud."
+msgstr "只动 a、b，不动 L：换色不换明暗。权重仍按三维距离算，所以同色但明度差很多的像素不会被卷进来。"
+
+#: ops/color-warp/color-warp.c:273
+#: ops/color-warp/color-warp.c:279
+msgid "Colour Warp"
+msgstr "色彩推移"
+
+#: ops/color-warp/color-warp.c:275
+msgid "Push one family of colours through Lab space: a slider carries the source colour to the target and drags nearby colours along like a cloud."
+msgstr "在 Lab 空间里推一族颜色：滑块把源色搬到目标色，附近的颜色像云一样跟着走。"

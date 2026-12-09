@@ -52,6 +52,8 @@ SUITES = [
     ("check_stack_denoise_gimp", "gimp"),
     # 表达式家族：公式引擎（equations / procedural-texture）与带通，纯 gegl
     ("check_expr_family", "python"),
+    # 色彩推移：Lab 位移场，纯 gegl
+    ("check_color_warp", "python"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

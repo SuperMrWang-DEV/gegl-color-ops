@@ -171,6 +171,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:hsi-dual` | HSI Dual Extract | HSI Dual Extract | Component | Point | HSI 分量曲线的提取器：R = 饱和度、G = 强度、B = 色相/360。色相用 HSI 自己的余弦角（与 HSV 的参数角最多差 1.117°）；`HSI Split (Curves)` 的唯一一道提取器 |
 | `lb:hsi-compose` | HSI Compose | HSI Compose | Component | Point | HSI 分量曲线的合成器：把（R = S、G = I、B = H/360）的数据图按余弦式逆变换还原成真实色，与 `lb:hsi-levels` 共用 common/color-levels.h 里那份 HSI |
 | `lb:clarity-dehaze` | Clarity & Dehaze | Clarity & Dehaze | Color | Filter | 中频局部对比（相对增益 + tanh 压过冲 + 中间调权重）与暗通道去雾（窗口 min filter、直方图估大气光、t 夹 [0.12,1]、可选饱和补偿）。先去雾再清晰度；两个强度都 0 时走恒等快路径 |
+| `lb:color-warp` | Colour Warp | Colour Warp | Color | Point | Lab 位移场：按 `w = exp(−(ΔE/σ)^p)` 把源色推到目标色，附近颜色跟着走、远处不动。推进量 100 逐位落点，保留明度只动 a/b；半径与两色距离之比决定云宽，`α > 1.166σ/d` 起折返 |
 | `lb:lens-correction` | Lens Correction | Lens Correction | Distort | Filter | 镜头校正三项：Brown–Conrady 径向畸变（k1·r² + k2·r⁴，半对角线归一化、四角 r=1）、径向暗角（强度/中点/羽化）、横向色差（红蓝各按角落像素偏移，绿不动）。一次重采样；自动缩放按 1/(1+k1+k2) 兜住四角；几何全关时走拷贝快路径（1600×2400 纯暗角 0.05 s） |
 | `lb:displace` | Displace | Displace | Distort | Composer | 按位移图重采样：一张 RGBA 图同时给 X/Y（R/G），位移图不乘 alpha，覆盖不到的像素原样输出，单位可按长边百分比，五种越界策略，默认 nohalo 不振铃 |
 | `lb:unsharp-mask` | Unsharp Mask | Unsharp Mask | Sharpen | Area | PS「USM 锐化 / 智能锐化」等价：σ ≤ 4 用真高斯、更大退化为三次盒式（O(n)）；数量/半径/阈值齐备，外加把结果夹到原图 3×3 极值的光晕抑制 |
@@ -2195,7 +2196,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 65 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 66 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2584,7 +2585,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-65 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
+66 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
 避免一长串：
 
 ```
@@ -2609,14 +2610,14 @@ SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / �
                           色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
                           （这些是「给没有对话框的算子套界面」的 Python 插件，
                            带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 65 个算子里）
+                          （以上都是 Python 插件，不在 66 个算子里）
 ```
 
 菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
 四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
 出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
 
-65 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
+66 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|
@@ -2832,6 +2833,46 @@ Affinity 的滑杆叫 Frequency，**越大越细**。内部半径是 `60/f` 像�
 端点 / 函数数值 / 三元与优先级 / 噪声可复现 / sRGB 与线性确实不同 / 编译失败
 透传 / alpha 留空与写 0 的区别 / 带通零均值与频率方向）。
 
+## 色彩推移（Lab 里的位移场）
+
+`lb:color-warp`：选一个颜色当起点、一个当终点，滑块把起点色推过去，附近的
+颜色像云一样跟着走。它不是「又一个换色」——圈人的依据是 **Lab 三维距离**，
+不是色相环也不是通道区间。
+
+```
+w(C) = exp( −( ΔE(C,S) / σ )^p )
+C'   = C + w · α · (T − S)
+```
+
+`w` 在 `C = S` 处正好是 1，所以推进量 100 时起点色**逐位**落在终点色上
+（回归里断言偏差 0 码）。距离超过 `√30·σ` 的像素连 `exp` 都不算，直接跳过。
+
+半径是「云有多宽」，单位是 ΔE：12 意味着 ΔE 12 内走一半以上、36 外不动。
+照片里相邻色块常在 10–30，所以 8–16 是「只改这一族」的常用区间，30 以上
+就接近整幅改色。
+
+**折返**是这个位移场的性质，不是 bug。把源→目标这条线参数化成 `s`：
+
+```
+s' = s + α · exp(−(s·d/σ)²)
+```
+
+`ds'/ds` 在 `α > 1.166 · σ/d` 时变负，两个不同颜色会落到同一个输出上，中间
+那段渐变被压扁成一道硬边。所以半径 ≥ 两色距离时推进量可以给满；半径只有
+距离的一半时，推到 58% 就开始压扁；半径 0.2 倍时 23% 就折返——那时候它已经
+不是「推」，是「整族搬走」。
+
+三个容易踩的：
+
+- **色域裁剪会改明度**。Lab 比 sRGB 宽，推到边上的颜色转回 sRGB 被夹到
+  0…1，「保留明度」保住的是 Lab 里的 L，不是裁剪后的 L。
+- **灰阶也会被带走**。灰在 Lab 里是 `a = b = 0`，到源色的距离全来自 L，所以
+  推饱和色时亮度接近的墙面、天空会起色偏。
+- **半径超过 80 会被整条忽略**。`value_range` 是 0.5–80，给 120 时 GEGL 丢掉
+  这个属性、悄悄用回默认 12，不是钳到 80。回归里踩过。
+
+回归：`tools/check_color_warp.py`（19 条，不用 GIMP）。
+
 ## 验证与回归（tools/）
 
 ```bash
@@ -2861,6 +2902,7 @@ python tools/check_ai_inpaint.py            # AI 重绘的 HTTP/PNG 链路（对
 python tools/check_curves_presets.py        # 曲线预设表：结构 / 控制点 / 不过冲 / 每条预设的方向（352 条，不用 GIMP）
 python tools/check_denoise_family.py        # 降噪四档：恒等 / 平坦区 / 边缘 / 色度与亮度分离 / 过冲 / 分工（21 条，不用 GIMP）
 python tools/check_expr_family.py           # 表达式三档：公式数值 / 坐标 / 噪声复现 / 带通零均值与频率方向（45 条，不用 GIMP）
+python tools/check_color_warp.py            # 色彩推移：落点 / Lab 中点 / 云的边界 / 折返 / 保明度 / alpha（19 条，不用 GIMP）
 python tools/check_export_lut_gimp.py       # 滤镜栈 → .cube：布局 / 恒等 / 插值误差 / 格式（gimp-console 跑，33 项）
 python tools/check_setup_comfy.py           # AI 依赖安装器：台账 / 档位 / 找 ComfyUI / 断点续传 / 体检（53 条）
 python tools/check_comfy_launcher.py        # ComfyUI 目录探测、自动启动、真起进程（54 条）

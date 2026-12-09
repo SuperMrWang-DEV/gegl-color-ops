@@ -318,6 +318,13 @@ CASES = [
      {"frequency": 8, "bandwidth": 1.2},
      "频率 8、带宽 1.2：只剩皮肤纹理那一档",
      "Frequency 8, bandwidth 1.2: the skin-texture band only", None),
+    # 色彩推移：把木头的褐色推成青绿。苹果和墙都不动，木纹里偏暗的那几条
+    # 也没跟着走——正好说明「云」是有边界的。
+    ("color-warp", "lb:color-warp",
+     {"source": "#725541", "target": "#3f7a72", "amount": 100, "radius": 14},
+     "把木纹的褐色推到青绿：苹果、墙、木纹暗部都不动",
+     "Push the wood's brown to teal: the apple, the wall and the dark grain "
+     "stay put", None),
 ]
 
 

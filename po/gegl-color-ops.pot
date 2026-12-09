@@ -9,6 +9,7 @@ msgstr ""
 "X-Source-Language: en\n"
 
 #: ops/add-noise/add-noise.c:39
+#: ops/color-warp/color-warp.c:57
 #: ops/unsharp-mask/unsharp-mask.c:45
 msgid "Amount"
 msgstr ""
@@ -1757,6 +1758,62 @@ msgstr ""
 
 #: ops/color-temperature-tint/color-temperature-tint.c:165
 msgid "the classic 2026 Temperature and Tint sliders, matched by measurement: a 3rd-order polynomial in linear light over a 17x17 parameter grid, clamped and baked into a 33^3 lookup table"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:48
+msgid "Source colour"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:49
+msgid "The colour that travels. Pick it off the image with the eyedropper in the colour dialog."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:52
+msgid "Target colour"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:53
+msgid "Where that colour ends up. At Amount 100 the source colour lands exactly here, and everything near it has been dragged along by a fraction of the same shift."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:58
+msgid "How far the source colour travels towards the target, in percent. 100 puts it exactly on the target; past 100 it overshoots, which is sometimes what you want for a push."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:65
+msgid "Cloud radius"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:66
+msgid "How far the cloud reaches, as a Lab distance (ΔE76). Colours within this distance of the source move almost as much as the source itself; beyond roughly two radii they stay put. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:75
+#: ops/puppet-warp/puppet-warp.c:54
+#: plugin/puppet-warp/puppet-warp.py:365
+#: plugin/puppet-warp/puppet-warp.py:690
+msgid "Falloff"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:76
+msgid "Shape of the edge of the cloud. 2 is a gaussian: soft, cloud-like. Higher keeps a plateau in the middle and drops off sharply at the rim; 1 leaves a long tail, which blends more gently but reaches further than the radius suggests."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:84
+msgid "Keep lightness"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:85
+msgid "Move only a and b, leaving L alone: the colour shifts, the shading does not. The weight still uses the full 3-D distance, so a much darker or lighter version of the source colour stays out of the cloud."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:273
+#: ops/color-warp/color-warp.c:279
+msgid "Colour Warp"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:275
+msgid "Push one family of colours through Lab space: a slider carries the source colour to the target and drags nearby colours along like a cloud."
 msgstr ""
 
 #: ops/colorize-hsl/colorize-hsl.c:27
@@ -4450,12 +4507,6 @@ msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:51
 msgid "How the pixels between pins are solved. Rigid keeps shapes (MLS similarity); Free allows shear and stretch (affine); ARAP bends best on big rotations."
-msgstr ""
-
-#: ops/puppet-warp/puppet-warp.c:54
-#: plugin/puppet-warp/puppet-warp.py:365
-#: plugin/puppet-warp/puppet-warp.py:690
-msgid "Falloff"
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:55
