@@ -52,8 +52,17 @@ gi.require_version('Gegl', '0.4')
 from gi.repository import Gimp, GLib, GObject, Gegl          # noqa: E402
 
 _here = _os.path.dirname(_os.path.abspath(__file__))
-for _cand in (_os.path.join(_here, '_shared'),
-              _os.path.normpath(_os.path.join(_here, '..', '_shared'))):
+for _cand in (_here,
+              _os.path.join(_here, '_shared'),
+              _os.path.normpath(_os.path.join(_here, '..', '_shared')),
+              # 预设表在源码树里是 curves/presets/curves-presets/，装到 GIMP
+              # 之后是平级的 plug-ins/curves-presets/（install-plugin.sh 把
+              # curves/<空间>/<插件>/ 一律按 basename 平铺），而单插件包和整包
+              # 又把它放在 presets/curves-presets/ 下。四处都试一遍：
+              _os.path.join(_here, 'presets', 'curves-presets'),
+              _os.path.normpath(_os.path.join(_here, '..', 'curves-presets')),
+              _os.path.normpath(_os.path.join(_here, '..', 'presets',
+                                              'curves-presets'))):
     if _os.path.isdir(_cand) and _cand not in _sys.path:
         _sys.path.append(_cand)
 
@@ -68,6 +77,14 @@ import curve_math as CM                        # noqa: E402
 import mask_io as MI                           # noqa: E402
 import preview_geom as PG                      # noqa: E402  预览按当前屏算尺寸
 
+# 预设表是可选依赖：装漏了（或只拷了 curves.py 一个文件）不该让曲线对话框
+# 打不开——没有预设表就只是没有那个下拉框。presets_data 不 import gi，
+# 所以这里 import 它不会拖进第二条 GIMP 启动路径。
+try:
+    import presets_data as PD                  # noqa: E402
+except Exception:                              # pragma: no cover
+    PD = None
+
 PROCS = [
     ('lb-plugin-curves-lab', 'lab'),
     ('lb-plugin-curves-lch', 'lch'),
@@ -75,15 +92,47 @@ PROCS = [
     ('lb-plugin-curves-cmyk', 'cmyk'),
     ('lb-plugin-curves-lchpull', 'lchpull'),
 ]
-PROC2SPACE = dict(PROCS)
+
+# ---- 无预览变体 / the no-preview variants -------------------------------
+#
+# 菜单里每个空间再来一份「NoPreview」：同一套曲线、同一套实时画布同步，
+# 只是不要对话框里那张缩略图。原图层上已经插着临时副本、主画布跟着拖，
+# 缩略图是第二份相同的信息 —— 拿掉它，对话框从两栏缩成一块画布，
+# 在窄屏和小笔记本上更好放。算子、参数、结果完全一致，只是界面不同。
+#
+# Same curves, same live canvas sync, minus the thumbnail. The canvas already
+# follows every drag (live_begin inserts a temp copy above the layer), so the
+# preview image was a second copy of the same information.
+NP_SUFFIX = '-nopreview'
+NOPREVIEW = [(name + NP_SUFFIX, space) for name, space in PROCS]
+PROC2SPACE = dict(PROCS + NOPREVIEW)
+
+
+def is_nopreview(name):
+    return (name or '').endswith(NP_SUFFIX)
 
 PULL_SPACE = 'lchpull'     # 带「吸管牵引」的那个空间 / the space with pulls
 PULL_STRIP_W = 340         # 色相条宽度 / hue strip width
 PULL_STRIP_H = 24
 
+PRESET_CUSTOM = 'custom'   # 预设下拉的「自己拖」项 / the hand-edited entry
+
+
+def _is_preset_sep(model, it, _data=None):
+    """ComboBoxText 的空文本行当分隔线用（GTK 没有 append_separator）。"""
+    try:
+        return (model.get_value(it, 1) or '') == ''
+    except Exception:
+        return False
+
 LIVE_LAYER_NAME = '__curves_live_canvas__'   # 临时预览层，退出对话框一定删掉
 PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
 GRAPH = 380            # 曲线画布边长：曲线要能看出过冲和折点的位置
+GRAPH_NP = 480         # 无预览版画布的下限（小屏 / 拿不到显示器时用这个）
+NP_CANVAS_MIN = 360    # 屏幕实在太矮时的硬底线：放得下比画布大更重要
+NP_CANVAS_MAX = 1000   # 再大就只是空放大：1000 px 里曲线和抓点已经够用
+NP_MARGIN_W = 24       # 左右留给窗口边框/阴影
+NP_MARGIN_H = 48       # 上下留给标题栏和任务栏余量，别让窗口被顶出屏
 GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会被框裁掉半个圆
 HIT = 12               # 抓点的半径（px）
 DEBOUNCE_MS = 45       # 拖动时预览的去抖间隔（越大越省，越小越跟手）
@@ -193,6 +242,10 @@ def live_end(state):
             pass
         finally:
             image.undo_enable()
+        # 去抖的定时器可能还挂着：对话框关了、拖动的最后一帧还没到。不把
+        # 这里清空，那一帧会拿已经删掉的图层去 _sync_live_layer，GIMP 报
+        # 「invalid ID for argument drawable」并弹一条 message。
+        state['layer'] = None
     active = state.get('active')
     if active is not None:
         try:
@@ -209,6 +262,53 @@ def _fit(w, h, edge):
     if w >= h:
         return max(1, edge), max(1, int(round(h * edge / float(w))))
     return max(1, int(round(w * edge / float(h)))), max(1, edge)
+
+
+def np_strip_w(side):
+    """无预览版色相条的宽度：跟着画布走，但至少留出右边几个数值框。
+
+    色相条短了在深绿/深蓝那一段点不准，长了会把右边 ΔL/ΔC/Δh 挤出去；
+    下限 340（原来写死的值），上限 = 画布宽 - 300（数值框那一片的最小宽度）。
+    """
+    return int(min(float(side), max(PULL_STRIP_W, side - 300.0)))
+
+
+def np_canvas_side(dlg, garea, side, area=None):
+    """无预览版画布该多大：按窗口所在屏的可用区，把窗口塞满但不顶出屏。
+
+    除画布以外的高度（标题、预设行、通道行、底栏、以及 LCh Pull 那两张
+    参数卡）是变量——字体、主题、翻译文案都会改它。所以先量一遍首选尺寸，
+    再拿可用区减掉「画布以外的部分」，不写死系数。
+
+    量两次：画布变宽会让色相条跟着变宽，宽度会再动一点，第二遍就收敛。
+    """
+    wa = area or PG.monitor_workarea(dlg) or PG.workarea()
+    for _ in range(2):
+        garea.set_size_request(side, side)
+        nat = dlg.get_preferred_size()[1]
+        chrome_w = max(0, nat.width - side)
+        chrome_h = max(0, nat.height - side)
+        room = min(wa[0] - chrome_w - NP_MARGIN_W,
+                   wa[1] - chrome_h - NP_MARGIN_H)
+        want = int(min(NP_CANVAS_MAX, room))
+        if want < GRAPH_NP:
+            # 屏幕矮（1366×768 这类）：宁可画布小一点也别把按钮顶到屏外
+            want = int(max(NP_CANVAS_MIN, want))
+        if want == side:
+            break
+        side = want
+    garea.set_size_request(side, side)
+    return side
+
+
+def np_resize_to_fit(dlg, garea):
+    """画布换尺寸后把窗口也撑到新的首选尺寸（只放大，不缩小到用户手动的大小以下）。"""
+    nat = dlg.get_preferred_size()[1]
+    try:
+        aw, ah = dlg.get_allocated_width(), dlg.get_allocated_height()
+    except Exception:
+        aw, ah = 0, 0
+    dlg.resize(max(aw, nat.width), max(ah, nat.height))
 
 
 def preview_rgba(image, drawable, op, curves_str, edge=PREVIEW_EDGE,
@@ -408,7 +508,7 @@ def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25)):
         cr.stroke()
 
 
-def _pull_row(Gtk, Gdk, state, pull, on_change):
+def _pull_row(Gtk, Gdk, state, pull, on_change, strip_w=None):
     """吸管牵引：色相条 + ΔL / ΔC / Δh + 窗口宽度 + 加入 / 清除。
 
     牵引进到 pull['list']，每次都从列表**重算**三条曲线（不是往上叠），
@@ -425,7 +525,7 @@ def _pull_row(Gtk, Gdk, state, pull, on_change):
     line1.set_valign(Gtk.Align.CENTER)
 
     strip = Gtk.DrawingArea.new()
-    strip.set_size_request(PULL_STRIP_W, PULL_STRIP_H)
+    strip.set_size_request(strip_w or PULL_STRIP_W, PULL_STRIP_H)
     strip.set_valign(Gtk.Align.CENTER)
     strip.set_tooltip_text(_("Click to pick the hue centre of the pull"))
     strip.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
@@ -528,6 +628,11 @@ def _pull_row(Gtk, Gdk, state, pull, on_change):
             state[name] = pts[name]
         on_change()
 
+    def sync_hue():
+        """色相中心变了（点条 / 套预设）：标签和游标一起跟上。"""
+        hue_lbl.set_text("%d°" % int(round(pull['h0'])))
+        strip.queue_draw()
+
     def on_add(_btn):
         hue_lbl.set_text("%d°" % int(round(pull['h0'])))
         for k in ('dL', 'dC', 'dh', 'sigma'):
@@ -559,6 +664,8 @@ def _pull_row(Gtk, Gdk, state, pull, on_change):
 
     # 给回归脚本留个抓手：能按名字点到按钮和数值框，不必去猜控件树
     pull['add'], pull['clear'], pull['box'] = add, clear, card
+    pull['rebuild'], pull['sync_hue'] = rebuild, sync_hue
+    pull['strip'] = strip        # 画布变大时色相条要跟着变宽（见 np_canvas_side）
 
     hue_lbl.set_text("%d°" % int(round(pull['h0'])))
     return card
@@ -639,8 +746,13 @@ def _limit_row(Gtk, pull, on_change):
     return card
 
 
-def build_dialog(procedure, config, image, drawable, space):
-    """建出对话框但**不 run()**：无头回归直接调 ctx['refresh']() 验证预览变了。"""
+def build_dialog(procedure, config, image, drawable, space, compact=False):
+    """建出对话框但**不 run()**：无头回归直接调 ctx['refresh']() 验证预览变了。
+
+    compact=True 走「无预览」那条路：左边那张缩略图整块不要，画布给大一点。
+    其余一切（实时画布副本、曲线、输出方式、牵引与门槛）都是同一份代码——
+    两个变体只是同一功能的两种界面，不该各写一遍。
+    """
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
     from gi.repository import Gtk, Gdk
@@ -668,11 +780,16 @@ def build_dialog(procedure, config, image, drawable, space):
     _install_css(Gtk, Gdk)
 
     dlg = Gtk.Dialog.new()
-    dlg.set_title(_(CM.SPACES[space]['title']))
+    title = _(CM.SPACES[space]['title'])
+    if compact:
+        title = "%s — %s" % (title, _("No Preview"))
+    dlg.set_title(title)
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
-    dlg.set_resizable(False)
+    # 无预览版没有缩略图那栏，整块就是一块画布：允许拉大窗口，画布跟着长。
+    # 带预览的版本两栏已经按屏算过尺寸，再让用户拉会把缩略图拉变形。
+    dlg.set_resizable(bool(compact))
     # 和别的弹窗同一套皮：.lb-dialog 让按钮/输入框的规则生效
     dlg.get_style_context().add_class('lb-dialog')
     ST._style_action_buttons(dlg)
@@ -686,22 +803,25 @@ def build_dialog(procedure, config, image, drawable, space):
 
     # 左：预览卡片。标题和尺寸放在卡片头上，图本身不再套一层 Gtk.Frame
     # ——Frame 在深色主题里是"凹槽"质感，跟旁边的卡片打架。
-    left = _card(Gtk, 8)
-    head_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    head_row.add(_sect(_("Preview")))
-    size_lbl = _label("%d × %d" % (drawable.get_width(),
-                                   drawable.get_height()),
-                      dim=True, xalign=1.0)
-    size_lbl.set_hexpand(True)
-    head_row.add(size_lbl)
-    left.add(head_row)
-
-    parea = Gtk.DrawingArea.new()
+    # 无预览版整块跳过：画布本身就在跟着动，这张图是重复信息。
+    parea = None
     full = PG.edge(560)   # 种子值；对话框 show 出来后 FollowMonitor 会按它所在的屏重算
-    pw, ph = _fit(drawable.get_width(), drawable.get_height(), full)
-    parea.set_size_request(pw, ph)
-    left.add(parea)
-    top.add(left)
+    if not compact:
+        left = _card(Gtk, 8)
+        head_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        head_row.add(_sect(_("Preview")))
+        size_lbl = _label("%d × %d" % (drawable.get_width(),
+                                       drawable.get_height()),
+                          dim=True, xalign=1.0)
+        size_lbl.set_hexpand(True)
+        head_row.add(size_lbl)
+        left.add(head_row)
+
+        parea = Gtk.DrawingArea.new()
+        pw, ph = _fit(drawable.get_width(), drawable.get_height(), full)
+        parea.set_size_request(pw, ph)
+        left.add(parea)
+        top.add(left)
 
     # 右：曲线卡片。通道选择器挪到卡片头上，跟预览卡的标题同一高度；
     # 画布是正方形，多出来的高度靠整列居中吸收，而不是把画布拉成长条
@@ -709,6 +829,35 @@ def build_dialog(procedure, config, image, drawable, space):
     right = _card(Gtk, 8)
     right.set_hexpand(True)
     top.add(right)
+
+    # 预设下拉：和 Curves → Presets 菜单里那 26 条是**同一张表**（presets_data.py），
+    # 这里只列当前空间用得上的那几条（Lab 13 / LCh 6 / LCh Pull 7）。
+    # 选了就整套替换控制点——PS 的 Preset 也是这个语义；之后再自己拖，
+    # 下拉会退回 Custom，不会假装还挂着原预设。
+    combo_preset = None
+    space_presets = [p for p in (PD.PRESETS if PD else [])
+                     if p.get('space') == space]
+    if space_presets:
+        pre_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        pre_row.add(_label(_("Preset"), dim=True))
+        combo_preset = Gtk.ComboBoxText.new()
+        combo_preset.append(PRESET_CUSTOM, _("Custom"))
+        prev_group = None
+        for p in space_presets:
+            if prev_group is not None and p['group'] != prev_group:
+                # 分组之间留一条空行（GTK 的 row separator）：13 条平铺下来
+                # 影调和偏色混在一起，扫一眼分不出来
+                combo_preset.append('', '')
+            combo_preset.append(p['key'], p['label'])
+            prev_group = p['group']
+        combo_preset.set_row_separator_func(_is_preset_sep, None)
+        combo_preset.set_active_id(PRESET_CUSTOM)
+        combo_preset.set_size_request(210, -1)
+        combo_preset.set_hexpand(True)
+        combo_preset.set_tooltip_text(
+            _("Start from a preset, then keep editing by hand"))
+        pre_row.add(combo_preset)
+        right.add(pre_row)
 
     chan_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
     chan_row.add(_sect(_("Curves")))
@@ -736,8 +885,14 @@ def build_dialog(procedure, config, image, drawable, space):
     right.add(chan_row)
 
     garea = Gtk.DrawingArea.new()
-    garea.set_size_request(GRAPH, GRAPH)
+    gside = GRAPH_NP if compact else GRAPH
+    garea.set_size_request(gside, gside)
     garea.set_can_focus(True)
+    if compact:
+        # size_request 当下限用，画布随窗口一起长：geom() 取分配区里最大的
+        # 正方形并居中，所以窗口拉大了画面就跟着大，不会被裁成一条
+        garea.set_hexpand(True)
+        garea.set_vexpand(True)
     garea.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
                      Gdk.EventMask.BUTTON_RELEASE_MASK |
                      Gdk.EventMask.POINTER_MOTION_MASK)
@@ -747,7 +902,8 @@ def build_dialog(procedure, config, image, drawable, space):
     # 不属于"某一个通道"，所以放在两栏下面单独成区，而不是塞进曲线卡里。
     if space == PULL_SPACE:
         outer.add(_pull_row(Gtk, Gdk, state, pull,
-                            lambda: (redraw_graph(), schedule())))
+                            lambda: (redraw_graph(), schedule()),
+                            strip_w=np_strip_w(gside)))
         outer.add(_limit_row(Gtk, pull, lambda: schedule()))
 
     # 底栏：左侧提示，右侧输出方式
@@ -756,12 +912,18 @@ def build_dialog(procedure, config, image, drawable, space):
     outer.add(bottom)
 
     if space == PULL_SPACE:
-        hint = _label(_("Pick a hue, drag the three offsets, Add — the window "
-                        "lands on all three curves at once and you can keep "
-                        "editing them by hand"), dim=True, cls='lb-hint')
+        hint_text = _("Pick a hue, drag the three offsets, Add — the window "
+                      "lands on all three curves at once and you can keep "
+                      "editing them by hand")
     else:
-        hint = _label(_("Click to add a point · drag to bend · right-click "
-                        "a point to remove it"), dim=True, cls='lb-hint')
+        hint_text = _("Click to add a point · drag to bend · right-click "
+                      "a point to remove it")
+    if compact:
+        # 两行短句：底栏左边是提示、右边是输出方式，第一行太长会被挤成三行
+        hint_text = "%s\n%s" % (
+            _("Click to add · drag to bend · right-click to remove"),
+            _("No thumbnail — the canvas itself is the preview"))
+    hint = _label(hint_text, dim=True, cls='lb-hint')
     hint.set_hexpand(True)
     hint.set_line_wrap(True)
     hint.set_max_width_chars(56)
@@ -779,17 +941,85 @@ def build_dialog(procedure, config, image, drawable, space):
     out_row.add(combo_out)
     bottom.add(out_row)
 
+    # 无预览版：画布先给下限，真正的尺寸等窗口 map 之后按屏幕可用区算
+    # （见下面的 fit_canvas）——没显示的对话框 get_preferred_size() 只报
+    # 自己的边框 34×34，量不出内容有多高。
+    if compact and pull.get('strip') is not None:
+        pull['strip'].set_size_request(np_strip_w(gside), PULL_STRIP_H)
+
     ctx = {
         'dlg': dlg, 'state': state, 'space': space, 'op': op,
         'chan': 0, 'drag': None, 'pending': False, 'upgrade': False,
+        'compact': bool(compact), 'syncing': False,
+        'gside': gside,
         'edge': full, 'full': full,
         'pixbuf': None, 'parea': parea, 'garea': garea, 'live': None,
         'combo': combo, 'combo_out': combo_out, 'config': config,
+        'preset': combo_preset, 'presets': space_presets,
         'pull': pull,
         'limit': lambda: (dict(pull['limit']) if space == PULL_SPACE else None),
         'text': lambda: CM.format_set(
             {n: state[n] for n, _r in parts}),
     }
+    # -- 预设：一条下拉换整套控制点 --------------------------------------------
+    #
+    # 与菜单里的预设是同一张表、同一个算子参数，区别只是这里还能接着拖。
+    # 选预设 = 整套替换（不是叠加）：PS 里换 Preset 也是这个行为，叠加会让
+    # 「再点一次」变成不可预期的两倍效果。
+    def mark_custom():
+        """用户开始手改：下拉退回 Custom，别假装还挂着原预设。"""
+        if combo_preset is None or ctx.get('syncing'):
+            return
+        if combo_preset.get_active_id() == PRESET_CUSTOM:
+            return
+        ctx['syncing'] = True
+        combo_preset.set_active_id(PRESET_CUSTOM)
+        ctx['syncing'] = False
+
+    def apply_preset(pid):
+        """pid → 状态。真的应用了返回 True（回归脚本走这个入口）。"""
+        if PD is None or not pid or pid == PRESET_CUSTOM:
+            return False
+        preset = PD.BY_KEY.get(pid)
+        if preset is None or preset.get('space') != space:
+            return False
+        if space == PULL_SPACE:
+            h0, sigma, dL, dC, dh = preset['pull']
+            # 牵引是一次高斯写三条曲线：换成预设等于清掉旧列表、只留这一条，
+            # 否则连点两个预设会把两个窗口叠在一张图上
+            pull['list'] = [(h0, sigma, dL, dC, dh)]
+            pull['h0'] = h0
+            for key, val in (('sigma', sigma), ('dL', dL),
+                             ('dC', dC), ('dh', dh)):
+                pull[key] = val
+                sp = pull['spins'].get(key)
+                if sp is not None:
+                    sp.set_value(val)
+            if pull.get('sync_hue'):
+                pull['sync_hue']()
+            for prop, val in (PD.preset_limit(preset) or {}).items():
+                pull['limit'][prop] = val
+                sp = pull['limit_spins'].get(prop)
+                if sp is not None:
+                    sp.set_value(val)
+            if pull.get('rebuild'):
+                pull['rebuild']()        # 重算 L / C / h 三条曲线并推画布
+            else:
+                redraw_graph()
+                schedule()
+        else:
+            state.update(CM.parse_set(space, PD.preset_text(preset)))
+            redraw_graph()
+            schedule()
+        return True
+
+    def on_preset(_combo):
+        if ctx.get('syncing'):
+            return
+        apply_preset(combo_preset.get_active_id())
+
+    ctx['apply_preset'] = apply_preset
+    ctx['mark_custom'] = mark_custom
 
     # 开对话框就把画布也接上：拖曲线时主画布和左边缩略图走同一串参数，
     # 不再是「左边动了、图上要等确定才动」。失败也不能挡住对话框。
@@ -815,6 +1045,10 @@ def build_dialog(procedure, config, image, drawable, space):
         except Exception as exc:
             ctx['live'] = None
             Gimp.message("curves live canvas: %s" % exc)
+        if compact:
+            # 无预览版到此为止：画布已经跟着动了，缩略图那一步整段跳过
+            # （省掉一次复制图层 + 缩放 + 烘焙，拖动时那才是真开销）
+            return False
         try:
             w, h, rgba = preview_rgba(image, drawable, op, ctx['text'](),
                                       edge=ctx['edge'], limit=ctx['limit']())
@@ -839,8 +1073,9 @@ def build_dialog(procedure, config, image, drawable, space):
         return False
 
     def schedule():
-        # 每次改动都先按拖动分辨率出图
-        ctx['edge'] = ctx['drag_edge']
+        # 每次改动都先按拖动分辨率出图（无预览版用不上，别去碰 edge）
+        if not compact:
+            ctx['edge'] = ctx['drag_edge']
         if ctx['pending']:
             return
         ctx['pending'] = True
@@ -852,7 +1087,7 @@ def build_dialog(procedure, config, image, drawable, space):
     def geom(area):
         """画布可以用多大：取分配尺寸里最大的正方形，居中。"""
         aw, ah = area.get_allocated_width(), area.get_allocated_height()
-        side = float(max(GRAPH, min(aw, ah)))
+        side = float(max(gside, min(aw, ah)))
         return (aw - side) / 2.0, (ah - side) / 2.0, side - 2 * GPAD
 
     def on_draw_graph(_area, cr):
@@ -914,6 +1149,7 @@ def build_dialog(procedure, config, image, drawable, space):
         if ev.button == 3:
             if idx is not None and 0 < idx < len(pts) - 1:
                 pts.pop(idx)
+                mark_custom()
                 redraw_graph(); schedule()
             return True
         if idx is None:
@@ -921,6 +1157,7 @@ def build_dialog(procedure, config, image, drawable, space):
             pts.append((x, y))
             pts.sort(key=lambda p: p[0])
             idx = min(range(len(pts)), key=lambda i: abs(pts[i][0] - x))
+            mark_custom()
         ctx['drag'] = idx
         garea.grab_focus()
         redraw_graph()
@@ -931,6 +1168,7 @@ def build_dialog(procedure, config, image, drawable, space):
             return False
         pts = current()
         i = ctx['drag']
+        mark_custom()
         x, y = to_data(ev.x, ev.y)
         # 端点锁在 0 / 1 上，只许上下动；中间点夹在左右邻居之间，防止折回
         if i == 0:
@@ -956,14 +1194,18 @@ def build_dialog(procedure, config, image, drawable, space):
 
     def on_reset(_btn):
         state[parts[ctx['chan']][0]] = CM.default_points(ring_of(ctx['chan']))
+        mark_custom()
         redraw_graph(); schedule()
 
     garea.connect('draw', on_draw_graph)
-    parea.connect('draw', on_draw_preview)
+    if parea is not None:
+        parea.connect('draw', on_draw_preview)
     garea.connect('button-press-event', on_press)
     garea.connect('motion-notify-event', on_motion)
     garea.connect('button-release-event', on_release)
     combo.connect('changed', on_chan)
+    if combo_preset is not None:
+        combo_preset.connect('changed', on_preset)
     reset.connect('clicked', on_reset)
 
     def on_monitor_edge(new_full):
@@ -976,6 +1218,8 @@ def build_dialog(procedure, config, image, drawable, space):
         ctx['full'] = new_full
         ctx['drag_edge'] = min(460, max(300, int(new_full * 0.536)))
         ctx['edge'] = new_full
+        if parea is None:
+            return
         pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
         parea.set_size_request(pw, ph)
         # 让 GTK 先应用新的 size_request，再重画，避免按旧 allocated 尺寸画
@@ -984,13 +1228,57 @@ def build_dialog(procedure, config, image, drawable, space):
     ctx['refresh'] = refresh_preview
     ctx['text_fn'] = ctx['text']
     ctx['drag_edge'] = DRAG_EDGE
-    PG.FollowMonitor(dlg, 560, on_monitor_edge)
+
+    def fit_canvas(area=None):
+        """按可用区把画布放到能放的最大，色相条跟着变宽。返回新的边长。"""
+        new = np_canvas_side(dlg, garea, ctx['gside'], area)
+        if new != ctx['gside']:
+            ctx['gside'] = new
+            if pull.get('strip') is not None:
+                pull['strip'].set_size_request(np_strip_w(new), PULL_STRIP_H)
+        return new
+
+    def apply_fit():
+        np_resize_to_fit(dlg, garea)
+        return False
+
+    def on_compact_monitor(_win, _ev):
+        """无预览版拖到另一块屏：按新屏的可用区重算画布，窗口跟着长。
+
+        FollowMonitor 给的是预览长边，不是画布边长，所以这里自己盯
+        configure-event，只在「换了显示器」时算一次（屏内拖动不理）。
+        """
+        wa = PG.monitor_workarea(dlg)
+        if wa is None or wa == ctx.get('wa'):
+            return False
+        ctx['wa'] = wa
+        fit_canvas(wa)
+        GLib.idle_add(apply_fit)
+        return False
+
+    if parea is not None:
+        PG.FollowMonitor(dlg, 560, on_monitor_edge)
+    elif compact:
+        ctx['wa'] = PG.monitor_workarea(dlg)
+
+        def on_first_map(_win):
+            # 第一次显示出来：这时首选尺寸才是真的，量一次、放一次
+            if ctx.get('fitted'):
+                return False
+            ctx['fitted'] = True
+            fit_canvas()
+            GLib.idle_add(apply_fit)
+            return False
+
+        dlg.connect('map', on_first_map)
+        dlg.connect('configure-event', on_compact_monitor)
     refresh_preview()          # 首帧：让预览立刻有东西
     return dlg, ctx
 
 
-def show_dialog(procedure, config, image, drawable, space):
-    dlg, ctx = build_dialog(procedure, config, image, drawable, space)
+def show_dialog(procedure, config, image, drawable, space, compact=False):
+    dlg, ctx = build_dialog(procedure, config, image, drawable, space,
+                            compact=compact)
     # GTK3 里控件默认不显示，`dlg.run()` 只 show 对话框自己，不会递归 show 子控件
     # —— 少了这一句，弹出来就只有一个标题栏加「取消/应用」，正文整块是空的。
     dlg.show_all()
@@ -1054,7 +1342,7 @@ class CurvesPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return [name for name, _s in PROCS]
+        return [name for name, _s in PROCS + NOPREVIEW]
 
     def do_create_procedure(self, name):
         space = PROC2SPACE.get(name)
@@ -1067,13 +1355,25 @@ class CurvesPlugin(Gimp.PlugIn):
         title = _(CM.SPACES[space]['title'])
         # 菜单名带 UI：同一套算子也能被脚本直接调用（lb:lab-curves 等），
         # 不加后缀在 PDB 浏览器和菜单里会是两个一模一样的功能名。
-        procedure.set_menu_label('%s (UI)' % title)
-        procedure.set_documentation(
-            _("Free-form curves per component in the %s space" % space.upper()),
-            _("Drag the curve to remap one component; the picture updates as "
-              "you drag. The hue component is an offset curve, so a flat line "
-              "rotates the whole hue ring without a seam."),
-            name)
+        # NoPreview 版再加一个后缀：两个变体在 PDB 里也必须是两个不同的名字。
+        if is_nopreview(name):
+            procedure.set_menu_label('%s NoPreview (UI)' % title)
+            procedure.set_documentation(
+                _("Curves per component in the %s space, without the built-in "
+                  "thumbnail" % space.upper()),
+                _("Same editor and same live canvas sync as the regular entry, "
+                  "just without the preview picture inside the dialog — the "
+                  "image window is the preview."),
+                name)
+        else:
+            procedure.set_menu_label('%s (UI)' % title)
+            procedure.set_documentation(
+                _("Free-form curves per component in the %s space"
+                  % space.upper()),
+                _("Drag the curve to remap one component; the picture updates "
+                  "as you drag. The hue component is an offset curve, so a "
+                  "flat line rotates the whole hue ring without a seam."),
+                name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
         procedure.add_menu_path("<Image>/SuperMrWang/Curves/RGB")
@@ -1089,8 +1389,9 @@ class CurvesPlugin(Gimp.PlugIn):
         op = CM.SPACES[space]['op']
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
-                ok, text, output, limit = show_dialog(procedure, config, image,
-                                                      drawable, space)
+                ok, text, output, limit = show_dialog(
+                    procedure, config, image, drawable, space,
+                    compact=is_nopreview(procedure.get_name()))
                 if not ok:
                     return procedure.new_return_values(
                         Gimp.PDBStatusType.CANCEL, None)

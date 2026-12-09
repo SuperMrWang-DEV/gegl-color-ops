@@ -5605,3 +5605,7 @@ msgstr "缺少适配算子：%s。它们是 HSY 精确适配的必需组件（Re
 #: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
 msgid "HSY layers created: %s. The S curve lives in \"2 · S curve\" (red channel), the Y curve in \"3 · Y curve\" (green channel) and the hue curve in \"4 · H curve\" (blue channel). Hide the original layer; this one reproduces it on its own."
 msgstr "HSY 层已建立：%s。S 曲线在「2 · S curve」（红通道）、Y 曲线在「3 · Y curve」（绿通道）、色相曲线在「4 · H curve」（蓝通道）。原图层可以隐藏，这一层自己就能还原。"
+
+#: plugin/_shared/np_variant.py plugin/curves/curves.py
+msgid "No Preview"
+msgstr "无预览"

@@ -57,8 +57,10 @@ for _cand in (os.path.join(_HERE, '_shared'),
         break
 from lb_i18n import _            # noqa: E402
 import lb_style as ST            # noqa: E402
+import np_variant as NPV         # noqa: E402  带预览 / 无预览两个入口的命名
 import op_preview as OPV         # noqa: E402
 import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
+import live_canvas as LC    # noqa: E402  无预览版：主画布跟着滑块实时变
 
 OP = 'lb:channel-mixer-plus'
 
@@ -205,7 +207,8 @@ def apply_state(image, drawable, st):
 
 # ---- 对话框 -----------------------------------------------------------------
 
-def build_dialog(image, drawable, st0):
+def build_dialog(image, drawable, st0, compact=False):
+    """compact=True = 无预览版：预览卡整块不要，参数与结果完全一致。"""
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
     from gi.repository import Gtk, Gdk, GdkPixbuf
@@ -219,7 +222,7 @@ def build_dialog(image, drawable, st0):
     ST.install_css()
 
     dlg = Gtk.Dialog.new()
-    dlg.set_title(_("Channel Mixer"))
+    dlg.set_title(NPV.title(_("Channel Mixer"), compact))
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
@@ -243,35 +246,40 @@ def build_dialog(image, drawable, st0):
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 
-    # -- 左：预览 -------------------------------------------------------------
-    left = ST.card(8)
-    left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    left_head.add(ST.sect(_("Preview")))
-    size_lbl = ST.label('%d × %d' % (drawable.get_width(),
-                                     drawable.get_height()),
-                        dim=True, xalign=1.0)
-    size_lbl.set_hexpand(True)
-    left_head.add(size_lbl)
-    left.add(left_head)
+    left = left_head = parea = note = None
+    # 无预览版整块不要：缩略图和主画布是同一份信息，去掉之后窗口只剩
+    # 参数栏，拖滑块也不用再逐帧算一遍算子。
+    if not compact:
+        # -- 左：预览 -------------------------------------------------------------
+        left = ST.card(8)
+        left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        left_head.add(ST.sect(_("Preview")))
+        size_lbl = ST.label('%d × %d' % (drawable.get_width(),
+                                         drawable.get_height()),
+                            dim=True, xalign=1.0)
+        size_lbl.set_hexpand(True)
+        left_head.add(size_lbl)
+        left.add(left_head)
 
-    parea = Gtk.DrawingArea.new()
-    pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
-    parea.set_size_request(pw, ph)
-    parea.set_valign(Gtk.Align.CENTER)
-    left.add(parea)
+        parea = Gtk.DrawingArea.new()
+        pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
+        parea.set_size_request(pw, ph)
+        parea.set_valign(Gtk.Align.CENTER)
+        left.add(parea)
 
-    note = ST.label(_('Keep the three coefficients near 100% in total — above '
-                      'that the image gets brighter and highlights may clip.'),
-                    dim=True)
-    note.set_line_wrap(True)
-    note.set_max_width_chars(30)
-    note.set_valign(Gtk.Align.END)
-    left.add(note)
-    body.add(left)
+        note = ST.label(_('Keep the three coefficients near 100% in total — above '
+                          'that the image gets brighter and highlights may clip.'),
+                        dim=True)
+        note.set_line_wrap(True)
+        note.set_max_width_chars(30)
+        note.set_valign(Gtk.Align.END)
+        left.add(note)
+        body.add(left)
 
-    ctx = {'pixbuf': None, 'pending': False, 'upgrade': False}
+    ctx = {'pixbuf': None, 'pending': False, 'upgrade': False,
+           'parea': parea, 'compact': bool(compact), 'live': None}
     pv = (OPV.OpPreview(image, drawable, OP, PREVIEW_EDGE)
-          if OPV.previewable(drawable) else None)
+          if (not compact and OPV.previewable(drawable)) else None)
     cmp = (OPV.SplitCompare(pv, lambda: ctx['pixbuf'],
                             labels=(_('原图'), _('效果')))
            if pv is not None else None)
@@ -301,12 +309,13 @@ def build_dialog(image, drawable, st0):
         cr.restore()
         return False
 
-    parea.connect('draw', on_draw)
-    if cmp is not None:
-        cmp.connect(parea)
-    # 尺寸一变就重画：布局期间可能先在小尺寸上画过一次，
-    # 不补这一下，离屏截图 / 首帧会停在「图只有一半大」。
-    parea.connect('size-allocate', lambda *_a: parea.queue_draw())
+    if parea is not None:
+        parea.connect('draw', on_draw)
+        if cmp is not None:
+            cmp.connect(parea)
+        # 尺寸一变就重画：布局期间可能先在小尺寸上画过一次，
+        # 不补这一下，离屏截图 / 首帧会停在「图只有一半大」。
+        parea.connect('size-allocate', lambda *_a: parea.queue_draw())
 
     # -- 右：控制 -------------------------------------------------------------
     right = ST.card(10)
@@ -576,6 +585,14 @@ def build_dialog(image, drawable, st0):
         ctx['pending'] = False
         if full:
             ctx['upgrade'] = False
+        # 无预览版：缩略图没有了，但主画布要跟着走（副本层上同步参数）
+        live = ctx['live']
+        if live is not None and live.get('layer') is not None:
+            try:
+                LC.sync(live, props_of(st))
+            except Exception as exc:
+                Gimp.message('channel-mixer live: %s' % exc)
+                ctx['live'] = None
         if pv is None:
             return False
         try:
@@ -588,6 +605,9 @@ def build_dialog(image, drawable, st0):
         return False
 
     ctx['refresh'] = refresh
+    if compact:
+        # 只在无预览版开实时：带预览版已有缩略图，再算一遍纯属浪费
+        ctx['live'] = LC.attach(image, drawable, OP, lambda: props_of(st))
     ctx['state'] = st
     ctx['scales'] = scales
     ctx['nums'] = nums
@@ -599,6 +619,8 @@ def build_dialog(image, drawable, st0):
     show_group()
     update_combo()
     def on_monitor_edge(new_full):
+        if parea is None:
+            return
         # 对话框被拖到另一块屏：重设画布尺寸并按新尺寸重出全尺寸预览
         pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), new_full)
         parea.set_size_request(pw, ph)
@@ -607,13 +629,14 @@ def build_dialog(image, drawable, st0):
             pv.buffer = None   # 让 OpPreview 按新尺寸重建源缓冲
         GLib.idle_add(lambda: refresh(new_full, full=True))
 
-    PG.FollowMonitor(dlg, 440, on_monitor_edge)
-    GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
+    if parea is not None:
+        PG.FollowMonitor(dlg, 440, on_monitor_edge)
+        GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
     return dlg, ctx
 
 
-def show_dialog(procedure, image, drawable, st0):
-    dlg, ctx = build_dialog(image, drawable, st0)
+def show_dialog(procedure, image, drawable, st0, compact=False):
+    dlg, ctx = build_dialog(image, drawable, st0, compact=compact)
     dlg.show_all()
     try:
         gi.require_version('GimpUi', '3.0')
@@ -622,7 +645,12 @@ def show_dialog(procedure, image, drawable, st0):
         GimpUi.window_set_transient(dlg)
     except Exception:
         pass
-    ok = bool(dlg.run())
+    try:
+        ok = bool(dlg.run())
+    finally:
+        # 无论点应用、取消还是直接关窗，临时预览层都必须走掉
+        LC.end(ctx.get('live'))
+        ctx['live'] = None      # 关窗后残留的去抖不许再碰控件
     st = ctx['state']
     dlg.destroy()
     return ok, st
@@ -636,7 +664,8 @@ class ChannelMixerPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return ['lb-plugin-channel-mixer']
+        # 两个入口：带预览的照旧，另一个同参数但不跑缩略图
+        return NPV.variants('lb-plugin-channel-mixer')
 
     def do_create_procedure(self, name):
         procedure = Gimp.ImageProcedure.new(
@@ -646,7 +675,8 @@ class ChannelMixerPlugin(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
-        procedure.set_menu_label(_("Channel Mixer (UI)..."))
+        compact = NPV.is_nopreview(name)
+        procedure.set_menu_label(NPV.label(_("Channel Mixer (UI)..."), compact))
         procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
         procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
 
@@ -706,7 +736,9 @@ class ChannelMixerPlugin(Gimp.PlugIn):
 
         st = state_from_args(config)
         if run_mode == Gimp.RunMode.INTERACTIVE:
-            ok, st = show_dialog(procedure, image, drawables[0], st)
+            ok, st = show_dialog(procedure, image, drawables[0], st,
+                                 compact=NPV.is_nopreview(
+                                     procedure.get_name()))
             if not ok:
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, None)

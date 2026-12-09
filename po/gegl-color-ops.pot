@@ -201,18 +201,18 @@ msgstr ""
 #: ops/min-mid-max/min-mid-max.c:48
 #: plugin/bg-eraser/bg-eraser.py:310
 #: plugin/bg-eraser/bg-eraser.py:452
-#: plugin/channel-mixer/channel-mixer.py:334
-#: plugin/clarity-dehaze/clarity-dehaze.py:437
-#: plugin/curves/curves.py:773
-#: plugin/curves/curves.py:1040
-#: plugin/lens-correction/lens-correction.py:483
+#: plugin/channel-mixer/channel-mixer.py:342
+#: plugin/clarity-dehaze/clarity-dehaze.py:452
+#: plugin/curves/curves.py:935
+#: plugin/curves/curves.py:1328
+#: plugin/lens-correction/lens-correction.py:498
 #: plugin/mesh-warp/mesh-warp.py:356
 #: plugin/mesh-warp/mesh-warp.py:938
 #: plugin/puppet-warp/puppet-warp.py:382
 #: plugin/puppet-warp/puppet-warp.py:706
 #: plugin/refine-mask/refine-mask.py:477
 #: plugin/refine-mask/refine-mask.py:723
-#: plugin/split-tone/split-tone.py:417
+#: plugin/split-tone/split-tone.py:432
 #: plugin/vanishing-point/vanishing-point.py:416
 #: plugin/vanishing-point/vanishing-point.py:972
 msgid "Output"
@@ -366,6 +366,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:60
 #: ops/calculations/calculations.c:53
 #: ops/colorize-hsl/colorize-hsl.c:26
+#: ops/component-observe/component-observe.c:72
 #: ops/hue-range-basic/hue-range-basic.c:89
 #: ops/hue-saturation-basic/hue-saturation-basic.c:49
 #: ops/hue-saturation/hue-saturation.c:30
@@ -377,6 +378,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:61
 #: ops/calculations/calculations.c:54
 #: ops/colorize-hsl/colorize-hsl.c:32
+#: ops/component-observe/component-observe.c:73
 #: ops/hue-range-basic/hue-range-basic.c:95
 #: ops/hue-saturation-basic/hue-saturation-basic.c:55
 #: ops/hue-saturation/hue-saturation.c:35
@@ -388,7 +390,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:62
 #: ops/calculations/calculations.c:55
 #: ops/layer-style/layer-style.c:70
-#: plugin/photo-filter/photo-filter.py:275
+#: plugin/photo-filter/photo-filter.py:283
 msgid "Color"
 msgstr ""
 
@@ -414,11 +416,11 @@ msgstr ""
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:33
 #: plugin/alpha-curves/alpha-curves.py:88
 #: plugin/blend/blend.py:595
-#: plugin/channel-mixer/channel-mixer.py:70
 #: plugin/channel-mixer/channel-mixer.py:71
-#: plugin/channel-mixer/channel-mixer.py:674
+#: plugin/channel-mixer/channel-mixer.py:72
+#: plugin/channel-mixer/channel-mixer.py:687
 #: plugin/color-range/color-range.py:85
-#: plugin/photo-filter/photo-filter.py:70
+#: plugin/photo-filter/photo-filter.py:71
 msgid "Red"
 msgstr ""
 
@@ -433,11 +435,11 @@ msgstr ""
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:45
 #: plugin/alpha-curves/alpha-curves.py:89
 #: plugin/blend/blend.py:595
-#: plugin/channel-mixer/channel-mixer.py:70
-#: plugin/channel-mixer/channel-mixer.py:72
-#: plugin/channel-mixer/channel-mixer.py:674
+#: plugin/channel-mixer/channel-mixer.py:71
+#: plugin/channel-mixer/channel-mixer.py:73
+#: plugin/channel-mixer/channel-mixer.py:687
 #: plugin/color-range/color-range.py:87
-#: plugin/photo-filter/photo-filter.py:73
+#: plugin/photo-filter/photo-filter.py:74
 msgid "Green"
 msgstr ""
 
@@ -452,11 +454,11 @@ msgstr ""
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:57
 #: plugin/alpha-curves/alpha-curves.py:90
 #: plugin/blend/blend.py:596
-#: plugin/channel-mixer/channel-mixer.py:70
-#: plugin/channel-mixer/channel-mixer.py:73
-#: plugin/channel-mixer/channel-mixer.py:675
+#: plugin/channel-mixer/channel-mixer.py:71
+#: plugin/channel-mixer/channel-mixer.py:74
+#: plugin/channel-mixer/channel-mixer.py:688
 #: plugin/color-range/color-range.py:89
-#: plugin/photo-filter/photo-filter.py:75
+#: plugin/photo-filter/photo-filter.py:76
 msgid "Blue"
 msgstr ""
 
@@ -519,7 +521,7 @@ msgstr ""
 #: ops/nlm-denoise/nlm-denoise.c:40
 #: ops/orton/orton.c:66
 #: ops/reduce-noise/reduce-noise.c:36
-#: plugin/black-white/black-white.py:449
+#: plugin/black-white/black-white.py:462
 msgid "Strength"
 msgstr ""
 
@@ -549,7 +551,7 @@ msgid "Sharpen (in place)"
 msgstr ""
 
 #: ops/bleach-bypass/bleach-bypass.c:74
-#: plugin/observe/observe.py:133
+#: plugin/observe/observe.py:159
 #: plugin/tricks/tricks.py:130
 #: plugin/tricks/tricks.py:191
 #: plugin/tricks/tricks.py:462
@@ -732,8 +734,8 @@ msgid "Alpha mask"
 msgstr ""
 
 #: ops/channel-mixer-plus/channel-mixer-plus.c:28
-#: plugin/channel-mixer/channel-mixer.py:328
-#: plugin/channel-mixer/channel-mixer.py:670
+#: plugin/channel-mixer/channel-mixer.py:336
+#: plugin/channel-mixer/channel-mixer.py:683
 msgid "Monochrome"
 msgstr ""
 
@@ -754,7 +756,7 @@ msgid "Blue channel contribution for monochrome output"
 msgstr ""
 
 #: ops/channel-mixer-plus/channel-mixer-plus.c:45
-#: plugin/channel-mixer/channel-mixer.py:680
+#: plugin/channel-mixer/channel-mixer.py:693
 msgid "Monochrome Offset"
 msgstr ""
 
@@ -1045,8 +1047,8 @@ msgstr ""
 #: ops/lch-curves/lch-curves.c:27
 #: ops/lch-pull/lch-pull.c:55
 #: plugin/_shared/curve_apply.py:39
-#: plugin/curves/curves.py:714
-#: plugin/curves/curves.py:1028
+#: plugin/curves/curves.py:863
+#: plugin/curves/curves.py:1316
 msgid "Curves"
 msgstr ""
 
@@ -1145,6 +1147,7 @@ msgid "Magenta output white."
 msgstr ""
 
 #: ops/cmyk-levels/cmyk-levels.c:72
+#: ops/hsy-levels/hsy-levels.c:76
 msgid "Y input black (%)"
 msgstr ""
 
@@ -1153,6 +1156,7 @@ msgid "Yellow input black: values below it are clamped to the output black point
 msgstr ""
 
 #: ops/cmyk-levels/cmyk-levels.c:77
+#: ops/hsy-levels/hsy-levels.c:81
 msgid "Y input white (%)"
 msgstr ""
 
@@ -1161,6 +1165,7 @@ msgid "Yellow input white: values above it are lifted to the output white point.
 msgstr ""
 
 #: ops/cmyk-levels/cmyk-levels.c:82
+#: ops/hsy-levels/hsy-levels.c:86
 msgid "Y Gamma"
 msgstr ""
 
@@ -1169,6 +1174,7 @@ msgid "Yellow midtones: >1 lightens the midtones, <1 darkens them."
 msgstr ""
 
 #: ops/cmyk-levels/cmyk-levels.c:87
+#: ops/hsy-levels/hsy-levels.c:91
 msgid "Y output black (%)"
 msgstr ""
 
@@ -1177,6 +1183,7 @@ msgid "Yellow output black; swap it with the output white to invert."
 msgstr ""
 
 #: ops/cmyk-levels/cmyk-levels.c:92
+#: ops/hsy-levels/hsy-levels.c:96
 msgid "Y output white (%)"
 msgstr ""
 
@@ -1471,7 +1478,7 @@ msgstr ""
 
 #: ops/color-balance/color-balance.c:86
 #: ops/xyz-multiply/xyz-multiply.c:53
-#: plugin/photo-filter/photo-filter.py:515
+#: plugin/photo-filter/photo-filter.py:528
 msgid "Preserve Luminosity"
 msgstr ""
 
@@ -1659,21 +1666,21 @@ msgstr ""
 #: ops/color-mask-select/color-mask-select.c:78
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:51
 #: plugin/color-range/color-range.py:88
-#: plugin/photo-filter/photo-filter.py:74
+#: plugin/photo-filter/photo-filter.py:75
 msgid "Cyan"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:79
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:63
 #: plugin/color-range/color-range.py:90
-#: plugin/photo-filter/photo-filter.py:77
+#: plugin/photo-filter/photo-filter.py:78
 msgid "Magenta"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:80
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:39
 #: plugin/color-range/color-range.py:86
-#: plugin/photo-filter/photo-filter.py:72
+#: plugin/photo-filter/photo-filter.py:73
 msgid "Yellow"
 msgstr ""
 
@@ -1808,9 +1815,9 @@ msgid "Warm / cool shift, -100 to +100. Negative is cooler (blue), positive warm
 msgstr ""
 
 #: ops/color-temperature-tint/color-temperature-tint.c:41
-#: plugin/black-white/black-white.py:419
-#: plugin/black-white/black-white.py:423
-#: plugin/black-white/black-white.py:627
+#: plugin/black-white/black-white.py:432
+#: plugin/black-white/black-white.py:436
+#: plugin/black-white/black-white.py:646
 msgid "Tint"
 msgstr ""
 
@@ -1908,10 +1915,11 @@ msgid "Absolute HSL saturation of the tint, in percent"
 msgstr ""
 
 #: ops/colorize-hsl/colorize-hsl.c:37
+#: ops/component-observe/component-observe.c:74
 #: ops/hue-range-basic/hue-range-basic.c:101
 #: ops/hue-saturation-basic/hue-saturation-basic.c:61
 #: ops/hue-saturation/hue-saturation.c:40
-#: plugin/curves/curves.py:617
+#: plugin/curves/curves.py:724
 msgid "Lightness"
 msgstr ""
 
@@ -1926,6 +1934,67 @@ msgstr ""
 
 #: ops/colorize-hsl/colorize-hsl.c:171
 msgid "the classic editor's Colorize: keep the HSL lightness of each pixel, replace hue and saturation with the slider values."
+msgstr ""
+
+#: ops/component-observe/component-observe.c:64
+msgid "Space"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:65
+msgid "Which hue-class space the components are read in. Hue and saturation differ between them: HSV's S is C/V, HSL's is C/(1-|2L-1|), HSI's is 1-min/I, HSY's is the raw chroma C. Hue is the same angle for HSV, HSL and HSY; HSI uses the cosine definition and differs by up to 1.1 degrees."
+msgstr ""
+
+#: ops/component-observe/component-observe.c:78
+msgid "Component"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:80
+msgid "What the output shows. Hue, Saturation and Lightness give a grey map of that one component; Colour keeps hue and saturation and replaces lightness with a fixed value, so it reads as 'the image with the light taken out'."
+msgstr ""
+
+#: ops/component-observe/component-observe.c:85
+msgid "Hue fade at grey"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:86
+msgid "Chroma below which the hue map fades to 50% grey. The hue angle of a neutral pixel is 0/0: without the fade, hair and shadows break into solid black and white blocks. 0 keeps the raw angle (and the artefact), 0.3 fades almost everything but the most saturated colours."
+msgstr ""
+
+#: ops/component-observe/component-observe.c:94
+msgid "Colour map lightness"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:95
+msgid "The flat HSL lightness used by Colour mode. At 0.5 the output is the most saturated version of the image's hue and saturation; lower it for a darker colour map."
+msgstr ""
+
+#: ops/component-observe/component-observe.c:388
+#: ops/component-observe/component-observe.c:394
+msgid "Component Observe"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:389
+msgid "Turn one colour component into a viewable image: a grey hue / saturation / lightness map, or a colour map with the lightness flattened. Backs the Observe menu."
+msgstr ""
+
+#: ops/component-observe/component-observe.c:58
+msgid "HSV (V = max)"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:59
+msgid "HSL (L = mid)"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:60
+msgid "HSI (I = mean)"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:61
+msgid "HSY (Y = luma)"
+msgstr ""
+
+#: ops/component-observe/component-observe.c:75
+msgid "Colour (light removed)"
 msgstr ""
 
 #: ops/displace/displace.c:77
@@ -2211,7 +2280,7 @@ msgstr ""
 #: ops/multi-sharpen/multi-sharpen.c:95
 #: ops/unsharp-mask/unsharp-mask.c:51
 #: ops/wavelet-denoise/wavelet-denoise.c:55
-#: plugin/observe/observe.py:230
+#: plugin/observe/observe.py:256
 #: plugin/sky-replace/sky-replace.py:561
 msgid "Threshold"
 msgstr ""
@@ -2493,6 +2562,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:22
 #: ops/hsi-levels/hsi-levels.c:22
 #: ops/hsl-levels/hsl-levels.c:22
+#: ops/hsy-levels/hsy-levels.c:26
 #: ops/lch-levels/lch-levels.c:72
 msgid "H input black (deg)"
 msgstr ""
@@ -2500,6 +2570,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:23
 #: ops/hsi-levels/hsi-levels.c:23
 #: ops/hsl-levels/hsl-levels.c:23
+#: ops/hsy-levels/hsy-levels.c:27
 #: ops/lch-levels/lch-levels.c:73
 msgid "Start of the hue ring: measured clockwise from here to the white point."
 msgstr ""
@@ -2507,6 +2578,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:27
 #: ops/hsi-levels/hsi-levels.c:27
 #: ops/hsl-levels/hsl-levels.c:27
+#: ops/hsy-levels/hsy-levels.c:31
 #: ops/lch-levels/lch-levels.c:77
 msgid "H input white (deg)"
 msgstr ""
@@ -2514,6 +2586,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:28
 #: ops/hsi-levels/hsi-levels.c:28
 #: ops/hsl-levels/hsl-levels.c:28
+#: ops/hsy-levels/hsy-levels.c:32
 #: ops/lch-levels/lch-levels.c:78
 msgid "End of the hue ring: hues outside the main arc wrap around by the remaining arc length."
 msgstr ""
@@ -2521,6 +2594,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:32
 #: ops/hsi-levels/hsi-levels.c:32
 #: ops/hsl-levels/hsl-levels.c:32
+#: ops/hsy-levels/hsy-levels.c:36
 #: ops/lch-levels/lch-levels.c:82
 msgid "H Gamma"
 msgstr ""
@@ -2528,6 +2602,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:33
 #: ops/hsi-levels/hsi-levels.c:33
 #: ops/hsl-levels/hsl-levels.c:33
+#: ops/hsy-levels/hsy-levels.c:37
 #: ops/lch-levels/lch-levels.c:83
 msgid "Hue distribution inside the main arc: >1 pushes toward black, <1 toward white."
 msgstr ""
@@ -2535,6 +2610,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:37
 #: ops/hsi-levels/hsi-levels.c:37
 #: ops/hsl-levels/hsl-levels.c:37
+#: ops/hsy-levels/hsy-levels.c:41
 #: ops/lch-levels/lch-levels.c:87
 msgid "H output black (deg)"
 msgstr ""
@@ -2542,6 +2618,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:38
 #: ops/hsi-levels/hsi-levels.c:38
 #: ops/hsl-levels/hsl-levels.c:38
+#: ops/hsy-levels/hsy-levels.c:42
 #: ops/lch-levels/lch-levels.c:88
 msgid "Start of the output hue ring; the arc length follows the output black/white difference."
 msgstr ""
@@ -2549,6 +2626,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:42
 #: ops/hsi-levels/hsi-levels.c:42
 #: ops/hsl-levels/hsl-levels.c:42
+#: ops/hsy-levels/hsy-levels.c:46
 #: ops/lch-levels/lch-levels.c:92
 msgid "H output white (deg)"
 msgstr ""
@@ -2556,6 +2634,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:43
 #: ops/hsi-levels/hsi-levels.c:43
 #: ops/hsl-levels/hsl-levels.c:43
+#: ops/hsy-levels/hsy-levels.c:47
 #: ops/lch-levels/lch-levels.c:93
 msgid "End of the output hue ring; coinciding with the black point is treated as a full turn (pure hue rotation)."
 msgstr ""
@@ -2563,6 +2642,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:47
 #: ops/hsi-levels/hsi-levels.c:47
 #: ops/hsl-levels/hsl-levels.c:47
+#: ops/hsy-levels/hsy-levels.c:51
 msgid "S input black (%)"
 msgstr ""
 
@@ -2575,6 +2655,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:52
 #: ops/hsi-levels/hsi-levels.c:52
 #: ops/hsl-levels/hsl-levels.c:52
+#: ops/hsy-levels/hsy-levels.c:56
 msgid "S input white (%)"
 msgstr ""
 
@@ -2587,6 +2668,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:57
 #: ops/hsi-levels/hsi-levels.c:57
 #: ops/hsl-levels/hsl-levels.c:57
+#: ops/hsy-levels/hsy-levels.c:61
 msgid "S Gamma"
 msgstr ""
 
@@ -2599,6 +2681,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:62
 #: ops/hsi-levels/hsi-levels.c:62
 #: ops/hsl-levels/hsl-levels.c:62
+#: ops/hsy-levels/hsy-levels.c:66
 msgid "S output black (%)"
 msgstr ""
 
@@ -2611,6 +2694,7 @@ msgstr ""
 #: ops/hsb-levels/hsb-levels.c:67
 #: ops/hsi-levels/hsi-levels.c:67
 #: ops/hsl-levels/hsl-levels.c:67
+#: ops/hsy-levels/hsy-levels.c:71
 msgid "S output white (%)"
 msgstr ""
 
@@ -2962,6 +3046,78 @@ msgstr ""
 msgid "Pack HSV saturation, value and hue into one data image (R=S, G=V, B=H/360) for curve editing"
 msgstr ""
 
+#: ops/hsy-compose/hsy-compose.c:111
+#: ops/hsy-compose/hsy-compose.c:116
+msgid "HSY Compose"
+msgstr ""
+
+#: ops/hsy-compose/hsy-compose.c:113
+msgid "Turn the data image (R=S, G=Y, B=H/360) back into real HSY colour"
+msgstr ""
+
+#: ops/hsy-dual/hsy-dual.c:106
+#: ops/hsy-dual/hsy-dual.c:111
+msgid "HSY Dual Extract"
+msgstr ""
+
+#: ops/hsy-dual/hsy-dual.c:108
+msgid "Pack HSY chroma, luma and hue into one data image (R=S, G=Y, B=H/360) for curve editing"
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:52
+#: ops/lch-levels/lch-levels.c:48
+msgid "Chroma input black: values below it are clamped to the output black point."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:57
+#: ops/lch-levels/lch-levels.c:53
+msgid "Chroma input white: values above it are lifted to the output white point."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:62
+#: ops/lch-levels/lch-levels.c:58
+msgid "Chroma midtones: >1 lightens the midtones, <1 darkens them."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:67
+#: ops/lch-levels/lch-levels.c:63
+msgid "Chroma output black; swap it with the output white to invert."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:72
+#: ops/lch-levels/lch-levels.c:68
+msgid "Chroma output white."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:77
+msgid "Luma input black: values below it are clamped to the output black point."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:82
+msgid "Luma input white: values above it are lifted to the output white point."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:87
+msgid "Luma midtones: >1 lightens the midtones, <1 darkens them."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:92
+msgid "Luma output black; swap it with the output white to invert."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:97
+msgid "Luma output white."
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:159
+#: ops/hsy-levels/hsy-levels.c:163
+msgid "HSY Levels"
+msgstr ""
+
+#: ops/hsy-levels/hsy-levels.c:161
+msgid "Independent levels for H, S (chroma) and Y (luma) channels"
+msgstr ""
+
 #: ops/hue-range-basic/hue-range-basic.c:49
 msgid "Channel Range"
 msgstr ""
@@ -2971,32 +3127,32 @@ msgid "Which hue family to adjust"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:54
-#: plugin/black-white/black-white.py:80
+#: plugin/black-white/black-white.py:81
 msgid "Reds"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:55
-#: plugin/black-white/black-white.py:81
+#: plugin/black-white/black-white.py:82
 msgid "Yellows"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:56
-#: plugin/black-white/black-white.py:82
+#: plugin/black-white/black-white.py:83
 msgid "Greens"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:57
-#: plugin/black-white/black-white.py:83
+#: plugin/black-white/black-white.py:84
 msgid "Cyans"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:58
-#: plugin/black-white/black-white.py:84
+#: plugin/black-white/black-white.py:85
 msgid "Blues"
 msgstr ""
 
 #: ops/hue-range-basic/hue-range-basic.c:59
-#: plugin/black-white/black-white.py:85
+#: plugin/black-white/black-white.py:86
 msgid "Magentas"
 msgstr ""
 
@@ -3967,36 +4123,16 @@ msgstr ""
 msgid "C input black"
 msgstr ""
 
-#: ops/lch-levels/lch-levels.c:48
-msgid "Chroma input black: values below it are clamped to the output black point."
-msgstr ""
-
 #: ops/lch-levels/lch-levels.c:52
 msgid "C input white"
-msgstr ""
-
-#: ops/lch-levels/lch-levels.c:53
-msgid "Chroma input white: values above it are lifted to the output white point."
-msgstr ""
-
-#: ops/lch-levels/lch-levels.c:58
-msgid "Chroma midtones: >1 lightens the midtones, <1 darkens them."
 msgstr ""
 
 #: ops/lch-levels/lch-levels.c:62
 msgid "C output black"
 msgstr ""
 
-#: ops/lch-levels/lch-levels.c:63
-msgid "Chroma output black; swap it with the output white to invert."
-msgstr ""
-
 #: ops/lch-levels/lch-levels.c:67
 msgid "C output white"
-msgstr ""
-
-#: ops/lch-levels/lch-levels.c:68
-msgid "Chroma output white."
 msgstr ""
 
 #: ops/lch-levels/lch-levels.c:162
@@ -4147,7 +4283,7 @@ msgstr ""
 
 #: ops/lens-correction/lens-correction.c:448
 #: ops/lens-correction/lens-correction.c:453
-#: plugin/lens-correction/lens-correction.py:113
+#: plugin/lens-correction/lens-correction.py:114
 msgid "Lens Correction"
 msgstr ""
 
@@ -4820,8 +4956,8 @@ msgid "Enable tinting mode"
 msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:73
-#: plugin/black-white/black-white.py:428
-#: plugin/black-white/black-white.py:631
+#: plugin/black-white/black-white.py:441
+#: plugin/black-white/black-white.py:650
 msgid "Tint Color"
 msgstr ""
 
@@ -4830,7 +4966,7 @@ msgid "Color used for tinting"
 msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:76
-#: plugin/black-white/black-white.py:635
+#: plugin/black-white/black-white.py:654
 msgid "Tint Strength"
 msgstr ""
 
@@ -4840,9 +4976,9 @@ msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:331
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:335
-#: plugin/black-white/black-white.py:198
-#: plugin/black-white/black-white.py:229
-#: plugin/black-white/black-white.py:243
+#: plugin/black-white/black-white.py:199
+#: plugin/black-white/black-white.py:234
+#: plugin/black-white/black-white.py:248
 #: plugin/tricks/tricks.py:161
 msgid "Black & White"
 msgstr ""
@@ -5113,8 +5249,8 @@ msgid "Undecimated (à trous) wavelet shrinkage: splits the image into detail pl
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:34
-#: plugin/photo-filter/photo-filter.py:280
-#: plugin/photo-filter/photo-filter.py:507
+#: plugin/photo-filter/photo-filter.py:288
+#: plugin/photo-filter/photo-filter.py:520
 msgid "Filter Color"
 msgstr ""
 
@@ -5147,8 +5283,8 @@ msgid "D75 Cool proof light"
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:48
-#: plugin/photo-filter/photo-filter.py:285
-#: plugin/photo-filter/photo-filter.py:511
+#: plugin/photo-filter/photo-filter.py:293
+#: plugin/photo-filter/photo-filter.py:524
 msgid "Density"
 msgstr ""
 
@@ -5162,9 +5298,9 @@ msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:467
 #: ops/xyz-multiply/xyz-multiply.c:471
-#: plugin/photo-filter/photo-filter.py:137
-#: plugin/photo-filter/photo-filter.py:167
-#: plugin/photo-filter/photo-filter.py:181
+#: plugin/photo-filter/photo-filter.py:138
+#: plugin/photo-filter/photo-filter.py:169
+#: plugin/photo-filter/photo-filter.py:183
 msgid "Photo Filter"
 msgstr ""
 
@@ -5258,6 +5394,17 @@ msgstr ""
 msgid "Failed to read the layers below: expected %d bytes, got %d"
 msgstr ""
 
+#: plugin/_shared/np_variant.py:18
+#: plugin/black-white/black-white.py:616
+msgid "Black & White (UI)..."
+msgstr ""
+
+#: plugin/_shared/np_variant.py:53
+#: plugin/_shared/np_variant.py:62
+#: plugin/curves/curves.py:785
+msgid "No Preview"
+msgstr ""
+
 #: plugin/_shared/op_preview.py:296
 msgid "对比"
 msgstr ""
@@ -5338,7 +5485,7 @@ msgstr ""
 #: plugin/highpass-sharpen/highpass-sharpen.py:75
 #: plugin/luminosity-mask/luminosity-mask.py:190
 #: plugin/neutral-grey/neutral-grey.py:162
-#: plugin/observe/observe.py:253
+#: plugin/observe/observe.py:336
 #: plugin/select-subject/select-subject.py:327
 #: plugin/smart-smooth/smart-smooth.py:71
 #: plugin/surface-blur/surface-blur.py:74
@@ -5539,7 +5686,7 @@ msgstr ""
 #: plugin/highpass-sharpen/highpass-sharpen.py:212
 #: plugin/luminosity-mask/luminosity-mask.py:249
 #: plugin/neutral-grey/neutral-grey.py:253
-#: plugin/observe/observe.py:354
+#: plugin/observe/observe.py:459
 #: plugin/smart-smooth/smart-smooth.py:198
 #: plugin/surface-blur/surface-blur.py:207
 #: plugin/texture-restore/texture-restore.py:242
@@ -5736,13 +5883,13 @@ msgstr ""
 #: plugin/ai-inpaint/ai-inpaint.py:923
 #: plugin/ai-inpaint/ai-inpaint.py:941
 #: plugin/bg-eraser/bg-eraser.py:237
-#: plugin/black-white/black-white.py:230
+#: plugin/black-white/black-white.py:235
 #: plugin/blend/blend.py:567
-#: plugin/channel-mixer/channel-mixer.py:223
+#: plugin/channel-mixer/channel-mixer.py:225
 #: plugin/color-scope/color-scope.py:512
-#: plugin/curves/curves.py:672
+#: plugin/curves/curves.py:787
 #: plugin/mesh-warp/mesh-warp.py:286
-#: plugin/photo-filter/photo-filter.py:168
+#: plugin/photo-filter/photo-filter.py:170
 #: plugin/puppet-warp/puppet-warp.py:313
 #: plugin/refine-mask/refine-mask.py:386
 #: plugin/tricks/tricks.py:507
@@ -6074,7 +6221,7 @@ msgstr ""
 #: plugin/channel-to-mask/channel-to-mask.py:214
 #: plugin/color-range/color-range.py:501
 #: plugin/color-scope/color-scope.py:815
-#: plugin/curves/curves.py:1086
+#: plugin/curves/curves.py:1386
 #: plugin/cutout/cutout.py:646
 #: plugin/layer-style/layer-style.py:1053
 #: plugin/layer-to-channel/layer-to-channel.py:297
@@ -6525,11 +6672,11 @@ msgid "Background Eraser"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:238
-#: plugin/black-white/black-white.py:231
-#: plugin/channel-mixer/channel-mixer.py:224
-#: plugin/curves/curves.py:673
+#: plugin/black-white/black-white.py:236
+#: plugin/channel-mixer/channel-mixer.py:226
+#: plugin/curves/curves.py:788
 #: plugin/mesh-warp/mesh-warp.py:287
-#: plugin/photo-filter/photo-filter.py:169
+#: plugin/photo-filter/photo-filter.py:171
 #: plugin/puppet-warp/puppet-warp.py:314
 #: plugin/refine-mask/refine-mask.py:387
 #: plugin/tricks/tricks.py:508
@@ -6717,154 +6864,152 @@ msgstr ""
 msgid "No numpy: run tools/install_gimp_numpy.py for full-resolution speed."
 msgstr ""
 
-#: plugin/black-white/black-white.py:99
-#: plugin/channel-mixer/channel-mixer.py:79
+#: plugin/black-white/black-white.py:100
+#: plugin/channel-mixer/channel-mixer.py:80
 msgid "Default"
 msgstr ""
 
-#: plugin/black-white/black-white.py:100
-#: plugin/channel-mixer/channel-mixer.py:81
+#: plugin/black-white/black-white.py:101
+#: plugin/channel-mixer/channel-mixer.py:82
 msgid "Blue Filter"
 msgstr ""
 
-#: plugin/black-white/black-white.py:101
+#: plugin/black-white/black-white.py:102
 msgid "Darker"
 msgstr ""
 
-#: plugin/black-white/black-white.py:102
-#: plugin/channel-mixer/channel-mixer.py:82
+#: plugin/black-white/black-white.py:103
+#: plugin/channel-mixer/channel-mixer.py:83
 msgid "Green Filter"
 msgstr ""
 
-#: plugin/black-white/black-white.py:103
+#: plugin/black-white/black-white.py:104
 msgid "High Contrast Blue Filter"
 msgstr ""
 
-#: plugin/black-white/black-white.py:105
+#: plugin/black-white/black-white.py:106
 msgid "High Contrast Red Filter"
 msgstr ""
 
-#: plugin/black-white/black-white.py:107
-#: plugin/channel-mixer/channel-mixer.py:80
+#: plugin/black-white/black-white.py:108
+#: plugin/channel-mixer/channel-mixer.py:81
 #: plugin/tricks/tricks.py:177
 msgid "Infrared"
 msgstr ""
 
-#: plugin/black-white/black-white.py:108
+#: plugin/black-white/black-white.py:109
 msgid "Lighter"
 msgstr ""
 
-#: plugin/black-white/black-white.py:109
+#: plugin/black-white/black-white.py:110
 msgid "Maximum Black"
 msgstr ""
 
-#: plugin/black-white/black-white.py:110
+#: plugin/black-white/black-white.py:111
 msgid "Maximum White"
 msgstr ""
 
-#: plugin/black-white/black-white.py:111
-msgid "Neutral Density"
-msgstr ""
-
 #: plugin/black-white/black-white.py:112
-#: plugin/channel-mixer/channel-mixer.py:84
-msgid "Red Filter"
+msgid "Neutral Density"
 msgstr ""
 
 #: plugin/black-white/black-white.py:113
 #: plugin/channel-mixer/channel-mixer.py:85
-msgid "Yellow Filter"
+msgid "Red Filter"
 msgstr ""
 
 #: plugin/black-white/black-white.py:114
 #: plugin/channel-mixer/channel-mixer.py:86
-#: plugin/photo-filter/photo-filter.py:84
+msgid "Yellow Filter"
+msgstr ""
+
+#: plugin/black-white/black-white.py:115
+#: plugin/channel-mixer/channel-mixer.py:87
+#: plugin/curves/curves.py:844
+#: plugin/photo-filter/photo-filter.py:85
 #: plugin/refine-mask/refine-mask.py:445
 msgid "Custom"
 msgstr ""
 
-#: plugin/black-white/black-white.py:187
-#: plugin/channel-mixer/channel-mixer.py:176
+#: plugin/black-white/black-white.py:188
+#: plugin/channel-mixer/channel-mixer.py:177
 #: plugin/max-min/max-min.py:144
-#: plugin/photo-filter/photo-filter.py:126
+#: plugin/photo-filter/photo-filter.py:127
 msgid "Nothing to work on: no drawable."
 msgstr ""
 
-#: plugin/black-white/black-white.py:190
-#: plugin/channel-mixer/channel-mixer.py:179
+#: plugin/black-white/black-white.py:191
+#: plugin/channel-mixer/channel-mixer.py:180
 #: plugin/max-min/max-min.py:147
-#: plugin/photo-filter/photo-filter.py:129
+#: plugin/photo-filter/photo-filter.py:130
 msgid "A layer group has no pixels of its own; pick a raster layer or its mask."
 msgstr ""
 
-#: plugin/black-white/black-white.py:245
+#: plugin/black-white/black-white.py:250
 msgid "six hue weights · optional tint"
 msgstr ""
 
-#: plugin/black-white/black-white.py:256
-#: plugin/channel-mixer/channel-mixer.py:249
-#: plugin/curves/curves.py:691
-#: plugin/photo-filter/photo-filter.py:194
+#: plugin/black-white/black-white.py:266
+#: plugin/channel-mixer/channel-mixer.py:255
+#: plugin/curves/curves.py:812
+#: plugin/photo-filter/photo-filter.py:200
 msgid "Preview"
 msgstr ""
 
-#: plugin/black-white/black-white.py:328
-#: plugin/black-white/black-white.py:613
-#: plugin/channel-mixer/channel-mixer.py:318
-#: plugin/channel-mixer/channel-mixer.py:665
-#: plugin/photo-filter/photo-filter.py:502
+#: plugin/black-white/black-white.py:341
+#: plugin/black-white/black-white.py:632
+#: plugin/channel-mixer/channel-mixer.py:326
+#: plugin/channel-mixer/channel-mixer.py:678
+#: plugin/curves/curves.py:842
+#: plugin/photo-filter/photo-filter.py:515
 #: plugin/refine-mask/refine-mask.py:440
 msgid "Preset"
 msgstr ""
 
-#: plugin/black-white/black-white.py:339
+#: plugin/black-white/black-white.py:352
 msgid "Colors"
 msgstr ""
 
-#: plugin/black-white/black-white.py:481
-#: plugin/channel-mixer/channel-mixer.py:509
-#: plugin/curves/curves.py:732
-#: plugin/photo-filter/photo-filter.py:306
+#: plugin/black-white/black-white.py:494
+#: plugin/channel-mixer/channel-mixer.py:517
+#: plugin/curves/curves.py:881
+#: plugin/photo-filter/photo-filter.py:314
 #: plugin/tricks/tricks.py:577
 msgid "Reset"
 msgstr ""
 
-#: plugin/black-white/black-white.py:597
-msgid "Black & White (UI)..."
-msgstr ""
-
-#: plugin/black-white/black-white.py:602
+#: plugin/black-white/black-white.py:621
 msgid "Six hue sliders (red, yellow, green, cyan, blue, magenta) weight the grey conversion, with optional tinting: the classic editor's Black & White. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/black-white/black-white.py:606
+#: plugin/black-white/black-white.py:625
 msgid "Per-hue weighted desaturation with optional tint, attached as a non-destructive drawable filter."
 msgstr ""
 
-#: plugin/black-white/black-white.py:614
+#: plugin/black-white/black-white.py:633
 msgid "A named starting point. 'Custom' keeps the six values below; the other entries override them with the preset's values."
 msgstr ""
 
-#: plugin/black-white/black-white.py:621
+#: plugin/black-white/black-white.py:640
 msgid "Weight for this hue family, same −200…300 scale as the classic editor (40 = 0.4)."
 msgstr ""
 
-#: plugin/black-white/black-white.py:628
+#: plugin/black-white/black-white.py:647
 msgid "Colour the result with the tint colour."
 msgstr ""
 
-#: plugin/black-white/black-white.py:632
+#: plugin/black-white/black-white.py:651
 msgid "Colour used for tinting."
 msgstr ""
 
-#: plugin/black-white/black-white.py:636
+#: plugin/black-white/black-white.py:655
 msgid "0 = pure black and white, 1 = full tint."
 msgstr ""
 
-#: plugin/black-white/black-white.py:644
-#: plugin/channel-mixer/channel-mixer.py:705
+#: plugin/black-white/black-white.py:663
+#: plugin/channel-mixer/channel-mixer.py:718
 #: plugin/max-min/max-min.py:255
-#: plugin/photo-filter/photo-filter.py:524
+#: plugin/photo-filter/photo-filter.py:537
 msgid "Select a layer or one of its masks."
 msgstr ""
 
@@ -6924,7 +7069,7 @@ msgstr ""
 #: plugin/blend/blend.py:671
 #: plugin/convert/convert.py:662
 #: plugin/luminosity-mask/luminosity-mask.py:245
-#: plugin/observe/observe.py:350
+#: plugin/observe/observe.py:455
 #: plugin/ring-palette/ring-palette.py:1057
 #: plugin/super-palette/super-palette.py:648
 msgid "No image"
@@ -7064,90 +7209,90 @@ msgstr ""
 msgid "Also load the computed grey as the image selection"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:71
+#: plugin/channel-mixer/channel-mixer.py:72
 msgid "Red source"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:72
+#: plugin/channel-mixer/channel-mixer.py:73
 msgid "Green source"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:73
+#: plugin/channel-mixer/channel-mixer.py:74
 msgid "Blue source"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:83
+#: plugin/channel-mixer/channel-mixer.py:84
 msgid "Orange Filter"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:187
-#: plugin/channel-mixer/channel-mixer.py:222
-#: plugin/channel-mixer/channel-mixer.py:236
+#: plugin/channel-mixer/channel-mixer.py:188
+#: plugin/channel-mixer/channel-mixer.py:224
+#: plugin/channel-mixer/channel-mixer.py:238
 #: plugin/tricks/tricks.py:153
 msgid "Channel Mixer"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:238
+#: plugin/channel-mixer/channel-mixer.py:240
 msgid "each output channel is a weighted sum of R/G/B"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:345
+#: plugin/channel-mixer/channel-mixer.py:353
 msgid "Source channels"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:394
+#: plugin/channel-mixer/channel-mixer.py:402
 msgid "Total %.0f%%"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:399
+#: plugin/channel-mixer/channel-mixer.py:407
 msgid "Total %.0f%% — over 100%%, highlights may clip"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:485
+#: plugin/channel-mixer/channel-mixer.py:493
 msgid "Constant"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:649
+#: plugin/channel-mixer/channel-mixer.py:662
 msgid "Channel Mixer (UI)..."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:654
+#: plugin/channel-mixer/channel-mixer.py:667
 msgid "Each output channel is a weighted sum of the R/G/B sources plus a constant. Monochrome folds the three outputs into one grey mix. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:658
+#: plugin/channel-mixer/channel-mixer.py:671
 msgid "Per-output-channel mixing matrix with a constant offset and a monochrome mode."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:666
+#: plugin/channel-mixer/channel-mixer.py:679
 msgid "Named starting point. 'Custom' keeps the values below."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:671
+#: plugin/channel-mixer/channel-mixer.py:684
 msgid "Produce a greyscale image from one set of coefficients."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:677
+#: plugin/channel-mixer/channel-mixer.py:690
 msgid "Monochrome contribution (1.0 = 100%)."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:681
+#: plugin/channel-mixer/channel-mixer.py:694
 msgid "Constant added to the monochrome value."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:688
+#: plugin/channel-mixer/channel-mixer.py:701
 msgid "%(src)s in the %(out)s channel"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:690
+#: plugin/channel-mixer/channel-mixer.py:703
 msgid "Source contribution for this output channel (1.0 = 100%)."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:696
+#: plugin/channel-mixer/channel-mixer.py:709
 msgid "%(out)s Offset"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:697
+#: plugin/channel-mixer/channel-mixer.py:710
 msgid "Constant added to this output channel."
 msgstr ""
 
@@ -7320,179 +7465,179 @@ msgstr ""
 msgid " (inverted)"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:113
-#: plugin/clarity-dehaze/clarity-dehaze.py:229
+#: plugin/clarity-dehaze/clarity-dehaze.py:114
+#: plugin/clarity-dehaze/clarity-dehaze.py:230
 msgid "清晰度 / 去朦胧"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:233
+#: plugin/clarity-dehaze/clarity-dehaze.py:236
 #: plugin/export-lut/export-lut.py:175
 #: plugin/export-lut/export-lut.py:255
-#: plugin/lens-correction/lens-correction.py:226
-#: plugin/split-tone/split-tone.py:225
+#: plugin/lens-correction/lens-correction.py:229
+#: plugin/split-tone/split-tone.py:228
 msgid "取消"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:234
-#: plugin/lens-correction/lens-correction.py:227
-#: plugin/split-tone/split-tone.py:226
+#: plugin/clarity-dehaze/clarity-dehaze.py:237
+#: plugin/lens-correction/lens-correction.py:230
+#: plugin/split-tone/split-tone.py:229
 msgid "应用"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:246
+#: plugin/clarity-dehaze/clarity-dehaze.py:249
 msgid "清晰度 · 中频局部对比"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:248
-#: plugin/clarity-dehaze/clarity-dehaze.py:259
+#: plugin/clarity-dehaze/clarity-dehaze.py:251
+#: plugin/clarity-dehaze/clarity-dehaze.py:262
 msgid "强度"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:249
+#: plugin/clarity-dehaze/clarity-dehaze.py:252
 msgid "半径 px"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:250
+#: plugin/clarity-dehaze/clarity-dehaze.py:253
 msgid "边缘保护"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:251
+#: plugin/clarity-dehaze/clarity-dehaze.py:254
 msgid "强度为正：纹理被「打开」；为负：往柔化方向走。\n半径决定多宽的明暗过渡算中频——40 px 左右接近 Camera Raw，\n边缘保护压住硬边两侧的亮边/黑边，越大越平。"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:257
+#: plugin/clarity-dehaze/clarity-dehaze.py:260
 msgid "去朦胧 · 暗通道先验"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:260
+#: plugin/clarity-dehaze/clarity-dehaze.py:263
 msgid "窗口 px"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:261
+#: plugin/clarity-dehaze/clarity-dehaze.py:264
 msgid "保留雾量"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:262
+#: plugin/clarity-dehaze/clarity-dehaze.py:265
 msgid "饱和补偿 %"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:263
+#: plugin/clarity-dehaze/clarity-dehaze.py:266
 msgid "强度为负等于<b>加雾</b>（做纵深用）。窗口要比雾里最亮的\n东西大，否则透射率会跟着物体走而不是跟着远近走。"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:271
+#: plugin/clarity-dehaze/clarity-dehaze.py:274
 msgid "两组参数落在同一个算子上：先去雾、再清晰度，一次算出，\n预览与成品是同一段代码。"
-msgstr ""
-
-#: plugin/clarity-dehaze/clarity-dehaze.py:288
-#: plugin/lens-correction/lens-correction.py:317
-#: plugin/split-tone/split-tone.py:276
-msgid "输出"
-msgstr ""
-
-#: plugin/clarity-dehaze/clarity-dehaze.py:290
-#: plugin/lens-correction/lens-correction.py:319
-#: plugin/split-tone/split-tone.py:278
-msgid "非破坏滤镜（可再改）"
-msgstr ""
-
-#: plugin/clarity-dehaze/clarity-dehaze.py:291
-#: plugin/lens-correction/lens-correction.py:320
-#: plugin/split-tone/split-tone.py:279
-msgid "覆盖当前图层"
-msgstr ""
-
-#: plugin/clarity-dehaze/clarity-dehaze.py:292
-#: plugin/lens-correction/lens-correction.py:321
-#: plugin/split-tone/split-tone.py:280
-msgid "复制到新图层"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:295
 #: plugin/lens-correction/lens-correction.py:324
 #: plugin/split-tone/split-tone.py:283
+msgid "输出"
+msgstr ""
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:297
+#: plugin/lens-correction/lens-correction.py:326
+#: plugin/split-tone/split-tone.py:285
+msgid "非破坏滤镜（可再改）"
+msgstr ""
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:298
+#: plugin/lens-correction/lens-correction.py:327
+#: plugin/split-tone/split-tone.py:286
+msgid "覆盖当前图层"
+msgstr ""
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:299
+#: plugin/lens-correction/lens-correction.py:328
+#: plugin/split-tone/split-tone.py:287
+msgid "复制到新图层"
+msgstr ""
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:302
+#: plugin/lens-correction/lens-correction.py:331
+#: plugin/split-tone/split-tone.py:290
 msgid "重置"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:422
-#: plugin/lens-correction/lens-correction.py:468
-#: plugin/split-tone/split-tone.py:404
+#: plugin/clarity-dehaze/clarity-dehaze.py:437
+#: plugin/lens-correction/lens-correction.py:483
+#: plugin/split-tone/split-tone.py:419
 msgid "Settings"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:423
+#: plugin/clarity-dehaze/clarity-dehaze.py:438
 msgid "JSON object with the operator's own property names: clarity, clarity-radius, clarity-protect, dehaze, dehaze-radius, dehaze-keep, dehaze-saturation. The dialog writes exactly this string, so a script can replay it verbatim."
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:429
-#: plugin/curves/curves.py:775
-#: plugin/curves/curves.py:1034
-#: plugin/lens-correction/lens-correction.py:475
-#: plugin/split-tone/split-tone.py:410
+#: plugin/clarity-dehaze/clarity-dehaze.py:444
+#: plugin/curves/curves.py:937
+#: plugin/curves/curves.py:1322
+#: plugin/lens-correction/lens-correction.py:490
+#: plugin/split-tone/split-tone.py:425
 msgid "Live filter (re-editable)"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:430
-#: plugin/lens-correction/lens-correction.py:476
+#: plugin/clarity-dehaze/clarity-dehaze.py:445
+#: plugin/lens-correction/lens-correction.py:491
 msgid "Attach as a live filter: pixels stay untouched and re-running the dialog reads the values back"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:432
-#: plugin/curves/curves.py:776
-#: plugin/curves/curves.py:1037
-#: plugin/lens-correction/lens-correction.py:478
-#: plugin/split-tone/split-tone.py:412
+#: plugin/clarity-dehaze/clarity-dehaze.py:447
+#: plugin/curves/curves.py:938
+#: plugin/curves/curves.py:1325
+#: plugin/lens-correction/lens-correction.py:493
+#: plugin/split-tone/split-tone.py:427
 msgid "Bake into this layer"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:433
-#: plugin/curves/curves.py:1038
-#: plugin/lens-correction/lens-correction.py:479
-#: plugin/split-tone/split-tone.py:413
+#: plugin/clarity-dehaze/clarity-dehaze.py:448
+#: plugin/curves/curves.py:1326
+#: plugin/lens-correction/lens-correction.py:494
+#: plugin/split-tone/split-tone.py:428
 msgid "Write the result into the layer pixels"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:434
-#: plugin/lens-correction/lens-correction.py:480
-#: plugin/split-tone/split-tone.py:414
+#: plugin/clarity-dehaze/clarity-dehaze.py:449
+#: plugin/lens-correction/lens-correction.py:495
+#: plugin/split-tone/split-tone.py:429
 msgid "Duplicate to a new layer"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:435
-#: plugin/lens-correction/lens-correction.py:481
-#: plugin/split-tone/split-tone.py:415
+#: plugin/clarity-dehaze/clarity-dehaze.py:450
+#: plugin/lens-correction/lens-correction.py:496
+#: plugin/split-tone/split-tone.py:430
 msgid "Bake into a copy above the original, leaving it untouched"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:437
-#: plugin/curves/curves.py:1040
-#: plugin/lens-correction/lens-correction.py:483
-#: plugin/split-tone/split-tone.py:417
+#: plugin/clarity-dehaze/clarity-dehaze.py:452
+#: plugin/curves/curves.py:1328
+#: plugin/lens-correction/lens-correction.py:498
+#: plugin/split-tone/split-tone.py:432
 msgid "Where the result goes"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:467
+#: plugin/clarity-dehaze/clarity-dehaze.py:484
 msgid "清晰度 / 去朦胧（UI）…"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:469
+#: plugin/clarity-dehaze/clarity-dehaze.py:486
 msgid "Mid-frequency local contrast and dark-channel dehazing"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:470
+#: plugin/clarity-dehaze/clarity-dehaze.py:487
 msgid "Clarity opens up mid-frequency texture without touching fine detail; Dehaze inverts atmospheric scattering with the dark channel prior. Both live in one operator, so preview and result are the same code."
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:485
-#: plugin/lens-correction/lens-correction.py:532
-#: plugin/split-tone/split-tone.py:465
+#: plugin/clarity-dehaze/clarity-dehaze.py:502
+#: plugin/lens-correction/lens-correction.py:549
+#: plugin/split-tone/split-tone.py:482
 msgid "没有图层 / no layer selected"
 msgstr ""
 
-#: plugin/clarity-dehaze/clarity-dehaze.py:490
+#: plugin/clarity-dehaze/clarity-dehaze.py:507
 #: plugin/export-lut/export-lut.py:109
-#: plugin/lens-correction/lens-correction.py:537
-#: plugin/split-tone/split-tone.py:470
+#: plugin/lens-correction/lens-correction.py:554
+#: plugin/split-tone/split-tone.py:487
 msgid "请选一个像素图层（不是通道 / 路径）"
 msgstr ""
 
@@ -7862,112 +8007,128 @@ msgstr ""
 msgid "Unknown direction"
 msgstr ""
 
-#: plugin/curves/curves.py:422
+#: plugin/curves/curves.py:522
 msgid "Pull"
 msgstr ""
 
-#: plugin/curves/curves.py:430
+#: plugin/curves/curves.py:530
 msgid "Click to pick the hue centre of the pull"
 msgstr ""
 
-#: plugin/curves/curves.py:508
+#: plugin/curves/curves.py:608
 msgid "Lightness shift in L* units"
 msgstr ""
 
-#: plugin/curves/curves.py:510
+#: plugin/curves/curves.py:610
 msgid "Chroma change in percent, relative to the pixel's own chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:512
+#: plugin/curves/curves.py:612
 msgid "Hue rotation in degrees"
 msgstr ""
 
-#: plugin/curves/curves.py:514
+#: plugin/curves/curves.py:614
 msgid "Half-width of the Gaussian window, in degrees of hue"
 msgstr ""
 
-#: plugin/curves/curves.py:543
+#: plugin/curves/curves.py:648
 msgid "Add"
 msgstr ""
 
-#: plugin/curves/curves.py:544
+#: plugin/curves/curves.py:649
 msgid "Write the window into all three curves"
 msgstr ""
 
-#: plugin/curves/curves.py:548
+#: plugin/curves/curves.py:653
 msgid "Clear"
 msgstr ""
 
-#: plugin/curves/curves.py:552
+#: plugin/curves/curves.py:657
 msgid "one window → L · C · h"
 msgstr ""
 
-#: plugin/curves/curves.py:576
-#: plugin/curves/curves.py:1043
+#: plugin/curves/curves.py:683
+#: plugin/curves/curves.py:1331
 msgid "Limit"
 msgstr ""
 
-#: plugin/curves/curves.py:577
+#: plugin/curves/curves.py:684
 msgid "only pixels inside these ranges are touched"
 msgstr ""
 
-#: plugin/curves/curves.py:591
+#: plugin/curves/curves.py:698
 msgid "Defaults"
 msgstr ""
 
-#: plugin/curves/curves.py:593
+#: plugin/curves/curves.py:700
 msgid "Back to 6–150 / 0–100: the neutral greys are skipped, everything else is free"
 msgstr ""
 
-#: plugin/curves/curves.py:611
+#: plugin/curves/curves.py:718
 msgid "Lower end of the range the pull applies to"
 msgstr ""
 
-#: plugin/curves/curves.py:612
+#: plugin/curves/curves.py:719
 msgid "Upper end of the range the pull applies to"
 msgstr ""
 
-#: plugin/curves/curves.py:613
+#: plugin/curves/curves.py:720
 msgid "Fade width outside the range; 0 is a hard edge"
 msgstr ""
 
-#: plugin/curves/curves.py:616
+#: plugin/curves/curves.py:723
 msgid "Chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:723
+#: plugin/curves/curves.py:858
+msgid "Start from a preset, then keep editing by hand"
+msgstr ""
+
+#: plugin/curves/curves.py:872
 msgid "  (by hue)"
 msgstr ""
 
-#: plugin/curves/curves.py:725
+#: plugin/curves/curves.py:874
 msgid "  (hue shift)"
 msgstr ""
 
-#: plugin/curves/curves.py:734
+#: plugin/curves/curves.py:883
 msgid "Reset this channel to a straight line"
 msgstr ""
 
-#: plugin/curves/curves.py:759
+#: plugin/curves/curves.py:915
 msgid "Pick a hue, drag the three offsets, Add — the window lands on all three curves at once and you can keep editing them by hand"
 msgstr ""
 
-#: plugin/curves/curves.py:763
+#: plugin/curves/curves.py:919
 msgid "Click to add a point · drag to bend · right-click a point to remove it"
 msgstr ""
 
-#: plugin/curves/curves.py:1029
+#: plugin/curves/curves.py:924
+msgid "Click to add · drag to bend · right-click to remove"
+msgstr ""
+
+#: plugin/curves/curves.py:925
+msgid "No thumbnail — the canvas itself is the preview"
+msgstr ""
+
+#: plugin/curves/curves.py:1317
 msgid "Control points per component, as \"L 0,0 0.3,0.2 1,1|a 0,0 1,1\". The hue component of LCh and HSV is an offset curve: 0.5 means no shift, a flat line at another height rotates the whole ring."
 msgstr ""
 
-#: plugin/curves/curves.py:1035
+#: plugin/curves/curves.py:1323
 msgid "Attach the curves as a live filter: pixels stay untouched and re-running the dialog reads them back"
 msgstr ""
 
-#: plugin/curves/curves.py:1044
+#: plugin/curves/curves.py:1332
 msgid "Only used by LCh Pull: the parametric gate that decides which pixels may change, as \"c 6 150 5|l 0 100 0\" — a chroma range and a lightness range, each with a feather width. An empty string means the default (everything except near-neutral pixels)."
 msgstr ""
 
-#: plugin/curves/curves.py:1073
+#: plugin/curves/curves.py:1364
+msgid "Same editor and same live canvas sync as the regular entry, just without the preview picture inside the dialog — the image window is the preview."
+msgstr ""
+
+#: plugin/curves/curves.py:1373
 msgid "Drag the curve to remap one component; the picture updates as you drag. The hue component is an offset curve, so a flat line rotates the whole hue ring without a seam."
 msgstr ""
 
@@ -8662,91 +8823,91 @@ msgstr ""
 msgid "Select the dark side instead of the bright side"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:222
+#: plugin/lens-correction/lens-correction.py:223
 msgid "镜头校正"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:244
+#: plugin/lens-correction/lens-correction.py:247
 msgid "畸变 k1"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:245
+#: plugin/lens-correction/lens-correction.py:248
 msgid "畸变 k2"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:246
+#: plugin/lens-correction/lens-correction.py:249
 msgid "自动缩放（四角兜回画面）"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:248
+#: plugin/lens-correction/lens-correction.py:251
 msgid "额外缩放"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:251
+#: plugin/lens-correction/lens-correction.py:254
 msgid "k1 为正：从更外面取样，画面收缩——<b>去桶形</b>；\nk1 为负：画面膨胀，<b>加桶形 / 鱼眼</b>。"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:255
+#: plugin/lens-correction/lens-correction.py:258
 msgid "畸变"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:259
+#: plugin/lens-correction/lens-correction.py:262
 msgid "暗角强度 %"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:260
+#: plugin/lens-correction/lens-correction.py:263
 msgid "起始半径"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:261
+#: plugin/lens-correction/lens-correction.py:264
 msgid "羽化宽度"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:264
+#: plugin/lens-correction/lens-correction.py:267
 msgid "半径以半对角线为 1，四角恰为 1；负值压暗，正值提亮。"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:267
+#: plugin/lens-correction/lens-correction.py:270
 msgid "暗角"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:271
+#: plugin/lens-correction/lens-correction.py:274
 msgid "红通道偏移 px"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:272
+#: plugin/lens-correction/lens-correction.py:275
 msgid "蓝通道偏移 px"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:275
+#: plugin/lens-correction/lens-correction.py:278
 msgid "按<b>角落</b>处的像素给：正值把那一路往外推，负值往里拉。\n紫边通常红蓝各加一点、方向相反；绿通道不动。"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:279
+#: plugin/lens-correction/lens-correction.py:282
 msgid "色差"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:285
+#: plugin/lens-correction/lens-correction.py:288
 msgid "重采样"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:294
+#: plugin/lens-correction/lens-correction.py:297
 msgid "越界"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:469
+#: plugin/lens-correction/lens-correction.py:484
 msgid "JSON object with the operator's own property names: k1, k2, auto-zoom, zoom, vignette, vignette-midpoint, vignette-feather, ca-red, ca-blue, abyss, resampling. The dialog writes exactly this string, so a script can replay it verbatim."
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:513
+#: plugin/lens-correction/lens-correction.py:530
 msgid "镜头校正（UI）…"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:515
+#: plugin/lens-correction/lens-correction.py:532
 msgid "Barrel / pincushion distortion, vignetting and lateral chromatic aberration in one pass"
 msgstr ""
 
-#: plugin/lens-correction/lens-correction.py:517
+#: plugin/lens-correction/lens-correction.py:534
 msgid "The three Lens Correction controls that matter: k1/k2 radial distortion with an auto scale that keeps the corners in frame, a radial vignette, and separate red / blue radial shifts for fringing."
 msgstr ""
 
@@ -8783,7 +8944,7 @@ msgid "Midtones (%d–%d)"
 msgstr ""
 
 #: plugin/luminosity-mask/luminosity-mask.py:143
-#: plugin/observe/observe.py:263
+#: plugin/observe/observe.py:346
 msgid "Could not copy the layer."
 msgstr ""
 
@@ -9092,124 +9253,140 @@ msgstr ""
 msgid "Puts the grey layer into a pass-through group named Neutral Grey; turn it off to stack it directly above the original layer."
 msgstr ""
 
-#: plugin/observe/observe.py:85
+#: plugin/observe/observe.py:111
 msgid "Observe · %s"
 msgstr ""
 
-#: plugin/observe/observe.py:105
+#: plugin/observe/observe.py:131
 msgid "This GIMP build has no \"%s\" filter."
 msgstr ""
 
-#: plugin/observe/observe.py:148
+#: plugin/observe/observe.py:174
 msgid "Steep curves"
 msgstr ""
 
-#: plugin/observe/observe.py:169
+#: plugin/observe/observe.py:195
 msgid "Wave curves"
 msgstr ""
 
-#: plugin/observe/observe.py:174
+#: plugin/observe/observe.py:200
 msgid "Saturation +100"
 msgstr ""
 
-#: plugin/observe/observe.py:234
+#: plugin/observe/observe.py:260
 #: plugin/tricks/tricks.py:376
 msgid "Posterize"
 msgstr ""
 
-#: plugin/observe/observe.py:250
+#: plugin/observe/observe.py:293
+msgid "Hue map"
+msgstr ""
+
+#: plugin/observe/observe.py:300
+msgid "Saturation map"
+msgstr ""
+
+#: plugin/observe/observe.py:311
+msgid "Lightness map"
+msgstr ""
+
+#: plugin/observe/observe.py:321
+msgid "Colour map"
+msgstr ""
+
+#: plugin/observe/observe.py:333
 msgid "Nothing to observe: no layer."
 msgstr ""
 
-#: plugin/observe/observe.py:366
+#: plugin/observe/observe.py:471
 msgid "Added \"%s\": hide or delete it when you are done — the layer underneath was not touched."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:66
+#: plugin/photo-filter/photo-filter.py:67
 msgid "Warming Filter (85)"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:67
+#: plugin/photo-filter/photo-filter.py:68
 msgid "Warming Filter (81)"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:68
+#: plugin/photo-filter/photo-filter.py:69
 msgid "Cooling Filter (80)"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:69
+#: plugin/photo-filter/photo-filter.py:70
 msgid "Cooling Filter (82)"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:71
+#: plugin/photo-filter/photo-filter.py:72
 msgid "Orange"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:76
+#: plugin/photo-filter/photo-filter.py:77
 msgid "Violet"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:78
+#: plugin/photo-filter/photo-filter.py:79
 msgid "Sepia"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:79
+#: plugin/photo-filter/photo-filter.py:80
 msgid "Deep Red"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:80
+#: plugin/photo-filter/photo-filter.py:81
 msgid "Deep Blue"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:81
+#: plugin/photo-filter/photo-filter.py:82
 msgid "Deep Emerald"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:82
+#: plugin/photo-filter/photo-filter.py:83
 msgid "Deep Yellow"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:83
+#: plugin/photo-filter/photo-filter.py:84
 msgid "Underwater"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:183
+#: plugin/photo-filter/photo-filter.py:185
 msgid "a colour filter in front of the lens"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:263
+#: plugin/photo-filter/photo-filter.py:271
 msgid "Filter"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:297
+#: plugin/photo-filter/photo-filter.py:305
 msgid "Preserve luminosity"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:487
+#: plugin/photo-filter/photo-filter.py:500
 msgid "Photo Filter (UI)..."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:492
+#: plugin/photo-filter/photo-filter.py:505
 msgid "Simulates a colour filter in front of the lens: a filter colour multiplied into the image, density as opacity, with optional preserve-luminosity. The classic editor's Photo Filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:495
+#: plugin/photo-filter/photo-filter.py:508
 msgid "Filter colour + density + preserve luminosity, attached as a non-destructive drawable filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:503
+#: plugin/photo-filter/photo-filter.py:516
 msgid "Named filter colour. 'Custom' uses the colour argument."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:508
+#: plugin/photo-filter/photo-filter.py:521
 msgid "The colour of the filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:512
+#: plugin/photo-filter/photo-filter.py:525
 msgid "How much of the filter colour is mixed in, in percent."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:516
+#: plugin/photo-filter/photo-filter.py:529
 msgid "Keep the original luminance, so the image does not get darker."
 msgstr ""
 
@@ -10066,70 +10243,70 @@ msgstr ""
 msgid "Empty = use the layer name; channels become \"<prefix> R\", \"<prefix> G\", ..."
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:116
-#: plugin/split-tone/split-tone.py:221
+#: plugin/split-tone/split-tone.py:117
+#: plugin/split-tone/split-tone.py:222
 msgid "分离色调"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:237
+#: plugin/split-tone/split-tone.py:240
 msgid "阴影 · 暗部染色"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:239
-#: plugin/split-tone/split-tone.py:248
+#: plugin/split-tone/split-tone.py:242
+#: plugin/split-tone/split-tone.py:251
 msgid "色相 °"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:240
-#: plugin/split-tone/split-tone.py:249
+#: plugin/split-tone/split-tone.py:243
+#: plugin/split-tone/split-tone.py:252
 msgid "强度 %"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:241
+#: plugin/split-tone/split-tone.py:244
 msgid "经典配方：210° 蓝青。强度 0 = 不染；\n纯黑染不上色（同明度染色，V=0 只能是黑）。"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:246
+#: plugin/split-tone/split-tone.py:249
 msgid "高光 · 亮部染色"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:250
+#: plugin/split-tone/split-tone.py:253
 msgid "经典配方：30° 暖橙。和阴影色互补时画面最电影；\n同明度染色不改明暗结构，纯白仍是白。"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:255
+#: plugin/split-tone/split-tone.py:258
 msgid "分界 · 过渡"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:257
+#: plugin/split-tone/split-tone.py:260
 msgid "平衡"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:258
+#: plugin/split-tone/split-tone.py:261
 msgid "过渡 %"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:259
+#: plugin/split-tone/split-tone.py:262
 msgid "平衡为正 = 高光范围扩大（分界左移）；\n过渡越大，两带之间越柔和，50 左右接近 Lightroom。"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:405
+#: plugin/split-tone/split-tone.py:420
 msgid "JSON object with split-tone properties: shadow-hue, shadow-sat, high-hue, high-sat, balance, blending. The dialog writes exactly this string, so a script can replay it verbatim."
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:411
+#: plugin/split-tone/split-tone.py:426
 msgid "Attach as a live filter; re-running the dialog reads the values back"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:447
+#: plugin/split-tone/split-tone.py:464
 msgid "分离色调（UI）…"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:449
+#: plugin/split-tone/split-tone.py:466
 msgid "Split toning: tint shadows and highlights separately"
 msgstr ""
 
-#: plugin/split-tone/split-tone.py:450
+#: plugin/split-tone/split-tone.py:467
 msgid "Tint the dark and light parts of a photo with two independent colour wheels; a balance slider shifts the split and a blending slider softens the transition. Both tints keep the original lightness structure."
 msgstr ""
 

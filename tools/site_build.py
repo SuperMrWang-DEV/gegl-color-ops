@@ -2813,6 +2813,10 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "curves"),
              py="curves.py",
+             # 对话框里的预设下拉直接 import 这张表（不 import gi，纯数据）。
+             # 路径按源码里的相对位置打进包里，curves.py 会去 presets/curves-presets
+             # 找，和源码树、整包布局都是同一条规则。
+             files=["presets/curves-presets/presets_data.py"],
              menu="曲线 (Curves, UI)",
              menus="    SuperMrWang → Curves → RGB → 曲线 (Curves, UI)…",
              desc="曲线：四个空间各一条任意曲线，自绘编辑器可直接在图上加点、拖点、"

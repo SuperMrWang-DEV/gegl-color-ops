@@ -50,7 +50,9 @@ except Exception:
         return s
 
 import mask_io as MI                           # noqa: E402
+import np_variant as NPV        # noqa: E402  两个入口的命名
 import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
+import live_canvas as LC    # noqa: E402  无预览版：主画布跟着滑块实时变
 
 PROC = 'lb-plugin-lens-correction'
 OP = 'lb:lens-correction'
@@ -215,12 +217,14 @@ def _page(title):
     return grid
 
 
-def build_dialog(procedure, config, image, drawable):
+def build_dialog(procedure, config, image, drawable, compact=False):
     """搭界面但不 run()。单独拆出来是为了能在无头环境里截图验收。"""
     settings = load_settings(drawable)
 
-    dlg = Gtk.Dialog(title=_("镜头校正"))
+    dlg = Gtk.Dialog(title=NPV.title(_("镜头校正"), compact))
     dlg.set_default_size(940, -1)
+    if compact:
+        dlg.set_default_size(480, -1)   # 只剩参数栏，不必留预览的位置
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)
@@ -302,16 +306,22 @@ def build_dialog(procedure, config, image, drawable):
     left.pack_start(tail, False, False, 0)
 
     # ---- 右侧：预览 + 输出 ----------------------------------------------
-    right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-    outer.pack_start(right, True, True, 0)
+    right = None
 
-    parea = Gtk.DrawingArea()
-    _pw, _ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
-    parea.set_size_request(_pw, _ph)
-    dlg.set_default_size(min(PREVIEW_EDGE + 360, PG.workarea()[0] - 80), -1)
-    parea.set_hexpand(True)
-    parea.set_vexpand(True)
-    right.pack_start(parea, True, True, 0)
+    # 无预览版整块不要：窗口只剩左边的参数栏和下面的输出方式，拖滑块
+    # 不用逐帧重跑一遍算子——大图上这一项一次就是几十毫秒。
+    parea = None
+    if not compact:
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        outer.pack_start(right, True, True, 0)
+
+        parea = Gtk.DrawingArea()
+        _pw, _ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
+        parea.set_size_request(_pw, _ph)
+        dlg.set_default_size(min(PREVIEW_EDGE + 360, PG.workarea()[0] - 80), -1)
+        parea.set_hexpand(True)
+        parea.set_vexpand(True)
+        right.pack_start(parea, True, True, 0)
 
     outrow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     outrow.pack_start(Gtk.Label(label=_("输出"), xalign=0.0), False, False, 0)
@@ -323,10 +333,15 @@ def build_dialog(procedure, config, image, drawable):
     outrow.pack_start(combo_out, True, True, 0)
     reset = Gtk.Button(label=_("重置"))
     outrow.pack_start(reset, False, False, 0)
-    right.pack_start(outrow, False, False, 0)
+    if compact:
+        # 没有预览栏了，输出方式贴着参数栏放，别留一块空的右边
+        left.pack_start(outrow, False, False, 0)
+    else:
+        right.pack_start(outrow, False, False, 0)
 
     # ---- 状态 ------------------------------------------------------------
-    ctx = {'rgba': None, 'w': 0, 'h': 0, 'pending': None, 'timer': 0}
+    ctx = {'rgba': None, 'w': 0, 'h': 0, 'pending': None, 'timer': 0,
+           'parea': parea, 'compact': bool(compact), 'live': None}
 
     def values():
         out = {
@@ -387,6 +402,16 @@ def build_dialog(procedure, config, image, drawable):
         return False
 
     def refresh_preview():
+        # 无预览版：缩略图没有了，但主画布要跟着走（副本层上同步参数）
+        live = ctx['live']
+        if live is not None and live.get('layer') is not None:
+            try:
+                LC.sync(live, values())
+            except Exception as exc:
+                Gimp.message('lens live: %s' % exc)
+                ctx['live'] = None
+        if parea is None:      # 无预览版：连像素都不读
+            return
         try:
             w, h, rgba = preview_rgba(image, drawable, values(), edge=ctx['edge'])
             ctx.update({'rgba': rgba, 'w': w, 'h': h})
@@ -416,7 +441,8 @@ def build_dialog(procedure, config, image, drawable):
     rs.connect('changed', schedule)
     ab.connect('changed', schedule)
     reset.connect('clicked', on_reset)
-    parea.connect('draw', draw_preview)
+    if parea is not None:
+        parea.connect('draw', draw_preview)
 
     push_values(settings)
     ctx['values'] = values
@@ -427,6 +453,8 @@ def build_dialog(procedure, config, image, drawable):
                   'ca_red': car, 'ca_blue': cab,
                   'resample': rs, 'abyss': ab}
     def on_monitor_edge(new_full):
+        if parea is None:
+            return
         # 对话框被拖到另一块屏：按新屏重设预览画布并重出全尺寸图
         ctx['edge'] = new_full
         pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
@@ -436,14 +464,19 @@ def build_dialog(procedure, config, image, drawable):
         GLib.idle_add(refresh_preview)
 
     ctx['edge'] = PREVIEW_EDGE
-    PG.FollowMonitor(dlg, 560, on_monitor_edge)
+    if parea is not None:
+        PG.FollowMonitor(dlg, 560, on_monitor_edge)
     ctx['refresh'] = refresh_preview
-    refresh_preview()
+    if compact:
+        # 只在无预览版开实时：带预览版已有缩略图，再算一遍纯属浪费
+        ctx['live'] = LC.attach(image, drawable, OP, lambda: values())
+    if parea is not None:
+        refresh_preview()
     return dlg, ctx
 
 
-def show_dialog(procedure, config, image, drawable):
-    dlg, ctx = build_dialog(procedure, config, image, drawable)
+def show_dialog(procedure, config, image, drawable, compact=False):
+    dlg, ctx = build_dialog(procedure, config, image, drawable, compact=compact)
     # GTK3 里控件默认不显示，dlg.run() 只 show 对话框自己，不递归 show 子控件。
     dlg.show_all()
     try:
@@ -452,7 +485,12 @@ def show_dialog(procedure, config, image, drawable):
         GimpUi.window_set_transient(dlg)
     except Exception:
         pass
-    ok = bool(dlg.run())
+    try:
+        ok = bool(dlg.run())
+    finally:
+        # 无论点应用、取消还是直接关窗，临时预览层都必须走掉
+        LC.end(ctx.get('live'))
+        ctx['live'] = None      # 关窗后残留的去抖不许再碰控件
     settings = ctx['values']()
     output = ctx['combo_out'].get_active_id() if 'combo_out' in ctx else None
     dlg.destroy()
@@ -503,14 +541,16 @@ class LensCorrectionPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return [PROC]
+        # 两个入口：带预览的照旧，另一个同参数但不跑缩略图
+        return NPV.variants(PROC)
 
     def do_create_procedure(self, name):
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*, GRAY*")
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        procedure.set_menu_label(_("镜头校正（UI）…"))
+        compact = NPV.is_nopreview(name)
+        procedure.set_menu_label(NPV.label(_("镜头校正（UI）…"), compact))
         procedure.set_documentation(
             _("Barrel / pincushion distortion, vignetting and lateral "
               "chromatic aberration in one pass"),
@@ -538,8 +578,9 @@ class LensCorrectionPlugin(Gimp.PlugIn):
 
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
-                ok, settings, output = show_dialog(procedure, config, image,
-                                                   drawable)
+                ok, settings, output = show_dialog(
+                    procedure, config, image, drawable,
+                    compact=NPV.is_nopreview(procedure.get_name()))
                 if not ok:
                     return procedure.new_return_values(
                         Gimp.PDBStatusType.CANCEL, None)

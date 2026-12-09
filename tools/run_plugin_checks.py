@@ -47,6 +47,13 @@ SUITES = [
     ("check_curves_presets", "python"),
     ("check_curves_presets_gimp", "gimp"),
     ("check_curves_live_sync", "gimp"),
+    # 无预览变体：同一份对话框的另一个入口，验「没有缩略图」与实时画布不退化
+    ("check_curves_nopreview", "gimp"),
+    # 八个「套壳」参数对话框的无预览入口：黑白 / 通道混合 / 照片滤镜 /
+    # 可选颜色 / 色相饱和度 / 清晰度去朦胧 / 镜头校正 / 分离色调
+    ("check_nopreview_variants", "gimp"),
+    # 这八个的紧凑版不是「只能盲调」：主画布靠原层上方的临时副本实时跟随
+    ("check_live_canvas", "gimp"),
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）
     ("check_denoise_family", "python"),
     ("check_stack_denoise_gimp", "gimp"),

@@ -61,7 +61,9 @@ except Exception:                               # helper 不在：保持可用�
         return GLib.dgettext(None, message)
 
 import lb_style as ST                           # noqa: E402
+import np_variant as NPV     # noqa: E402  带预览 / 无预览两个入口的命名
 import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
+import live_canvas as LC    # noqa: E402  无预览版：主画布跟着滑块实时变
 import mask_io as MI                            # noqa: E402
 
 
@@ -162,16 +164,24 @@ def read_state(cfg):
     return st
 
 
-def write_state(cfg, st):
-    """把状态写进 GEGL 配置。21 个值 + 24 个边界，缺一个结果就不对。"""
+def state_props(st):
+    """状态 → {算子属性名: 值}。写滤镜与实时画布共用这一份映射。"""
+    out = {}
     for key, _n, _c in RANGES:
         for ch, _cn, _u, _s in CHANNELS:
             val = float(st[key][ch])
-            cfg.set_property(_prop(key, ch), val if ch == 'hue' else val / 100.0)
+            out[_prop(key, ch)] = val if ch == 'hue' else val / 100.0
     for key in RANGE_KEYS:
         for edge in RANGE_KEYS_EDGE:
-            cfg.set_property(_prop(key, edge), float(st[key].get(edge,
-                                                                 RANGE_DEFAULT[edge])))
+            out[_prop(key, edge)] = float(st[key].get(edge,
+                                                      RANGE_DEFAULT[edge]))
+    return out
+
+
+def write_state(cfg, st):
+    """把状态写进 GEGL 配置。21 个值 + 24 个边界，缺一个结果都不对。"""
+    for key, val in state_props(st).items():
+        cfg.set_property(key, val)
 
 
 def format_state(st):
@@ -624,8 +634,11 @@ def _band_hit(x, w, st, key):
 
 # ---- 对话框 -----------------------------------------------------------------
 
-def build_dialog(procedure, config, image, drawable):
-    """建对话框但不 run()：无头回归直接调 ctx['refresh']() 验证预览变了。"""
+def build_dialog(procedure, config, image, drawable, compact=False):
+    """建对话框但不 run()：无头回归直接调 ctx['refresh']() 验证预览变了。
+
+    compact=True = 无预览版：预览卡整块不要，参数与结果完全一致。
+    """
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
     from gi.repository import Gtk, Gdk
@@ -638,7 +651,7 @@ def build_dialog(procedure, config, image, drawable):
     ST.install_css()
 
     dlg = Gtk.Dialog.new()
-    dlg.set_title(_('色相/饱和度'))
+    dlg.set_title(NPV.title(_('色相/饱和度'), compact))
     dlg.add_button(_('_Cancel'), Gtk.ResponseType.CANCEL)
     dlg.add_button(_('_Apply'), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
@@ -662,35 +675,39 @@ def build_dialog(procedure, config, image, drawable):
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 
-    # -- 左：预览 -------------------------------------------------------------
-    left = ST.card(8)
-    left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    left_head.add(ST.sect(_('预览')))
-    size_lbl = ST.label('%d × %d' % (drawable.get_width(),
-                                     drawable.get_height()),
-                        dim=True, xalign=1.0)
-    size_lbl.set_hexpand(True)
-    left_head.add(size_lbl)
-    left.add(left_head)
+    left = left_head = parea = note = None
+    # 无预览版整块不要：缩略图和主画布是同一份信息，去掉之后窗口只剩
+    # 参数栏，拖滑块也不用再逐帧重跑一遍算子。
+    if not compact:
+        # -- 左：预览 -------------------------------------------------------------
+        left = ST.card(8)
+        left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        left_head.add(ST.sect(_('预览')))
+        size_lbl = ST.label('%d × %d' % (drawable.get_width(),
+                                         drawable.get_height()),
+                            dim=True, xalign=1.0)
+        size_lbl.set_hexpand(True)
+        left_head.add(size_lbl)
+        left.add(left_head)
 
-    parea = Gtk.DrawingArea.new()
-    pw, ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
-    parea.set_size_request(pw, ph)
-    # 卡片被右栏拉高时让画面居中：空白上下对称，读起来还是「一块预览区」
-    parea.set_valign(Gtk.Align.CENTER)
-    left.add(parea)
+        parea = Gtk.DrawingArea.new()
+        pw, ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
+        parea.set_size_request(pw, ph)
+        # 卡片被右栏拉高时让画面居中：空白上下对称，读起来还是「一块预览区」
+        parea.set_valign(Gtk.Align.CENTER)
+        left.add(parea)
 
-    note = ST.label(_('色相转色相环、饱和度加减彩度、\n'
-                      '明度加减亮度；中性灰不参与\n'
-                      '色相偏移，不会被染色。'), dim=True)
-    note.set_line_wrap(True)
-    note.set_max_width_chars(28)
-    note.set_valign(Gtk.Align.END)
-    left.add(note)
-    body.add(left)
+        note = ST.label(_('色相转色相环、饱和度加减彩度、\n'
+                          '明度加减亮度；中性灰不参与\n'
+                          '色相偏移，不会被染色。'), dim=True)
+        note.set_line_wrap(True)
+        note.set_max_width_chars(28)
+        note.set_valign(Gtk.Align.END)
+        left.add(note)
+        body.add(left)
 
     ctx = {'state': st, 'cur': cur, 'pixbuf': None, 'pending': False,
-           'upgrade': False}
+           'upgrade': False, 'parea': parea, 'compact': bool(compact), 'live': None}
 
     def on_draw(w, cr):
         pb = ctx['pixbuf']
@@ -708,7 +725,8 @@ def build_dialog(procedure, config, image, drawable):
         cr.paint()
         return False
 
-    parea.connect('draw', on_draw)
+    if parea is not None:
+        parea.connect('draw', on_draw)
 
     # -- 右：控制 -------------------------------------------------------------
     right = ST.card(9)
@@ -981,6 +999,16 @@ def build_dialog(procedure, config, image, drawable):
         ctx['pending'] = False
         if full:
             ctx['upgrade'] = False
+        # 无预览版：缩略图没有了，但主画布要跟着走（副本层上同步参数）
+        live = ctx['live']
+        if live is not None and live.get('layer') is not None:
+            try:
+                LC.sync(live, state_props(st))
+            except Exception as exc:
+                Gimp.message('hue live: %s' % exc)
+                ctx['live'] = None
+        if parea is None:      # 无预览版：连像素都不读
+            return False
         try:
             w, h, rgba = preview_rgba(image, drawable, st, edge)
             ctx['pixbuf'] = _pixbuf(rgba, w, h)
@@ -991,6 +1019,9 @@ def build_dialog(procedure, config, image, drawable):
         return False
 
     ctx['refresh'] = refresh
+    if compact:
+        # 只在无预览版开实时：带预览版已有缩略图，再算一遍纯属浪费
+        ctx['live'] = LC.attach(image, drawable, OP, lambda: state_props(st))
     ctx['text'] = lambda: format_state(st)
     # 回归用的把手：改一个滑块，看另一边的数值框有没有跟着动
     def _set_edge(name, val):
@@ -1009,18 +1040,22 @@ def build_dialog(procedure, config, image, drawable):
 
     show_group()
     def on_monitor_edge(new_full):
+        if parea is None:
+            return
         # 对话框被拖到另一块屏：重设画布尺寸并按新尺寸重出全尺寸预览
         pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
         parea.set_size_request(pw, ph)
         GLib.idle_add(lambda: refresh(new_full, full=True))
 
-    PG.FollowMonitor(dlg, 460, on_monitor_edge)
-    GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
+    if parea is not None:
+        PG.FollowMonitor(dlg, 460, on_monitor_edge)
+        GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
     return dlg, ctx
 
 
-def show_dialog(procedure, config, image, drawable):
-    dlg, ctx = build_dialog(procedure, config, image, drawable)
+def show_dialog(procedure, config, image, drawable, compact=False):
+    dlg, ctx = build_dialog(procedure, config, image, drawable,
+                            compact=compact)
     dlg.show_all()
     try:
         gi.require_version('GimpUi', '3.0')
@@ -1029,7 +1064,12 @@ def show_dialog(procedure, config, image, drawable):
         GimpUi.window_set_transient(dlg)
     except Exception:
         pass
-    ok = bool(dlg.run())
+    try:
+        ok = bool(dlg.run())
+    finally:
+        # 无论点应用、取消还是直接关窗，临时预览层都必须走掉
+        LC.end(ctx.get('live'))
+        ctx['live'] = None      # 关窗后残留的去抖不许再碰控件
     text = ctx['text']()
     st = ctx['state']
     dlg.destroy()
@@ -1047,14 +1087,16 @@ class HueSaturationPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return [PROC_NAME]
+        # 两个入口：带预览的照旧，另一个同参数但不跑缩略图
+        return NPV.variants(PROC_NAME)
 
     def do_create_procedure(self, name):
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types('RGB*')
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        procedure.set_menu_label(_('色相/饱和度（UI）'))
+        compact = NPV.is_nopreview(name)
+        procedure.set_menu_label(NPV.label(_('色相/饱和度（UI）'), compact))
         procedure.set_documentation(
             _('Hue/Saturation: one global set plus six hue ranges'),
             _('One global H/S/L set plus six hue ranges (red, yellow, green, '
@@ -1094,7 +1136,9 @@ class HueSaturationPlugin(Gimp.PlugIn):
         drawable = drawables[0]
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
-                ok, text, st = show_dialog(procedure, config, image, drawable)
+                ok, text, st = show_dialog(
+                    procedure, config, image, drawable,
+                    compact=NPV.is_nopreview(procedure.get_name()))
                 if not ok:
                     return procedure.new_return_values(
                         Gimp.PDBStatusType.CANCEL, None)
