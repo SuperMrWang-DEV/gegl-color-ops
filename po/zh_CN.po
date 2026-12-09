@@ -5184,3 +5184,11 @@ msgstr "整幅每个颜色都能分到多少位移，包括离源色很远的。
 #: ops/color-warp/color-warp.c:319
 msgid "Push colours through Lab space: a slider carries the source colour to the target, nearby colours follow like a cloud and Spread decides how much of the shift the rest of the picture gets."
 msgstr "在 Lab 空间里推颜色：滑块把源色搬到目标色，附近颜色像云一样跟随，「蔓延」决定画面其余部分分到多少位移。"
+
+#: ops/color-warp/color-warp.c:82
+msgid "Follow range"
+msgstr "随动范围"
+
+#: ops/color-warp/color-warp.c:83
+msgid "How far across the colour space the shift follows. 0 is the source colour alone: everything else stays put. 100 is the whole frame: every colour shifts by the same amount, a plain Lab offset. In between, colours near the source take the full ride and distant ones take this fraction of it, so the picture reads as one cloud being dragged rather than a patch being repainted."
+msgstr "位移在色彩空间里能跟多远。0 只有源色自己在动，别的都站着；100 是整幅：每个颜色走一样多，等于一次普通的 Lab 偏移。中间时，源色附近走满程、远处按这个比例跟随，看上去像一整朵云被拖走，而不是补了一块颜色。"

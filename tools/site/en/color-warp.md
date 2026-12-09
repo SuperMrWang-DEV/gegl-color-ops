@@ -8,8 +8,8 @@ blurb: push colours through Lab space — pick a colour, pick where it should go
 Push colours through Lab space. Pick a pixel's colour as the **start**, another
 pixel's colour as the **end**, and a slider carries the first towards the
 second. The family around the start takes most of the ride, everything else
-follows by a fraction, and **every colour in the frame moves** — Spread sets how
-much the distant ones still get.
+follows by a fraction, and **every colour in the frame moves** — Follow range sets how
+far across the colour space it follows.
 
 Photoshop has Replace Color and GIMP has Select by Color plus a fill; both key
 on the hue ring or on channel intervals, so every pixel of the same hue gets
@@ -25,22 +25,22 @@ dark end along, widen the radius or pick a different start colour.
 | `target` | any colour | `#2f6fa8` | where it goes; at Amount 100 the source lands exactly here |
 | `amount` | 0–150% | 100 | how far it travels; past 100 it overshoots |
 | `radius` | 0.5–80 ΔE | 12 | size of the cloud core; inside it colours move almost as far as the source, outside the weight falls off |
-| `spread` | 0–100% | 40 | how much the distant colours still get; 0 is a local cloud, 100 is a plain offset of the whole frame |
+| `reach` | 0–100% | 40 | how far the shift follows; 0 leaves only the source colour moving, 100 shifts every colour by the same amount |
 | `falloff` | 0.5–8 | 2 | shape of the rim; 2 is a gaussian, higher is a harder edge, 1 has the longest tail |
 | `keep-lightness` | on/off | off | move only a and b: the colour shifts, the shading does not |
 
 The three parameters divide the work:
 
-- **Spread 0** — only what is inside the radius moves; past 3σ the output is
+- **Follow range 0** — only what is inside the radius moves; past 3σ the output is
   bit-identical. This is "change this one family".
-- **Spread 40** (default) — distant colours take 40% of the ride. The whole
+- **Follow range 40** (default) — distant colours take 40% of the ride. The whole
   frame picks up a mild cast while the cloud stays the protagonist. Closest to
   "everything follows, just not equally".
-- **Spread 100** — every colour shifts by the same amount, which is a plain
+- **Follow range 100** — every colour shifts by the same amount, which is a plain
   Lab offset: `C' = C + α(T−S)`. No cloud, just a recolour.
 
 A radius of 12 means colours within ΔE 12 travel more than half way; with
-Spread 0 anything past ΔE 36 stays put, and with Spread 40 they still take 40%.
+Follow range 0 anything past ΔE 36 stays put, and with Follow range 40 they still take 40%.
 Neighbouring patches in a normal photograph sit 10–30 apart, so **8–16 is the
 range for "change this family only"**; past 30 you are recolouring most of the
 frame.
@@ -55,7 +55,7 @@ w(C) = s + (1 − s) · exp( −( ΔE(C,S) / σ )^p )
 C'   = C + w · α · (T − S)
 ```
 
-`α` is Amount (0…1.5), `σ` is the radius, `p` is Falloff, `s` is Spread (0…1)
+`α` is Amount (0…1.5), `σ` is the radius, `p` is Falloff, `s` is Follow range (0…1)
 and `ΔE` is plain Euclidean distance in Lab (ΔE76, all three axes equally
 weighted).
 
@@ -70,7 +70,7 @@ would be pushed past its target.
 
 With `p = 2` there is no square root and no `pow`: it is `exp(−r²/σ²)` straight
 away. Pixels past `√30·σ` skip even that and take `w = s` directly — most of a
-photograph — so Spread costs nothing.
+photograph — so the follow range costs nothing.
 
 ### Radius and folding
 
@@ -88,11 +88,11 @@ u' = u + α · [ s + (1−s)·exp(−(u/σ)²) ] · d
 ```
 
 and the map **folds**: two different input colours land on the same output
-colour and the gradient between them is squashed into a hard seam. More Spread
+colour and the gradient between them is squashed into a hard seam. A wider follow range
 buys safety — distant colours move too, so the gradient is spread over more
 room.
 
-| Radius | Folds at (Spread 0) | What you get |
+| Radius | Folds at (Follow range 0) | What you get |
 |---|---|---|
 | `σ ≥ d` | Amount 116% and up | safe — the gradient is only stretched or squeezed |
 | `σ = 0.5·d` | Amount 58% | the middle gets flattened as you push |
@@ -111,7 +111,7 @@ the displacement field, not a bug: `u + α·w(u)·d` is not monotonic unless
 | `lb:color-range` | channel intervals (RGB or HSL) | usually yes, depending on the thresholds |
 | `lb:colorize-hsl` | nothing — replaces H and S everywhere | everywhere |
 | `lb:match-color` | nothing — statistics over the whole image | everywhere |
-| **`lb:color-warp`** | **3-D distance in Lab** | **tapered by distance; Spread sets how much is left far away** |
+| **`lb:color-warp`** | **3-D distance in Lab** | **tapered by distance; the follow range sets how much is left far away** |
 
 The other difference is the direction: those all lean the whole image one way,
 this one is **point to point**. You say where it goes and it goes there, with
@@ -127,13 +127,13 @@ pushed to the edge is clamped to 0…1 on the way back and its real lightness is
 no longer what the maths said. Keep Lightness does not promise a bit-exact L in
 the 8-bit result: it preserves L in Lab, not L after clipping.
 
-**With Spread above 0 the whole frame tints.** That is the point of it, but it
+**With a follow range above 0 the whole frame tints.** That is the point of it, but it
 also means the filter is not a selection tool: to change one area only, set
-Spread to 0, or make a selection and mask it.
+the follow range to 0, or make a selection and mask it.
 
-**Greys follow as far as Spread says.** A grey is `a = b = 0` in Lab, so its
-distance to the source is pure lightness. At Spread 0 only greys of a similar
-lightness move; at Spread 100 every grey moves, and walls and skies tint
+**Greys follow as far as the range says.** A grey is `a = b = 0` in Lab, so its
+distance to the source is pure lightness. At 0 only greys of a similar
+lightness move; at 100 every grey moves, and walls and skies tint
 uniformly.
 
 **A radius above 80 is ignored outright.** `value_range` is 0.5–80; pass 120
@@ -154,9 +154,9 @@ layer mask if that matters.
 bit-exact pass-through / source equal to target is a pass-through / the start
 colour lands on the end colour to the code / the grey landing / Amount 50 sits
 at the Lab midpoint rather than the 8-bit midpoint / 150 overshoots / the shift
-falls off monotonically with ΔE / Spread 0 leaves everything past 3σ alone /
+falls off monotonically with ΔE / Follow range 0 leaves everything past 3σ alone /
 0.5σ travels 70% / doubling the radius drags further / a higher falloff hardens
-the rim / Spread 40 gives distant colours exactly 40% / Spread 100 shifts every
+the rim / Follow range 40 gives distant colours exactly 40% / Follow range 100 shifts every
 patch equally (the furthest one stops at the L ceiling) / Keep Lightness holds L
 while a and b still move / a wide radius keeps the ramp monotonic / a huge
 radius translates the whole frame equally / alpha passes through / two runs

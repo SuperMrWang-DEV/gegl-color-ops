@@ -79,14 +79,14 @@ property_double (radius, _("Cloud radius"), 12.0)
     ui_range (1.0, 40.0)
     ui_gamma (1.6)
 
-property_double (spread, _("Spread"), 40.0)
-    description (_("How much of the shift every colour in the image gets, even "
-                   "the ones far from the source. 0 keeps the warp local: only "
-                   "the cloud moves and distant colours stay put. 100 drags the "
-                   "whole picture: every colour shifts by the same amount, which "
-                   "is a plain Lab offset. In between, distant colours trail "
-                   "along by that fraction while the ones near the source still "
-                   "take the full ride."))
+property_double (reach, _("Follow range"), 40.0)
+    description (_("How far across the colour space the shift follows. 0 is the "
+                   "source colour alone: everything else stays put. 100 is the "
+                   "whole frame: every colour shifts by the same amount, a plain "
+                   "Lab offset. In between, colours near the source take the "
+                   "full ride and distant ones take this fraction of it, so the "
+                   "picture reads as one cloud being dragged rather than a patch "
+                   "being repainted."))
     value_range (0.0, 100.0)
     ui_range (0.0, 100.0)
     ui_gamma (1.2)
@@ -226,10 +226,12 @@ process (GeglOperation       *operation,
   inv2  = 1.0f / (sigma * sigma);
   p     = (gfloat) CLAMP (o->falloff, 0.5, 8.0);
 
-  /* 全局底数：整幅每个颜色都至少走这么多比例，远处不再是 0。
+  /* 随动范围：整幅每个颜色都至少走这么多比例，远处不再是 0。0 只剩源色
+   * 自己动，100 整幅等量平移。
    * The floor: every colour in the image takes at least this fraction of the
-   * shift, so nothing sits still far from the source. */
-  s    = (gfloat) CLAMP (o->spread, 0.0, 100.0) * 0.01f;
+   * shift, so nothing sits still far from the source. 0 leaves only the source
+   * colour moving, 100 shifts the whole frame by the same amount. */
+  s    = (gfloat) CLAMP (o->reach, 0.0, 100.0) * 0.01f;
   rest = 1.0f - s;
 
   disp[0] = (dst[0] - src[0]) * a;

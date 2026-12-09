@@ -15,7 +15,7 @@ windows-x64,color-grading.dll,lb:color-grading,Color Grading,113209,e8e792640318
 windows-x64,color-lookup.dll,lb:color-lookup,Color Lookup,114821,99ddcade7b4e0be5fd285316a4216808c1ff2b37489281daf5d5c194a7138686
 windows-x64,color-mask-select.dll,lb:color-mask-select,Color Mask Select,139231,42fb4a28bc3f169d7f60777c8e9e9a6a7cc648bc779a05cfd47ee77f07f5b352
 windows-x64,color-temperature-tint.dll,lb:color-temperature-tint,Color Temperature & Tint,201497,a75fd6a907259fb553080016d171d02e3ddcbc28f519841c74b9f09a7e20c4a9
-windows-x64,color-warp.dll,lb:color-warp,Colour Warp,138645,0198a17b85e1703280aad39a05a2a55b71ed10e14890fb8971864b6fa326301d
+windows-x64,color-warp.dll,lb:color-warp,Colour Warp,138645,47d28e2dd8d3f08d99df92942f3be2145abae0de55685348f1f98228ce0c0d88
 windows-x64,colorize-hsl.dll,lb:colorize-hsl,Colorize,105931,0aeb497e40d066080331d2de690191a85741f7fc8e47baeda1bb1938bdc22ae2
 windows-x64,displace.dll,lb:displace,Displace,116021,97ac38b85faff85cabb3642a046f69db83273af933e2d665f190d477c519d675
 windows-x64,dither.dll,lb:dither,Dither,120247,30ecd6c15cb7612e53920a332829f481689e7a8f3e21dea2dfad77462b06c6f5

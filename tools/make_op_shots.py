@@ -322,7 +322,7 @@ CASES = [
     # 也没跟着走——正好说明「云」是有边界的。
     ("color-warp", "lb:color-warp",
      {"source": "#725541", "target": "#3f7a72", "amount": 100, "radius": 14,
-      "spread": 40},
+      "reach": 40},
      "木纹的褐色推到青绿，整幅跟着起一层青，木纹最重",
      "Push the wood's brown to teal: the whole frame picks up a teal cast, "
      "the wood most of all", None),

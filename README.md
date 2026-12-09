@@ -171,7 +171,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:hsi-dual` | HSI Dual Extract | HSI Dual Extract | Component | Point | HSI 分量曲线的提取器：R = 饱和度、G = 强度、B = 色相/360。色相用 HSI 自己的余弦角（与 HSV 的参数角最多差 1.117°）；`HSI Split (Curves)` 的唯一一道提取器 |
 | `lb:hsi-compose` | HSI Compose | HSI Compose | Component | Point | HSI 分量曲线的合成器：把（R = S、G = I、B = H/360）的数据图按余弦式逆变换还原成真实色，与 `lb:hsi-levels` 共用 common/color-levels.h 里那份 HSI |
 | `lb:clarity-dehaze` | Clarity & Dehaze | Clarity & Dehaze | Color | Filter | 中频局部对比（相对增益 + tanh 压过冲 + 中间调权重）与暗通道去雾（窗口 min filter、直方图估大气光、t 夹 [0.12,1]、可选饱和补偿）。先去雾再清晰度；两个强度都 0 时走恒等快路径 |
-| `lb:color-warp` | Colour Warp | Colour Warp | Color | Point | Lab 位移场：按 `w = s + (1−s)·exp(−(ΔE/σ)^p)` 把源色推到目标色，附近颜色跟着走、远处按「蔓延」跟一部分（0 = 只有云团动，100 = 整幅等量平移）。推进量 100 逐位落点，保留明度只动 a/b；半径与两色距离之比决定云宽，`α(1−s) > 1.166σ/d` 起折返 |
+| `lb:color-warp` | Colour Warp | Colour Warp | Color | Point | Lab 位移场：按 `w = s + (1−s)·exp(−(ΔE/σ)^p)` 把源色推到目标色，附近颜色跟着走、远处按「随动范围」跟一部分（0 = 只有源色动，100 = 全部颜色等量平移）。推进量 100 逐位落点，保留明度只动 a/b；半径与两色距离之比决定云宽，`α(1−s) > 1.166σ/d` 起折返 |
 | `lb:lens-correction` | Lens Correction | Lens Correction | Distort | Filter | 镜头校正三项：Brown–Conrady 径向畸变（k1·r² + k2·r⁴，半对角线归一化、四角 r=1）、径向暗角（强度/中点/羽化）、横向色差（红蓝各按角落像素偏移，绿不动）。一次重采样；自动缩放按 1/(1+k1+k2) 兜住四角；几何全关时走拷贝快路径（1600×2400 纯暗角 0.05 s） |
 | `lb:displace` | Displace | Displace | Distort | Composer | 按位移图重采样：一张 RGBA 图同时给 X/Y（R/G），位移图不乘 alpha，覆盖不到的像素原样输出，单位可按长边百分比，五种越界策略，默认 nohalo 不振铃 |
 | `lb:unsharp-mask` | Unsharp Mask | Unsharp Mask | Sharpen | Area | PS「USM 锐化 / 智能锐化」等价：σ ≤ 4 用真高斯、更大退化为三次盒式（O(n)）；数量/半径/阈值齐备，外加把结果夹到原图 3×3 极值的光晕抑制 |
@@ -2836,7 +2836,7 @@ Affinity 的滑杆叫 Frequency，**越大越细**。内部半径是 `60/f` 像�
 ## 色彩推移（Lab 里的位移场）
 
 `lb:color-warp`：选一个颜色当起点、一个当终点，滑块把起点色推过去，附近的
-颜色像云一样跟着走，**远处的颜色也跟着走一部分**——跟多少由「蔓延」决定。
+颜色像云一样跟着走，**远处的颜色也跟着走一部分**——跟多少由「随动范围」决定。
 它不是「又一个换色」——圈人的依据是 **Lab 三维距离**，不是色相环也不是通道
 区间。
 
@@ -2851,11 +2851,11 @@ C'   = C + w · α · (T − S)
 位移上，否则源色会被推过头。
 
 距离超过 `√30·σ` 的像素连 `exp` 都不算，直接取 `w = s`——照片里绝大多数
-像素走这条分支，所以蔓延开多大都不影响速度。
+像素走这条分支，所以随动范围开多大都不影响速度。
 
 三档的用法：
 
-| 蔓延 | 效果 | 什么时候用 |
+| 随动范围 | 效果 | 什么时候用 |
 |---|---|---|
 | 0 | 只有半径内的动，3σ 外逐位不变 | 「只改这一族颜色」 |
 | 40（默认） | 远处走四成，整幅起一层淡色偏 | 「所有颜色都跟着动，但云团还是主角」 |
@@ -2872,7 +2872,7 @@ u' = u + α · [ s + (1−s)·exp(−(u/σ)²) ] · d
 ```
 
 `du'/du` 在 `α·(1−s) > 1.166 · σ/d` 时变负，两个不同颜色会落到同一个输出上，
-中间那段渐变被压扁成一道硬边。蔓延越大越安全——远处也在动，梯度被摊到更长
+中间那段渐变被压扁成一道硬边。随动范围越大越安全——远处也在动，梯度被摊到更长
 的距离上。所以半径 ≥ 两色距离时推进量可以给满；半径只有距离的一半时，推到
 58% 就开始压扁；半径 0.2 倍时 23% 就折返——那时候它已经不是「推」，是「整族
 搬走」。
@@ -2881,8 +2881,8 @@ u' = u + α · [ s + (1−s)·exp(−(u/σ)²) ] · d
 
 - **色域裁剪会改明度**。Lab 比 sRGB 宽，推到边上的颜色转回 sRGB 被夹到
   0…1，「保留明度」保住的是 Lab 里的 L，不是裁剪后的 L。
-- **蔓延大于 0 时整幅都会偏**。这是它存在的意义，但也意味着不能拿它当选区：
-  想只改一块地方就把蔓延归零，或者先做选区再套蒙版。
+- **随动范围大于 0 时整幅都会偏**。这是它存在的意义，但也意味着不能拿它当选区：
+  想只改一块地方就把随动范围归零，或者先做选区再套蒙版。
 - **半径超过 80 会被整条忽略**。`value_range` 是 0.5–80，给 120 时 GEGL 丢掉
   这个属性、悄悄用回默认 12，不是钳到 80。回归里踩过。
 
@@ -2917,7 +2917,7 @@ python tools/check_ai_inpaint.py            # AI 重绘的 HTTP/PNG 链路（对
 python tools/check_curves_presets.py        # 曲线预设表：结构 / 控制点 / 不过冲 / 每条预设的方向（352 条，不用 GIMP）
 python tools/check_denoise_family.py        # 降噪四档：恒等 / 平坦区 / 边缘 / 色度与亮度分离 / 过冲 / 分工（21 条，不用 GIMP）
 python tools/check_expr_family.py           # 表达式三档：公式数值 / 坐标 / 噪声复现 / 带通零均值与频率方向（45 条，不用 GIMP）
-python tools/check_color_warp.py            # 色彩推移：落点 / Lab 中点 / 云的范围 / 全幅跟随 / 折返 / 保明度 / alpha（23 条，不用 GIMP）
+python tools/check_color_warp.py            # 色彩推移：落点 / Lab 中点 / 云的范围 / 随动范围三档 / 折返 / 保明度 / alpha（23 条，不用 GIMP）
 python tools/check_export_lut_gimp.py       # 滤镜栈 → .cube：布局 / 恒等 / 插值误差 / 格式（gimp-console 跑，33 项）
 python tools/check_setup_comfy.py           # AI 依赖安装器：台账 / 档位 / 找 ComfyUI / 断点续传 / 体检（53 条）
 python tools/check_comfy_launcher.py        # ComfyUI 目录探测、自动启动、真起进程（54 条）
