@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-local Means Denoise · gegl-color-ops</title>
+<meta name="description" content="降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块（patch），按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。" data-desc-zh="降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块（patch），按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。" data-desc-en="">
+<meta property="og:title" content="Non-local Means Denoise · gegl-color-ops" data-title-zh="Non-local Means Denoise · gegl-color-ops" data-title-en="Non-local Means Denoise · gegl-color-ops">
+<meta property="og:description" content="降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块（patch），按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。" data-desc-zh="降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块（patch），按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。" data-desc-en="">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script></head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 杂色</p>
+  <h1>Non-local Means Denoise</h1>
+  <div class="meta">
+    <code>lb:nlm-denoise</code>
+    <span class="tag t-noise">杂色</span>
+    <span>AreaFilter</span>
+  </div>
+  <p class="lede">降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块（patch），按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/nlm-denoise/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:nlm-denoise</code> 处理后的输出 —— 强度 40、3×3 块、搜索半径 4。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<blockquote><p><code>lb:nlm-denoise</code> · 菜单 <strong>SuperMrWang → Noise → Non-local Means Denoise</strong> · 单输入</p></blockquote>
+<p>降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块，按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。</p>
+<p>The strongest denoiser here. Instead of trusting nearby pixels, it looks for patches that <em>look like</em> the current one anywhere in the search window. Repeated texture — bricks, grass, hair — gets averaged with its many true twins, so grain goes and structure survives.</p>
+<h2 id="参数-parameters">参数 / Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>strength</code> 强度</td><td>0–100</td><td>35</td><td>滤波参数 h。越大平均得越狠，过了头就开始抹纹理</td></tr><tr><td><code>patch-radius</code> 块半径</td><td>1–2</td><td>1</td><td>1 比较 3×3 块（快），2 比较 5×5（认结构更准）</td></tr><tr><td><code>search-radius</code> 搜索半径</td><td>2–8</td><td>4</td><td>找相似块的范围。耗时按它的平方增长</td></tr><tr><td><code>luma-only</code> 只动亮度</td><td>开 / 关</td><td>关</td><td>开：只写回 L，色度留给你自己处理</td></tr></tbody></table></div>
+<h2 id="算法">算法</h2>
+<p>Buades, Coll &amp; Morel（CVPR 2005）。对每个像素 <code>p</code>，在半径 <code>S</code> 的搜索窗里遍历 <code>q</code>，算块（半径 <code>P</code>）的平均平方差：</p>
+<pre><code>d²(p,q) = Σ_{k∈patch} (L(p+k) − L(q+k))² / |patch|
+w = exp(−d² / h²)
+out = Σ w·I(q) / Σ w</code></pre>
+<p>块距离只走 <code>L</code> 通道——感知亮度已经足够判相似，省三分之二的算力；加权平均对 <code>L/a/b</code> 一起做，所以色度噪点也一起被抹。</p>
+<p><code>exp</code> 走 256 项查表加线性插值。直接调 <code>expf</code> 会把 7 亿次调用变成几十秒，查表之后是几秒。距离超过 <code>8h²</code> 的 <code>q</code> 提前终止，不参与。</p>
+<h2 id="什么时候用它">什么时候用它</h2>
+<ul><li><strong>纹理密集的片子</strong>：砖墙、草地、木纹、织物。这一档比 wavelet 明显好， 因为 wavelet 分不清「细纹理」和「噪点」，而块匹配能。</li><li><strong>星空</strong>：星点是点状结构，邻域滤波会把它们当噪点糊掉；块匹配会保住。 （不过星空真正该用的是 <code>stack-denoise</code>。）</li><li><strong>最后一道</strong>：前面用 chroma 或 wavelet 粗降一遍，再用这个收尾。</li></ul>
+<h2 id="注意">注意</h2>
+<ul><li><strong>慢是设计的一部分</strong>。耗时约按 <code>(2S+1)²·(2P+1)²</code> 增长：S=4、P=1 是每像素 729 次乘加，1 MP 图大约 2–4 秒。交互预览时先把强度调好，再放大看。</li><li><strong>强度超过 60 会过冲</strong>：h 一大，跨边缘的块距离也被压到与 <code>h²</code> 同量级， 边缘两侧开始互相平均，画面从「降噪」变成「抹平」。实测强度 45 时 σ=0.9， 80 时回升到 3.0。这是算法本身的性质，不是参数没调好。</li><li>大块纯色区域（天空、墙面）它会降得极干净，但这也意味着<strong>轻微的渐变会被 压成平涂</strong>，天空容易出现色带。</li></ul><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>nlm-denoise.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/nlm-denoise.dll">下载 nlm-denoise.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="wavelet-denoise.html"><span>上一个</span>Wavelet Denoise</a><a class="next" href="dust-scratches.html"><span>下一个</span>Dust &amp; Scratches</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数-parameters">参数 / Parameters</a></li>
+<li class="l2"><a href="#算法">算法</a></li>
+<li class="l2"><a href="#什么时候用它">什么时候用它</a></li>
+<li class="l2"><a href="#注意">注意</a></li></ul>
+</aside>
+</div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">04144c6c</span>
+  </div>
+</footer>
+</body>
+</html>

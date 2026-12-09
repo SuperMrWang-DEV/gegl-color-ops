@@ -1,0 +1,3 @@
+refined: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/refine-refined.png
+original: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/refine-original.png
+compare: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/refine-compare.png

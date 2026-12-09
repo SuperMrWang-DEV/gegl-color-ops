@@ -2746,6 +2746,16 @@ PLUGIN_SPECS = [
              shared=["curve_math.py", "mask_io.py"],
              pdb="lb-plugin-curves-lab(image, drawable, curves, output)\n"
                  "    lb-plugin-curves-lch / -hsv / -cmyk 同签名"),
+        dict(key="stack-denoise", ops=[],
+             name="gegl-color-ops-plugin-stack-denoise.zip",
+             src_dir=os.path.join(ROOT, "plugin", "stack-denoise"),
+             py="stack-denoise.py", menu="堆栈降噪 (Stack Denoise)",
+             menus="    SuperMrWang → Noise → 堆栈降噪\n"
+                   "    图层右键 → SuperMrWang → Noise → 堆栈降噪",
+             desc="堆栈降噪：把连拍的 N 张作为图层叠进来，一次点击合成一张新层。"
+                  "平均模式噪点按 √N 衰减（8 张掉到 1/2.8），中值模式能直接抹掉"
+                  "移动的路人。带按亮度投影互相关的平移对齐，手持连拍也能堆。",
+             pdb="lb-plugin-stack-denoise(image, mode, align)"),
         dict(key="curves-presets", ops=[],
              name="gegl-color-ops-plugin-curves-presets.zip",
              src_dir=os.path.join(ROOT, "plugin", "curves", "presets",

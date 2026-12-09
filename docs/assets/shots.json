@@ -23,6 +23,10 @@
   "zh": "LAB 亮度低于 20 或高于 140 的部分变透明",
   "en": "LAB L below 20 or above 140 becomes transparent"
  },
+ "chroma-denoise": {
+  "zh": "色度 90 / 半径 10 / 亮度 30",
+  "en": "Chroma 90, radius 10, luma 30"
+ },
  "cmyk-curves": {
   "zh": "Y 中段下压到 0.35→0.62（褪黄）",
   "en": "Y pushed down to 0.35→0.62 (less yellow)"
@@ -175,6 +179,10 @@
   "zh": "3×3 网格，内侧交点下移 72 px（网格变形）",
   "en": "3×3 mesh, inner handles pulled down 72 px"
  },
+ "nlm-denoise": {
+  "zh": "强度 40、3×3 块、搜索半径 4",
+  "en": "Strength 40, 3×3 patches, search radius 4"
+ },
  "puppet-warp": {
   "zh": "一个钉子从 (480,320) 拖到 (545,430)，保形模式",
   "en": "One pin dragged from (480,320) to (545,430), similarity mode"
@@ -202,6 +210,10 @@
  "vibrance-hyper": {
   "zh": "自然饱和度 +70、饱和度 +15",
   "en": "Vibrance +70, Saturation +15"
+ },
+ "wavelet-denoise": {
+  "zh": "3 层、阈值 45、garrote 收缩",
+  "en": "3 levels, threshold 45, garrote shrinkage"
  },
  "xyz-multiply": {
   "zh": "照片滤镜色 暖橙、密度 85%、保留明度",

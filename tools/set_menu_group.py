@@ -53,7 +53,8 @@ GROUPS = {
     # 2026-11 加的 PS 滤镜三组：锐化、杂色、扭曲。和 PS 的菜单同名，
     # 从 PS 迁过来的人按原路径找得到。
     "Sharpen": ["unsharp-mask"],
-    "Noise":   ["add-noise", "reduce-noise", "dust-scratches"],
+    "Noise":   ["add-noise", "reduce-noise", "chroma-denoise", "wavelet-denoise",
+                "nlm-denoise", "dust-scratches"],
     "Distort": ["displace", "lens-correction", "puppet-warp", "mesh-warp"],
     # 图层样式（GEGL 版）：与 Python 版同在 SuperMrWang → Layer 下，一个「图层
     # 样式…」是烤图层的，一个「Layer Style (live)…」是挂滤镜的。

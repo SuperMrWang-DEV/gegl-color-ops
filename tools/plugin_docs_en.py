@@ -2908,6 +2908,71 @@ PLUGIN_EN["curves"] = dict(
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>""",
 )
 
+PLUGIN_EN["stack-denoise"] = dict(
+    lede="""Every other denoiser here looks for redundancy <b>inside one frame</b>:
+   neighbourhood averaging, scale shrinkage, patch matching. Stack denoising changes
+   the axis — it looks for redundancy <b>in time</b>. Shoot the same scene N times and
+   the signal is identical in every frame while the noise is independent, so averaging
+   drops the noise by √N. Four frames halve it, sixteen take it to a quarter. For
+   stars, night scenes and long exposures, this is the only path to actually clean.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>What it produces</h3><span class="pill">one new layer</span></div>
+      <pre><code>Stack Denoise (8 layers)   ← new, inserted on top
+f7 · f6 · f5 · f4 …        ← your frames, untouched</code></pre>
+      <p>Unlike the retouch family this does not build a layer group. The result is a
+         finished image; the source frames stay so you decide whether to delete them.
+         Save it or grade it from there.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Mean vs median</h3></div>
+      <p><b>Mean</b> is Σ/N — the strongest noise reduction, but anything that moved
+         becomes a translucent ghost. <b>Median</b> takes the per-pixel median, which
+         erases moving people, cars and clouds outright, at roughly 0.8× the noise
+         efficiency. Static scene: mean. Street with pedestrians: median.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Auto align</h3><span class="pill">translation only</span></div>
+      <p>A hand-held burst always drifts; averaging without alignment is just mush. Turn
+         this on and it estimates the shift by cross-correlating luminance projections,
+         once per axis, then rolls the frame back. It fixes <b>translation only</b> —
+         rotation, perspective and focus breathing still need a tripod.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Where √N comes from</h3></div>
+      <p>N independent frames each with noise variance σ² average to variance σ²/N,
+         so the standard deviation is σ/√N. Measured on eight frames with σ=10: a
+         single frame reads 6.99, the stack reads 2.46, against 6.99/√8 = 2.47.</p>
+      <p>The median has no such closed form, but it has something the mean cannot do:
+         if a pedestrian appears in one frame out of eight, the median throws it away
+         as an outlier instead of smearing it across all eight.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Order with the single-frame tools</h3></div>
+      <p>A stack has something no single-frame algorithm can have: <b>independent
+         observations</b>. So stack first, then clean up whatever grain is left with
+         <code>Noise → Chroma Denoise</code> or <code>Wavelet Denoise</code>. Not the
+         other way round — single-frame denoising turns noise into correlated texture
+         and the stack loses its advantage.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Memory</h3></div>
+      <p>N layers × canvas × 4 channels. Ten 24-megapixel frames is about 960 MB and
+         will be felt. Stacking at working size is more practical — the noise is gone
+         once you upscale, it does not come back.</p>
+    </div>
+  </div>
+
+  <p class="note">Regression: <code>tools/check_stack_denoise_gimp.py</code> (22 checks in
+     real GIMP: registration, refuses fewer than two layers, reduction close to 1/√N,
+     median erases a moving subject, alignment halves the error, new layer on top with
+     originals untouched). The four single-frame denoisers are covered by
+     <code>tools/check_denoise_family.py</code>, 21 checks.</p>""",
+)
+
 PLUGIN_EN["curves-presets"] = dict(
     lede="""The curve dialog gives you any shape you want, and the price is starting from the
    diagonal every single time. But the shapes you actually use day to day are maybe twenty:

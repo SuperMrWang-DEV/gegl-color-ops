@@ -3064,6 +3064,7 @@ BRIEF = {
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
+    "stack-denoise": "把连拍的 N 张作为图层，平均或中值合成一张：噪点按 √N 衰减，中值还能抹掉移动的路人。带平移对齐。",
     "curves-presets": "26 个常用曲线形状做成菜单：影调、偏色、色相旋转、按色相定向。点一下挂到图层，和对话框同一条活滤镜，撤得掉也能接着改。",
     "selection": "右键任意图层，把它转成当前选区：Gray / R / G / B / Alpha，"
                  "四种组合方式，可反相。",
@@ -3142,6 +3143,7 @@ TITLE_EN = {
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
+    "stack-denoise": "Stack Denoise",
     "curves-presets": "Curve presets",
     "ai-inpaint": "AI Inpaint",
     "ai-expand": "AI Expand (Outpaint)",
@@ -3197,6 +3199,7 @@ BRIEF_EN = {
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
     "super-palette": "A dockable colour panel: pick a base colour and it lays out a whole family; click a swatch to set the foreground colour.",
     "curves": "Four spaces, one arbitrary curve each (Lab / LCh / HSV / CMYK); the custom editor previews as you drag and the canvas follows. Hue is an offset curve, so the whole ring rotates without a seam.",
+    "stack-denoise": "Average or median a burst of frames into one layer: noise falls by √N, the median also erases moving subjects. Includes translation alignment.",
     "curves-presets": "26 common curve shapes as menu items: tone, tint, hue rotation, by hue. One click attaches the same live filter the dialog edits — undoable, still tweakable.",
     "selection": "Right-click any layer and turn it into the current selection: "
                  "Gray / R / G / B / Alpha, four combine modes, optional invert.",
@@ -3380,6 +3383,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "channel-to-mask": "Mask", "max-min": "Mask",
         # 曲线：单条曲线的 UI 版 + 五个空间的拆分曲线，菜单里都在 Curves 下。
         "curves": "Curves",
+        "stack-denoise": "Tools",
         "curves-presets": "Curves",
         "hsv": "Curves", "lch": "Curves", "hsl": "Curves",
         "lab": "Curves", "hsi": "Curves",
@@ -3581,6 +3585,68 @@ PAGES.append(dict(
      <code>check_curves_live_sync.py</code> 22 项（临时层 / 同步 / 清理 / 不叠两遍）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",
+))
+
+PAGES.append(dict(
+    key='stack-denoise',
+    slug='stack-denoise',
+    title='堆栈降噪（多帧平均）',
+    tag=('降噪', 't-noise'),
+    count='两种模式',
+    menu='SuperMrWang → Noise → 堆栈降噪',
+    menus=['SuperMrWang → Noise → 堆栈降噪'],
+    menus_en=['SuperMrWang → Noise → Stack Denoise'],
+    pdb='lb-plugin-stack-denoise(image, mode, align)',
+    lede="""前面几档降噪都在<b>一张图里</b>找冗余：邻域平均、尺度收缩、相似块匹配。堆栈降噪换了个维度——<b>在时间上找冗余</b>。同一个场景连拍 N 张，信号每张都一样、噪点每张都不同，平均之后噪点按 √N 衰减。拍 4 张掉一半，16 张掉到四分之一。星空、夜景、长曝想真正干净，只有这条路。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>它产出什么</h3><span class="pill">一张新层</span></div>
+      <pre><code>堆栈降噪 (8 layers)        ← 新建，插在最上面
+f7 · f6 · f5 · f4 …        ← 原来那些帧，一个不动</code></pre>
+      <p>不像磨皮家族那样搭图层组——堆栈的结果是一张成品图，原帧留着让你自己
+         决定删还是留。跑完再存盘或继续调色。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>平均 / 中值</h3></div>
+      <p><b>平均</b>是 Σ/N，降噪最彻底，但任何移动物体都会被拖成半透明的鬼影。
+         <b>中值</b>逐像素取中位数，能直接抹掉移动的人、车、云，代价是降噪效率
+         约为平均的 0.8 倍。静止场景用平均，有路人的街景用中值。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>自动对齐</h3><span class="pill">只处理平移</span></div>
+      <p>手持连拍必然有位移，不对齐直接平均就是一片糊。打开后按亮度投影的一维
+         互相关估平移量，行、列各一次，再滚回去。只修<b>平移</b>——旋转、透视、
+         镜头呼吸它管不了，那些还得上三脚架。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>怎么算出来的 √N</h3></div>
+      <p>N 张独立同分布的帧，每张噪声方差 σ²，平均后方差是 σ²/N，标准差 σ/√N。
+         实测 8 张 σ=10 的帧，单帧 σ=6.99，平均后 2.46——和 6.99/√8=2.47 对得上。</p>
+      <p>中值没有这个闭式解，但对抗离群值（移动物体）的能力是平均不具备的：
+         同一块区域里 8 帧只有 1 帧出现路人，中位数直接把它当离群值扔掉。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>和单帧降噪怎么分工</h3></div>
+      <p>堆栈能拿到的东西单帧算法永远拿不到——它有的是<b>独立观测</b>，单帧算法
+         只能猜。所以顺序是：能堆就堆，堆完还剩的噪点再用
+         <code>Noise → Chroma Denoise</code> 或 <code>Wavelet Denoise</code> 收尾。
+         反过来（先单帧降噪再堆栈）不行，单帧降噪会把噪点变成相关的纹理，
+         堆栈就失效了。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>内存</h3></div>
+      <p>N 层 × 画布尺寸 × 4 通道。10 张 2400 万像素的图约 960 MB，会明显吃内存。
+         先缩到工作尺寸再堆栈更实际——堆完噪点已经没了，放大不会把它带回来。</p>
+    </div>
+  </div>
+
+  <p class="note">回归 <code>tools/check_stack_denoise_gimp.py</code>（真 GIMP 22 项：
+     注册 / 少于两层报错 / 降噪量接近 1/√N / 中值抹移动物体 / 对齐后误差减半 /
+     新层在最上面且原层不动）。四个单帧降噪算子由
+     <code>tools/check_denoise_family.py</code> 负责，21 项。</p>""",
 ))
 
 PAGES.append(dict(

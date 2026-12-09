@@ -47,6 +47,9 @@ SUITES = [
     ("check_curves_presets", "python"),
     ("check_curves_presets_gimp", "gimp"),
     ("check_curves_live_sync", "gimp"),
+    # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）
+    ("check_denoise_family", "python"),
+    ("check_stack_denoise_gimp", "gimp"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

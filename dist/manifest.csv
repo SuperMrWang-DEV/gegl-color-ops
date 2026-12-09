@@ -4,6 +4,7 @@ windows-x64,apply-image.dll,lb:apply-image,Apply Image,121502,b7ca7f2cd8b9785e00
 windows-x64,calculations.dll,lb:calculations,Calculations,113472,47860d69df380b9f3cb8ca14e39fc3633d3ac8d9e4f23d0a21d6429cb11ed723
 windows-x64,channel-mixer-plus.dll,lb:channel-mixer-plus,Channel Mixer Plus,110265,05406e9ab3b53bf14646d766d965633f83412521c8466f6baca57585fc1db53d
 windows-x64,channel-range-to-alpha.dll,lb:channel-range-to-alpha,Channel Range to Alpha,132045,81e24c9b16dfbee913193926fc1cbf7cf4e5ab4f2b1a0b23f9d0fe50affb36a3
+windows-x64,chroma-denoise.dll,lb:chroma-denoise,Chroma Denoise,112688,783cc0939ac9713c81f4665aef968ff2f6ce1a5d31045c5531cac51b5482e587
 windows-x64,clarity-dehaze.dll,lb:clarity-dehaze,Clarity & Dehaze,115225,eebd139396680166047e0e2b9a50bfb9c1aea62011a74e5abbdaf7360b2521cd
 windows-x64,cmyk-curves.dll,lb:cmyk-curves,CMYK Curves,110773,3e147b4d6e88eb9648ff0ced51a69fffa31711bc2d3175ab6fd267e32d532220
 windows-x64,cmyk-levels.dll,lb:cmyk-levels,CMYK Levels,134934,0e5df0266d6ea2411a67cf2156929370ea68783515516c9d8d91a7eb51c4e6d9
@@ -50,6 +51,7 @@ windows-x64,match-color.dll,lb:match-color,Match Color,120908,5d98b9852e962ac53e
 windows-x64,max-min.dll,lb:max-min,Maximum / Minimum,126012,6139359b0a37404aa0ccc084589a4eb6e32bdac15836c2342e58115575a48041
 windows-x64,mesh-warp.dll,lb:mesh-warp,Mesh Warp (live),128081,eb5c7b4c7c05890ff848e561060552821fdb9c0d81251e6eacb1ddf1b640980c
 windows-x64,min-mid-max.dll,lb:min-mid-max,Min / Mid / Max,107801,bd5add96cbffd3b0d2f2804611ffcf1f1cb5d64706594d707cebdb3785c215f1
+windows-x64,nlm-denoise.dll,lb:nlm-denoise,Non-local Means Denoise,115886,989d4ab8c21fc42f9d872a2eec066b2f8197781dc792c7396be9d7660f754be1
 windows-x64,puppet-warp.dll,lb:puppet-warp,Puppet Warp (live),135794,006a457694f68c0c578277e5519ee2c0f8aeaf09a94afda2c589757237bc243a
 windows-x64,reduce-noise.dll,lb:reduce-noise,Reduce Noise,109008,4f0fc864fa5606e48c3f1b42c87c440fe1abdda3793ba4fc6638bd28a2db8e66
 windows-x64,rgb-domain-grayscale.dll,lb:rgb-domain-grayscale,Black & White,111568,6259e13a12b1e9a1a9b6c9e65a1f4439943b484aa332d97c0b23d0da67bfe286
@@ -57,6 +59,7 @@ windows-x64,shadows-highlights.dll,lb:shadows-highlights,Shadows/Highlights,1710
 windows-x64,unsharp-mask.dll,lb:unsharp-mask,Unsharp Mask,123009,06c70b3d619fb13a5ef17784b782f0d2ef5cd68a332a652d66ed47672ac06fc3
 windows-x64,vibrance-hyper.dll,lb:vibrance-hyper,Natural Saturation,139210,6cff9b00e513d3aa58026aa3d080b36198ceb20faed98989997b8ada21d61d20
 windows-x64,vibrance.dll,lb:vibrance,Vibrance,135413,5108fd83b86478850844b07f40e3f2fedc3807b8ad9ff59cd75b600262633561
+windows-x64,wavelet-denoise.dll,lb:wavelet-denoise,Wavelet Denoise,133664,9ab1e14381388a51a650a29dc1d23bd4a419ab67d84409bb2f6a5871e6140b4f
 windows-x64,xyz-multiply.dll,lb:xyz-multiply,Photo Filter,137750,e6f4a89686c2e26a46cd66aa87e9f6909f074783f6a8d449c1100a774dd21e1e
 linux-x64,add-noise.so,lb:add-noise,Add Noise,27616,03ac8cae8e6afef5c507d6a43a8d0d80ce05fd833e8a316d97b80e8a2761c7b6
 linux-x64,apply-image.so,lb:apply-image,Apply Image,40728,0a233c382bac46c2424182126e1359f84e0a465eb7ac04d23c5a6b0a209e90a1

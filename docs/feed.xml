@@ -205,6 +205,13 @@
        所以点完还能打开对话框接着微调。</summary>
   </entry>
   <entry>
+    <title>插件 · 堆栈降噪（多帧平均）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/stack-denoise.html"/>
+    <id>tag:github.com,2026:plugin-stack-denoise</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>前面几档降噪都在一张图里找冗余：邻域平均、尺度收缩、相似块匹配。堆栈降噪换了个维度——在时间上找冗余。同一个场景连拍 N 张，信号每张都一样、噪点每张都不同，平均之后噪点按 √N 衰减。拍 4 张掉一半，16 张掉到四分之一。星空、夜景、长曝想真正干净，只有这条路。</summary>
+  </entry>
+  <entry>
     <title>插件 · 曲线（Curves，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/curves.html"/>
     <id>tag:github.com,2026:plugin-curves</id>
@@ -591,6 +598,27 @@
     <id>tag:github.com,2026:lb:dust-scratches</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>Photoshop「滤镜 → 杂色 → 蒙尘与划痕」的等价物：把与周围差得太远的孤立像素（灰尘、划痕、传感器坏点）用邻域中值替换，同时尽量不动真实的边缘与细节。</summary>
+  </entry>
+  <entry>
+    <title>Non-local Means Denoise</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/nlm-denoise/README.md"/>
+    <id>tag:github.com,2026:lb:nlm-denoise</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长得像」的小块（patch），按相似度加权平均。砖墙、草地、头发这种重复纹理会被大量相似块互相平均，噪点掉得干净而纹理还在。</summary>
+  </entry>
+  <entry>
+    <title>Wavelet Denoise</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/wavelet-denoise/README.md"/>
+    <id>tag:github.com,2026:lb:wavelet-denoise</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。</summary>
+  </entry>
+  <entry>
+    <title>Chroma Denoise</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/chroma-denoise/README.md"/>
+    <id>tag:github.com,2026:lb:chroma-denoise</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。</summary>
   </entry>
   <entry>
     <title>Reduce Noise</title>

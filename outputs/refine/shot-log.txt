@@ -1,0 +1,6 @@
+cutout: erased 30.3% in 0.44s
+mask 1024x1536
+checker shot: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/refine/on-layers-checker.png
+layers shot: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/refine/on-layers.png | Preview 400×600 · refine runs at 1024×1536 · image 1024×1536
+67% kept (soft edge 9.5%) · 139 ms
+composed

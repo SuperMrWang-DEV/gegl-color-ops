@@ -1,0 +1,54 @@
+{
+ "scene": [
+  1536,
+  962
+ ],
+ "count": 3,
+ "shares": [
+  0.6549,
+  0.1932,
+  0.152
+ ],
+ "boxes": [
+  [
+   228,
+   100,
+   598,
+   931
+  ],
+  [
+   1077,
+   572,
+   1381,
+   910
+  ],
+  [
+   765,
+   365,
+   924,
+   856
+  ]
+ ],
+ "ai_seconds": 0.46,
+ "total_seconds": 3.5,
+ "layers": [
+  {
+   "name": "Subject 1 (65%)",
+   "file": "mask1.png",
+   "coverage": 0.1382,
+   "full_alpha": 0.1377
+  },
+  {
+   "name": "Subject 2 (19%)",
+   "file": "mask2.png",
+   "coverage": 0.0408,
+   "full_alpha": 0.0406
+  },
+  {
+   "name": "Subject 3 (15%)",
+   "file": "mask3.png",
+   "coverage": 0.0321,
+   "full_alpha": 0.032
+  }
+ ]
+}

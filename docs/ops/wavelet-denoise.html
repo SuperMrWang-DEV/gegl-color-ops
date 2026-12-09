@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wavelet Denoise · gegl-color-ops</title>
+<meta name="description" content="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-zh="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-en="">
+<meta property="og:title" content="Wavelet Denoise · gegl-color-ops" data-title-zh="Wavelet Denoise · gegl-color-ops" data-title-en="Wavelet Denoise · gegl-color-ops">
+<meta property="og:description" content="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-zh="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-en="">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script></head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 杂色</p>
+  <h1>Wavelet Denoise</h1>
+  <div class="meta">
+    <code>lb:wavelet-denoise</code>
+    <span class="tag t-noise">杂色</span>
+    <span>AreaFilter</span>
+  </div>
+  <p class="lede">按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/wavelet-denoise/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:wavelet-denoise</code> 处理后的输出 —— 3 层、阈值 45、garrote 收缩。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<blockquote><p><code>lb:wavelet-denoise</code> · 菜单 <strong>SuperMrWang → Noise → Wavelet Denoise</strong> · 单输入</p></blockquote>
+<p>按<strong>尺度</strong>降噪，而不是按距离。噪点和真实细节在不同尺度上的分布完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。把图拆成几层尺度、只压细尺度的小系数、再叠回去，就能在保住轮廓的同时把颗粒剥掉。</p>
+<p>Denoises in scale space instead of in space. Noise and real detail live on different scales, so shrinking the small coefficients of the fine detail planes removes grain while structure stays.</p>
+<h2 id="参数-parameters">参数 / Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>levels</code> 层数</td><td>1–5</td><td>3</td><td>拆几层细节。3 应付普通颗粒，4–5 给噪点很重的片子</td></tr><tr><td><code>threshold</code> 阈值</td><td>0–100</td><td>40</td><td>在估计出的噪声水平上乘一个系数</td></tr><tr><td><code>soft</code> garrote 收缩</td><td>开 / 关</td><td>开</td><td>开：按比例缩，强边几乎原样留下；关：硬阈值，更脆但可能留斑点</td></tr><tr><td><code>luma-only</code> 只动亮度</td><td>开 / 关</td><td>关</td><td>开：只处理 L，色度不动</td></tr></tbody></table></div>
+<h2 id="算法">算法</h2>
+<p>à trous（starlet）平稳小波，B3 样条核 <code>[1,4,6,4,1]/16</code>，孔洞间隔逐层加倍：</p>
+<pre><code>c_{j+1} = c_j ⊛ h_j        w_j = c_j − c_{j+1}</code></pre>
+<p>它<strong>不做下采样</strong>，所以平移不变——没有块效应，也不需要对齐。</p>
+<p>细节层用 <strong>NeighShrink</strong> 收缩，判据是 3×3 邻域的能量而不是单点幅值：</p>
+<pre><code>S = Σ_{3×3} w²
+w' = w · max(1 − T²/S, 0)</code></pre>
+<p>这一步是整条链路的关键。硬边在 3×3 里九个系数都大，能量高，收缩因子接近 1，整条边保住；噪声各点独立、能量低，收缩因子趋零。<strong>逐点阈值做不到这个区分</strong>——边缘的单个系数和噪声的单个系数一样小。</p>
+<p>噪声水平用第一层细节的<strong>中位数绝对偏差</strong>估计（<code>σ = median(|w|)/0.6745</code>），走 512 桶直方图，O(n) 不用排序。这里必须用中位数：边缘幅值极大但只占少数，平均值会被它拉高，σ 估大，阈值跟着变大，最后连边缘一起削掉。</p>
+<p>重建：<code>L' = c_N + Σ w'_j</code>。</p>
+<h2 id="什么时候用它">什么时候用它</h2>
+<ul><li><strong>均匀颗粒</strong>（高 ISO、扫描胶片）：整片噪点，没有明显的彩斑。这一档最擅长。</li><li><strong>比 <code>nlm-denoise</code> 快得多</strong>：每层是 5×5 稀疏核，O(1) 每像素，大图不卡。</li><li><strong>和 <code>chroma-denoise</code> 配合</strong>：先用色度降噪把彩斑清掉，再用这个压亮度颗粒。</li></ul>
+<h2 id="注意">注意</h2>
+<ul><li><strong>阈值超过 60 会开始过冲</strong>：结构被削得比噪声还多，实测噪声反而回升 （阈值 40 时 σ≈3.5，阈值 100 时回升到 4.8）。滑块上不去不是 bug，是 这个算法在这个区间就不该用。回归里钉了这一条。</li><li><code>levels</code> 越高越狠，但也越慢，且 4 层以上容易把中频质感（布料纹理、 皮肤毛孔）一起压掉。</li><li>它不区分「噪点」和「细纹理」——两者在小波域长得一样。有细密纹理 （织物、树叶、发丝）的片子，阈值要保守。</li></ul><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>wavelet-denoise.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/wavelet-denoise.dll">下载 wavelet-denoise.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="chroma-denoise.html"><span>上一个</span>Chroma Denoise</a><a class="next" href="nlm-denoise.html"><span>下一个</span>Non-local Means Denoise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数-parameters">参数 / Parameters</a></li>
+<li class="l2"><a href="#算法">算法</a></li>
+<li class="l2"><a href="#什么时候用它">什么时候用它</a></li>
+<li class="l2"><a href="#注意">注意</a></li></ul>
+</aside>
+</div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">04144c6c</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -4834,3 +4834,132 @@ msgid "Magenta shift"
 msgstr "偏洋红"
 msgid "Desaturate by half"
 msgstr "去一半饱和"
+
+msgid "Chroma strength"
+msgstr "色度强度"
+
+msgid "How much colour speckle is removed. This is the slider that kills red and green blotches on high-ISO shots."
+msgstr "彩色噪点的去除量。这一根滑块专门对付高 ISO 照片上那些红绿斑块。"
+
+msgid "Chroma radius"
+msgstr "色度半径"
+
+msgid "Neighbourhood radius for colour. Colour noise is coarse, so this wants to be much larger than the luminance radius."
+msgstr "色度的邻域半径。彩色噪点很粗，这个值通常要远大于亮度半径。"
+
+msgid "Chroma edge protection"
+msgstr "色度保边"
+
+msgid "How strongly colour smoothing is held back at luminance edges. Raise it if edges start bleeding colour."
+msgstr "色度平滑在亮度边缘处被拦下多少。边缘开始串色就调大它。"
+
+msgid "Luma strength"
+msgstr "亮度强度"
+
+msgid "Luminance noise removal. Left at 0 by default: colour noise is usually the ugly half, and luminance smoothing costs detail."
+msgstr "亮度噪点的去除量。默认 0：彩色噪点才是难看的那一半，而亮度平滑要拿细节去换。"
+
+msgid "Luma radius"
+msgstr "亮度半径"
+
+msgid "Neighbourhood radius for luminance. Small radii keep grain structure; large radii flatten it."
+msgstr "亮度邻域半径。小半径保住颗粒结构，大半径把它压平。"
+
+msgid "Luma preserve detail"
+msgstr "亮度保留细节"
+
+msgid "Shrinks the luminance averaging threshold so fine texture survives."
+msgstr "收窄亮度侧的阈值，让细纹理活下来。"
+
+msgid "Chroma Denoise"
+msgstr "色度降噪"
+
+msgid "Separates colour noise from luminance noise: a/b are smoothed over a large radius with the luminance channel as guide, so colour speckle disappears without bleeding across edges. Luminance gets its own edge-preserving pass."
+msgstr "把彩色噪点和亮度噪点分开处理：a/b 以明度为引导做大半径平滑，彩斑消失但不跨边缘串色；亮度走自己那一道保边滤波。"
+
+msgid "Levels"
+msgstr "层数"
+
+msgid "Filtering parameter h. Higher averages more aggressively and starts to smear fine texture."
+msgstr "滤波参数 h。越大平均得越狠，过了头就开始抹细纹理。"
+
+msgid "Patch radius"
+msgstr "块半径"
+
+msgid "Half-size of the compared patch. 1 compares 3×3 blocks (fast); 2 compares 5×5 and matches structure more reliably."
+msgstr "比较块的一半边长。1 比 3×3（快），2 比 5×5（认结构更准）。"
+
+msgid "Search radius"
+msgstr "搜索半径"
+
+msgid "How far to look for similar patches. Cost grows with the square of this."
+msgstr "找相似块的范围。耗时按它的平方增长。"
+
+msgid "Luminance only"
+msgstr "只动亮度"
+
+msgid "On: only the L plane is written back, a/b stay untouched. Useful when you want to keep the colour noise intact for a separate chroma pass."
+msgstr "开：只写回 L，a/b 原样不动。想把色度噪点留给另一道工序时用。"
+
+msgid "Non-local Means Denoise"
+msgstr "非局部均值降噪"
+
+msgid "Non-local means: every pixel is replaced by a weighted average of patches that look like its own, wherever they are in the search window. Keeps repeated texture (bricks, grass, hair) while removing grain. Slow by design."
+msgstr "非局部均值：每个像素用「长得像自己」的那些块加权平均，相似块可以在搜索窗里任何位置。去噪点但保住重复纹理（砖墙、草地、头发）。慢是设计的一部分。"
+
+msgid "How many detail planes to split off. 3 handles ordinary grain; 4–5 is for very noisy shots and costs more."
+msgstr "拆几层细节。3 应付普通颗粒，4–5 给噪点很重的片子，代价是更慢。"
+
+msgid "Multiplier on the estimated noise level. Raise until the grain is gone, back off before texture turns plastic. Past roughly 60 it starts eating structure instead of noise — measured noise actually goes back up."
+msgstr "在估计出的噪声水平上乘一个系数。加到颗粒消失为止，纹理开始发塑就退回来。超过 60 左右它开始吃结构而不是噪声——实测噪声反而回升。"
+
+msgid "Garrote shrinkage"
+msgstr "garrote 收缩"
+
+msgid "On: garrote shrinkage, which scales coefficients down in proportion and leaves strong edges nearly intact. Off: plain hard threshold, crisper but can leave specks."
+msgstr "开：garrote 收缩，按比例缩系数，强边几乎原样留下。关：纯硬阈值，更脆但可能留斑点。"
+
+msgid "On: only the L plane is filtered, colour is untouched — the safe default when the noise is mostly luminance. Off: a and b are filtered too."
+msgstr "开：只处理 L，色度不动——噪点主要是亮度时这是稳妥的选择。关：a、b 也一起处理。"
+
+msgid "Wavelet Denoise"
+msgstr "小波降噪"
+
+msgid "Undecimated (à trous) wavelet shrinkage: splits the image into detail planes at doubling scales and shrinks the small coefficients, so grain goes and structure stays. Translation-invariant, so there is no blocking."
+msgstr "平稳（à trous）小波收缩：把图按逐层加倍的尺度拆成细节平面，压掉小系数，颗粒消失而结构留下。平移不变，所以没有块效应。"
+
+msgid "Stack denoise needs at least two visible raster layers. Open the exposures as layers first (File → Open as Layers)."
+msgstr "堆栈降噪至少要两个可见的栅格图层。先把几张曝光作为图层打开（文件 → 作为图层打开）。"
+
+msgid "Stack Denoise (%d layers)"
+msgstr "堆栈降噪（%d 层）"
+
+msgid "Stack Denoise"
+msgstr "堆栈降噪"
+
+msgid "Average or median a stack of exposures to kill noise"
+msgstr "把一组曝光平均或取中值来消除噪点"
+
+msgid "Combines every visible raster layer: mean for the cleanest result on static scenes, median to erase moving subjects. Optional translation alignment for hand-held bursts."
+msgstr "合成所有可见的栅格图层：平均给静止场景最干净的结果，中值抹掉移动的物体。可选手持连拍的平移对齐。"
+
+msgid "Mean (cleanest)"
+msgstr "平均（最干净）"
+
+msgid "Averages all layers. Best noise reduction, but anything that moved turns into a ghost."
+msgstr "对所有层求平均。降噪最彻底，但任何移动过的东西都会变成半透明的鬼影。"
+
+msgid "Median (erases moving subjects)"
+msgstr "中值（抹掉移动物体）"
+
+msgid "Takes the per-pixel median. Moving people and cars disappear; noise reduction is slightly weaker."
+msgstr "逐像素取中位数。移动的人、车直接消失；降噪效率略低一些。"
+
+msgid "How the stack is combined"
+msgstr "图层怎么合成"
+
+msgid "Align layers"
+msgstr "对齐图层"
+
+msgid "Estimate translation between frames by cross-correlating luminance projections. Only fixes shift, not rotation."
+msgstr "按亮度投影的互相关估计帧间平移。只修位移，不修旋转。"

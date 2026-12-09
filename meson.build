@@ -99,6 +99,11 @@ ops = [
   ['unsharp-mask',            'unsharp-mask',            'unsharp-mask.c'],
   ['add-noise',               'add-noise',               'add-noise.c'],
   ['reduce-noise',            'reduce-noise',            'reduce-noise.c'],
+  # 降噪家族另外三档：按亮度/色度分开、按尺度收缩、按相似块加权。
+  # 与 reduce-noise（sigma 保边平均）互为替代，适用场合不同。
+  ['chroma-denoise',          'chroma-denoise',          'chroma-denoise.c'],
+  ['wavelet-denoise',         'wavelet-denoise',         'wavelet-denoise.c'],
+  ['nlm-denoise',             'nlm-denoise',             'nlm-denoise.c'],
   ['dust-scratches',          'dust-scratches',          'dust-scratches.c'],
   # 抖动：误差扩散（FS / Atkinson / Sierra / Burkes / Stucki / Jarvis）
   # 与有序抖动（Bayer 4×4 / 8×8），把连续色调压成少量色阶

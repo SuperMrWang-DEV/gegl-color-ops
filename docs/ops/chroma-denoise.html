@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chroma Denoise · gegl-color-ops</title>
+<meta name="description" content="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-zh="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-en="">
+<meta property="og:title" content="Chroma Denoise · gegl-color-ops" data-title-zh="Chroma Denoise · gegl-color-ops" data-title-en="Chroma Denoise · gegl-color-ops">
+<meta property="og:description" content="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-zh="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-en="">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script></head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 杂色</p>
+  <h1>Chroma Denoise</h1>
+  <div class="meta">
+    <code>lb:chroma-denoise</code>
+    <span class="tag t-noise">杂色</span>
+    <span>AreaFilter</span>
+  </div>
+  <p class="lede">把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/chroma-denoise/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:chroma-denoise</code> 处理后的输出 —— 色度 90 / 半径 10 / 亮度 30。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<blockquote><p><code>lb:chroma-denoise</code> · 菜单 <strong>SuperMrWang → Noise → Chroma Denoise</strong> · 单输入</p></blockquote>
+<p>把彩色噪点和亮度噪点分开处理。高 ISO 照片上那层红绿相间的斑点是<strong>色度</strong>噪点，它比亮度噪点更显眼、也更好治——色度本来就是低频的，可以大半径地糊，眼睛看不出来；而亮度细节一点都不能糊。混在一起降，要么彩斑去不掉，要么细节全丢。</p>
+<p>Separates colour noise from luminance noise. The red-green blotches on high-ISO shots are chroma noise: they are low-frequency by nature, so they can be smoothed over a large radius without the eye noticing. Luminance detail cannot.</p>
+<h2 id="参数-parameters">参数 / Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>chroma-strength</code> 色度强度</td><td>0–100%</td><td>70</td><td>彩色噪点的去除量</td></tr><tr><td><code>chroma-radius</code> 色度半径</td><td>1–40</td><td>8</td><td>色度的邻域半径。色噪点很粗，这个值通常远大于亮度半径</td></tr><tr><td><code>chroma-edge</code> 色度保边</td><td>0–100%</td><td>30</td><td>越大越不容易跨亮度边缘串色</td></tr><tr><td><code>luma-strength</code> 亮度强度</td><td>0–100%</td><td>0</td><td>默认 0：色噪点是难看的那一半，亮度平滑要拿细节换</td></tr><tr><td><code>luma-radius</code> 亮度半径</td><td>1–5</td><td>2</td><td>亮度邻域半径</td></tr><tr><td><code>luma-detail</code> 保留细节</td><td>0–100%</td><td>20</td><td>收窄亮度侧的阈值，保住细纹理</td></tr></tbody></table></div>
+<h2 id="算法">算法</h2>
+<p>色度走 <strong>L 引导的 guided filter</strong>（He, Sun &amp; Tang 2010），引导图是明度 <code>L</code>：</p>
+<pre><code>mean_I, mean_p, corr_I, corr_Ip   ← 半径 R 的方框均值
+a = cov(I,p) / (var(I) + eps)
+b = mean_p − a·mean_I
+q = mean(a)·I + mean(b)</code></pre>
+<p>引导图是 <code>L</code>，所以 <code>a</code>/<code>b</code> 的平滑<strong>不会跨亮度边缘</strong>。这是它和「直接拿大半径高斯糊 a/b」的根本区别——后者在红蓝交界处会串出一条脏色边，而这条边在放大后非常明显。</p>
+<p>方框均值走前缀和式滑动窗，每像素 O(1)，半径开到 40 也不变慢。</p>
+<p>亮度侧是 sigma 滤波（Lee 1983），只平均和中心像素接近的邻居。</p>
+<h2 id="什么时候用它">什么时候用它</h2>
+<ul><li><strong>高 ISO 人像 / 夜景</strong>：先把这个的色度拉满，彩斑立刻消失，皮肤纹理一根不动。</li><li><strong>扫街片紫边</strong>：紫边是色度异常，大半径色度降噪能压掉一大半。</li><li><strong>比 <code>lb:reduce-noise</code> 好在哪</strong>：那个是三通道一起平均，色噪点去不干净， 而亮度细节又被一起磨了。这里两件事分开做。</li></ul>
+<h2 id="注意">注意</h2>
+<ul><li>色度半径过大会把「小面积饱和色块」（远处红灯、花朵）也当成噪声抹掉。 判断标准：抹完之后画面里还有没有小面积的纯色点。</li><li>打开 <code>luma-strength</code> 就退化成「一张图里做两遍降噪」，和 <code>reduce-noise</code> 的差别只在保边方式。真要强力亮度降噪，用 <code>wavelet-denoise</code> 或 <code>nlm-denoise</code>。</li></ul><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>chroma-denoise.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/chroma-denoise.dll">下载 chroma-denoise.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="reduce-noise.html"><span>上一个</span>Reduce Noise</a><a class="next" href="wavelet-denoise.html"><span>下一个</span>Wavelet Denoise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数-parameters">参数 / Parameters</a></li>
+<li class="l2"><a href="#算法">算法</a></li>
+<li class="l2"><a href="#什么时候用它">什么时候用它</a></li>
+<li class="l2"><a href="#注意">注意</a></li></ul>
+</aside>
+</div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">04144c6c</span>
+  </div>
+</footer>
+</body>
+</html>

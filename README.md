@@ -176,6 +176,9 @@ Python 插件走另一条线，两种取法都行：
 | `lb:unsharp-mask` | Unsharp Mask | Unsharp Mask | Sharpen | Area | PS「USM 锐化 / 智能锐化」等价：σ ≤ 4 用真高斯、更大退化为三次盒式（O(n)）；数量/半径/阈值齐备，外加把结果夹到原图 3×3 极值的光晕抑制 |
 | `lb:add-noise` | Add Noise | Add Noise | Noise | Filter | PS「添加杂色」等价：高斯 / 均匀、可单色、按行播种所以分带不影响结果，同种子逐位可复现 |
 | `lb:reduce-noise` | Reduce Noise | Reduce Noise | Noise | Area | PS「减少杂色」等价：sigma 滤波（Lee），只平均与中心相近的邻居，强度 / 保留细节 / 每通道可调，边缘不动 |
+| `lb:chroma-denoise` | Chroma Denoise | Chroma Denoise | Noise | Area | 亮度/色度分开降噪：色度走 L 引导的 guided filter（大半径糊 a/b，但不跨亮度边缘串色），亮度走 sigma。方框均值用滑动窗前缀和，O(1) 每像素，半径开到 40 也不变慢 |
+| `lb:wavelet-denoise` | Wavelet Denoise | Wavelet Denoise | Noise | Area | à trous 平稳小波（B3 样条，不下采样所以平移不变）：细节层用 NeighShrink 按 3×3 邻域能量收缩——硬边九宫格都大所以保住，噪声能量低所以归零。σ 用中位数绝对偏差估，512 桶直方图 O(n) |
+| `lb:nlm-denoise` | Non-local Means Denoise | Non-local Means Denoise | Noise | Area | 非局部均值（Buades 2005）：搜索窗里找相似块加权平均，块距离只走 L 省三分之二算力，exp 走 256 项查表 + 提前终止。保重复纹理（砖墙/草地/头发），慢是设计的一部分 |
 | `lb:dust-scratches` | Dust & Scratches | Dust & Scratches | Noise | Area | PS「蒙尘与划痕」等价：取阈值内邻居的中值，中心自己不入集合，所以孤立灰尘被抹掉而真实边缘不动 |
 | `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式的**非破坏**版：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。破坏性的 Python 版见 `plugin/layer-style` |
 | `lb:dither` | Dither | Dither | Pixel | Filter | 误差扩散抖动：Floyd–Steinberg / Atkinson / Sierra Lite / Burkes / Stucki / Jarvis，外加 Bayer 4×4 / 8×8、白噪声与纯阈值。2–16 级，灰阶 / 双色 / 彩色三种输出；误差在 sRGB 编码值上扩散，开 `linear` 会变成物理正确但发闷的版本 |
@@ -2189,7 +2192,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 58 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 61 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2578,7 +2581,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-58 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
+61 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
 避免一长串：
 
 ```
@@ -2603,14 +2606,14 @@ SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / �
                           色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
                           （这些是「给没有对话框的算子套界面」的 Python 插件，
                            带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 58 个算子里）
+                          （以上都是 Python 插件，不在 61 个算子里）
 ```
 
 菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
 四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
 出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
 
-58 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
+61 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|
@@ -2696,6 +2699,80 @@ python tools/set_menu_group.py           # 写入
 （28 条，真 GIMP：落点 / 同空间替换 / 跨空间并存 / lchpull 门槛 / 与对话框共用
 同一条滤镜 / 不烘焙）。
 
+## 降噪家族（四个算子 + 一个插件）
+
+降噪和磨皮是同一个问题的两面：磨皮要「磨得自然」，降噪要「去得干净」。但噪点
+比皮肤纹理更难对付——它没有形状，任何「看起来像噪点」的判据都可能误伤真实细节。
+所以这一族不是四个参数预设，而是**四条完全不同的数学路径**，各自在某种画面上
+最好用：
+
+| 入口 | 数学 | 最擅长 | 代价 |
+| --- | --- | --- | --- |
+| `Noise → Reduce Noise` | sigma 滤波（Lee 1983） | 弱噪声、要保一切 | 去不干净 |
+| `Noise → Chroma Denoise` | L 引导 guided filter | **彩色噪点**（高 ISO 红绿斑） | 亮度侧保守 |
+| `Noise → Wavelet Denoise` | à trous 小波 + NeighShrink | 均匀颗粒，快 | 分不清细纹理和噪点 |
+| `Noise → Non-local Means Denoise` | 块匹配加权（Buades 2005） | 重复纹理（砖墙/草地/头发） | 慢 |
+| `Noise → 堆栈降噪` | 多帧平均 / 中值 | 星空、夜景、长曝 | 要连拍 |
+
+### 色度与亮度必须分开
+
+高 ISO 照片上最先跳出来的是**彩色噪点**——红绿相间的斑块。它和亮度噪点的性质
+完全不同：色度本来就是低频的，可以大半径地糊，眼睛看不出来；亮度细节一点都
+不能糊。混在一起降，要么彩斑去不掉，要么细节全丢。
+
+`lb:chroma-denoise` 用 **L 引导的 guided filter** 处理 a/b：引导图是明度，所以
+色度平滑不会跨亮度边缘。这是它和「直接拿大半径高斯糊 a/b」的根本区别——后者在
+红蓝交界处会串出一条脏色边。
+
+### 小波：为什么不能用逐点阈值
+
+`lb:wavelet-denoise` 的第一版用经典软阈值（`w' = sign(w)·(|w|−T)`），回归直接
+报出边缘从 68 掉到 16。原因是硬边在小波域**每层的系数都不大**——低通一次就衰减
+一次，而噪声各层的幅值基本不变。逐点阈值只看一个数，分不清「边缘的小系数」和
+「噪声的小系数」。
+
+改成 **NeighShrink**（看 3×3 邻域能量）后同参数下边缘保住 59。硬边九宫格里九个
+系数都大，能量高，收缩因子接近 1；噪声各点独立、能量低，收缩因子趋零。
+
+σ 估计也必须用**中位数绝对偏差**而不是平均值：边缘幅值极大但只占少数，平均值
+会被它拉高，σ 估大，阈值跟着变大，最后连边缘一起削掉。
+
+阈值超过 60 会开始过冲——结构被削得比噪声还多，实测噪声反而回升（阈值 40 时
+σ≈3.5，100 时 4.8）。回归里钉了这一条。
+
+### NLM：慢是设计的一部分
+
+非局部均值不信任「离得近」，只信任「长得像」。砖墙、草地、头发这种重复纹理
+会被大量相似块互相平均，噪点掉得干净而纹理还在——这是 wavelet 做不到的，因为
+小波域里「细纹理」和「噪点」长得一样。
+
+代价是 O((2S+1)²·(2P+1)²)：S=4、P=1 是每像素 729 次乘加，1 MP 图 2–4 秒。exp 走
+256 项查表，否则 7 亿次 `expf` 会变成几十秒。
+
+强度超过 60 也会过冲：h 一大，跨边缘的块距离被压到与 h² 同量级，两侧开始互相
+平均，画面从「降噪」变成「抹平」。
+
+### 堆栈：唯一能真正干净的路
+
+前面四档都在**一张图里**找冗余，堆栈换了个维度——**在时间上找冗余**。N 张独立
+帧平均，噪声标准差按 √N 衰减：8 张 σ=10 的帧，单帧 6.99，平均后 2.46（理论
+6.99/√8 = 2.47）。
+
+中值没有闭式解，但它能抹掉移动物体：8 帧里只有 1 帧出现路人，中位数直接把它当
+离群值扔掉。静止场景用平均，有路人的街景用中值。
+
+自动对齐按亮度投影的一维互相关估平移。两个坑：投影要先**差分**去趋势（线性渐变
+平移后与自身高度相关，直接相关会锁在 0 位移），且信号标准差小于 2 个灰阶时要
+**早退返回 0**（否则全零点积让第一个 `s = −limit` 赢）。
+
+顺序：能堆就堆，堆完剩下的噪点再用 chroma / wavelet 收尾。反过来不行——单帧
+降噪会把噪点变成相关纹理，堆栈就失效了。
+
+回归：`tools/check_denoise_family.py`（21 条，gegl 命令行：恒等 / 平坦区方差 /
+边缘落差 / 色度与亮度分离 / 过冲 / 四个确实不同）+ `tools/check_stack_denoise_gimp.py`
+（22 条，真 GIMP：注册 / 少于两层报错 / 降噪量接近 1/√N / 中值抹移动物体 /
+对齐后误差减半 / 新层在最上面且原层不动）。
+
 ## 验证与回归（tools/）
 
 ```bash
@@ -2723,6 +2800,7 @@ python tools/set_menu_group.py --check      # 核对菜分组映射表与 ops �
 python tools/check_menu.py                  # 每个算子都有 id / menu-path / menu-label，且路径与分组表一致
 python tools/check_ai_inpaint.py            # AI 重绘的 HTTP/PNG 链路（对着 mock ComfyUI，不需要显卡）
 python tools/check_curves_presets.py        # 曲线预设表：结构 / 控制点 / 不过冲 / 每条预设的方向（352 条，不用 GIMP）
+python tools/check_denoise_family.py        # 降噪四档：恒等 / 平坦区 / 边缘 / 色度与亮度分离 / 过冲 / 分工（21 条，不用 GIMP）
 python tools/check_export_lut_gimp.py       # 滤镜栈 → .cube：布局 / 恒等 / 插值误差 / 格式（gimp-console 跑，33 项）
 python tools/check_setup_comfy.py           # AI 依赖安装器：台账 / 档位 / 找 ComfyUI / 断点续传 / 体检（53 条）
 python tools/check_comfy_launcher.py        # ComfyUI 目录探测、自动启动、真起进程（54 条）
@@ -2735,6 +2813,7 @@ gimp-console -b "exec(open('tools/check_retouch_ai_gimp.py').read())"  # 磨皮�
 gimp-console -b "exec(open('tools/check_ai_inpaint_gimp.py').read())"  # AI 重绘的落位与蒙版
 gimp-console -b "exec(open('tools/check_ps_adjustments.py').read())"   # 黑白 / 通道混合器 / 照片滤镜三支套皮（64 条）
 gimp-console -b "exec(open('tools/check_curves_presets_gimp.py').read())"  # 曲线预设：落点 / 同空间替换 / 跨空间叠加 / 共用滤镜（28 条）
+gimp-console -b "exec(open('tools/check_stack_denoise_gimp.py').read())"   # 堆栈降噪：1/√N / 中值抹移动物体 / 对齐 / 层结构（22 条）
 python tools/run_plugin_checks.py           # 上面这些套件一次跑完，条数写进 tools/plugin_assertions.json
 python tools/run_plugin_checks.py --check   # 只核对：json 是不是比脚本旧了（站点构建会自动喊）
 LB_PYTHON="D:/fastsoftware/GIMP 3/bin/python.exe" python tools/run_plugin_checks.py  # 当前解释器没有 numpy 时（check_layer_style 要它）

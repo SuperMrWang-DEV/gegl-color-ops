@@ -173,6 +173,18 @@ CASES = [
      {"strength": 85, "detail": 15, "radius": 3},
      "强度 85、保留细节 15、半径 3",
      "Strength 85, Preserve detail 15, Radius 3", TEX),
+    ("chroma-denoise", "lb:chroma-denoise",
+     {"chroma-strength": 90, "chroma-radius": 10, "luma-strength": 30},
+     "色度 90 / 半径 10 / 亮度 30",
+     "Chroma 90, radius 10, luma 30", TEX),
+    ("wavelet-denoise", "lb:wavelet-denoise",
+     {"levels": 3, "threshold": 45, "soft": "true"},
+     "3 层、阈值 45、garrote 收缩",
+     "3 levels, threshold 45, garrote shrinkage", TEX),
+    ("nlm-denoise", "lb:nlm-denoise",
+     {"strength": 40, "patch-radius": 1, "search-radius": 4},
+     "强度 40、3×3 块、搜索半径 4",
+     "Strength 40, 3×3 patches, search radius 4", TEX),
     ("add-noise", "lb:add-noise",
      {"amount": 45, "monochrome": "true", "seed": 7},
      "数量 45%、单色、种子 7",
@@ -310,6 +322,32 @@ GIMP_OPS = set()
 # 吃 alpha 的算子换成带透明边的测试卡，否则「投影/发光」没有地方落
 ALPHA_CARD = os.path.join(ROOT, "tools", "_testcard_alpha.png")
 ALPHA_OPS = {"layer-style"}
+
+# 降噪算子在干净测试卡上「没什么可降」，平均差只有 1 码多，页面上看不出区别。
+# 这类换成一张人工加了高 ISO 噪点的卡：亮度 σ≈11、色度 σ≈22（色度更重，
+# 因为真实高 ISO 就是彩斑先跳出来）。卡本身是测试卡，所以细节还在，
+# 能同时看出「噪点去哪了」和「细节还剩多少」。
+NOISY_OPS = {"reduce-noise", "chroma-denoise", "wavelet-denoise", "nlm-denoise"}
+NOISY_CARD = os.path.join(TMP, "_testcard_noisy.png")
+
+
+def ensure_noisy_card():
+    if os.path.exists(NOISY_CARD):
+        return NOISY_CARD
+    import numpy as np
+    import sys as _s
+    _s.path.insert(0, os.path.join(ROOT, "tools"))
+    from check_displace import read_all, write_png
+
+    w, h, px = read_all(CARD)
+    arr = np.array(px, np.float32).reshape(h, w, 4)
+    rng = np.random.RandomState(7)
+    lum = rng.normal(0.0, 11.0, (h, w, 1))
+    chr_ = rng.normal(0.0, 22.0, (h, w, 3))
+    arr[..., :3] = np.clip(arr[..., :3] + lum + chr_, 0, 255)
+    write_png(NOISY_CARD,
+              [tuple(int(v) for v in row) for row in arr.reshape(-1, 4)], w, h)
+    return NOISY_CARD
 
 
 def render_via_gimp(op, props, out, src=None):
@@ -477,7 +515,10 @@ def main():
         if only and d not in only:
             continue
         res = os.path.join(TMP, "%s.png" % d)
-        src = ALPHA_CARD if d in ALPHA_OPS else CARD
+        if d in NOISY_OPS:
+            src = ensure_noisy_card()
+        else:
+            src = ALPHA_CARD if d in ALPHA_OPS else CARD
         try:
             if d in GIMP_OPS:
                 if os.path.exists(res):

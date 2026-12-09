@@ -785,6 +785,63 @@ msgstr ""
 msgid "Range → Alpha"
 msgstr ""
 
+#: ops/chroma-denoise/chroma-denoise.c:36
+msgid "Chroma strength"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:37
+msgid "How much colour speckle is removed. This is the slider that kills red and green blotches on high-ISO shots."
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:41
+msgid "Chroma radius"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:42
+msgid "Neighbourhood radius for colour. Colour noise is coarse, so this wants to be much larger than the luminance radius."
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:47
+msgid "Chroma edge protection"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:48
+msgid "How strongly colour smoothing is held back at luminance edges. Raise it if edges start bleeding colour."
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:52
+msgid "Luma strength"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:53
+msgid "Luminance noise removal. Left at 0 by default: colour noise is usually the ugly half, and luminance smoothing costs detail."
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:58
+msgid "Luma radius"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:59
+msgid "Neighbourhood radius for luminance. Small radii keep grain structure; large radii flatten it."
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:63
+msgid "Luma preserve detail"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:64
+msgid "Shrinks the luminance averaging threshold so fine texture survives."
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:320
+#: ops/chroma-denoise/chroma-denoise.c:327
+msgid "Chroma Denoise"
+msgstr ""
+
+#: ops/chroma-denoise/chroma-denoise.c:321
+msgid "Separates colour noise from luminance noise: a/b are smoothed over a large radius with the luminance channel as guide, so colour speckle disappears without bleeding across edges. Luminance gets its own edge-preserving pass."
+msgstr ""
+
 #: ops/clarity-dehaze/clarity-dehaze.c:55
 msgid "Clarity"
 msgstr ""
@@ -1432,6 +1489,7 @@ msgid "Cube LUT (.cube), 1D and/or 3D"
 msgstr ""
 
 #: ops/color-lookup/color-lookup.c:39
+#: ops/nlm-denoise/nlm-denoise.c:40
 #: ops/reduce-noise/reduce-noise.c:36
 #: plugin/black-white/black-white.py:449
 msgid "Strength"
@@ -1953,6 +2011,7 @@ msgstr ""
 #: ops/dither/dither.c:56
 #: ops/dust-scratches/dust-scratches.c:41
 #: ops/unsharp-mask/unsharp-mask.c:51
+#: ops/wavelet-denoise/wavelet-denoise.c:55
 #: plugin/observe/observe.py:230
 #: plugin/sky-replace/sky-replace.py:561
 msgid "Threshold"
@@ -2047,6 +2106,7 @@ msgstr ""
 #: ops/gray-to-component/gray-to-component.c:84
 #: ops/max-min/max-min.c:48
 #: plugin/max-min/max-min.py:226
+#: plugin/stack-denoise/stack-denoise.py:230
 #: plugin/vanishing-point/vanishing-point.py:319
 #: plugin/vanishing-point/vanishing-point.py:947
 msgid "Mode"
@@ -3985,6 +4045,7 @@ msgstr ""
 
 #: ops/levels/levels.c:273
 #: ops/levels/levels.c:276
+#: ops/wavelet-denoise/wavelet-denoise.c:50
 msgid "Levels"
 msgstr ""
 
@@ -4183,6 +4244,44 @@ msgstr ""
 
 #: ops/min-mid-max/min-mid-max.c:45
 msgid "Weighted mix"
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:41
+msgid "Filtering parameter h. Higher averages more aggressively and starts to smear fine texture."
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:45
+msgid "Patch radius"
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:46
+msgid "Half-size of the compared patch. 1 compares 3×3 blocks (fast); 2 compares 5×5 and matches structure more reliably."
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:50
+msgid "Search radius"
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:51
+msgid "How far to look for similar patches. Cost grows with the square of this."
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:55
+#: ops/wavelet-denoise/wavelet-denoise.c:67
+msgid "Luminance only"
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:56
+msgid "On: only the L plane is written back, a/b stay untouched. Useful when you want to keep the colour noise intact for a separate chroma pass."
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:291
+#: ops/nlm-denoise/nlm-denoise.c:298
+msgid "Non-local Means Denoise"
+msgstr ""
+
+#: ops/nlm-denoise/nlm-denoise.c:292
+msgid "Non-local means: every pixel is replaced by a weighted average of patches that look like its own, wherever they are in the search window. Keeps repeated texture (bricks, grass, hair) while removing grain. Slow by design."
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:45
@@ -4525,6 +4624,35 @@ msgstr ""
 
 #: ops/vibrance/vibrance.c:430
 msgid "the classic editor's Vibrance, matched by measurement: dS = A(v)·S^p·(1-S)^q with tabulated red-band and lightness terms, gamut-safe by construction"
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:51
+msgid "How many detail planes to split off. 3 handles ordinary grain; 4–5 is for very noisy shots and costs more."
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:56
+msgid "Multiplier on the estimated noise level. Raise until the grain is gone, back off before texture turns plastic. Past roughly 60 it starts eating structure instead of noise — measured noise actually goes back up."
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:62
+msgid "Garrote shrinkage"
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:63
+msgid "On: garrote shrinkage, which scales coefficients down in proportion and leaves strong edges nearly intact. Off: plain hard threshold, crisper but can leave specks."
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:68
+msgid "On: only the L plane is filtered, colour is untouched — the safe default when the noise is mostly luminance. Off: a and b are filtered too."
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:347
+#: ops/wavelet-denoise/wavelet-denoise.c:354
+msgid "Wavelet Denoise"
+msgstr ""
+
+#: ops/wavelet-denoise/wavelet-denoise.c:348
+msgid "Undecimated (à trous) wavelet shrinkage: splits the image into detail planes at doubling scales and shrinks the small coefficients, so grain goes and structure stays. Translation-invariant, so there is no blocking."
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:34
@@ -9558,6 +9686,54 @@ msgstr ""
 
 #: plugin/split-tone/split-tone.py:450
 msgid "Tint the dark and light parts of a photo with two independent colour wheels; a balance slider shifts the split and a blending slider softens the transition. Both tints keep the original lightness structure."
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:149
+msgid "Stack denoise needs at least two visible raster layers. Open the exposures as layers first (File → Open as Layers)."
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:186
+msgid "Stack Denoise (%d layers)"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:212
+msgid "Stack Denoise"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:214
+msgid "Average or median a stack of exposures to kill noise"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:215
+msgid "Combines every visible raster layer: mean for the cleanest result on static scenes, median to erase moving subjects. Optional translation alignment for hand-held bursts."
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:223
+msgid "Mean (cleanest)"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:224
+msgid "Averages all layers. Best noise reduction, but anything that moved turns into a ghost."
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:226
+msgid "Median (erases moving subjects)"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:227
+msgid "Takes the per-pixel median. Moving people and cars disappear; noise reduction is slightly weaker."
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:230
+msgid "How the stack is combined"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:234
+msgid "Align layers"
+msgstr ""
+
+#: plugin/stack-denoise/stack-denoise.py:235
+msgid "Estimate translation between frames by cross-correlating luminance projections. Only fixes shift, not rotation."
 msgstr ""
 
 #: plugin/super-palette/super-palette.py:233

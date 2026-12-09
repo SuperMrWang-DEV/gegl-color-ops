@@ -1,0 +1,3 @@
+mask 1024x1536
+hair: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/hair-test/dialog-hair.png
+hard: C:\Users\Administrator\WorkBuddy\2026-11-10-21-12-59\SuperMrWang/outputs/hair-test/dialog-hard.png
