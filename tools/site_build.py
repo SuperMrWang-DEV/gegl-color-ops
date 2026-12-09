@@ -816,7 +816,20 @@ def build_home(ops, stats, version, posts=None):
   </ul>
 </section>""".format(n=n_live, p=n_plug, g=n_groups)
 
+    ab = stats.get("all_bundle") or {}
+    if ab:
+        all_dl = """<div class="all-dl">
+    <a class="btn primary" href="download/{zip}">
+      <span class="l-zh">一键下载全部</span><span class="l-en">Download everything</span>
+      <span class="size">{mb} MB</span>
+    </a>
+    <p><span class="l-zh">Windows 和 Linux 的全部算子模块，加上 {py} 个插件，一个包。解压后按系统挑目录，包里有 <code>开始这里.txt</code>。</span><span class="l-en">Every operator module for Windows and Linux plus all {py} plug-ins in one archive, with a per-platform README inside.</span></p>
+  </div>""".format(zip=ab["name"], mb=ab["mb"], py=ab["py"])
+    else:
+        all_dl = ""
+
     doors = """<section class="doors" id="download">
+  {all_dl}
   <article class="door door-ops" id="ops">
     <p class="door-kicker">01 · OPERATORS</p>
     <h2><span class="l-zh">GEGL 算子</span><span class="l-en">GEGL operators</span></h2>
@@ -868,7 +881,7 @@ def build_home(ops, stats, version, posts=None):
                      mac=stats["mac_files"],
                      win_dl=win_dl, lin_dl=lin_dl, mac_dl=mac_dl, miss=ops_miss,
                      pwin_dl=pwin_dl, plin_dl=plin_dl, pmac_dl=pmac_dl,
-                     pmiss=plug_miss)
+                     pmiss=plug_miss, all_dl=all_dl)
 
     quick = """<section class="quick">
   <h2><span class="l-zh">两个目录，三个动作</span><span class="l-en">Two directories, three moves</span></h2>
@@ -1950,6 +1963,9 @@ def build_guide(version, stats):
   <p class="lede">没有安装程序，也没有注册表：把模块文件放进 GEGL 的插件目录，重启 GIMP 就完事。</p>
 </section>
 <article class="prose wide">
+  <p class="note"><b>不想一个个挑？</b>首页那个
+     <a href="index.html#download">一键下载全部</a> 就是 Windows 和 Linux 的
+     全部模块加 {py} 个插件，一个包，解压后按系统挑目录。</p>
   <h2 id="req">环境要求</h2>
   <ul>
     <li><b>GIMP 3.x</b>（3.0 / 3.2 实测），自带 GEGL 0.4。</li>
@@ -2123,7 +2139,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
      所以这个工程里所有 id 和 GType 名都带前缀。</p>
   <h3>会进 GIMP 官方仓库吗？</h3>
   <p>不会。这是独立的第三方算子集，按 GPL-3.0 发布，自己装进用户插件目录即可。</p>
-</article>""".format(repo=REPO, n=n, l=l, lm=lm_zh)
+</article>""".format(repo=REPO, n=n, l=l, lm=lm_zh, py=len(PLUGIN_SPECS))
 
     en = """<section class="page-head">
   <p class="eyebrow"><a href="index.html">Home</a> / Install</p>
@@ -2132,6 +2148,9 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
      directory and restart GIMP. That is the whole procedure.</p>
 </section>
 <article class="prose wide">
+  <p class="note"><b>Don't want to pick?</b> The
+     <a href="index.html#download">Download everything</a> button on the home page
+     gives you every Windows and Linux module plus all {py} plug-ins in one archive.</p>
   <h2 id="req">Requirements</h2>
   <ul>
     <li><b>GIMP 3.x</b> (tested on 3.0 and 3.2), which ships GEGL 0.4.</li>
@@ -2343,7 +2362,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <h3>Will this go into GIMP's official repository?</h3>
   <p>No. It is an independent third-party operator set, released under GPL-3.0, installed
      into your own user plug-in directory.</p>
-</article>""".format(repo=REPO, n=n, l=l, lm=lm_en)
+</article>""".format(repo=REPO, n=n, l=l, lm=lm_en, py=len(PLUGIN_SPECS))
 
     body = '<div class="l-zh">%s</div>\n<div class="l-en">%s</div>' % (zh, en)
     return page("安装与排错 · gegl-color-ops", body,
@@ -3378,6 +3397,119 @@ GPL-3.0-or-later
     return out
 
 
+def build_all_bundle(out_dir, stats):
+    """一键下载：三个平台的算子 + 全部 Python 插件，打成一个包。
+
+    下载页上分平台的小包各管一摊，第一次装的人常常要下三四次（模块一份、
+    插件一份、另一台机器再一份），漏一份就是「点菜单没反应」。这个包给
+    「先全拿下来再说」的人：解压后按系统挑目录，包里的 开始这里.txt 一页写完。
+    """
+    name = "gegl-color-ops-all-in-one.zip"
+    path = os.path.join(out_dir, name)
+    plats = [("windows-x64", "dll", "dlls", stats["win_dir"]),
+             ("linux-x64", "so", "sos", stats["linux_dir"])]
+    # macOS 只有零星几个 .dylib 时不出这个目录：放个 1 个文件的空壳进去，
+    # 用户会以为是自己解压错了。
+    if len(stats.get("dylibs") or []) >= 10:
+        plats.append(("macos-arm64", "dylib", "dylibs", stats["mac_dir"]))
+
+    py_n = len(PLUGIN_SPECS)
+    n_win = len(stats["dlls"])
+    n_lin = len(stats["sos"])
+    has_mac = any(p[0] == "macos-arm64" for p in plats)
+    mac_line = ("macos-arm64/ 里的全部 .dylib 拷到\n"
+                "            ~/Library/Application Support/gegl-0.4/plug-ins"
+                if has_mac else
+                "这一包里还没有 macOS（Apple Silicon 版在另一台机器上编），\n"
+                "            先从 GitHub Actions 的构建产物里拿")
+    plat_note = "三个平台" if has_mac else "两个平台"
+    readme = """gegl-color-ops · 全部安装包（一次下载）
+========================================
+
+{plat_note}的 GEGL 算子模块 + {py} 个 Python 插件，全在这里。
+按你的系统挑一个目录拷过去，别的目录不用管。
+
+── 1. GEGL 算子模块 ──────────────────────────────────
+菜单位置：菜单栏顶层的 SuperMrWang（和「颜色」「图层」平级）
+
+  Windows   windows-x64\\ 里的全部 .dll 和 locale\\ 一起拷到
+            %LOCALAPPDATA%\\gegl-0.4\\plug-ins
+  Linux     linux-x64/ 里的全部 .so 和 locale/ 一起拷到
+            ~/.local/share/gegl-0.4/plug-ins
+  macOS     {mac_line}
+
+  locale 要连目录一起放，最终是 plug-ins\\locale\\zh_CN\\LC_MESSAGES\\gegl-color-ops.mo
+  漏了不报错，只是菜单名和参数说明回落英文。
+
+── 2. Python 插件 ────────────────────────────────────
+plugins\\ 里的**全部内容**（含 _shared\\ 与 locale\\）拷到 GIMP 的用户插件目录：
+
+  Windows   %APPDATA%\\GIMP\\3.x\\plug-ins\\
+  Linux     ~/.config/GIMP/3.x/plug-ins/
+  macOS     ~/Library/Application Support/GIMP/3.x/plug-ins/
+
+  _shared 里是翻译取值 lb_i18n.py 和参数对话框 lb_dialog.py。
+  少了 lb_dialog.py 不会报错，但点菜单会直接用默认值跑、不弹参数框。
+
+── 3. 重启 ──────────────────────────────────────────
+完全退出 GIMP 再打开（关窗口不算），两个目录都只在启动时扫描。
+
+验证：
+  gegl --info lb:hsl-levels
+
+── 包内容 ───────────────────────────────────────────
+  windows-x64/    {n_win} 个 .dll + locale
+  linux-x64/      {n_lin} 个 .so + locale{mac_note}
+  plugins/        {py} 个插件 + _shared + locale + ai-setup
+  manifest.csv    模块清单
+  SHA256SUMS.txt  校验和
+
+Linux 包比 Windows 少一些分量模块（各空间的 dual / compose），受影响的是
+五个 * Split (Curves) 插件；其余插件开箱可用。要齐全就在源码目录跑 ./build.sh。
+
+AI 局部重绘还要一个在跑的 ComfyUI：先双击 plugins\\ai-setup\\setup-ai.bat
+跑一次（约 10 GB，无人值守），之后在 GIMP 里走 SuperMrWang → AI → AI Environment。
+
+源码与算法说明：{repo}
+GPL-3.0-or-later
+""".format(py=py_n, n_win=n_win, n_lin=n_lin, plat_note=plat_note,
+           mac_line=mac_line,
+           mac_note=("\n  macos-arm64/    %d 个 .dylib" % len(stats["dylibs"]))
+           if has_mac else "",
+           repo=REPO)
+
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for plat, ext, key, src in plats:
+            for f in stats.get(key) or []:
+                _zip_add_file(z, os.path.join(src, f), "%s/%s" % (plat, f))
+            loc = os.path.join(ROOT, "locale")
+            for lang in sorted(os.listdir(loc)) if os.path.isdir(loc) else []:
+                mo = os.path.join(loc, lang, "LC_MESSAGES", "gegl-color-ops.mo")
+                if os.path.exists(mo):
+                    _zip_add_file(z, mo, "%s/locale/%s/LC_MESSAGES/gegl-color-ops.mo"
+                                  % (plat, lang))
+        # 插件是纯 Python，跨平台通用，整包只放一份
+        for sp in PLUGIN_SPECS:
+            for f in spec_files(sp):
+                _zip_add_file(z, os.path.join(sp["src_dir"], f), "plugins/" + f)
+        for shared_py in sorted({"lb_dialog.py"} | {f for sp in PLUGIN_SPECS
+                                 for f in (sp.get("shared") or [])}):
+            _zip_add_file(z, os.path.join(ROOT, "plugin", "_shared", shared_py),
+                          "plugins/_shared/" + shared_py)
+        _zip_add_i18n(z, "plugins/")
+        if any(sp.get("setup") for sp in PLUGIN_SPECS):
+            _zip_add_setup(z, "plugins/ai-setup/")
+        for extra in ("manifest.csv", "SHA256SUMS.txt"):
+            p = os.path.join(DIST, extra)
+            if os.path.exists(p):
+                _zip_add_file(z, p, extra)
+        _zip_add_text(z, "开始这里.txt", readme)
+
+    return {"name": name, "sha": _sha256_file(path),
+            "mb": round(os.path.getsize(path) / (1024 * 1024), 1),
+            "plats": [p[0] for p in plats], "py": py_n}
+
+
 def build_plugins(version, stats=None):
     """插件总览：和算子页同一套「分组标题 + 表格」，只放入口不写正文。
 
@@ -4178,6 +4310,7 @@ def main():
     build_zip(stats, os.path.join(DOCS, "download"))
     stats["plugin_zips"] = build_plugin_zips(os.path.join(DOCS, "download"))
     stats["plugin_bundle"] = build_plugin_bundle(os.path.join(DOCS, "download"))
+    stats["all_bundle"] = build_all_bundle(os.path.join(DOCS, "download"), stats)
 
     # 样式与静态资源（tools/site/en 是英文正文的源文件目录，不是要拷的资源）
     for f in os.listdir(SRC):
