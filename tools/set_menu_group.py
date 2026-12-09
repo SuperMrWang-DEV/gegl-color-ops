@@ -47,13 +47,13 @@ GROUPS = {
               "color-grading", "color-temperature-tint", "vibrance",
               "vibrance-hyper", "cmyk-primary-correction", "colorize-hsl",
               "hue-range-basic", "match-color", "clarity-dehaze",
-              "color-warp"],
+              "color-warp", "orton"],
     "Blend": ["apply-image", "calculations", "channel-mixer-plus",
               "xyz-multiply", "color-lookup"],
     "Mask":  ["color-mask-select", "channel-range-to-alpha", "max-min"],
     # 2026-11 加的 PS 滤镜三组：锐化、杂色、扭曲。和 PS 的菜单同名，
     # 从 PS 迁过来的人按原路径找得到。
-    "Sharpen": ["unsharp-mask", "band-pass"],
+    "Sharpen": ["unsharp-mask", "band-pass", "k-sharpen"],
     "Noise":   ["add-noise", "reduce-noise", "chroma-denoise", "wavelet-denoise",
                 "nlm-denoise", "dust-scratches"],
     "Distort": ["displace", "lens-correction", "puppet-warp", "mesh-warp"],
@@ -90,6 +90,7 @@ SUBMENU = {
     "color-temperature-tint": "Color/Grade",
     "match-color":         "Color/Grade",
     "color-warp":          "Color/Grade",
+    "orton":               "Color/Look",
     "clarity-dehaze":      "Color/Look",
     "cmyk-primary-correction": "Color/Look",
 }

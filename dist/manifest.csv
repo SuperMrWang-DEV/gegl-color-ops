@@ -36,6 +36,7 @@ windows-x64,hsv-dual.dll,lb:hsv-dual,HSV Dual Extract,102509,d7ea90b5693d1a77248
 windows-x64,hue-range-basic.dll,lb:hue-range-basic,Hue/Saturation Range,112406,a1a45dbb3301240ddc72b275dbe9c0677b8fc1147d91e838aad0ad04745a9ae8
 windows-x64,hue-saturation-basic.dll,lb:hue-saturation-basic,Hue/Saturation (Basic),108050,7b9fcb5f65491b3d04f6a23d1b13b6506d3458ba662d7a428f914c542c78a7d0
 windows-x64,hue-saturation.dll,lb:hue-saturation,Hue/Saturation,118406,4a9d7dac2e63107776ef01a3cbe0dda8fa95e4bf6924bc1b67aff0333a3a5c26
+windows-x64,k-sharpen.dll,lb:k-sharpen,K Channel Sharpen,122843,2b32a0269a47a88314ddfdd8b73c0ba6b668c11539746fc86f38934b99a40d14
 windows-x64,lab-compose.dll,lb:lab-compose,Lab Compose,102527,7f0e372ec694a3154074c90b05050cfbe1f999e92dd258946304970524de703f
 windows-x64,lab-curves.dll,lb:lab-curves,LAB Curves,111278,3d79b321ebf01fb6fb61fa177d77916bbe00d2e9ead2a12db0e990afcd65e12b
 windows-x64,lab-dual.dll,lb:lab-dual,Lab Dual Extract,102509,460bfc11bfffc9656cd4df833d5805e49db290f4ac69533539a173a3f4f26f1e
@@ -55,6 +56,7 @@ windows-x64,max-min.dll,lb:max-min,Maximum / Minimum,126012,6139359b0a37404aa0cc
 windows-x64,mesh-warp.dll,lb:mesh-warp,Mesh Warp (live),128081,eb5c7b4c7c05890ff848e561060552821fdb9c0d81251e6eacb1ddf1b640980c
 windows-x64,min-mid-max.dll,lb:min-mid-max,Min / Mid / Max,107801,bd5add96cbffd3b0d2f2804611ffcf1f1cb5d64706594d707cebdb3785c215f1
 windows-x64,nlm-denoise.dll,lb:nlm-denoise,Non-local Means Denoise,115886,989d4ab8c21fc42f9d872a2eec066b2f8197781dc792c7396be9d7660f754be1
+windows-x64,orton.dll,lb:orton,Orton Glow,124705,2d25148b83149601eef927ba1fbaca44c3e08ffa55e62058f090515df1649847
 windows-x64,procedural-texture.dll,lb:procedural-texture,Procedural Texture,171716,bab10d49338fa3ac7e8c33a3510a8d7407802fef230ba19f63fbbe740e8f39e0
 windows-x64,puppet-warp.dll,lb:puppet-warp,Puppet Warp (live),135794,006a457694f68c0c578277e5519ee2c0f8aeaf09a94afda2c589757237bc243a
 windows-x64,reduce-noise.dll,lb:reduce-noise,Reduce Noise,109008,4f0fc864fa5606e48c3f1b42c87c440fe1abdda3793ba4fc6638bd28a2db8e66

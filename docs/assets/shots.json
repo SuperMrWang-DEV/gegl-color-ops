@@ -143,6 +143,10 @@
   "zh": "整体色相 +30°、饱和度 +35",
   "en": "Hue +30°, Saturation +35"
  },
+ "k-sharpen": {
+  "zh": "半径 1.4、量 200：只锐化 K，色相饱和度一个码都不动",
+  "en": "Radius 1.4, amount 200: only K is sharpened, hue and saturation are untouched"
+ },
  "lab-compose": {
   "zh": "把 (a*, b*, L*) 数据图还原成颜色",
   "en": "Turn the packed (a*, b*, L*) data back into colour"
@@ -194,6 +198,10 @@
  "nlm-denoise": {
   "zh": "强度 40、3×3 块、搜索半径 4",
   "en": "Strength 40, 3×3 patches, search radius 4"
+ },
+ "orton": {
+  "zh": "半径 26、强度 65 的滤色叠片：窗光溢出来，暗部蒙上一层雾",
+  "en": "Radius 26, strength 65, screen: the window light blooms and the shadows haze over"
  },
  "procedural-texture": {
   "zh": "三层轻微错位的 fbm：云纹带一点暖冷变化",

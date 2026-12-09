@@ -172,9 +172,11 @@ Python 插件走另一条线，两种取法都行：
 | `lb:hsi-compose` | HSI Compose | HSI Compose | Component | Point | HSI 分量曲线的合成器：把（R = S、G = I、B = H/360）的数据图按余弦式逆变换还原成真实色，与 `lb:hsi-levels` 共用 common/color-levels.h 里那份 HSI |
 | `lb:clarity-dehaze` | Clarity & Dehaze | Clarity & Dehaze | Color | Filter | 中频局部对比（相对增益 + tanh 压过冲 + 中间调权重）与暗通道去雾（窗口 min filter、直方图估大气光、t 夹 [0.12,1]、可选饱和补偿）。先去雾再清晰度；两个强度都 0 时走恒等快路径 |
 | `lb:color-warp` | Colour Warp | Colour Warp | Color | Point | Lab 位移场：按 `w = s + (1−s)·exp(−(ΔE/σ)^p)` 把源色推到目标色，附近颜色跟着走、远处按「随动范围」跟一部分（0 = 只有源色动，100 = 全部颜色等量平移）。推进量 100 逐位落点，保留明度只动 a/b；半径与两色距离之比决定云宽，`α(1−s) > 1.166σ/d` 起折返 |
+| `lb:orton` | Orton Glow | Orton Glow | Color | Area | 奥顿效果：模糊副本先乘「压白点」再叠回去。滤色 `out = a + k·b·(1−a)`（闭式就是「把 a 朝 1 推 k·b」）、柔光、乘法三种；`cap = 100` 是原始配方，暗房版欠曝那张底片，相当于 60–80，暗部就不会跟着抬 |
 | `lb:lens-correction` | Lens Correction | Lens Correction | Distort | Filter | 镜头校正三项：Brown–Conrady 径向畸变（k1·r² + k2·r⁴，半对角线归一化、四角 r=1）、径向暗角（强度/中点/羽化）、横向色差（红蓝各按角落像素偏移，绿不动）。一次重采样；自动缩放按 1/(1+k1+k2) 兜住四角；几何全关时走拷贝快路径（1600×2400 纯暗角 0.05 s） |
 | `lb:displace` | Displace | Displace | Distort | Composer | 按位移图重采样：一张 RGBA 图同时给 X/Y（R/G），位移图不乘 alpha，覆盖不到的像素原样输出，单位可按长边百分比，五种越界策略，默认 nohalo 不振铃 |
 | `lb:unsharp-mask` | Unsharp Mask | Unsharp Mask | Sharpen | Area | PS「USM 锐化 / 智能锐化」等价：σ ≤ 4 用真高斯、更大退化为三次盒式（O(n)）；数量/半径/阈值齐备，外加把结果夹到原图 3×3 极值的光晕抑制 |
+| `lb:k-sharpen` | K Channel Sharpen | K Channel Sharpen | Sharpen | Area | 只锐化黑版：`K = 1 − max(R,G,B)` 做 USM，再按 `(1−K')/(1−K)` 把 RGB 缩回去。缩放三通道用同一系数，HSV 色相与饱和度逐位不动，彩色边缘不出彩边（回归里拿逐通道 USM 做对照，USM 推走十几度）|
 | `lb:band-pass` | Band Pass | Band Pass | Sharpen | Area | 只留一段空间频率：频率 f 对应半径 60/f 像素（越大越细），带宽按倍频程。三条高斯相减出零均值带通，输出可选「带（灰底）/ 模糊侧 / 原地锐化」。频率分离的中间层，Affinity 有、PS 与 GIMP 都没有 |
 | `lb:add-noise` | Add Noise | Add Noise | Noise | Filter | PS「添加杂色」等价：高斯 / 均匀、可单色、按行播种所以分带不影响结果，同种子逐位可复现 |
 | `lb:reduce-noise` | Reduce Noise | Reduce Noise | Noise | Area | PS「减少杂色」等价：sigma 滤波（Lee），只平均与中心相近的邻居，强度 / 保留细节 / 每通道可调，边缘不动 |
@@ -2196,7 +2198,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 66 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 68 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 

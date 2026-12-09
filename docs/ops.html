@@ -42,7 +42,7 @@
 <main id="main">
 <section class="page-head">
   <p class="eyebrow"><a href="index.html"><span class="l-zh">首页</span><span class="l-en">Home</span></a> / <span class="l-zh">算子清单</span><span class="l-en">Operators</span></p>
-  <h1><span class="l-zh">65 个算子</span><span class="l-en">65 operators</span></h1>
+  <h1><span class="l-zh">67 个算子</span><span class="l-en">67 operators</span></h1>
   <p class="lede"><span class="l-zh">按 GIMP 菜单里的分组排列。点名字进算法说明。</span><span class="l-en">Grouped the way the GIMP menu is. Open a name for the algorithm notes.</span></p>
 </section>
 <section class="prose wide">
@@ -111,6 +111,7 @@
 <tr><td><a href="ops/match-color.html"><b><span class="l-zh">Match Color</span><span class="l-en">Match Color</span></b></a> <span class="badge wip"><span class="l-zh">施工中</span><span class="l-en">WIP</span></span></td><td><code>lb:match-color</code></td><td class="nowrap"><span class="l-zh">双输入</span><span class="l-en">two inputs</span></td><td><span class="l-zh">经典图像编辑器 匹配颜色：把另一张图（或另一层）的 L<em>a</em>b* 统计量迁移到本层</span><span class="l-en">The classic editor's Match Color — Reinhard's Lab mean/variance…</span></td></tr>
 <tr><td><a href="ops/clarity-dehaze.html"><b><span class="l-zh">Clarity &amp; Dehaze（SuperMrWang → Color）</span><span class="l-en">Clarity &amp; Dehaze</span></b></a></td><td><code>lb:clarity-dehaze</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">Camera Raw「基本」面板上最常拖的两个滑块，一个算子装下：- 清晰度 Clarity：中频局部对比度，不是锐化（锐化是小半径高频）-…</span><span class="l-en">Mid-frequency local contrast plus dark-channel dehazing — the two…</span></td></tr>
 <tr><td><a href="ops/color-warp.html"><b><span class="l-zh">Colour Warp</span><span class="l-en">Colour Warp</span></b></a></td><td><code>lb:color-warp</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">在 Lab 空间里推颜色：选一个颜色当起点、另一个当终点，滑杆把起点色推向终点色，附近颜色像云一样被一起带走，远处的颜色按「蔓延」跟一部分—…</span><span class="l-en">Push colours through Lab space — pick a colour, pick where it should…</span></td></tr>
+<tr><td><a href="ops/orton.html"><b><span class="l-zh">Orton Glow</span><span class="l-en">Orton Glow</span></b></a></td><td><code>lb:orton</code></td><td class="nowrap"><span class="l-zh">邻域区域</span><span class="l-en">neighbourhood</span></td><td><span class="l-zh">奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一…</span><span class="l-en">Lay a blurred copy over the original — the highlights bloom, the…</span></td></tr>
 </tbody></table></div>
 <h2 id="g-Blend"><span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span></h2>
 <p class="group-desc"><span class="l-zh">把两层或多路通道混起来：应用图像、计算、通道混合器、XYZ 正片叠底、颜色查找、灰度转分量。</span><span class="l-en">Mix two layers or several channels: apply image, calculations, channel mixer, XYZ multiply, colour lookup, gray to component.</span></p>
@@ -136,6 +137,7 @@
 <thead><tr><th><span class="l-zh">菜单名</span><span class="l-en">Menu name</span></th><th>GEGL id</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead><tbody>
 <tr><td><a href="ops/unsharp-mask.html"><b><span class="l-zh">Unsharp Mask / Smart Sharpen</span><span class="l-en">Unsharp Mask</span></b></a></td><td><code>lb:unsharp-mask</code></td><td class="nowrap"><span class="l-zh">邻域区域</span><span class="l-en">neighbourhood</span></td><td><span class="l-zh">Photoshop「锐化 → USM 锐化 / 智能锐化」的等价物：用模糊版做参考，把原图与模糊版的差值按百分比加回去。</span><span class="l-en">Sharpen against a blurred copy with the amount, radius and threshold…</span></td></tr>
 <tr><td><a href="ops/band-pass.html"><b><span class="l-zh">Band Pass</span><span class="l-en">Band Pass</span></b></a></td><td><code>lb:band-pass</code></td><td class="nowrap"><span class="l-zh">邻域区域</span><span class="l-en">neighbourhood</span></td><td><span class="l-zh">只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤…</span><span class="l-en">Keep one band of spatial frequencies — frequency picks the scale…</span></td></tr>
+<tr><td><a href="ops/k-sharpen.html"><b><span class="l-zh">K Channel Sharpen</span><span class="l-en">K Channel Sharpen</span></b></a></td><td><code>lb:k-sharpen</code></td><td class="nowrap"><span class="l-zh">邻域区域</span><span class="l-en">neighbourhood</span></td><td><span class="l-zh">K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道…</span><span class="l-en">Sharpen the black plate only — the edges get crisper and the colour…</span></td></tr>
 </tbody></table></div>
 <h2 id="g-Noise"><span class="tag t-noise"><span class="l-zh">杂色</span><span class="l-en">Noise</span></span></h2>
 <p class="group-desc"><span class="l-zh">颗粒与瑕疵：添加杂色（可复现）、减少杂色（只磨平坦区）、蒙尘与划痕（孤立点用邻域中值换掉）。</span><span class="l-en">Grain and blemishes: add noise (reproducible from a seed), reduce noise (flat areas only), dust & scratches (isolated specks replaced by the median of similar neighbours).</span></p>
@@ -184,7 +186,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">d6e62b0b</span>
+    <span class="muted">8c1c7c5d</span>
   </div>
 </footer>
 <script>

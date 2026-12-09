@@ -54,6 +54,7 @@ SUITES = [
     ("check_expr_family", "python"),
     # 色彩推移：Lab 位移场，纯 gegl
     ("check_color_warp", "python"),
+    ("check_orton_ksharpen", "python"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

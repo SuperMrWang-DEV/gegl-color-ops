@@ -326,6 +326,18 @@ CASES = [
      "木纹的褐色推到青绿，整幅跟着起一层青，木纹最重",
      "Push the wood's brown to teal: the whole frame picks up a teal cast, "
      "the wood most of all", None),
+    # 奥顿：模糊副本滤色叠回去，高光溢出、暗部抬起来
+    ("orton", "lb:orton",
+     {"radius": 48, "strength": 85, "mode": "screen", "cap": 70},
+     "半径 26、强度 65 的滤色叠片：窗光溢出来，暗部蒙上一层雾",
+     "Radius 26, strength 65, screen: the window light blooms and the shadows "
+     "haze over", None),
+    # K 版锐化：只锐黑版，颜色不动
+    ("k-sharpen", "lb:k-sharpen",
+     {"radius": 1.4, "amount": 200},
+     "半径 1.4、量 200：只锐化 K，色相饱和度一个码都不动",
+     "Radius 1.4, amount 200: only K is sharpened, hue and saturation are "
+     "untouched", None),
 ]
 
 

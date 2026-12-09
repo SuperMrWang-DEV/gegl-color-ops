@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="K Channel Sharpen · gegl-color-ops" data-title-en="K Channel Sharpen · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K Channel Sharpen · gegl-color-ops</title>
+<meta name="description" content="K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在" data-desc-zh="K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在" data-desc-en="K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在">
+<meta property="og:title" content="K Channel Sharpen · gegl-color-ops" data-title-zh="K Channel Sharpen · gegl-color-ops" data-title-en="K Channel Sharpen · gegl-color-ops">
+<meta property="og:description" content="K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在" data-desc-zh="K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在" data-desc-en="K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 锐化</p>
+  <h1>K Channel Sharpen</h1>
+  <div class="meta">
+    <code>lb:k-sharpen</code>
+    <span class="tag t-sharpen">锐化</span>
+    <span>邻域区域</span>
+  </div>
+  <p class="lede">K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在《Photoshop LAB 色阶》里反复讲这一条，国内几乎没人提，GIMP 里也没有等价物。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/k-sharpen/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:k-sharpen</code> 处理后的输出 —— 半径 1.4、量 200：只锐化 K，色相饱和度一个码都不动。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:k-sharpen</code> · 菜单 <strong>SuperMrWang → Sharpen → K Channel Sharpen</strong> · 单输入</p>
+<p>只锐化 CMYK 的黑版，不碰颜色。</p>
+<p>PS 的 USM 是三个通道各锐各的：一条彩色边缘上，R、G、B 的过冲量不一样，叠回去就会出现彩边（红边、青边）。K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。</p>
+<p>这条是 Dan Margulis 在《Photoshop LAB Color》里反复讲的，国内几乎没人提， GIMP 里也没有等价物。</p>
+<h2 id="参数">参数</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>作用</th></tr></thead><tbody><tr><td><code>radius</code> 半径</td><td>0.3–100 px</td><td>1.0</td><td>0.8–1.5 是「捕捉锐化」，补镜头软掉的边；3 以上是局部对比，不是锐度</td></tr><tr><td><code>amount</code> 量</td><td>0–300%</td><td>100</td><td>差值的回加比例。100 是经典值，200 以上 K 版开始出阶梯</td></tr><tr><td><code>threshold</code> 阈值</td><td>0–255</td><td>0</td><td>小于这个码数的差别不动，用来护住平坦区和胶片颗粒</td></tr></tbody></table></div>
+<h2 id="数学">数学</h2>
+<pre><code>K   = 1 − max(R, G, B)          朴素 CMYK 分色的黑版
+K'  = K + amount · (K − blur(K))
+RGB' = RGB · (1 − K') / (1 − K)</code></pre>
+<p>因为 <code>max(R,G,B)</code> 恰好等于 <code>1 − K</code>，缩放之后新的最大值正好是 <code>1 − K'</code>，两边自洽。</p>
+<p><strong>为什么没有彩边：</strong> 缩放三通道用的是同一个系数，而 HSV 的色相与饱和度都只跟通道之间的比值有关，与整体缩放无关：</p>
+<pre><code>H = f((G−B)/(max−min), …)        比值不变 → 色相不变
+S = (max − min) / max            比值不变 → 饱和度不变
+V = max                          只有它跟着走</code></pre>
+<p>所以这个算子本质上是<strong>只改 V 的锐化</strong>。回归里拿逐通道 USM 做对照：同一张图， USM 把色相推走十几度，K 版一码不动。</p>
+<p>分母 <code>1 − K</code> 小于 1/255 时直接跳过（那已经是纯黑附近，缩放比会炸成噪点），缩放比另外夹在 0.25–4 之间。</p>
+<h2 id="一个试出来的结论">一个试出来的结论</h2>
+<p>一开始我给 K' 加了「夹回 3×3 邻域原值范围」的过冲控制，结果<strong>边缘一个码都不动</strong>。原因是阶跃边缘上原值本来就是局部极值，夹回去等于把锐化整条抹掉。</p>
+<p>所以这个算子不做邻域限幅，过冲只能靠 <code>amount</code> 与 <code>threshold</code> 收。好在过冲只走明度，不会出彩边——这也正是它比逐通道 USM 耐操的地方。</p>
+<h2 id="什么时候用">什么时候用</h2>
+<ul><li><strong>彩色边缘多的图</strong>：招牌、文字、彩色包装，逐通道 USM 会出彩边，这个不会；</li><li><strong>人像</strong>：锐化 K 版等于只锐明暗，皮肤上的红绿噪点不会被放大成彩斑；</li><li><strong>不要指望它救糊片</strong>：它只是把已有的边找回来，不生成细节。</li></ul>
+<h2 id="回归">回归</h2>
+<p><code>tools/check_orton_ksharpen.py</code> 的 K 版部分（13 条，不需要 GIMP）： amount 0 逐位透传 / 平坦场逐位不变 / <strong>色相偏移 ≤ 3°</strong> / <strong>饱和度偏移 ≤ 0.03</strong> / 明度确实在动 / 对照：逐通道 USM 会把色相推走 / 阶跃边缘暗侧更暗、亮侧更亮 / 灰度图与普通 USM 差 ≤ 2 码 / 阈值 255 全部不动 / alpha 透传。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>k-sharpen.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/k-sharpen.dll">下载 k-sharpen.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="band-pass.html"><span>上一个</span>Band Pass</a><a class="next" href="add-noise.html"><span>下一个</span>Add Noise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数">参数</a></li>
+<li class="l2"><a href="#数学">数学</a></li>
+<li class="l2"><a href="#一个试出来的结论">一个试出来的结论</a></li>
+<li class="l2"><a href="#什么时候用">什么时候用</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Sharpen</p>
+  <h1>K Channel Sharpen</h1>
+  <div class="meta">
+    <code>lb:k-sharpen</code>
+    <span class="tag t-sharpen">Sharpen</span>
+    <span>neighbourhood</span>
+  </div>
+  <p class="lede">Sharpen the black plate only — the edges get crisper and the colour never moves a single code.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/k-sharpen/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:k-sharpen</code> — Radius 1.4, amount 200: only K is sharpened, hue and saturation are untouched.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:k-sharpen</code> · menu <strong>SuperMrWang → Sharpen → K Channel Sharpen</strong> · one input</p>
+<p>Sharpen the K plate and nothing else.</p>
+<p>Photoshop's Unsharp Mask runs on R, G and B separately, so along a coloured edge the three channels overshoot by different amounts and the result picks up a fringe — a red rim on one side, cyan on the other. K is the darkness all three channels share; sharpening it moves the luminance skeleton and leaves hue and saturation bit-for-bit alone.</p>
+<p>Dan Margulis makes this argument at length in <em>Photoshop LAB Color</em>. Almost nobody in the Chinese scene mentions it, and GIMP has no equivalent.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Range</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>radius</code></td><td>0.3–100 px</td><td>1.0</td><td>0.8–1.5 is capture sharpening, restoring the edge the lens softened; 3 and up is local contrast, not sharpness</td></tr><tr><td><code>amount</code></td><td>0–300%</td><td>100</td><td>how much of the difference is added back. 100 is the classic setting; past 200 the K plate starts to posterise</td></tr><tr><td><code>threshold</code></td><td>0–255</td><td>0</td><td>differences under this many codes are left alone, which protects flat areas and film grain</td></tr></tbody></table></div>
+<h2 id="the-maths">The maths</h2>
+<pre><code>K    = 1 − max(R, G, B)          the black plate of a naive CMYK split
+K'   = K + amount · (K − blur(K))
+RGB' = RGB · (1 − K') / (1 − K)</code></pre>
+<p>Because <code>max(R,G,B)</code> is exactly <code>1 − K</code>, scaling lands the new maximum on <code>1 − K'</code> — the two sides stay consistent.</p>
+<p><strong>Why there is no fringe:</strong> all three channels are scaled by the same factor, and HSV hue and saturation depend only on ratios between channels, not on the overall scale:</p>
+<pre><code>H = f((G−B)/(max−min), …)        ratios hold → hue holds
+S = (max − min) / max            ratio holds → saturation holds
+V = max                          the only thing that moves</code></pre>
+<p>So this is a <strong>V-only sharpen</strong>. The regression pits it against per-channel USM on the same image: USM drags hue by a dozen degrees, K moves it by nothing.</p>
+<p>The denominator <code>1 − K</code> is skipped when it falls below 1/255 (that is near black, where the scale factor would explode into noise), and the scale itself is clamped to 0.25–4.</p>
+<h2 id="one-thing-that-had-to-be-measured">One thing that had to be measured</h2>
+<p>The first version clamped <code>K'</code> back into the 3×3 range of the original, the usual halo trick. The result: <strong>the edge did not move at all</strong>. At a step edge the original value already is the local extreme, so clamping to the neighbourhood wipes out the sharpening entirely.</p>
+<p>So there is no neighbourhood clamp here. Overshoot is controlled by <code>amount</code> and <code>threshold</code>, and it only ever shows as brightness — which is exactly why this survives coloured edges better than per-channel USM.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>images full of coloured edges: signage, lettering, packaging. Per-channel USM fringes there, this does not;</li><li>portraits: sharpening K means sharpening light and shade only, so red-green noise on skin never turns into colour speckle;</li><li>not a rescue for a soft photo — it finds the edge that is there, it does not invent detail.</li></ul>
+<h2 id="regression">Regression</h2>
+<p>The K half of <code>tools/check_orton_ksharpen.py</code> (13 assertions, no GIMP needed): amount 0 is bit-exact / a flat field is bit-identical / <strong>hue drift ≤ 3°</strong> / <strong>saturation drift ≤ 0.03</strong> / V really does move / control: per-channel USM drags hue away / a step edge gets darker on the dark side and brighter on the bright side / on a grey ramp it matches plain USM to within 2 codes / threshold 255 changes nothing / alpha passes through.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>k-sharpen.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/k-sharpen.dll">Download k-sharpen.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="band-pass.html"><span>Previous</span>Band Pass</a><a class="next" href="add-noise.html"><span>Next</span>Add Noise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#the-maths">The maths</a></li>
+<li class="l2"><a href="#one-thing-that-had-to-be-measured">One thing that had to be measured</a></li>
+<li class="l2"><a href="#when-to-use-it">When to use it</a></li>
+<li class="l2"><a href="#regression">Regression</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">8c1c7c5d</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

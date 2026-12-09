@@ -5200,3 +5200,63 @@ msgstr "收敛"
 #: ops/color-warp/color-warp.c:70
 msgid "Off: every colour moves by the same vector, so the family keeps its internal spacing and the gradient is translated as a block. On: every colour walks its own fraction of the way to the target instead, so the family collapses towards it and the gradient between it and its neighbours is squeezed. The difference shows up away from the source: Shift pushes a bright colour even brighter and can clip it against the edge of the gamut, Converge pulls it back towards the target instead. At Amount 100 with Follow range 100 the whole picture becomes the target colour."
 msgstr "关：每个颜色走同一个位移向量，颜色族内部间距不变，渐变像整块一样被搬走。开：每个颜色各走自己到目标的那一段比例，颜色族向目标收拢，它和邻居之间的渐变被压缩。差别在远离源色的地方显出来：平移会把偏亮的颜色推得更亮、甚至顶到色域边上被削掉，收敛则把它拉回目标。推进量 100、随动范围 100 时整幅画面变成目标色。"
+
+#: ops/orton/orton.c:49
+msgid "Blur radius of the copy that gets laid over the original, in pixels. The Orton look wants a big radius — roughly a thirtieth of the short side, so 20–40 px on a 1000 px image. Small radii read as a sharpening halo, not as glow."
+msgstr "叠在原件上的那张模糊副本的半径，单位像素。奥顿要的是大半径，大约是短边的三十分之一，1000 像素的图给 20–40；半径小了看起来像锐化光晕，不像光。"
+
+#: ops/orton/orton.c:58
+msgid "How much of the blended copy ends up in the result, in percent. 0 is a bit-exact pass-through, 100 is the full blend, past 100 pushes it further for a poster-like wash."
+msgstr "混合副本落进结果多少，按百分比。0 是逐位透传，100 是全量混合，超过 100 会继续推，洗成海报一样的一片。"
+
+#: ops/orton/orton.c:65
+msgid "Blend"
+msgstr "混合"
+
+#: ops/orton/orton.c:66
+msgid "Screen lifts highlights and blooms them — the classic look. Soft light keeps local contrast while still hazing the shadows. Multiply darkens instead, which turns the same recipe into a moody, dirty haze."
+msgstr "滤色把高光抬亮、散开，是经典那种；柔光保住局部对比，同时让暗部起雾；乘法反过来压暗，同一套配方变成阴沉发脏的雾。"
+
+#: ops/orton/orton.c:73
+msgid "Highlight cap"
+msgstr "压白点"
+
+#: ops/orton/orton.c:74
+msgid "Scale the blurred copy down before it is blended, in percent of full. 100 is the raw recipe, and Screen then lifts the whole shadow range — that is the milky look. The darkroom version under-exposed the blurred frame, which is roughly 60–80 here: the highlights still bloom but the shadows stay where they were."
+msgstr "混合之前先把模糊副本按比例压暗，单位是百分之百。100 是原始配方，滤色会把整段暗部一起抬起来，这就是发灰的来源；暗房版把那张模糊底片欠曝，大约相当于这里的 60–80：高光照样溢出，暗部留在原地。"
+
+#: ops/orton/orton.c:43
+msgid "Screen (glow)"
+msgstr "滤色（光晕）"
+
+#: ops/orton/orton.c:44
+msgid "Soft light (gentle)"
+msgstr "柔光（温和）"
+
+#: ops/orton/orton.c:45
+msgid "Multiply (haze)"
+msgstr "乘法（阴雾）"
+
+#: ops/orton/orton.c:420
+msgid "Lay a blurred copy over the original: Screen blooms the highlights, Soft light keeps local contrast, Multiply turns it into a dark haze. Radius sets how far the glow spreads, Strength how much of it lands."
+msgstr "把一张模糊副本叠在原件上：滤色让高光溢出，柔光保住局部对比，乘法变成阴沉的雾。半径决定光晕铺多开，强度决定落进来多少。"
+
+#: ops/k-sharpen/k-sharpen.c:52
+msgid "Radius of the unsharp mask, in pixels. 0.8–1.5 is the capture-sharpening range: it restores the edge the lens softened. 3 and up is local contrast, not sharpness."
+msgstr "反锐化蒙版的半径，单位像素。0.8–1.5 是捕捉锐化的范围，把镜头软掉的那条边找回来；3 以上是局部对比，不是锐度。"
+
+#: ops/k-sharpen/k-sharpen.c:60
+msgid "How much of the difference gets added back, in percent. 100 is the classic setting; past 200 the K plate starts to posterise."
+msgstr "差值回加多少，按百分比。100 是经典值；超过 200 黑版开始出阶梯。"
+
+#: ops/k-sharpen/k-sharpen.c:68
+msgid "Differences smaller than this many 8-bit steps are left alone, so flat areas and film grain do not get amplified. 0 sharpens everything."
+msgstr "差别小于这么多 8 位码数的就不动，用来护住平坦区和胶片颗粒。0 是全都锐化。"
+
+#: ops/k-sharpen/k-sharpen.c:393
+msgid "K Channel Sharpen"
+msgstr "K 版锐化"
+
+#: ops/k-sharpen/k-sharpen.c:394
+msgid "Sharpen the black plate only: K = 1 − max(R,G,B) gets the unsharp mask, then RGB is scaled by (1−K')/(1−K). Hue and saturation survive untouched, so coloured edges never pick up a fringe."
+msgstr "只锐化黑版：K = 1 − max(R,G,B) 拿去做反锐化蒙版，再按 (1−K')/(1−K) 把 RGB 缩回去。色相和饱和度一个码都不动，所以彩色边缘不会出彩边。"

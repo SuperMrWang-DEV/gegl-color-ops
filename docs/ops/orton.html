@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="Orton Glow · gegl-color-ops" data-title-en="Orton Glow · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orton Glow · gegl-color-ops</title>
+<meta name="description" content="奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯" data-desc-zh="奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯" data-desc-en="奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯">
+<meta property="og:title" content="Orton Glow · gegl-color-ops" data-title-zh="Orton Glow · gegl-color-ops" data-title-en="Orton Glow · gegl-color-ops">
+<meta property="og:description" content="奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯" data-desc-zh="奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯" data-desc-en="奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 色彩</p>
+  <h1>Orton Glow</h1>
+  <div class="meta">
+    <code>lb:orton</code>
+    <span class="tag t-color">色彩</span>
+    <span>邻域区域</span>
+  </div>
+  <p class="lede">奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯模糊、改混合模式、调不透明度，GIMP 里连这个流程都没有名字。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/orton/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:orton</code> 处理后的输出 —— 半径 26、强度 65 的滤色叠片：窗光溢出来，暗部蒙上一层雾。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:orton</code> · 菜单 <strong>SuperMrWang → Color → Look → Orton Glow</strong> · 单输入</p>
+<p>一张模糊的亮拷贝叠在原件上：高光溢出来，暗部抬起来，画面像蒙了一层雾光。 1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来，数字版就是「复制图层 → 高斯模糊 → 滤色 → 调不透明度」。</p>
+<p>PS 里这个流程要手动做四步、GIMP 里连名字都没有。这个算子把它压成三个滑杆。</p>
+<h2 id="参数">参数</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>作用</th></tr></thead><tbody><tr><td><code>radius</code> 半径</td><td>0.5–500 px</td><td>24</td><td>模糊副本的半径。奥顿要的是大半径，大约是短边的 1/30；半径小了看起来像锐化光晕，不像光</td></tr><tr><td><code>strength</code> 强度</td><td>0–200%</td><td>55</td><td>混合副本落进来多少。0 逐位透传，100 是全量，超过 100 会洗成海报</td></tr><tr><td><code>mode</code> 混合</td><td>滤色 / 柔光 / 乘法</td><td>滤色</td><td>滤色抬亮高光（经典）；柔光保住局部对比；乘法反过来压暗，同一套流程变成阴沉的雾</td></tr><tr><td><code>cap</code> 压白点</td><td>20–100%</td><td>100</td><td>模糊副本先乘这个系数再叠。100 是原始配方，滤色会把整段暗部一起抬起来；暗房版把那张底片欠曝，大约相当于 60–80</td></tr></tbody></table></div>
+<h2 id="数学">数学</h2>
+<p>设原值 <code>a</code>、模糊值 <code>b</code>、强度 <code>k = strength/100</code>：</p>
+<pre><code>out = a + k · ( m(a,b) − a )</code></pre>
+<p><code>m</code> 按模式取：</p>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th><code>m(a,b)</code></th><th>闭式</th></tr></thead><tbody><tr><td>滤色</td><td><code>a + b − ab</code></td><td><code>out = a + k·b·(1−a)</code></td></tr><tr><td>柔光</td><td>W3C 公式</td><td>分 <code>b ≤ 0.5</code> 两支</td></tr><tr><td>乘法</td><td><code>a·b</code></td><td><code>out = a·(1 − k·(1−b))</code></td></tr></tbody></table></div>
+<p>滤色的闭式很好读：<strong>把 <code>a</code> 朝 1 推 <code>k·b</code> 那么多</strong>。所以</p>
+<ul><li><code>k = 0</code> 时逐位不变；</li><li><code>a = 1</code>（纯白）时输出还是 1；</li><li><code>b = 0</code>（周围全黑）时输出就是 <code>a</code>，一点不动。</li></ul>
+<h2 id="一个容易踩的直觉">一个容易踩的直觉</h2>
+<p><strong>滤色会把平坦场也抬起来。</strong> 一片均匀的 20 灰，模糊后还是 20，输出却是</p>
+<pre><code>0.078 + 0.8 × 0.078 × 0.922 = 0.136   → 35</code></pre>
+<p>这不是 bug，正是奥顿「发灰」的来源：暗部整体被抬了一档，所以画面才有雾感。想只让高光溢出、暗部不动，就把 <code>cap</code> 压到 70 左右——模糊副本先乘 0.7 再叠，抬升量跟着缩，暗部基本留在原地，高光照样溢出。暗房版正是这么做的：那张模糊底片是欠曝的。</p>
+<p>本工程 <code>plugin/tricks</code> 里有一键版配方（复制 → 模糊 → 压白点 → 滤色），这个算子是把同一条几何做成非破坏的滤镜，并把压白点单独给了一个滑杆。</p>
+<p>回归里因此不写「远处不变」，而是写「光晕在 3σ 之外衰减回同灰度的平坦场水平」。</p>
+<h2 id="什么时候用">什么时候用</h2>
+<ul><li><strong>逆光、窗光、婚礼</strong>：让高光糊开，是最省事的「氛围」；</li><li><strong>不要用在需要锐度的商业图</strong>：它会同时糊掉细节；</li><li>半径给大、强度给中（24 / 55）比半径小、强度大更像光。</li></ul>
+<h2 id="回归">回归</h2>
+<p><code>tools/check_orton_ksharpen.py</code> 的 Orton 部分（10 条，不需要 GIMP）：强度 0 逐位透传 / 平坦场换半径结果不变（模糊归一化，没有边缘变暗）/ 滤色把中灰提到 0.65 / 柔光在中灰平坦场几乎不动 / 乘法压暗 / 白仍是白 / 亮块周围被抬起来 / 光晕随距离衰减 / 3σ 之外衰减回平坦场水平 / alpha 透传。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>orton.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/orton.dll">下载 orton.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="color-warp.html"><span>上一个</span>Colour Warp</a><a class="next" href="apply-image.html"><span>下一个</span>Apply Image</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数">参数</a></li>
+<li class="l2"><a href="#数学">数学</a></li>
+<li class="l2"><a href="#一个容易踩的直觉">一个容易踩的直觉</a></li>
+<li class="l2"><a href="#什么时候用">什么时候用</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Color</p>
+  <h1>Orton Glow</h1>
+  <div class="meta">
+    <code>lb:orton</code>
+    <span class="tag t-color">Color</span>
+    <span>neighbourhood</span>
+  </div>
+  <p class="lede">Lay a blurred copy over the original — the highlights bloom, the shadows haze over, and the whole frame goes soft.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/orton/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:orton</code> — Radius 26, strength 65, screen: the window light blooms and the shadows haze over.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:orton</code> · menu <strong>SuperMrWang → Color → Look → Orton Glow</strong> · one input</p>
+<p>A blurred, brightened copy laid over the original: highlights spill, shadows lift, and the picture picks up a haze. Michael Orton did it in the darkroom in the 1980s by stacking an over-exposed and an under-exposed slide of the same scene; digitally it is <em>duplicate → gaussian blur → screen → tune opacity</em>.</p>
+<p>In Photoshop that is four manual steps. In GIMP the recipe does not even have a name. This operation is the same thing with three sliders.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Range</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>radius</code></td><td>0.5–500 px</td><td>24</td><td>radius of the blurred copy. Orton wants a big one — about a thirtieth of the short side. Small radii read as a sharpening halo, not as glow</td></tr><tr><td><code>strength</code></td><td>0–200%</td><td>55</td><td>how much of the blended copy lands. 0 is a bit-exact pass-through, 100 is the full blend, past 100 washes out like a poster</td></tr><tr><td><code>mode</code></td><td>screen / soft light / multiply</td><td>screen</td><td>screen lifts the highlights (the classic look), soft light keeps local contrast, multiply darkens instead and turns the same recipe into a moody haze</td></tr><tr><td><code>cap</code></td><td>20–100%</td><td>100</td><td>scale the blurred copy down before blending. 100 is the raw recipe, where screen lifts the whole shadow range; the darkroom version under-exposed that frame, which is roughly 60–80</td></tr></tbody></table></div>
+<h2 id="the-maths">The maths</h2>
+<p>With <code>a</code> the original, <code>b</code> the blurred copy and <code>k = strength/100</code>:</p>
+<pre><code>out = a + k · ( m(a,b) − a )</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th><code>m(a,b)</code></th><th>Closed form</th></tr></thead><tbody><tr><td>screen</td><td><code>a + b − ab</code></td><td><code>out = a + k·b·(1−a)</code></td></tr><tr><td>soft light</td><td>W3C formula</td><td>two branches at <code>b ≤ 0.5</code></td></tr><tr><td>multiply</td><td><code>a·b</code></td><td><code>out = a·(1 − k·(1−b))</code></td></tr></tbody></table></div>
+<p>The screen form reads as <em>push <code>a</code> towards white by <code>k·b</code></em>. So <code>k = 0</code> is a bit-exact pass-through, pure white stays white, and a pixel surrounded by black does not move at all.</p>
+<h2 id="one-counter-intuitive-bit">One counter-intuitive bit</h2>
+<p><strong>Screen lifts flat areas too.</strong> A uniform grey of 20 blurs to 20 and comes out at 35:</p>
+<pre><code>0.078 + 0.8 × 0.078 × 0.922 = 0.136   → 35</code></pre>
+<p>That is not a bug — it is exactly why Orton looks milky: the whole shadow range is raised a step. To bloom the highlights while the shadows stay put, pull <code>cap</code> down to about 70: the blurred copy is multiplied by 0.7 before the blend, so the lift shrinks with it. That is what the darkroom version did — the blurred frame was under-exposed.</p>
+<p>This project already shipped a one-click recipe in <code>plugin/tricks</code> (duplicate → blur → cap the white point → screen). This operation is the same geometry as a live filter, with the cap exposed as its own slider.</p>
+<p>The regression therefore does not assert "nothing far away changes"; it asserts that the glow falls back to the flat-field level beyond 3σ.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li>backlit scenes, window light, weddings: the cheapest way to get atmosphere;</li><li>not on commercial work that needs acuity — it softens detail at the same time;</li><li>a large radius with a medium strength (24 / 55) reads more like light than a small radius with a big strength.</li></ul>
+<h2 id="regression">Regression</h2>
+<p>The Orton half of <code>tools/check_orton_ksharpen.py</code> (10 assertions, no GIMP needed): strength 0 is bit-exact / a flat field gives the same result at radius 2 and 60 (the blur is normalised, no edge darkening) / screen takes mid grey to 0.65 / soft light leaves a mid-grey flat field alone / multiply darkens / white stays white / the area around a bright block is lifted / the glow falls off with distance / beyond 3σ it settles at the flat-field level / alpha passes through.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>orton.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/orton.dll">Download orton.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="color-warp.html"><span>Previous</span>Colour Warp</a><a class="next" href="apply-image.html"><span>Next</span>Apply Image</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#the-maths">The maths</a></li>
+<li class="l2"><a href="#one-counter-intuitive-bit">One counter-intuitive bit</a></li>
+<li class="l2"><a href="#when-to-use-it">When to use it</a></li>
+<li class="l2"><a href="#regression">Regression</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">8c1c7c5d</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

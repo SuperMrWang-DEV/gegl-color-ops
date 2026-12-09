@@ -115,6 +115,10 @@ ops = [
   ['equations',               'equations',               'equations.c'],
   ['procedural-texture',      'procedural-texture',      'procedural-texture.c'],
   ['band-pass',               'band-pass',               'band-pass.c'],
+  # 口传技法两个：Orton 是暗房叠片（模糊副本滤色），K 版锐化是只锐黑版不动颜色。
+  # 两个都没有现成文档，做法只在工作室和论坛里传。
+  ['orton',                   'orton',                   'orton.c'],
+  ['k-sharpen',               'k-sharpen',               'k-sharpen.c'],
   ['color-temperature-tint',   'color-temperature-tint',   'color-temperature-tint.c'],
   # 图层样式（非破坏版）：参数挂在滤镜栈上，供 GIMP 的「图层滤镜」使用。
   # 破坏性的 Python 版在 plugin/layer-style，两版并存、各走各的入口。

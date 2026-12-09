@@ -649,6 +649,13 @@
     <summary>Photoshop「滤镜 → 杂色 → 添加杂色」的等价物：给每个像素叠一层随机扰动。加颗粒、做旧、掩盖色带、给渐变加「胶片感」都是它。</summary>
   </entry>
   <entry>
+    <title>K Channel Sharpen</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/k-sharpen/README.md"/>
+    <id>tag:github.com,2026:lb:k-sharpen</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>K 版锐化：只锐化 CMYK 的黑版，不碰颜色。PS 的 USM 是三个通道各锐各的，彩色边缘三个通道的过冲量不一致，就会出现彩边；K 通道是三个通道的公共暗部，锐化它等于只改明暗骨架，色相和饱和度一个码都不动。Dan Margulis 在《Photoshop LAB 色阶》里反复讲这一条，国内几乎没人提，GIMP 里也没有等价物。</summary>
+  </entry>
+  <entry>
     <title>Band Pass</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/band-pass/README.md"/>
     <id>tag:github.com,2026:lb:band-pass</id>
@@ -717,6 +724,13 @@
     <id>tag:github.com,2026:lb:apply-image</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>经典图像编辑器 应用图像：把 aux 输入当成源，按混合模式、不透明度与遮罩压到主输入上，可选只作用于某一个通道</summary>
+  </entry>
+  <entry>
+    <title>Orton Glow</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/orton/README.md"/>
+    <id>tag:github.com,2026:lb:orton</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>奥顿效果：一张模糊的亮拷贝叠在原件上，高光溢出来，暗部抬起来，画面像蒙了一层雾光。1980 年代 Michael Orton 在暗房里把同一张幻灯片拍一张过曝、一张欠曝再叠起来；数字版就是把模糊副本用滤色叠上去。PS 里要自己复制图层、高斯模糊、改混合模式、调不透明度，GIMP 里连这个流程都没有名字。</summary>
   </entry>
   <entry>
     <title>Colour Warp</title>
