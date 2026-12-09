@@ -78,9 +78,16 @@ echo "· 编译器 $TOOLCHAIN ($("$TOOLCHAIN" -dumpversion))"
 # 只认 *.dylib，后缀不符会静默跳过、一个 warning 都不打；GLib 的 G_MODULE_SUFFIX
 # 已被 GEGL 弃用（Linux 上仍是 so）。
 case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) EXT=dll ;;
-  Darwin)               EXT=dylib ;;
-  *)                    EXT=so ;;
+  MINGW*|MSYS*|CYGWIN*) EXT=dll
+      # MinGW 默认往 PE 头里写链接时刻，源码一个字没改、重编一次 dist/ 里
+      # 几十个 dll 就全变成 modified。--no-insert-timestamp 只有 PE 链接器认。
+      SHARED="-shared -Wl,--no-insert-timestamp" ;;
+  Darwin)               EXT=dylib
+      # macOS 的 ld 不认 --no-insert-timestamp（整批算子会全 FAIL）；GEGL 的
+      # 符号留给载入时解析，不能在这里静态绑定。
+      SHARED="-dynamiclib -undefined dynamic_lookup" ;;
+  *)                    EXT=so
+      SHARED="-shared" ;;
 esac
 
 mkdir -p "$OUT"
@@ -102,10 +109,8 @@ for c in "$ROOT"/ops/*/*.c; do
   total=$((total+1))
   # -I<算子目录>  ：让 gegl-op.h 通过 GEGL_OP_C_SOURCE 自包含该 .c
   # -I<common>    ：共用 config.h
-  # --no-insert-timestamp：MinGW 默认往 PE 头里写链接时刻，源码一个字没改，
-  #   重编一次 dist/ 里 58 个 dll 就全变成 modified —— 哈希全变、仓库白胖一圈。
-  #   关掉之后同样的源码编出来的 dll 逐字节相同，dist 的 diff 才反映真实改动。
-  if eval "$TOOLCHAIN" -shared -O2 -fPIC -Wall -Wl,--no-insert-timestamp \
+  # $SHARED       ：按平台展开成 -shared / -dynamiclib，见上面第 2 段
+  if eval "$TOOLCHAIN" $SHARED -O2 -fPIC -Wall \
         -I"$dir" -I"$ROOT/common" \
         "$c" "$ROOT/common/i18n.c" $CFLAGS_GEGL $LIBS_GEGL -lm $LIBS_I18N \
         -o "$OUT/$name.$EXT" 2>"$OUT/.build-$name.log"; then
@@ -143,7 +148,7 @@ fi
 # 自动退化为纯 Python（结果一致，只是慢）
 if [ -f "$ROOT/tools/blend_core.c" ] && [ -d "$ROOT/plugin/blend" ] \
    && [ ! -f "$ROOT/plugin/blend/.disabled" ]; then
-  if eval "$TOOLCHAIN" -shared -O2 -Wall -I"$ROOT/common" \
+  if eval "$TOOLCHAIN" $SHARED -O2 -Wall -I"$ROOT/common" \
         "$ROOT/tools/blend_core.c" $CFLAGS_GEGL $LIBS_GEGL -lm \
         -o "$ROOT/plugin/blend/blend_core.$EXT" 2>"$OUT/.build-blend_core.log"; then
     printf '  OK   %-26s -> plugin/blend/blend_core.%s\n' "blend_core" "$EXT"
