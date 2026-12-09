@@ -10,6 +10,7 @@ msgstr ""
 
 #: ops/add-noise/add-noise.c:39
 #: ops/color-warp/color-warp.c:83
+#: ops/k-sharpen/k-sharpen.c:59
 #: ops/unsharp-mask/unsharp-mask.c:45
 msgid "Amount"
 msgstr ""
@@ -515,6 +516,7 @@ msgstr ""
 #: ops/band-pass/band-pass.c:73
 #: ops/color-lookup/color-lookup.c:39
 #: ops/nlm-denoise/nlm-denoise.c:40
+#: ops/orton/orton.c:57
 #: ops/reduce-noise/reduce-noise.c:36
 #: plugin/black-white/black-white.py:449
 msgid "Strength"
@@ -2140,6 +2142,7 @@ msgstr ""
 
 #: ops/dither/dither.c:56
 #: ops/dust-scratches/dust-scratches.c:41
+#: ops/k-sharpen/k-sharpen.c:67
 #: ops/unsharp-mask/unsharp-mask.c:51
 #: ops/wavelet-denoise/wavelet-denoise.c:55
 #: plugin/observe/observe.py:230
@@ -2160,7 +2163,9 @@ msgid "Colour"
 msgstr ""
 
 #: ops/dust-scratches/dust-scratches.c:35
+#: ops/k-sharpen/k-sharpen.c:51
 #: ops/max-min/max-min.c:63
+#: ops/orton/orton.c:48
 #: ops/reduce-noise/reduce-noise.c:46
 #: ops/unsharp-mask/unsharp-mask.c:37
 #: plugin/max-min/max-min.py:230
@@ -3217,6 +3222,27 @@ msgstr ""
 
 #: ops/hue-saturation/hue-saturation.c:450
 msgid "Adjust hue, saturation and lightness in HSL, globally or per hue range (red/yellow/green/cyan/blue/magenta)."
+msgstr ""
+
+#: ops/k-sharpen/k-sharpen.c:52
+msgid "Radius of the unsharp mask, in pixels. 0.8–1.5 is the capture-sharpening range: it restores the edge the lens softened. 3 and up is local contrast, not sharpness."
+msgstr ""
+
+#: ops/k-sharpen/k-sharpen.c:60
+msgid "How much of the difference gets added back, in percent. 100 is the classic setting; past 200 the K plate starts to posterise."
+msgstr ""
+
+#: ops/k-sharpen/k-sharpen.c:68
+msgid "Differences smaller than this many 8-bit steps are left alone, so flat areas and film grain do not get amplified. 0 sharpens everything."
+msgstr ""
+
+#: ops/k-sharpen/k-sharpen.c:392
+#: ops/k-sharpen/k-sharpen.c:399
+msgid "K Channel Sharpen"
+msgstr ""
+
+#: ops/k-sharpen/k-sharpen.c:393
+msgid "Sharpen the black plate only: K = 1 − max(R,G,B) gets the unsharp mask, then RGB is scaled by (1−K')/(1−K). Hue and saturation survive untouched, so coloured edges never pick up a fringe."
 msgstr ""
 
 #: ops/lab-compose/lab-compose.c:133
@@ -4462,6 +4488,44 @@ msgstr ""
 
 #: ops/nlm-denoise/nlm-denoise.c:292
 msgid "Non-local means: every pixel is replaced by a weighted average of patches that look like its own, wherever they are in the search window. Keeps repeated texture (bricks, grass, hair) while removing grain. Slow by design."
+msgstr ""
+
+#: ops/orton/orton.c:49
+msgid "Blur radius of the copy that gets laid over the original, in pixels. The Orton look wants a big radius — roughly a thirtieth of the short side, so 20–40 px on a 1000 px image. Small radii read as a sharpening halo, not as glow."
+msgstr ""
+
+#: ops/orton/orton.c:58
+msgid "How much of the blended copy ends up in the result, in percent. 0 is a bit-exact pass-through, 100 is the full blend, past 100 pushes it further for a poster-like wash."
+msgstr ""
+
+#: ops/orton/orton.c:65
+msgid "Blend"
+msgstr ""
+
+#: ops/orton/orton.c:66
+msgid "Screen lifts highlights and blooms them — the classic look. Soft light keeps local contrast while still hazing the shadows. Multiply darkens instead, which turns the same recipe into a moody, dirty haze."
+msgstr ""
+
+#: ops/orton/orton.c:409
+#: ops/orton/orton.c:416
+#: plugin/tricks/tricks.py:332
+msgid "Orton Glow"
+msgstr ""
+
+#: ops/orton/orton.c:410
+msgid "Lay a blurred copy over the original: Screen blooms the highlights, Soft light keeps local contrast, Multiply turns it into a dark haze. Radius sets how far the glow spreads, Strength how much of it lands."
+msgstr ""
+
+#: ops/orton/orton.c:43
+msgid "Screen (glow)"
+msgstr ""
+
+#: ops/orton/orton.c:44
+msgid "Soft light (gentle)"
+msgstr ""
+
+#: ops/orton/orton.c:45
+msgid "Multiply (haze)"
 msgstr ""
 
 #: ops/procedural-texture/procedural-texture.c:43
@@ -10371,10 +10435,6 @@ msgstr ""
 #: plugin/tricks/tricks.py:324
 #: plugin/tricks/tricks.py:347
 msgid "Glow"
-msgstr ""
-
-#: plugin/tricks/tricks.py:332
-msgid "Orton Glow"
 msgstr ""
 
 #: plugin/tricks/tricks.py:333
