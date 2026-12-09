@@ -9,7 +9,7 @@ msgstr ""
 "X-Source-Language: en\n"
 
 #: ops/add-noise/add-noise.c:39
-#: ops/color-warp/color-warp.c:57
+#: ops/color-warp/color-warp.c:62
 #: ops/unsharp-mask/unsharp-mask.c:45
 msgid "Amount"
 msgstr ""
@@ -1760,60 +1760,68 @@ msgstr ""
 msgid "the classic 2026 Temperature and Tint sliders, matched by measurement: a 3rd-order polynomial in linear light over a 17x17 parameter grid, clamped and baked into a 33^3 lookup table"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:48
+#: ops/color-warp/color-warp.c:53
 msgid "Source colour"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:49
+#: ops/color-warp/color-warp.c:54
 msgid "The colour that travels. Pick it off the image with the eyedropper in the colour dialog."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:52
+#: ops/color-warp/color-warp.c:57
 msgid "Target colour"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:53
+#: ops/color-warp/color-warp.c:58
 msgid "Where that colour ends up. At Amount 100 the source colour lands exactly here, and everything near it has been dragged along by a fraction of the same shift."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:58
+#: ops/color-warp/color-warp.c:63
 msgid "How far the source colour travels towards the target, in percent. 100 puts it exactly on the target; past 100 it overshoots, which is sometimes what you want for a push."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:65
+#: ops/color-warp/color-warp.c:70
 msgid "Cloud radius"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:66
-msgid "How far the cloud reaches, as a Lab distance (ΔE76). Colours within this distance of the source move almost as much as the source itself; beyond roughly two radii they stay put. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
+#: ops/color-warp/color-warp.c:71
+msgid "Radius of the cloud core, as a Lab distance (ΔE76). Inside it colours move almost as much as the source itself; past it the weight falls off, but never to zero unless Spread is 0. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:75
+#: ops/color-warp/color-warp.c:80
+msgid "Spread"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:81
+msgid "How much of the shift every colour in the image gets, even the ones far from the source. 0 keeps the warp local: only the cloud moves and distant colours stay put. 100 drags the whole picture: every colour shifts by the same amount, which is a plain Lab offset. In between, distant colours trail along by that fraction while the ones near the source still take the full ride."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:92
 #: ops/puppet-warp/puppet-warp.c:54
 #: plugin/puppet-warp/puppet-warp.py:365
 #: plugin/puppet-warp/puppet-warp.py:690
 msgid "Falloff"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:76
+#: ops/color-warp/color-warp.c:93
 msgid "Shape of the edge of the cloud. 2 is a gaussian: soft, cloud-like. Higher keeps a plateau in the middle and drops off sharply at the rim; 1 leaves a long tail, which blends more gently but reaches further than the radius suggests."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:84
+#: ops/color-warp/color-warp.c:101
 msgid "Keep lightness"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:85
+#: ops/color-warp/color-warp.c:102
 msgid "Move only a and b, leaving L alone: the colour shifts, the shading does not. The weight still uses the full 3-D distance, so a much darker or lighter version of the source colour stays out of the cloud."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:273
-#: ops/color-warp/color-warp.c:279
+#: ops/color-warp/color-warp.c:317
+#: ops/color-warp/color-warp.c:324
 msgid "Colour Warp"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:275
-msgid "Push one family of colours through Lab space: a slider carries the source colour to the target and drags nearby colours along like a cloud."
+#: ops/color-warp/color-warp.c:319
+msgid "Push colours through Lab space: a slider carries the source colour to the target, nearby colours follow like a cloud and Spread decides how much of the shift the rest of the picture gets."
 msgstr ""
 
 #: ops/colorize-hsl/colorize-hsl.c:27

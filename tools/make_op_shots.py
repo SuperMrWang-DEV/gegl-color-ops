@@ -321,10 +321,11 @@ CASES = [
     # 色彩推移：把木头的褐色推成青绿。苹果和墙都不动，木纹里偏暗的那几条
     # 也没跟着走——正好说明「云」是有边界的。
     ("color-warp", "lb:color-warp",
-     {"source": "#725541", "target": "#3f7a72", "amount": 100, "radius": 14},
-     "把木纹的褐色推到青绿：苹果、墙、木纹暗部都不动",
-     "Push the wood's brown to teal: the apple, the wall and the dark grain "
-     "stay put", None),
+     {"source": "#725541", "target": "#3f7a72", "amount": 100, "radius": 14,
+      "spread": 40},
+     "木纹的褐色推到青绿，整幅跟着起一层青，木纹最重",
+     "Push the wood's brown to teal: the whole frame picks up a teal cast, "
+     "the wood most of all", None),
 ]
 
 

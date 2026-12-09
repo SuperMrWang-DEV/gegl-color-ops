@@ -3,37 +3,44 @@
  * ---------------------------------------------------------------------------
  * id         lb:color-warp
  * menu       Colour Warp
- * purpose    在 Lab 空间里推一族颜色：选一个颜色当起点、另一个当终点，滑杆把
- *            起点色推向终点色，附近颜色像云一样被一起带走，远处的颜色原地不动。
- *            Push one family of colours through Lab space: pick a colour as the
- *            start and another as the end, and a slider carries the first
- *            towards the second, dragging its neighbours along like a cloud
- *            while distant colours stay where they are.
+ * purpose    在 Lab 空间里推颜色：选一个颜色当起点、另一个当终点，滑杆把
+ *            起点色推向终点色，附近颜色像云一样被一起带走，远处的颜色按
+ *            「蔓延」跟一部分——0 是纯局部云团，100 是整幅等量平移。
+ *            Push colours through Lab space: pick a colour as the start and
+ *            another as the end, and a slider carries the first towards the
+ *            second. Nearby colours follow like a cloud; distant ones trail
+ *            along by whatever Spread leaves them, from nothing at 0 to an
+ *            equal shift everywhere at 100.
  * input      R'G'B'A float（sRGB 编码值），alpha 原样透传
  *            R'G'B'A float, alpha passes straight through
  * output     R'G'B'A float
  * algorithm  每个像素先转 Lab。设源色 S、目标色 T，位移 D = α(T−S)，权重
- *            w = exp(−(ΔE(C,S)/σ)^p)，输出 C' = C + w·D。w 在 C = S 处为 1，
- *            所以 amount = 100 时起点色精确落在终点色上。
+ *            w = s + (1−s)·exp(−(ΔE(C,S)/σ)^p)，输出 C' = C + w·D。w 在 C = S
+ *            处为 1，所以 amount = 100 时起点色精确落在终点色上；远处收敛到
+ *            s（「蔓延」），s = 100 时整幅等量平移，s = 0 时退化成局部云团。
  *            ΔE 取 Lab 欧氏距离（ΔE76），三个轴一起算：同色相但明度差得远的
  *            像素不会被卷进来。这是它和「色相/饱和度」「色彩范围」最本质的区别
  *            ——那两个按色相或通道区间圈人，这个按三维距离。
  *            Each pixel goes to Lab. With source S, target T, the shift is
- *            D = α(T−S) and the weight w = exp(−(ΔE(C,S)/σ)^p), so C' = C + w·D.
- *            w is 1 at C = S, so Amount 100 lands the start colour exactly on
- *            the end colour. ΔE is plain Euclidean distance in Lab over all
+ *            D = α(T−S) and the weight w = s + (1−s)·exp(−(ΔE(C,S)/σ)^p), so
+ *            C' = C + w·D. w is 1 at C = S, so Amount 100 lands the start colour
+ *            exactly on the end colour; far away it settles at s ("Spread"),
+ *            which at 100 is a plain offset of the whole picture and at 0 is a
+ *            purely local cloud. ΔE is plain Euclidean distance in Lab over all
  *            three axes, which is what separates this from Hue/Saturation and
  *            from a colour-range selection: those key on hue or on channel
  *            intervals, this keys on 3-D proximity.
  * type       GeglOperationPointFilter（逐像素 / per-pixel）
  * note       σ 远小于 |T−S| 时映射会折返：整族颜色被搬走，它和邻居之间的渐变
- *            被压扁，可能出现硬边。想要云朵感，半径给到两色距离的 1.2 倍以上。
- *            折返阈值 α < 1.166·σ/|T−S|，在 tools/check_color_warp.py 里有断言。
+ *            被压扁，可能出现硬边。折返阈值 α·(1−s) < 1.166·σ/|T−S|；把「蔓延」
+ *            开大能推迟它，因为远处也在动、梯度被摊平了。断言在
+ *            tools/check_color_warp.py 里。
  *            When σ is much smaller than |T−S| the map folds: the family is
  *            translated as a block and the gradient to its neighbours gets
- *            squashed, which can leave a hard seam. For a cloud, keep the
- *            radius at 1.2× the colour distance or more; the fold threshold is
- *            α < 1.166·σ/|T−S|, asserted in tools/check_color_warp.py.
+ *            squashed, which can leave a hard seam. The threshold is
+ *            α·(1−s) < 1.166·σ/|T−S|; raising Spread pushes it out, because
+ *            distant colours move too and the gradient is spread over more
+ *            room. Asserted in tools/check_color_warp.py.
  * license    GPL-3.0-or-later，见工程根目录 LICENSE
  *            GPL-3.0-or-later, see LICENSE at the project root
  * ======================================================================== */
@@ -63,14 +70,26 @@ property_double (amount, _("Amount"), 100.0)
     ui_gamma (1.4)
 
 property_double (radius, _("Cloud radius"), 12.0)
-    description (_("How far the cloud reaches, as a Lab distance (ΔE76). "
-                   "Colours within this distance of the source move almost as "
-                   "much as the source itself; beyond roughly two radii they "
-                   "stay put. Raise it to take in a wider family of colours, "
-                   "lower it to key on one narrow tone."))
+    description (_("Radius of the cloud core, as a Lab distance (ΔE76). Inside "
+                   "it colours move almost as much as the source itself; past "
+                   "it the weight falls off, but never to zero unless Spread is "
+                   "0. Raise it to take in a wider family of colours, lower it "
+                   "to key on one narrow tone."))
     value_range (0.5, 80.0)
     ui_range (1.0, 40.0)
     ui_gamma (1.6)
+
+property_double (spread, _("Spread"), 40.0)
+    description (_("How much of the shift every colour in the image gets, even "
+                   "the ones far from the source. 0 keeps the warp local: only "
+                   "the cloud moves and distant colours stay put. 100 drags the "
+                   "whole picture: every colour shifts by the same amount, which "
+                   "is a plain Lab offset. In between, distant colours trail "
+                   "along by that fraction while the ones near the source still "
+                   "take the full ride."))
+    value_range (0.0, 100.0)
+    ui_range (0.0, 100.0)
+    ui_gamma (1.2)
 
 property_double (falloff, _("Falloff"), 2.0)
     description (_("Shape of the edge of the cloud. 2 is a gaussian: soft, "
@@ -176,7 +195,7 @@ process (GeglOperation       *operation,
   gfloat * GEGL_ALIGNED out = out_buf;
   const Babl *fish_in, *fish_out;
   gfloat      src[3], dst[3], disp[3];
-  gfloat      d, sigma, inv2, p, a;
+  gfloat      d, sigma, inv2, p, a, s, rest;
   gfloat     *lab;
   glong       i, off;
 
@@ -207,6 +226,12 @@ process (GeglOperation       *operation,
   inv2  = 1.0f / (sigma * sigma);
   p     = (gfloat) CLAMP (o->falloff, 0.5, 8.0);
 
+  /* 全局底数：整幅每个颜色都至少走这么多比例，远处不再是 0。
+   * The floor: every colour in the image takes at least this fraction of the
+   * shift, so nothing sits still far from the source. */
+  s    = (gfloat) CLAMP (o->spread, 0.0, 100.0) * 0.01f;
+  rest = 1.0f - s;
+
   disp[0] = (dst[0] - src[0]) * a;
   disp[1] = (dst[1] - src[1]) * a;
   disp[2] = (dst[2] - src[2]) * a;
@@ -234,18 +259,25 @@ process (GeglOperation       *operation,
           gfloat  r2 = dl * dl + da * da + db * db;
           gfloat  w;
 
-          /* 远到权重已经低于 1e-9：整段跳过。绝大多数像素走这条路，所以
-           * 一个 exp 都不用算。Far enough that w is below 1e-9: skip. Most
-           * pixels take this branch, so no exp is evaluated at all. */
+          /* 远到高斯那一段已经是 1e-9 以下：剩下的就只有全局底数 s。
+           * 绝大多数像素走这条分支，一个 exp 都不用算。
+           * Far enough that the gaussian part is below 1e-9: only the floor s
+           * is left. Most pixels take this branch, so no exp is evaluated. */
           if (r2 * inv2 > LB_R2_CUT)
-            continue;
-
-          if (r2 <= 1.0e-12f)
-            w = 1.0f;                  /* 就是起点色本身 / the start colour */
-          else if (p == 2.0f)
-            w = expf (-r2 * inv2);     /* 高斯：不用 sqrt、不用 pow */
+            w = s;
           else
-            w = expf (-powf (sqrtf (r2) / sigma, p));
+            {
+              gfloat k;
+
+              if (r2 <= 1.0e-12f)
+                k = 1.0f;              /* 就是起点色本身 / the start colour */
+              else if (p == 2.0f)
+                k = expf (-r2 * inv2); /* 高斯：不用 sqrt、不用 pow */
+              else
+                k = expf (-powf (sqrtf (r2) / sigma, p));
+
+              w = s + rest * k;
+            }
 
           if (w < LB_W_EPS)
             continue;
@@ -286,9 +318,10 @@ gegl_op_class_init (GeglOpClass *klass)
     "name",            "lb:color-warp",
     "title",           _("Colour Warp"),
     "categories",      "color",
-    "description",     _("Push one family of colours through Lab space: a "
-                         "slider carries the source colour to the target and "
-                         "drags nearby colours along like a cloud."),
+    "description",     _("Push colours through Lab space: a slider carries the "
+                         "source colour to the target, nearby colours follow "
+                         "like a cloud and Spread decides how much of the shift "
+                         "the rest of the picture gets."),
     "gimp:menu-path",  "<Image>/SuperMrWang/Color/Grade",
     "gimp:menu-label", _("Colour Warp"),
     NULL);

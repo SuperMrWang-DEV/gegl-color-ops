@@ -723,7 +723,7 @@
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/color-warp/README.md"/>
     <id>tag:github.com,2026:lb:color-warp</id>
     <updated>2026-11-15T00:00:00Z</updated>
-    <summary>在 Lab 空间里推一族颜色：选一个颜色当起点、另一个当终点，滑杆把起点色推向终点色，附近颜色像云一样被一起带走，远处的颜色原地不动。</summary>
+    <summary>在 Lab 空间里推颜色：选一个颜色当起点、另一个当终点，滑杆把起点色推向终点色，附近颜色像云一样被一起带走，远处的颜色按「蔓延」跟一部分——0 是纯局部云团，100 是整幅等量平移。</summary>
   </entry>
   <entry>
     <title>Clarity &amp; Dehaze（SuperMrWang → Color）</title>

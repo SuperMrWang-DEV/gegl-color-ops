@@ -8,7 +8,8 @@
 
     恒等      amount 0 / 源=目标 → 逐位不变
     落点      amount 100 时起点色精确落在终点色上；50 落在 Lab 中点
-    云的范围  位移随 ΔE 单调下降；3σ 外几乎不动；半径加倍位移变大
+    云的范围  位移随 ΔE 单调下降；spread 0 时 3σ 外不动；半径加倍位移变大
+    全幅跟随  spread 100 时每个颜色等量平移；40 时远处恰好走四成
     明度      勾上 Keep lightness 后 L 不动、a/b 照走
     结构      渐变不折返、alpha 透传、结果确定
 
@@ -170,7 +171,7 @@ def main():
                        source="#808080", target="#b0b0b0", amount=150)
     ok("Amount 150 越过终点", out[0][0] > 176, str(out[0][0]))
 
-    # ---- 3. 云的范围 -------------------------------------------------------
+    # ---- 3. 云的范围（spread 0：纯局部） -----------------------------------
     # 源灰 L≈53.6，目标灰 L≈71.6，两色相距约 18。三块测试色分别距源 6 / 12 / 36。
     S = L_of_v8(128)
     near = round(v8_of_L(S + 6))       # 0.5σ（σ = 12）
@@ -179,19 +180,21 @@ def main():
     img = bands([grey(128), grey(near), grey(mid), grey(far)], W, H)
     src = mk("cloud.png", img, W, H)
     w, h, out = render("lb:color-warp", src, os.path.join(TMP, "cloud_out.png"),
-                       source="#808080", target="#b0b0b0", amount=100, radius=12)
+                       source="#808080", target="#b0b0b0", amount=100, radius=12,
+                       spread=0)
 
     def shift(i):
         return L_at(out, i) - L_at(img, i)
 
     d0, d_near, d_mid, d_far = shift(0), shift(W // 4 + 2), shift(W // 2 + 2), shift(3 * W // 4 + 2)
     ok("源色位移最大", d0 > d_near > d_mid, "%.1f > %.1f > %.1f" % (d0, d_near, d_mid))
-    ok("3σ 之外几乎不动", abs(d_far) < 0.4, "%.2f" % d_far)
+    ok("spread 0 时 3σ 之外不动", abs(d_far) < 0.4, "%.2f" % d_far)
     ok("0.5σ 处走到七成以上", d_near > d0 * 0.7, "%.1f / %.1f" % (d_near, d0))
 
     # 半径加倍：同一中间色被拖得更远
     w, h, wide = render("lb:color-warp", src, os.path.join(TMP, "cloud_wide.png"),
-                        source="#808080", target="#b0b0b0", amount=100, radius=24)
+                        source="#808080", target="#b0b0b0", amount=100, radius=24,
+                        spread=0)
     ok("半径加倍后中间色走得更远",
        L_at(wide, W // 2 + 2) - L_at(img, W // 2 + 2) > d_mid * 1.4,
        "%.1f vs %.1f" % (L_at(wide, W // 2 + 2) - L_at(img, W // 2 + 2), d_mid))
@@ -202,14 +205,37 @@ def main():
     src2 = mk("tail.png", img2, W, H)
     w, h, soft = render("lb:color-warp", src2, os.path.join(TMP, "tail1.png"),
                         source="#808080", target="#b0b0b0", amount=100,
-                        radius=12, falloff=1)
+                        radius=12, falloff=1, spread=0)
     w, h, hard = render("lb:color-warp", src2, os.path.join(TMP, "tail4.png"),
                         source="#808080", target="#b0b0b0", amount=100,
-                        radius=12, falloff=4)
+                        radius=12, falloff=4, spread=0)
     s_soft = L_at(soft, W // 2 + 2) - L_at(img2, W // 2 + 2)
     s_hard = L_at(hard, W // 2 + 2) - L_at(img2, W // 2 + 2)
     ok("衰减指数越大边缘越硬", s_hard < s_soft * 0.4,
        "%.1f vs %.1f" % (s_hard, s_soft))
+
+    # ---- 3b. 全幅跟随：远处的颜色也要动 -----------------------------------
+    # 4σ 之外那块在 spread 0 时不动，spread 40 时应该恰好走到四成。
+    w, h, far40 = render("lb:color-warp", src, os.path.join(TMP, "far40.png"),
+                         source="#808080", target="#b0b0b0", amount=100,
+                         radius=12, spread=40)
+    d_far40 = L_at(far40, 3 * W // 4 + 2) - L_at(img, 3 * W // 4 + 2)
+    ok("spread 40 时远处也动", d_far40 > 3.0, "%.1f" % d_far40)
+    ok("远处走的正是四成", abs(d_far40 - d0 * 0.4) < 1.2,
+       "%.1f vs 四成 %.1f" % (d_far40, d0 * 0.4))
+
+    # spread 100：整幅等量平移。四块里最远那块 L≈89.6，加 18 会越过 L=100
+    # 被色域上限截住——那是 clamp 的账，所以只比前三块（都不越界）。
+    w, h, all100 = render("lb:color-warp", src, os.path.join(TMP, "all100.png"),
+                          source="#808080", target="#b0b0b0", amount=100,
+                          radius=12, spread=100)
+    ds = [L_at(all100, i) - L_at(img, i)
+          for i in (2, W // 4 + 2, W // 2 + 2)]
+    ok("spread 100 时每块颜色等量平移",
+       max(ds) - min(ds) < 1.0, " / ".join("%.1f" % v for v in ds))
+    ok("spread 100 时最远块顶到 L 上限为止",
+       L_at(all100, 3 * W // 4 + 2) > 98.0,
+       "%.1f" % L_at(all100, 3 * W // 4 + 2))
 
     # ---- 4. 明度 -----------------------------------------------------------
     # 源是暗红、目标是中灰：色度差得远、明度差 50。目标特意选在色域内，
@@ -219,10 +245,10 @@ def main():
     src = mk("darkred.png", dark_red, W, H)
     w, h, keep = render("lb:color-warp", src, os.path.join(TMP, "keep.png"),
                         source="#800000", target="#c0c0c0", amount=100,
-                        radius=60, keep_lightness=1)
+                        radius=60, spread=0, keep_lightness=1)
     w, h, full = render("lb:color-warp", src, os.path.join(TMP, "full.png"),
                         source="#800000", target="#c0c0c0", amount=100,
-                        radius=60, keep_lightness=0)
+                        radius=60, spread=0, keep_lightness=0)
     L_in = lab_at(dark_red, 0)[0]
     # 暗部一个 8 位码就是 0.7 个 L，所以按「灰阶码数」判，不按 L 判；
     # 顺带要求结果真的中性（a/b 归零），否则 L 相等可能只是巧合。
@@ -247,7 +273,8 @@ def main():
         px.extend(ramp)
     src = mk("ramp.png", px, W, H)
     w, h, out = render("lb:color-warp", src, os.path.join(TMP, "ramp_out.png"),
-                       source="#404040", target="#c0c0c0", amount=100, radius=80)
+                       source="#404040", target="#c0c0c0", amount=100, radius=80,
+                       spread=0)
     vals = [out[y * W + x][0] for x in range(W)]
     ok("宽半径下渐变不折返",
        all(vals[i] <= vals[i + 1] for i in range(W - 1)),
@@ -258,7 +285,8 @@ def main():
     big = bands([grey(112), grey(144)], W, H)
     src = mk("big.png", big, W, H)
     w, h, out = render("lb:color-warp", src, os.path.join(TMP, "big_out.png"),
-                       source="#808080", target="#a0a0a0", amount=100, radius=80)
+                       source="#808080", target="#a0a0a0", amount=100, radius=80,
+                       spread=100)
     d_left = L_at(out, 2) - L_at(big, 2)
     d_right = L_at(out, W - 3) - L_at(big, W - 3)
     ok("半径极大时整幅等量平移", abs(d_left - d_right) < 0.8,
@@ -280,7 +308,8 @@ def main():
     black = [(0, 0, 0, 255)] * (W * H)
     src = mk("black.png", black, W, H)
     w, h, out = render("lb:color-warp", src, os.path.join(TMP, "black_out.png"),
-                       source="#000000", target="#ffffff", amount=150, radius=80)
+                       source="#000000", target="#ffffff", amount=150, radius=80,
+                       spread=0)
     ok("全黑推到过冲不产生非法值",
        all(0 <= c <= 255 for p in out for c in p), str(out[0]))
 

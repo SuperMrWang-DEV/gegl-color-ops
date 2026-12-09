@@ -64,8 +64,8 @@
   "en": "Temperature +45 (warmer), Tint +12 (magenta)"
  },
  "color-warp": {
-  "zh": "把木纹的褐色推到青绿：苹果、墙、木纹暗部都不动",
-  "en": "Push the wood's brown to teal: the apple, the wall and the dark grain stay put"
+  "zh": "木纹的褐色推到青绿，整幅跟着起一层青，木纹最重",
+  "en": "Push the wood's brown to teal: the whole frame picks up a teal cast, the wood most of all"
  },
  "colorize-hsl": {
   "zh": "色相 35°、饱和 45%（单色调上色）",
