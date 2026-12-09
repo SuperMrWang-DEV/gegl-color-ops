@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime
+import http.client
 import json
 import os
 import re
@@ -78,7 +79,7 @@ class Api:
         self.uploaded = 0
         self.quiet = False
 
-    def call(self, method: str, path: str, payload=None):
+    def call(self, method: str, path: str, payload=None, timeout: int = 90):
         body = None if payload is None else json.dumps(payload).encode()
         req = urllib.request.Request(
             API + path, data=body, method=method,
@@ -93,7 +94,7 @@ class Api:
         # 走本地代理时偶发 502/429，重试几次比整个流程重跑便宜
         for attempt in range(5):
             try:
-                with urllib.request.urlopen(req, timeout=90) as r:
+                with urllib.request.urlopen(req, timeout=timeout) as r:
                     raw = r.read()
                     return json.loads(raw) if raw else {}
             except urllib.error.HTTPError as e:
@@ -109,11 +110,17 @@ class Api:
                     time.sleep(wait)
                     continue
                 raise SystemExit(f"✗ {method} {path} -> {e.code}\n{detail}")
-            except (urllib.error.URLError, TimeoutError) as e:
-                if attempt < 3:
-                    time.sleep(1 + 2 * attempt)
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as e:
+                # RemoteDisconnected 是 ConnectionResetError（OSError），既不是
+                # URLError 也不是 TimeoutError，早先漏掉它，一个 4.6 MB 的 zip
+                # 传到一半被掐就整轮 11 分钟白跑。POST blob 重传是幂等的
+                # （内容寻址，同 sha 还是同一个对象），放心重试。
+                if attempt < 4:
+                    wait = 2 + 3 * attempt
+                    print(f"    ! 连接中断（{type(e).__name__}）退避 {wait}s 后重试")
+                    time.sleep(wait)
                     continue
-                raise SystemExit(f"✗ {method} {path} -> {e}")
+                raise SystemExit(f"✗ {method} {path} -> {type(e).__name__}: {e}")
 
 
 def ls_tree_local(sha: str):
@@ -205,7 +212,9 @@ def upload_blob(api: Api, sha: str, force: bool = False) -> str:
         api.blob_cache[sha] = sha
         return sha
     data = api.call("POST", f"/repos/{api.owner}/{api.repo}/git/blobs",
-                    {"content": base64.b64encode(content).decode(), "encoding": "base64"})
+                    {"content": base64.b64encode(content).decode(), "encoding": "base64"},
+                    # base64 后体积 ×1.34，几 MB 的包在慢链路上 90 s 不够
+                    timeout=300)
     api.blob_cache[sha] = data["sha"]
     api.remote_blobs.add(data["sha"])
     api.uploaded += len(content)
@@ -393,8 +402,9 @@ def main():
     ap.add_argument("--branch", default="main")
     ap.add_argument("--remote", default="origin")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--jobs", type=int, default=4,
-                    help="并发上传 blob 的线程数（12 路会触发二级限流，4 路够快）")
+    ap.add_argument("--jobs", type=int, default=3,
+                    help="并发上传 blob 的线程数（12 路会触发二级限流；"
+                         "4 路以上遇到大文件容易 RemoteDisconnected，3 路稳）")
     ap.add_argument("--max", type=int, default=0, help="只推前 N 个提交（分批验证用）")
     args = ap.parse_args()
 
@@ -432,7 +442,9 @@ def main():
         prefetch_blobs(api, local_tree, parent_tree if not api.dry_run else None, args.jobs)
         api.quiet = False
         new_tree = build_tree(api, local_tree, parent_tree, "")
-        parent_tree = local_tree if api.dry_run else new_tree
+        # dry-run 没有真建出远端树，下一轮不能拿本地 sha 当 base 去远端查——
+        # 那个对象远端不存在，GET 会 422（真推时 new_tree 是远端 sha，没这个问题）
+        parent_tree = None if api.dry_run else new_tree
         meta = commit_meta(rev)
         if api.dry_run:
             print(f"    commit -> (dry-run) parent {parent[:8]}")
