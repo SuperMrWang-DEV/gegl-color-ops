@@ -818,13 +818,25 @@ def build_home(ops, stats, version, posts=None):
 
     ab = stats.get("all_bundle") or {}
     if ab:
+        # 平台列表跟着 dist/ 走：macOS 产物没合进来时别写进去
+        if stats.get("mac_files"):
+            ab_zh = ("Windows、Linux、macOS 三个平台的全部算子模块，加上 {py} 个插件，"
+                     "一个包。解压后按系统挑目录，包里有 <code>开始这里.txt</code>。")
+            ab_en = ("Every operator module for Windows, Linux and macOS plus all {py} "
+                     "plug-ins in one archive, with a per-platform README inside.")
+        else:
+            ab_zh = ("Windows 和 Linux 的全部算子模块，加上 {py} 个插件，一个包。"
+                     "解压后按系统挑目录，包里有 <code>开始这里.txt</code>。")
+            ab_en = ("Every operator module for Windows and Linux plus all {py} plug-ins "
+                     "in one archive, with a per-platform README inside.")
         all_dl = """<div class="all-dl">
     <a class="btn primary" href="download/{zip}">
       <span class="l-zh">一键下载全部</span><span class="l-en">Download everything</span>
       <span class="size">{mb} MB</span>
     </a>
-    <p><span class="l-zh">Windows 和 Linux 的全部算子模块，加上 {py} 个插件，一个包。解压后按系统挑目录，包里有 <code>开始这里.txt</code>。</span><span class="l-en">Every operator module for Windows and Linux plus all {py} plug-ins in one archive, with a per-platform README inside.</span></p>
-  </div>""".format(zip=ab["name"], mb=ab["mb"], py=ab["py"])
+    <p><span class="l-zh">{zh}</span><span class="l-en">{en}</span></p>
+  </div>""".format(zip=ab["name"], mb=ab["mb"], py=ab["py"],
+                   zh=ab_zh.format(py=ab["py"]), en=ab_en.format(py=ab["py"]))
     else:
         all_dl = ""
 
@@ -833,9 +845,9 @@ def build_home(ops, stats, version, posts=None):
   <article class="door door-ops" id="ops">
     <p class="door-kicker">01 · OPERATORS</p>
     <h2><span class="l-zh">GEGL 算子</span><span class="l-en">GEGL operators</span></h2>
-    <p class="door-lead"><span class="l-zh">{n} 个单文件 C 模块，一个模块一个滤镜。
+    <p class="door-lead"><span class="l-zh">{n} 个算子，每个都是一个单文件 C 模块，一个模块一个滤镜。
      色阶、色彩平衡、自然饱和度、白平衡、通道混合、蒙版生成都在里面，按
-     <b>Levels / Component / Tone / Color / Blend / Mask / Sharpen / Noise / Distort</b> 九组排在顶层菜单下。</span><span class="l-en">{n} single-file C modules, one filter each. Levels, colour balance,
+     <b>Levels / Component / Tone / Color / Blend / Mask / Sharpen / Noise / Distort</b> 九组排在顶层菜单下。</span><span class="l-en">{n} operators, each a single-file C module and one filter. Levels, colour balance,
      vibrance, white balance, channel mixing, mask building, sharpening, noise and
      displacement, arranged in nine groups —
      <b>Levels / Component / Tone / Color / Blend / Mask / Sharpen / Noise / Distort</b> —
@@ -1944,7 +1956,7 @@ def build_guide(version, stats):
     这页原来是纯中文硬编码，英文用户从下载页点「Install」会掉进一页中文。
     现在中英各一份正文，共用同一套 stats 数字。
     """
-    n, l = stats["win_files"], stats["linux_files"]
+    n, l, m = stats["win_files"], stats["linux_files"], stats["mac_files"]
     if stats["linux_missing"]:
         miss = len(stats["linux_missing"])
         lm_zh = ("component 家族那 %d 个模块（hsv / hsl / lab / lch / hsi 各自的 dual 与 "
@@ -1957,6 +1969,26 @@ def build_guide(version, stats):
         lm_zh = "与 Windows 一致"
         lm_en = "same as Windows"
 
+    # 平台齐全度：模板里别再写死「Windows / Linux」或具体模块数
+    if n == l == m and m:
+        mods_zh = "三个平台的包各 <b>%d 个模块齐全</b>" % n
+        mods_en = "all three bundles ship <b>all %d modules</b>" % n
+        dl_zh = "三个平台的全部模块"
+        dl_en = "every module for all three platforms"
+    elif n == l:
+        mods_zh = ("Windows 与 Linux 的包各 <b>%d 个模块齐全</b>；macOS 产物还没合并进来，"
+                   "可以从 Actions 取" % n)
+        mods_en = ("the Windows and Linux bundles each ship <b>all %d modules</b>; the macOS "
+                   "build is not merged yet — grab it from Actions" % n)
+        dl_zh = "Windows 与 Linux 的全部模块"
+        dl_en = "every module for Windows and Linux"
+    else:
+        mods_zh = "Windows 包 <b>%d 个模块齐全</b>；Linux 包 %d 个，%s" % (n, l, lm_zh)
+        mods_en = ("the Windows bundle has <b>all %d modules</b>; the Linux bundle has "
+                   "%d — %s" % (n, l, lm_en))
+        dl_zh = "Windows 与 Linux 的全部模块"
+        dl_en = "every module for Windows and Linux"
+
     zh = """<section class="page-head">
   <p class="eyebrow"><a href="index.html">首页</a> / 安装</p>
   <h1>安装与排错</h1>
@@ -1964,13 +1996,13 @@ def build_guide(version, stats):
 </section>
 <article class="prose wide">
   <p class="note"><b>不想一个个挑？</b>首页那个
-     <a href="index.html#download">一键下载全部</a> 就是 Windows 和 Linux 的
-     全部模块加 {py} 个插件，一个包，解压后按系统挑目录。</p>
+     <a href="index.html#download">一键下载全部</a> 就是{dl}
+     加 {py} 个插件，一个包，解压后按系统挑目录。</p>
   <h2 id="req">环境要求</h2>
   <ul>
     <li><b>GIMP 3.x</b>（3.0 / 3.2 实测），自带 GEGL 0.4。</li>
-    <li>Windows x64 用现成的 <code>.dll</code>，Linux x86_64 用 <code>.so</code>。
-        Windows 包 <b>{n} 个模块齐全</b>；Linux 包目前 {l} 个，{lm}。</li>
+    <li>Windows x64 用 <code>.dll</code>，Linux x86_64 用 <code>.so</code>，
+        macOS arm64 用 <code>.dylib</code>；{mods}。</li>
     <li>不需要 Python 运行时——算子是 C 编译的 GEGL 模块。</li>
   </ul>
 
@@ -2048,8 +2080,9 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <ul>
     <li>路径对不对：必须是 <code>gegl-0.4/plug-ins</code>，不是 GIMP 的 <code>plug-ins</code>。</li>
     <li>有没有重启：GIMP 启动后才扫描，热拷进去不生效。</li>
-    <li><b>只看到一部分算子</b>：先数模块数——整包是 <b>47 个</b>。旧包只装 43 个，
-        新加的锐化 / 杂色 / 置换就不在菜单里。重装一次整包，或源码目录里跑
+    <li><b>只看到一部分算子</b>：先数模块数——整包是 <b>{n} 个</b>。旧包（11 月 19 日之前
+        的 Linux / macOS 快照是 47 个，更早的 Windows 包只有 43 个）缺的是后来加的
+        锐化 / 杂色 / 置换 / 观察层那一批。重装一次整包，或源码目录里跑
         <code>./install.sh --no-build --verify</code>（装 <code>build/</code> 里现成的产物，
         再用 <code>gegl --info</code> 逐个确认注册）。</li>
     <li>位数/依赖：用 GIMP 自带的那份 GEGL 运行时，别混用系统里另一套 GEGL。</li>
@@ -2139,7 +2172,8 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
      所以这个工程里所有 id 和 GType 名都带前缀。</p>
   <h3>会进 GIMP 官方仓库吗？</h3>
   <p>不会。这是独立的第三方算子集，按 GPL-3.0 发布，自己装进用户插件目录即可。</p>
-</article>""".format(repo=REPO, n=n, l=l, lm=lm_zh, py=len(PLUGIN_SPECS))
+</article>""".format(repo=REPO, n=n, l=l, lm=lm_zh, py=len(PLUGIN_SPECS),
+                     mods=mods_zh, dl=dl_zh)
 
     en = """<section class="page-head">
   <p class="eyebrow"><a href="index.html">Home</a> / Install</p>
@@ -2150,13 +2184,12 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
 <article class="prose wide">
   <p class="note"><b>Don't want to pick?</b> The
      <a href="index.html#download">Download everything</a> button on the home page
-     gives you every Windows and Linux module plus all {py} plug-ins in one archive.</p>
+     gives you {dl} plus all {py} plug-ins in one archive.</p>
   <h2 id="req">Requirements</h2>
   <ul>
     <li><b>GIMP 3.x</b> (tested on 3.0 and 3.2), which ships GEGL 0.4.</li>
-    <li>Prebuilt <code>.dll</code> for Windows x64, <code>.so</code> for Linux x86_64.
-        The Windows bundle has <b>all {n} modules</b>; the Linux bundle currently has
-        {l} — {lm}.</li>
+    <li>Prebuilt <code>.dll</code> for Windows x64, <code>.so</code> for Linux x86_64,
+        <code>.dylib</code> for macOS arm64; {mods}.</li>
     <li>No Python runtime needed: the operators are GEGL modules compiled from C.</li>
   </ul>
 
@@ -2251,6 +2284,12 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
         <code>plug-ins</code>.</li>
     <li>Did you restart? The scan happens at startup, so copying files in while GIMP
         runs does nothing.</li>
+    <li><b>Only part of the operators show up</b>: count the modules first — a full
+        bundle has <b>{n}</b>. Older snapshots (Linux / macOS before 19 Nov: 47, early
+        Windows bundles: 43) lack the later sharpening / noise / displacement / observe
+        batch. Reinstall the bundle, or run <code>./install.sh --no-build --verify</code>
+        in the source tree (installs what is already in <code>build/</code>, then checks
+        each one with <code>gegl --info</code>).</li>
     <li>Architecture and dependencies: use the GEGL runtime that ships with GIMP, not a
         second GEGL from the system.</li>
     <li>Verify with <code>gegl --info lb:xxx</code>: visible on the command line but
@@ -2362,7 +2401,8 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <h3>Will this go into GIMP's official repository?</h3>
   <p>No. It is an independent third-party operator set, released under GPL-3.0, installed
      into your own user plug-in directory.</p>
-</article>""".format(repo=REPO, n=n, l=l, lm=lm_en, py=len(PLUGIN_SPECS))
+</article>""".format(repo=REPO, n=n, l=l, lm=lm_en, py=len(PLUGIN_SPECS),
+                     mods=mods_en, dl=dl_en)
 
     body = '<div class="l-zh">%s</div>\n<div class="l-en">%s</div>' % (zh, en)
     return page("安装与排错 · gegl-color-ops", body,
@@ -3119,12 +3159,15 @@ def build_plugin_zips(out_dir):
     zips = {}
     win_src = os.path.join(ROOT, "dist", "windows-x64")
     lin_src = os.path.join(ROOT, "dist", "linux-x64")
+    mac_src = os.path.join(ROOT, "dist", "macos-arm64")
     for sp in specs:
         ops = sp.get("ops") or []
         win_dll = [m + ".dll" for m in ops
                    if os.path.exists(os.path.join(win_src, m + ".dll"))]
         lin_so = [m + ".so" for m in ops
                   if os.path.exists(os.path.join(lin_src, m + ".so"))]
+        mac_dylib = [m + ".dylib" for m in ops
+                     if os.path.exists(os.path.join(mac_src, m + ".dylib"))]
         absent = sorted({
             m + ext for m in ops
             for ext, got in ((".dll", m + ".dll" in win_dll),
@@ -3134,13 +3177,20 @@ def build_plugin_zips(out_dir):
         if ops:
             listing = ["    modules-windows-x64/%s" % f for f in win_dll]
             listing += ["    modules-linux-x64/%s" % f for f in lin_so]
+            listing += ["    modules-macos-arm64/%s" % f for f in mac_dylib]
             extra = ""
             if absent:
                 extra = ("\n注意：Linux 端的 %s 还没进预编译包，这个包里不含。\n"
                          "要用 Linux 就 ./build.sh 自己编一份，Windows 端这里是齐的。\n"
                          % "、".join(absent))
-            lin_hint = ("\uff08Linux \u7528 modules-linux-x64 \u91cc\u7684 .so\uff09"
+            if len(mac_dylib) < len(ops):
+                extra += ("\n注意：macOS 端的模块还差 %d 个（dist/macos-arm64 里没有），\n"
+                          "这个包里只带了已有的 %d 个。\n"
+                          % (len(ops) - len(mac_dylib), len(mac_dylib)))
+            lin_hint = ("（Linux 用 modules-linux-x64 里的 .so）"
                         if lin_so else "")
+            mac_hint = ("，macOS 用 modules-macos-arm64 里的 .dylib"
+                        if mac_dylib else "")
             readme = """gegl-color-ops · {py}（GIMP 3 Python 插件）
 =====================================================
 
@@ -3153,7 +3203,7 @@ def build_plugin_zips(out_dir):
         Linux:    ~/.config/GIMP/3.x/plug-ins/
         macOS:    ~/Library/Application Support/GIMP/3.x/plug-ins/
 
-  2) modules-windows-x64 里的 .dll{lin_hint}
+  2) modules-windows-x64 里的 .dll{lin_hint}{mac_hint}
      →  GEGL 的模块目录（注意不是上面那个）
         Windows:  %LOCALAPPDATA%\\gegl-0.4\\plug-ins
         Linux:    ~/.local/share/gegl-0.4/plug-ins
@@ -3194,7 +3244,7 @@ GPL-3.0-or-later
            shared_list="\n".join("    _shared/" + f
                                  for f in ["lb_i18n.py", "lb_dialog.py"] +
                                  (sp.get("shared") or [])),
-           lin_hint=lin_hint)
+           lin_hint=lin_hint, mac_hint=mac_hint)
         else:
             readme = """gegl-color-ops · {py}（GIMP 3 Python 插件）
 =====================================================
@@ -3266,6 +3316,9 @@ GPL-3.0-or-later
             for f in lin_so:
                 _zip_add_file(z, os.path.join(lin_src, f),
                               "modules-linux-x64/" + f)
+            for f in mac_dylib:
+                _zip_add_file(z, os.path.join(mac_src, f),
+                              "modules-macos-arm64/" + f)
             if sp.get("setup"):
                 _zip_add_setup(z, "ai-setup/")
             _zip_add_i18n(z, "")
@@ -3273,6 +3326,7 @@ GPL-3.0-or-later
         zips[sp["key"]] = {"name": sp["name"], "sha": _sha256_file(path),
                            "kb": round(os.path.getsize(path) / 1024, 1),
                            "win_mods": win_dll, "lin_mods": lin_so,
+                           "mac_mods": mac_dylib,
                            "absent": absent}
     return zips
 
@@ -3840,9 +3894,11 @@ def build_plugin_article(p, version, stats=None, prev=None, nxt=None):
                             "inside, nothing else to download.</b> The <code>.py</code> goes "
                             "into GIMP's <code>plug-ins</code>, the modules into GEGL's "
                             "<code>gegl-0.4/plug-ins</code> — two different directories, and "
-                            "the note inside walks through both. Keep <code>_shared/</code> "
-                            "and <code>locale/</code> next to the <code>.py</code> or the "
-                            "menu labels stay English." % len(mods))
+                            "the note inside walks through both. Modules come per platform "
+                            "(<code>modules-windows-x64</code> / <code>-linux-x64</code> / "
+                            "<code>-macos-arm64</code>): take the one for your system. Keep "
+                            "<code>_shared/</code> and <code>locale/</code> next to the "
+                            "<code>.py</code> or the menu labels stay English." % len(mods))
                 else:
                     pill = "含 %d 个模块 · 免编译" % len(mods)
                     note = ("包里有一个 <code>.py</code>、%d 个算子模块和一份安装说明，"
@@ -3850,6 +3906,8 @@ def build_plugin_article(p, version, stats=None, prev=None, nxt=None):
                             "<b>算子依赖已经附在里面，不用另外去下。</b>"
                             "<code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 "
                             "<code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。"
+                            "模块按平台分开放（<code>modules-windows-x64</code> / "
+                            "<code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。"
                             "<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> "
                             "放同一处，否则菜单文案只能是英文。"
                             % len(mods))
@@ -4448,6 +4506,38 @@ def main():
     else:
         print("· 插件包自检通过：%d 个包都带齐 .py / _shared / 安装器"
               % len(PLUGIN_SPECS))
+
+    # 构建后自检三：平台数字。dist/ 里的模块数是唯一真源——页面里任何
+    # 「N 个 .dll / .so / .dylib」或「N 个模块齐全」都得对上，否则说明某段
+    # 文案把旧快照的数写死了（47 / 43 / 28 这种就是这么留下来的）。
+    want_mods = {"dll": stats["win_files"], "so": stats["linux_files"],
+                 "dylib": stats["mac_files"]}
+    ext_re = re.compile(r"(\d+)\s*(?:个\s*)?<code>\.(dll|so|dylib)</code>")
+    full_re = re.compile(r"(\d+)\s*个模块齐全")
+    drift = []
+    for dp, _, fs in os.walk(DOCS):
+        for f in fs:
+            if not f.endswith(".html"):
+                continue
+            page = os.path.join(dp, f)
+            with open(page, encoding="utf-8") as fh:
+                txt = fh.read()
+            rel = os.path.relpath(page, DOCS)
+            for num, ext in ext_re.findall(txt):
+                if int(num) != want_mods[ext]:
+                    drift.append("%s：%s 个 .%s（应为 %d）"
+                                 % (rel, num, ext, want_mods[ext]))
+            for num in full_re.findall(txt):
+                if int(num) != stats["win_files"]:
+                    drift.append("%s：%s 个模块齐全（应为 %d）"
+                                 % (rel, num, stats["win_files"]))
+    if drift:
+        print("· 平台数字不一致 %d 处 / %d stale counts：" % (len(drift), len(drift)))
+        for d in drift[:20]:
+            print("    " + d)
+    else:
+        print("· 平台数字自检通过：每个页面写的模块数都与 dist/ 一致"
+              " / every page matches dist/")
 
     if serve:
         import http.server
