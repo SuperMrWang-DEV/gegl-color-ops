@@ -9,7 +9,7 @@ msgstr ""
 "X-Source-Language: en\n"
 
 #: ops/add-noise/add-noise.c:39
-#: ops/color-warp/color-warp.c:64
+#: ops/color-warp/color-warp.c:83
 #: ops/unsharp-mask/unsharp-mask.c:45
 msgid "Amount"
 msgstr ""
@@ -1760,68 +1760,76 @@ msgstr ""
 msgid "the classic 2026 Temperature and Tint sliders, matched by measurement: a 3rd-order polynomial in linear light over a 17x17 parameter grid, clamped and baked into a 33^3 lookup table"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:55
+#: ops/color-warp/color-warp.c:74
 msgid "Source colour"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:56
+#: ops/color-warp/color-warp.c:75
 msgid "The colour that travels. Pick it off the image with the eyedropper in the colour dialog."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:59
+#: ops/color-warp/color-warp.c:78
 msgid "Target colour"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:60
+#: ops/color-warp/color-warp.c:79
 msgid "Where that colour ends up. At Amount 100 the source colour lands exactly here, and everything near it has been dragged along by a fraction of the same shift."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:65
+#: ops/color-warp/color-warp.c:84
 msgid "How far the source colour travels towards the target, in percent. 100 puts it exactly on the target; past 100 it overshoots, which is sometimes what you want for a push."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:72
+#: ops/color-warp/color-warp.c:91
+msgid "Converge"
+msgstr ""
+
+#: ops/color-warp/color-warp.c:92
+msgid "Off: every colour moves by the same vector, so the family keeps its internal spacing and the gradient is translated as a block. On: every colour walks its own fraction of the way to the target instead, so the family collapses towards it and the gradient between it and its neighbours is squeezed. The difference shows up away from the source: Shift pushes a bright colour even brighter and can clip it against the edge of the gamut, Converge pulls it back towards the target instead. At Amount 100 with Follow range 100 the whole picture becomes the target colour."
+msgstr ""
+
+#: ops/color-warp/color-warp.c:103
 msgid "Cloud radius"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:73
-msgid "Radius of the cloud core, as a Lab distance (ΔE76). Inside it colours move almost as much as the source itself; past it the weight falls off, but never to zero unless Spread is 0. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
+#: ops/color-warp/color-warp.c:104
+msgid "Radius of the cloud core, as a Lab distance (ΔE76). Inside it colours move almost as much as the source itself; past it the weight falls off, but never to zero unless Follow range is 0. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:82
+#: ops/color-warp/color-warp.c:113
 msgid "Follow range"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:83
-msgid "How far across the colour space the shift follows. 0 is the source colour alone: everything else stays put. 100 is the whole frame: every colour shifts by the same amount, a plain Lab offset. In between, colours near the source take the full ride and distant ones take this fraction of it, so the picture reads as one cloud being dragged rather than a patch being repainted."
+#: ops/color-warp/color-warp.c:114
+msgid "How far across the colour space the shift follows. 0 is the source colour alone: everything else stays put. 100 is the whole frame: in Shift mode every colour moves by the same vector, a plain Lab offset; in Converge mode every colour travels the same fraction of the way to the target. In between, colours near the source take the full ride and distant ones take this fraction of it, so the picture reads as one cloud being dragged rather than a patch being repainted."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:94
+#: ops/color-warp/color-warp.c:127
 #: ops/puppet-warp/puppet-warp.c:54
 #: plugin/puppet-warp/puppet-warp.py:365
 #: plugin/puppet-warp/puppet-warp.py:690
 msgid "Falloff"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:95
+#: ops/color-warp/color-warp.c:128
 msgid "Shape of the edge of the cloud. 2 is a gaussian: soft, cloud-like. Higher keeps a plateau in the middle and drops off sharply at the rim; 1 leaves a long tail, which blends more gently but reaches further than the radius suggests."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:103
+#: ops/color-warp/color-warp.c:136
 msgid "Keep lightness"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:104
+#: ops/color-warp/color-warp.c:137
 msgid "Move only a and b, leaving L alone: the colour shifts, the shading does not. The weight still uses the full 3-D distance, so a much darker or lighter version of the source colour stays out of the cloud."
 msgstr ""
 
-#: ops/color-warp/color-warp.c:321
-#: ops/color-warp/color-warp.c:328
+#: ops/color-warp/color-warp.c:407
+#: ops/color-warp/color-warp.c:416
 msgid "Colour Warp"
 msgstr ""
 
-#: ops/color-warp/color-warp.c:323
-msgid "Push colours through Lab space: a slider carries the source colour to the target, nearby colours follow like a cloud and Spread decides how much of the shift the rest of the picture gets."
+#: ops/color-warp/color-warp.c:409
+msgid "Push colours through Lab space: a slider carries the source colour to the target, nearby colours follow like a cloud and Follow range decides how much of the shift the rest of the picture gets. Converge pulls the family onto the target instead of moving it as a block."
 msgstr ""
 
 #: ops/colorize-hsl/colorize-hsl.c:27

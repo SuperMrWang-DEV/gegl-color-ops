@@ -5170,8 +5170,8 @@ msgid "Push one family of colours through Lab space: a slider carries the source
 msgstr "在 Lab 空间里推一族颜色：滑块把源色搬到目标色，附近的颜色像云一样跟着走。"
 
 #: ops/color-warp/color-warp.c:71
-msgid "Radius of the cloud core, as a Lab distance (ΔE76). Inside it colours move almost as much as the source itself; past it the weight falls off, but never to zero unless Spread is 0. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
-msgstr "云团核心的半径，单位是 Lab 距离（ΔE76）。半径内的颜色几乎和源色走一样远；往外权重递减，但除非把「蔓延」归零，否则不会降到 0。开大圈进更大一族颜色，开小只锁住一个窄调子。"
+msgid "Radius of the cloud core, as a Lab distance (ΔE76). Inside it colours move almost as much as the source itself; past it the weight falls off, but never to zero unless Follow range is 0. Raise it to take in a wider family of colours, lower it to key on one narrow tone."
+msgstr "云团核心的半径，单位是 Lab 距离（ΔE76）。半径内的颜色几乎和源色走一样远；往外权重递减，但除非把「随动范围」归零，否则不会降到 0。开大圈进更大一族颜色，开小只锁住一个窄调子。"
 
 #: ops/color-warp/color-warp.c:80
 msgid "Spread"
@@ -5182,13 +5182,21 @@ msgid "How much of the shift every colour in the image gets, even the ones far f
 msgstr "整幅每个颜色都能分到多少位移，包括离源色很远的。0 让推移留在局部：只有云团动，远处颜色不动。100 拖动整幅：每个颜色走一样多，等于一次普通的 Lab 偏移。介于两者之间时，远处颜色按这个比例跟随，源色附近仍然是满程。"
 
 #: ops/color-warp/color-warp.c:319
-msgid "Push colours through Lab space: a slider carries the source colour to the target, nearby colours follow like a cloud and Spread decides how much of the shift the rest of the picture gets."
-msgstr "在 Lab 空间里推颜色：滑块把源色搬到目标色，附近颜色像云一样跟随，「蔓延」决定画面其余部分分到多少位移。"
+msgid "Push colours through Lab space: a slider carries the source colour to the target, nearby colours follow like a cloud and Follow range decides how much of the shift the rest of the picture gets. Converge pulls the family onto the target instead of moving it as a block."
+msgstr "在 Lab 空间里推颜色：滑块把源色搬到目标色，附近颜色像云一样跟随，「随动范围」决定画面其余部分分到多少位移。勾「收敛」时颜色族被拉向目标，而不是整块搬走。"
 
 #: ops/color-warp/color-warp.c:82
 msgid "Follow range"
 msgstr "随动范围"
 
 #: ops/color-warp/color-warp.c:83
-msgid "How far across the colour space the shift follows. 0 is the source colour alone: everything else stays put. 100 is the whole frame: every colour shifts by the same amount, a plain Lab offset. In between, colours near the source take the full ride and distant ones take this fraction of it, so the picture reads as one cloud being dragged rather than a patch being repainted."
-msgstr "位移在色彩空间里能跟多远。0 只有源色自己在动，别的都站着；100 是整幅：每个颜色走一样多，等于一次普通的 Lab 偏移。中间时，源色附近走满程、远处按这个比例跟随，看上去像一整朵云被拖走，而不是补了一块颜色。"
+msgid "How far across the colour space the shift follows. 0 is the source colour alone: everything else stays put. 100 is the whole frame: in Shift mode every colour moves by the same vector, a plain Lab offset; in Converge mode every colour travels the same fraction of the way to the target. In between, colours near the source take the full ride and distant ones take this fraction of it, so the picture reads as one cloud being dragged rather than a patch being repainted."
+msgstr "位移在色彩空间里能跟多远。0 只有源色自己在动，别的都站着；100 是整幅：平移模式下每个颜色走同一个向量，等于一次普通的 Lab 偏移；收敛模式下每个颜色朝目标走同样的比例。中间时，源色附近走满程、远处按这个比例跟随，看上去像一整朵云被拖走，而不是补了一块颜色。"
+
+#: ops/color-warp/color-warp.c:70
+msgid "Converge"
+msgstr "收敛"
+
+#: ops/color-warp/color-warp.c:70
+msgid "Off: every colour moves by the same vector, so the family keeps its internal spacing and the gradient is translated as a block. On: every colour walks its own fraction of the way to the target instead, so the family collapses towards it and the gradient between it and its neighbours is squeezed. The difference shows up away from the source: Shift pushes a bright colour even brighter and can clip it against the edge of the gamut, Converge pulls it back towards the target instead. At Amount 100 with Follow range 100 the whole picture becomes the target colour."
+msgstr "关：每个颜色走同一个位移向量，颜色族内部间距不变，渐变像整块一样被搬走。开：每个颜色各走自己到目标的那一段比例，颜色族向目标收拢，它和邻居之间的渐变被压缩。差别在远离源色的地方显出来：平移会把偏亮的颜色推得更亮、甚至顶到色域边上被削掉，收敛则把它拉回目标。推进量 100、随动范围 100 时整幅画面变成目标色。"

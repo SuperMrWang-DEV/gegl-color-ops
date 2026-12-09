@@ -24,8 +24,9 @@ dark end along, widen the radius or pick a different start colour.
 | `source` | any colour | `#b0202a` | the colour that travels; sample it off the canvas with the eyedropper in the colour dialog |
 | `target` | any colour | `#2f6fa8` | where it goes; at Amount 100 the source lands exactly here |
 | `amount` | 0–150% | 100 | how far it travels; past 100 it overshoots |
+| `converge` | on/off | off | off moves the family as one block; on walks each colour its own fraction of the way to the target |
 | `radius` | 0.5–80 ΔE | 12 | size of the cloud core; inside it colours move almost as far as the source, outside the weight falls off |
-| `reach` | 0–100% | 40 | how far the shift follows; 0 leaves only the source colour moving, 100 shifts every colour by the same amount |
+| `reach` | 0–100% | 40 | how far the shift follows; 0 leaves only the source colour moving, 100 takes the whole frame along |
 | `falloff` | 0.5–8 | 2 | shape of the rim; 2 is a gaussian, higher is a harder edge, 1 has the longest tail |
 | `keep-lightness` | on/off | off | move only a and b: the colour shifts, the shading does not |
 
@@ -36,8 +37,10 @@ The three parameters divide the work:
 - **Follow range 40** (default) — distant colours take 40% of the ride. The whole
   frame picks up a mild cast while the cloud stays the protagonist. Closest to
   "everything follows, just not equally".
-- **Follow range 100** — every colour shifts by the same amount, which is a plain
-  Lab offset: `C' = C + α(T−S)`. No cloud, just a recolour.
+- **Follow range 100** — every colour moves alike: a plain Lab offset
+  `C' = C + α(T−S)` in Shift mode, or an interpolation of the whole frame towards
+  the target in Converge mode, where Amount 100 turns everything into the target
+  colour.
 
 A radius of 12 means colours within ΔE 12 travel more than half way; with
 Follow range 0 anything past ΔE 36 stays put, and with Follow range 40 they still take 40%.
@@ -52,12 +55,24 @@ gets a weight from its distance to the source:
 
 ```
 w(C) = s + (1 − s) · exp( −( ΔE(C,S) / σ )^p )
-C'   = C + w · α · (T − S)
+
+Shift     C' = C + w · α · (T − S)
+Converge  C' = C + w · α · (T − C)
 ```
 
 `α` is Amount (0…1.5), `σ` is the radius, `p` is Falloff, `s` is Follow range (0…1)
 and `ΔE` is plain Euclidean distance in Lab (ΔE76, all three axes equally
 weighted).
+
+The two modes differ only away from the source:
+
+- **Shift** gives every colour the same vector, so the family keeps its internal
+  spacing and the gradient is translated as a block. The cost is that a distant
+  bright colour gets pushed further out and can clip against the gamut edge.
+- **Converge** gives every colour a step aimed at the target, as long as its own
+  `w·α` fraction of the way there. Nothing passes the target, so a distant bright
+  colour is pulled back rather than pushed out, and the family collapses towards
+  the target.
 
 `w` is exactly 1 at `C = S` — `s + (1−s)` — so at `α = 1` the start colour lands
 **exactly** on the end colour, the same 8-bit value, asserted bit for bit in the
@@ -102,6 +117,15 @@ For a cloud, keep the radius at 1.2× the colour distance or more. For "change
 only this tone", accept the compression and use 0.2–0.5×. It is a property of
 the displacement field, not a bug: `u + α·w(u)·d` is not monotonic unless
 `α·w'` is small enough.
+
+**Both modes obey this**, because the root cause is "the source must land exactly
+on the target": the source is carried to `T` while its neighbours only move part
+of the way, so the colours in between get overtaken. Converge does not make that
+better; it changes the direction — nothing passes `T`, so the far end is pulled
+back instead of pushed out. On a 256-step grey ramp with `σ = 4` and a distance of
+50, both modes drop by about 16 L near the source; the difference is at the other
+end, where Shift pushes the brightest grey 6 L past `T` (clipping at 255 on 8-bit)
+and Converge takes none of them past `T`.
 
 ## How it differs from the other "change one colour" tools
 
@@ -150,14 +174,18 @@ layer mask if that matters.
 
 ## Regression
 
-`tools/check_color_warp.py` (23 assertions, no GIMP needed): Amount 0 is a
+`tools/check_color_warp.py` (29 assertions, no GIMP needed): Amount 0 is a
 bit-exact pass-through / source equal to target is a pass-through / the start
 colour lands on the end colour to the code / the grey landing / Amount 50 sits
 at the Lab midpoint rather than the 8-bit midpoint / 150 overshoots / the shift
 falls off monotonically with ΔE / Follow range 0 leaves everything past 3σ alone /
 0.5σ travels 70% / doubling the radius drags further / a higher falloff hardens
 the rim / Follow range 40 gives distant colours exactly 40% / Follow range 100 shifts every
-patch equally (the furthest one stops at the L ceiling) / Keep Lightness holds L
-while a and b still move / a wide radius keeps the ramp monotonic / a huge
-radius translates the whole frame equally / alpha passes through / two runs
-agree / pushing black past the target produces no invalid values.
+patch equally (the furthest one stops at the L ceiling) / Shift pushes a grey above
+the target further up / Converge pulls it back / Converge still lands the source
+exactly / Converge with Follow range 100 turns the whole frame into the target /
+Shift pushes a colour past the target / Converge never moves a colour further from
+the target than it started / Keep Lightness holds L while a and b still move / a
+wide radius keeps the ramp monotonic / a huge radius translates the whole frame
+equally / alpha passes through / two runs agree / pushing black past the target
+produces no invalid values.

@@ -237,6 +237,58 @@ def main():
        L_at(all100, 3 * W // 4 + 2) > 98.0,
        "%.1f" % L_at(all100, 3 * W // 4 + 2))
 
+    # ---- 3c. 收敛：颜色族向目标收拢，而不是整块平移 -----------------------
+    # 取一块比目标色还亮的灰：平移会把它继续推亮（撞到 255），收敛把它拉回来。
+    # 两种模式在源色处结果相同（w=1，都精确落在目标），差别只在非源色上。
+    T_L = L_of_v8(176)
+    above = round(v8_of_L(T_L + 18))
+    conv_img = bands([grey(128), grey(above)], W, H)
+    src = mk("conv.png", conv_img, W, H)
+
+    w, h, sh = render("lb:color-warp", src, os.path.join(TMP, "conv_sh.png"),
+                      source="#808080", target="#b0b0b0", amount=100,
+                      radius=1, reach=50)
+    w, h, cv = render("lb:color-warp", src, os.path.join(TMP, "conv_cv.png"),
+                      source="#808080", target="#b0b0b0", amount=100,
+                      radius=1, reach=50, converge=1)
+    i2 = W // 2 + 2
+    d_sh = L_at(sh, i2) - L_at(conv_img, i2)
+    d_cv = L_at(cv, i2) - L_at(conv_img, i2)
+    ok("平移把目标之上的灰继续推亮", d_sh > 4.0, "%+.1f" % d_sh)
+    ok("收敛把目标之上的灰拉回来", d_cv < -4.0, "%+.1f" % d_cv)
+    ok("收敛时起点仍精确落在终点", abs(L_at(cv, 2) - T_L) < 1.0,
+       "%.1f vs %.1f" % (L_at(cv, 2), T_L))
+
+    # reach 100：整幅一起朝目标插值，amount 100 时全部变成目标色
+    w, h, allc = render("lb:color-warp", src, os.path.join(TMP, "conv_all.png"),
+                        source="#808080", target="#b0b0b0", amount=100,
+                        radius=1, reach=100, converge=1)
+    ok("收敛 + reach 100 时整幅变成目标色",
+       abs(L_at(allc, 2) - T_L) < 1.0 and abs(L_at(allc, i2) - T_L) < 1.0,
+       "%.1f / %.1f vs %.1f" % (L_at(allc, 2), L_at(allc, i2), T_L))
+
+    # 256 级灰阶：收敛的位移朝 T，所以任何参与收敛的颜色都不会比原来更远离 T
+    # （远处 w = 0 的颜色原地不动，本来就在 T 之上）。平移则会把比 T 更亮的
+    # 颜色继续往亮推，在 8 位图上就是撞 255。
+    ramp3 = [grey(x) for x in range(256)]
+    px = []
+    for y in range(8):
+        px.extend(ramp3)
+    src = mk("ramp256.png", px, 256, 8)
+    w, h, over_sh = render("lb:color-warp", src, os.path.join(TMP, "over_sh.png"),
+                           source="#404040", target="#c0c0c0", amount=100,
+                           radius=4, reach=0)
+    w, h, over_cv = render("lb:color-warp", src, os.path.join(TMP, "over_cv.png"),
+                           source="#404040", target="#c0c0c0", amount=100,
+                           radius=4, reach=0, converge=1)
+    top_sh = max(L_at(over_sh, x) for x in range(256))
+    worst = max(abs(L_at(over_cv, x) - T_L) - abs(L_at(ramp3, x) - T_L)
+                for x in range(256))
+    ok("平移把比目标更亮的颜色推过目标", top_sh > T_L + 3.0,
+       "最高 %.1f，目标 %.1f" % (top_sh, T_L))
+    ok("收敛不让颜色比原来更远离目标", worst <= 0.8,
+       "最大多走了 %.1f" % worst)
+
     # ---- 4. 明度 -----------------------------------------------------------
     # 源是暗红、目标是中灰：色度差得远、明度差 50。目标特意选在色域内，
     # 否则 Lab 里保住的 L 会在转回 sRGB 时被色域裁剪改掉（那是裁剪的账，
