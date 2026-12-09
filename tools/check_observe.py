@@ -120,10 +120,11 @@ def lum(d, x, y):
 print("== [1] 菜单项注册 / procedures")
 pdb = Gimp.get_pdb()
 missing = []
-for key in ("grey", "steep", "wave", "saturation", "threshold", "posterize"):
+for key in ("grey", "steep", "wave", "saturation", "threshold", "posterize",
+            "hue-map", "saturation-map", "lightness-map", "colour-map"):
     if pdb.lookup_procedure("lb-plugin-observe-" + key) is None:
         missing.append(key)
-check(not missing, "六个 procedure 都注册了", missing)
+check(not missing, "十个 procedure 都注册了", missing)
 
 
 # ---- [2] 公共行为：多一层、名字、位置、原层不动 ----------------------------
@@ -249,6 +250,43 @@ for y in range(0, H, 2):
         for c in range(3):
             vals.add(round(got[i + c], 3))
 check(len(vals) <= 4, "每个通道的色阶数不超过 4", sorted(vals))
+img.delete()
+
+print("== [7b] 分量图 / component maps")
+img, base, lay, got = run_one("hue-map")
+ops = [f.get_operation_name() for f in lay.get_filters()]
+check(ops == [OBS.COMPONENT_OP], "挂了一条 lb:component-observe", ops)
+spread = max(abs(got[(y * W + x) * 4] - got[(y * W + x) * 4 + 1])
+             for y in range(0, H, 4) for x in range(0, W, 4))
+check(spread < 1e-4, "色相图输出是三通道相等的灰", spread)
+# 这张测试图的渐变与红斑色相接近（都是暖色），灰区不该跳成纯黑或纯白
+check(0.0 < lum(got, 2, 2) < 1.0, "灰区没有跳黑跳白", "%.3f" % lum(got, 2, 2))
+img.delete()
+
+img, base, lay, got = run_one("saturation-map")
+ops = [f.get_operation_name() for f in lay.get_filters()]
+check(ops == [OBS.COMPONENT_OP], "饱和度图挂的是分量算子", ops)
+check(lum(got, 12, 12) > lum(got, 24, 12) + 0.15, "红斑比渐变区更饱和",
+      "%.3f vs %.3f" % (lum(got, 12, 12), lum(got, 24, 12)))
+img.delete()
+
+img, base, lay, got = run_one("lightness-map")
+ops = [f.get_operation_name() for f in lay.get_filters()]
+check(ops == [OBS.COMPONENT_OP], "明度图挂的是分量算子", ops)
+check(lum(got, 2, 2) < lum(got, 30, 2), "明度从左到右递增",
+      "%.3f vs %.3f" % (lum(got, 2, 2), lum(got, 30, 2)))
+img.delete()
+
+img, base, lay, got = run_one("colour-map")
+ops = [f.get_operation_name() for f in lay.get_filters()]
+check(ops == [OBS.COMPONENT_OP], "颜色图挂的是分量算子", ops)
+i = (12 * W + 12) * 4
+rgb = got[i:i + 3]
+check(max(rgb) - min(rgb) > 0.10, "颜色图是彩色的（不是灰）",
+      "%.3f" % (max(rgb) - min(rgb)))
+# 明度拍平到 HSL L=50%：max+min 恒为 1
+check(abs(max(rgb) + min(rgb) - 1.0) < 0.02, "明度被拍到 50%",
+      "max+min=%.3f" % (max(rgb) + min(rgb)))
 img.delete()
 
 print("== [8] 无 alpha 的图 / no-alpha")

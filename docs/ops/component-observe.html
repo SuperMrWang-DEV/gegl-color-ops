@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="Component Observe · gegl-color-ops" data-title-en="Component Observe · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Component Observe · gegl-color-ops</title>
+<meta name="description" content="把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。" data-desc-zh="把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。" data-desc-en="把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。">
+<meta property="og:title" content="Component Observe · gegl-color-ops" data-title-zh="Component Observe · gegl-color-ops" data-title-en="Component Observe · gegl-color-ops">
+<meta property="og:description" content="把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。" data-desc-zh="把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。" data-desc-en="把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 分量</p>
+  <h1>Component Observe</h1>
+  <div class="meta">
+    <code>lb:component-observe</code>
+    <span class="tag t-component">分量</span>
+    <span>整块区域</span>
+  </div>
+  <p class="lede">把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p>把一个颜色要素摊成<strong>一张能直接看的图</strong>：色相、饱和度、明度各出一张灰度，或者把色相和饱和度留着、明度拍平，出一张彩色的「颜色图」。</p>
+<p><code>plugin/observe</code> 的四条菜单项（色相图 / 饱和度图 / 明度图 / 颜色图）就是它；也可以直接挂在图层滤镜上当观察层，用完删掉。</p>
+<pre><code>原图 ──lb:component-observe──&gt; 色相 / 饱和度 / 明度 的灰度图
+                               或「去明度」的彩色图</code></pre>
+<h2 id="和分量拆分不是一回事">和「分量拆分」不是一回事</h2>
+<p><code>lb:hsl-dual</code> 那一族是<strong>中间数据</strong>：把分量挤进一张彩色数据图，交给曲线改，再由 <code>lb:hsl-compose</code> 算回真实颜色。单看那张数据图没有意义。</p>
+<p>本算子是<strong>读数</strong>：输出就是给人看的。四个分量各自一张，不带回程。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>*-dual</code> + <code>*-compose</code></th><th><code>lb:component-observe</code></th></tr></thead><tbody><tr><td>目的</td><td>编辑（改分量再还原）</td><td>观察（判断色偏、饱和度分布）</td></tr><tr><td>输出</td><td>彩色数据图，单看无意义</td><td>灰度图 / 可看的彩色图</td></tr><tr><td>还原</td><td>有（compose，≤0.5 码）</td><td>颜色图 + 明度图可用 Color 模式还原</td></tr></tbody></table></div>
+<h2 id="四个空间">四个空间</h2>
+<p><code>space</code> 决定 (h, s, v) 怎么算。四组公式取自《色点移动的基本原理及 PS 实现》（古镇遗韵 2023）附录「综合色阶与色相、饱和度、明度的关系」一表：</p>
+<div class="table-wrap"><table><thead><tr><th>空间</th><th>色相 h</th><th>饱和度 s</th><th>明度 v</th></tr></thead><tbody><tr><td><code>hsv</code></td><td>参数角</td><td>C / V</td><td>max</td></tr><tr><td><code>hsl</code></td><td>参数角</td><td>C / (1−|2L−1|)</td><td>(max+min)/2</td></tr><tr><td><code>hsi</code></td><td>余弦角</td><td>1 − min/I</td><td>(R+G+B)/3</td></tr><tr><td><code>hsy</code></td><td>参数角</td><td>C（裸彩度）</td><td>0.30R + 0.59G + 0.11B</td></tr></tbody></table></div>
+<p>其中 <code>C = max − min</code>。HSV / HSL / HSY 的色相角完全相等；HSI 用余弦定义，与参数角最多差 1.117°。</p>
+<p><code>hsy</code> 的饱和度是<strong>裸彩度</strong>，不归一化——这是文章里 HSY 的定义，也是它和 HSV 唯一实质不同的地方（明度另外换成 Rec.601 亮度）。</p>
+<h2 id="四个分量">四个分量</h2>
+<div class="table-wrap"><table><thead><tr><th><code>component</code></th><th>输出</th><th>看什么</th></tr></thead><tbody><tr><td><code>hue</code></td><td>灰度 = h/360</td><td>色相分布；中性色淡出到 50% 灰</td></tr><tr><td><code>saturation</code></td><td>灰度 = s</td><td>哪里艳、哪里接近中性</td></tr><tr><td><code>value</code></td><td>灰度 = v</td><td>明暗结构（跟着 <code>space</code> 走）</td></tr><tr><td><code>color</code></td><td>彩色 = HSL(h, s, <code>color-lightness</code>)</td><td>去掉明度后的颜色，判断整体色偏</td></tr></tbody></table></div>
+<h3 id="色相为什么必须淡出">色相为什么必须淡出</h3>
+<p>灰区的色相角是 0/0：<code>max == min</code> 时分子分母同时归零，算出来的是噪声。不处理的话，头发、暗背景、白墙会成片跳成纯黑或纯白——文章第 3 页那张「色相」图正是这个副作用，作者在第五章把它归到「无效终点平面」。</p>
+<p>这里用</p>
+<pre><code>w = smoothstep(0, hue-fade, max − min)
+out = 0.5 + w · (h/360 − 0.5)</code></pre>
+<p>把中性色拉回 50% 灰，彩度够的地方原样通过。<code>hue-fade = 0</code> 时退回裸色相角（也就退回那个副作用），<code>0.3</code> 时只留最艳的部分。</p>
+<h3 id="颜色图-明度图能还原">颜色图 + 明度图能还原</h3>
+<p>GIMP 的 Color 混合模式取上层的 HSL 色相/饱和度、下层的明度。所以：</p>
+<pre><code>明度图（灰度）            ← 下层
+颜色图（Color 模式）      ← 上层
+──────────────────────
+= 原图（差 ≤ 3 码，8 位量化误差）</code></pre>
+<p>中间把颜色图换成黑白调整，就是「只改颜色不改明暗」；换成色相旋转，就是「整体换色、明暗不动」。这是文章说的「颜色、明度的分离与还原」。</p>
+<p>要让还原成立，颜色图必须用 <code>space = hsl</code>：Color 模式读的是 HSL 的 S，用 HSV 的 S 编出来会对不上。</p>
+<h2 id="参数">参数</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>默认</th><th>说明</th></tr></thead><tbody><tr><td><code>space</code></td><td><code>hsv</code></td><td>见上表。观察层默认 HSV；还原用 <code>hsl</code></td></tr><tr><td><code>component</code></td><td><code>hue</code></td><td>见上表</td></tr><tr><td><code>hue-fade</code></td><td>0.12</td><td>色相图在彩度低于此值时淡出到 50% 灰</td></tr><tr><td><code>color-lightness</code></td><td>0.5</td><td>颜色图的固定 HSL 明度</td></tr></tbody></table></div>
+<h2 id="注意">注意</h2>
+<ul><li><strong>色相在红色处必然断开</strong>：h 略小于 1 是白、略大于 0 是黑，同一块红会一半 白一半黑。这是把环摊成线的固有代价，不是 bug。要看色相连续性请配饱和度图。</li><li><code>hsy</code> 的饱和度是裸彩度，数值比 HSV 的 S 小（暗色尤甚），不要拿来跟 HSV 的 S 直接比。</li><li>观察层是副本 + 图层滤镜：参数随时能改（右键副本 → 滤镜），删掉图层就全 没了，源图一个像素都没动。</li></ul>
+<h2 id="实测">实测</h2>
+<p><code>tools/check_component_observe.py</code>：四空间 × 四分量对 20 个色块与 Python 参考实现对拍，最大偏差 1 码（8 位量化）；颜色图 + 明度图还原原图 ≤ 3 码。 <code>tools/check_observe.py</code>：四条菜单项的图层结构、滤镜、数值行为。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>component-observe.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/component-observe.dll">下载 component-observe.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="gray-to-component.html"><span>上一个</span>Gray To Component</a><a class="next" href="exposure.html"><span>下一个</span>Exposure EV</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#和分量拆分不是一回事">和「分量拆分」不是一回事</a></li>
+<li class="l2"><a href="#四个空间">四个空间</a></li>
+<li class="l2"><a href="#四个分量">四个分量</a></li>
+<li class="l3"><a href="#色相为什么必须淡出">色相为什么必须淡出</a></li>
+<li class="l3"><a href="#颜色图-明度图能还原">颜色图 + 明度图能还原</a></li>
+<li class="l2"><a href="#参数">参数</a></li>
+<li class="l2"><a href="#注意">注意</a></li>
+<li class="l2"><a href="#实测">实测</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Component</p>
+  <h1>Component Observe</h1>
+  <div class="meta">
+    <code>lb:component-observe</code>
+    <span class="tag t-component">Component</span>
+    <span>area</span>
+  </div>
+  <p class="lede">Turn one colour component into an image you can actually look at — a grey hue / saturation / lightness map, or a colour map with the light taken out.</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p>Flatten one colour component into <strong>an image you can look at</strong>: hue, saturation and lightness each come out as a grey map, or hue and saturation stay while lightness is flattened, giving a colour "colour map".</p>
+<p>The four <code>Observe</code> menu items (Hue Map / Saturation Map / Lightness Map / Colour Map) are this operator. It can also sit on a layer as a filter and be deleted afterwards.</p>
+<pre><code>image ──lb:component-observe──&gt; grey hue / saturation / lightness map
+                                or a colour map with lightness removed</code></pre>
+<h2 id="not-the-same-as-component-splitting">Not the same as component splitting</h2>
+<p>The <code>lb:hsl-dual</code> family produces <strong>intermediate data</strong>: the components are packed into a colour data image, edited with curves, then recomposed by <code>lb:hsl-compose</code>. Looking at that data image on its own means nothing.</p>
+<p>This operator is a <strong>reading</strong>: the output is meant to be looked at. One map per component, no round trip.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th><code>*-dual</code> + <code>*-compose</code></th><th><code>lb:component-observe</code></th></tr></thead><tbody><tr><td>Purpose</td><td>edit (change a component, restore)</td><td>observe (judge casts, saturation spread)</td></tr><tr><td>Output</td><td>colour data image, meaningless alone</td><td>grey map / viewable colour map</td></tr><tr><td>Restore</td><td>yes (compose, ≤ 0.5 code)</td><td>colour map + lightness map rebuild it in Color mode</td></tr></tbody></table></div>
+<h2 id="four-spaces">Four spaces</h2>
+<p><code>space</code> decides how (h, s, v) is computed. The four definitions follow the appendix table of <em>The Basic Principles of Colour-Point Movement and its Photoshop Implementation</em> (Guzhen Yiyun, 2023):</p>
+<div class="table-wrap"><table><thead><tr><th>Space</th><th>Hue h</th><th>Saturation s</th><th>Lightness v</th></tr></thead><tbody><tr><td><code>hsv</code></td><td>channel-ratio angle</td><td>C / V</td><td>max</td></tr><tr><td><code>hsl</code></td><td>channel-ratio angle</td><td>C / (1−|2L−1|)</td><td>(max+min)/2</td></tr><tr><td><code>hsi</code></td><td>cosine angle</td><td>1 − min/I</td><td>(R+G+B)/3</td></tr><tr><td><code>hsy</code></td><td>channel-ratio angle</td><td>C (raw chroma)</td><td>0.30R + 0.59G + 0.11B</td></tr></tbody></table></div>
+<p>with <code>C = max − min</code>. HSV, HSL and HSY share the same hue angle; HSI uses the cosine definition and differs by up to 1.117°.</p>
+<p><code>hsy</code>'s saturation is the <strong>raw chroma</strong>, not normalised — that is the article's definition, and the only real difference from HSV besides the Rec.601 lightness.</p>
+<h2 id="four-components">Four components</h2>
+<div class="table-wrap"><table><thead><tr><th><code>component</code></th><th>Output</th><th>What it shows</th></tr></thead><tbody><tr><td><code>hue</code></td><td>grey = h/360</td><td>hue distribution; neutrals fade to 50% grey</td></tr><tr><td><code>saturation</code></td><td>grey = s</td><td>where the image is vivid vs nearly neutral</td></tr><tr><td><code>value</code></td><td>grey = v</td><td>brightness structure (follows <code>space</code>)</td></tr><tr><td><code>color</code></td><td>colour = HSL(h, s, <code>color-lightness</code>)</td><td>the image with the light taken out</td></tr></tbody></table></div>
+<h3 id="why-the-hue-map-must-fade">Why the hue map must fade</h3>
+<p>The hue angle of a grey pixel is 0/0: when <code>max == min</code> both numerator and denominator vanish, and what comes out is noise. Left alone, hair, shadows and white walls break into solid black or white blocks — exactly the artefact in the article's "hue" panel on page 3, which the author files under "invalid end planes" in chapter 5.</p>
+<p>The operator applies</p>
+<pre><code>w = smoothstep(0, hue-fade, max − min)
+out = 0.5 + w · (h/360 − 0.5)</code></pre>
+<p>pulling neutrals back to 50% grey while saturated areas pass through. <code>hue-fade = 0</code> returns the raw angle (and the artefact); <code>0.3</code> keeps only the most saturated colours.</p>
+<h3 id="colour-map-lightness-map-rebuild-the-image">Colour map + lightness map rebuild the image</h3>
+<p>GIMP's Color blend mode takes HSL hue and saturation from the top layer and lightness from the bottom one. So:</p>
+<pre><code>Lightness Map (grey)        &lt;- bottom
+Colour Map (Color mode)     &lt;- top
+──────────────────────────
+= the original (≤ 3 codes, 8-bit quantisation)</code></pre>
+<p>Swap the colour map for a black-and-white adjustment and you get "change colour, keep the light"; swap it for a hue rotation and you get "recolour everything, brightness untouched". This is the "separation and restoration of colour and lightness" the article describes.</p>
+<p>For the round trip to hold, the colour map must use <code>space = hsl</code>: Color mode reads HSL's S, and an HSV-encoded S does not match.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>space</code></td><td><code>hsv</code></td><td>see above. HSV for observing; <code>hsl</code> for restoring</td></tr><tr><td><code>component</code></td><td><code>hue</code></td><td>see above</td></tr><tr><td><code>hue-fade</code></td><td>0.12</td><td>chroma below which the hue map fades to 50% grey</td></tr><tr><td><code>color-lightness</code></td><td>0.5</td><td>fixed HSL lightness of the colour map</td></tr></tbody></table></div>
+<h2 id="notes">Notes</h2>
+<ul><li><strong>The hue map always tears at red</strong>: h just under 1 is white, just over 0 is black, so one red patch comes out half white, half black. That is the price of laying a circle out on a line, not a bug. Pair it with the saturation map to read hue continuity.</li><li><code>hsy</code>'s saturation is raw chroma and reads lower than HSV's S, especially in dark colours. Do not compare the two directly.</li><li>The observe layers are copies with a layer filter: parameters stay editable (right-click the copy → Filters), deleting the layer removes everything, and the source pixels are never written.</li></ul>
+<h2 id="verified">Verified</h2>
+<p><code>tools/check_component_observe.py</code>: four spaces × four components against a Python reference over 20 patches, worst deviation 1 code (8-bit quantisation); colour map + lightness map rebuild the original within 3 codes. <code>tools/check_observe.py</code>: layer structure, filter and numeric behaviour of the four menu items.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>component-observe.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/component-observe.dll">Download component-observe.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="gray-to-component.html"><span>Previous</span>Gray to Component</a><a class="next" href="exposure.html"><span>Next</span>Exposure EV</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#not-the-same-as-component-splitting">Not the same as component splitting</a></li>
+<li class="l2"><a href="#four-spaces">Four spaces</a></li>
+<li class="l2"><a href="#four-components">Four components</a></li>
+<li class="l3"><a href="#why-the-hue-map-must-fade">Why the hue map must fade</a></li>
+<li class="l3"><a href="#colour-map-lightness-map-rebuild-the-image">Colour map + lightness map rebuild the image</a></li>
+<li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#notes">Notes</a></li>
+<li class="l2"><a href="#verified">Verified</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">bb55aa74</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

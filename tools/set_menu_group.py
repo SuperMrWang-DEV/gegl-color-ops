@@ -40,7 +40,8 @@ GROUPS = {
     # gray-to-component 是单分量的编码器（HSV / LCh 的分量曲线插件用它）。
     "Component": ["hsl-dual", "hsl-compose", "hsv-dual", "hsv-compose",
                   "lab-dual", "lab-compose", "lch-dual", "lch-compose",
-                  "hsi-dual", "hsi-compose", "gray-to-component"],
+                  "hsi-dual", "hsi-compose", "gray-to-component",
+                  "component-observe"],
     "Tone":  ["exposure", "brightness-contrast",
               "shadows-highlights", "rgb-domain-grayscale", "min-mid-max"],
     "Color": ["hue-saturation", "hue-saturation-basic", "hsl-bands", "color-balance",

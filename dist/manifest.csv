@@ -18,6 +18,7 @@ windows-x64,color-mask-select.dll,lb:color-mask-select,Color Mask Select,139231,
 windows-x64,color-temperature-tint.dll,lb:color-temperature-tint,Color Temperature & Tint,201497,a75fd6a907259fb553080016d171d02e3ddcbc28f519841c74b9f09a7e20c4a9
 windows-x64,color-warp.dll,lb:color-warp,Colour Warp,140693,b42ac56892f1605f3437930f3b151001e9851a8e068e30895c8ce1ffbeb39ac3
 windows-x64,colorize-hsl.dll,lb:colorize-hsl,Colorize,105931,0aeb497e40d066080331d2de690191a85741f7fc8e47baeda1bb1938bdc22ae2
+windows-x64,component-observe.dll,lb:component-observe,Component Observe,119115,3801fc460f680587f54953912da8f792ea7a5f59d7f64fc6e7aea9988c6511c2
 windows-x64,displace.dll,lb:displace,Displace,116021,97ac38b85faff85cabb3642a046f69db83273af933e2d665f190d477c519d675
 windows-x64,dither.dll,lb:dither,Dither,120247,30ecd6c15cb7612e53920a332829f481689e7a8f3e21dea2dfad77462b06c6f5
 windows-x64,dust-scratches.dll,lb:dust-scratches,Dust & Scratches,107580,44afdc4d3b00ea9e13c93679656d5a3c6b11b567834789199d6f521ae535625a

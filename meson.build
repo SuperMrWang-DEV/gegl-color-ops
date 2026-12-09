@@ -67,6 +67,9 @@ ops = [
   ['shadows-highlights',      'shadows-highlights',      'shadows-highlights.c'],
   # 分量层编码器：HSV/LCh Split 插件的最后一步
   ['gray-to-component',       'gray-to-component',       'gray-to-component.c'],
+  # 分量观察层：一个颜色要素 → 一张能直接看的图（色相/饱和度/明度灰度，
+  # 或去明度的彩色「颜色图」）。plugin/observe 的四条菜单项用它当后端。
+  ['component-observe',       'component-observe',       'component-observe.c'],
   # HSL 适配器：把 S/L 挤进一张数据图（两者耦合，必须同时读到），再合成回
   # 真实颜色。HSL Split 插件靠这两个算子做到与直接改 HSL 完全等价。
   ['hsl-dual',                'hsl-dual',                'hsl-dual.c'],

@@ -887,6 +887,13 @@
     <summary>经典图像编辑器 曝光：EV、偏移、伽马三段式调整（按 EV 计曝光档位）</summary>
   </entry>
   <entry>
+    <title>Component Observe</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/component-observe/README.md"/>
+    <id>tag:github.com,2026:lb:component-observe</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>把一个颜色要素摊成一张能直接看的图：色相、饱和度、明度各出一张灰度，或者把色相+饱和度留着、明度拍平出一张彩色「颜色」图。给 plugin/observe 的四条菜单项当后端，也可以直接挂在图层滤镜上当观察层用。</summary>
+  </entry>
+  <entry>
     <title>Gray To Component</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/gray-to-component/README.md"/>
     <id>tag:github.com,2026:lb:gray-to-component</id>

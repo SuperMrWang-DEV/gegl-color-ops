@@ -57,6 +57,8 @@ SUITES = [
     ("check_orton_ksharpen", "python"),
     # 口传技法续三：漂白 / 三尺度锐化 / R−G 皮肤蒙版，纯 gegl
     ("check_tricks3", "python"),
+    # 分量观察层：四个色相类空间 × 四个分量，纯 gegl
+    ("check_component_observe", "python"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

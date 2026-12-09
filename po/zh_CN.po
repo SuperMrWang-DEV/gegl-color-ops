@@ -2646,6 +2646,91 @@ msgstr "波浪曲线"
 msgid "Posterize"
 msgstr "海报化"
 
+# ---- plugin/observe 分量图 + ops/component-observe ----
+msgid "Hue Map"
+msgstr "色相图"
+
+msgid "Saturation Map"
+msgstr "饱和度图"
+
+msgid "Lightness Map"
+msgstr "明度图"
+
+msgid "Colour Map"
+msgstr "颜色图"
+
+msgid "Hue map"
+msgstr "色相图"
+
+msgid "Saturation map"
+msgstr "饱和度图"
+
+msgid "Lightness map"
+msgstr "明度图"
+
+msgid "Colour map"
+msgstr "颜色图"
+
+msgid "Hue Map: hue angle / 360 as grey, faded to mid-grey where the pixel has no chroma. Reads the colour wheel as a ramp; red always tears at the seam because a circle cannot be laid out on a line without one."
+msgstr "色相图：色相角 / 360 摊成灰度，中性色淡出到 50% 灰。等于把色轮读成一条色阶；红色处必然断开——环摊成线躲不掉这一刀。"
+
+msgid "Saturation Map: HSV saturation as grey. Shows where the image is vivid and where it is nearly neutral — a reading, not the +100 boost."
+msgstr "饱和度图：HSV 的饱和度摊成灰度。看哪里艳、哪里接近中性——这是读数，不是「饱和度 +100」那种放大。"
+
+msgid "Lightness Map: HSL lightness as grey. The brightness structure on its own, without hue or saturation getting in the way."
+msgstr "明度图：HSL 的明度摊成灰度。只剩明暗结构，色相和饱和度不再干扰判断。"
+
+msgid "Colour Map: hue and saturation kept, lightness flattened to 50%. The image with the light taken out — casts are easier to judge. Stack a Lightness Map under it in Color mode and the two rebuild the original."
+msgstr "颜色图：色相、饱和度留着，明度拍平到 50%。等于「把光抽掉，只剩颜色」，整体色偏比看原图直观。下面垫一张明度图、这层设 Color 模式，两层就能还原原图。"
+
+msgid "Component Observe"
+msgstr "分量观察"
+
+msgid "Space"
+msgstr "空间"
+
+msgid "Component"
+msgstr "分量"
+
+msgid "Lightness"
+msgstr "明度"
+
+msgid "Colour (light removed)"
+msgstr "颜色（去明度）"
+
+msgid "Hue fade at grey"
+msgstr "灰区色相淡出"
+
+msgid "Colour map lightness"
+msgstr "颜色图明度"
+
+msgid "Which hue-class space the components are read in. Hue and saturation differ between them: HSV's S is C/V, HSL's is C/(1-|2L-1|), HSI's is 1-min/I, HSY's is the raw chroma C. Hue is the same angle for HSV, HSL and HSY; HSI uses the cosine definition and differs by up to 1.1 degrees."
+msgstr "分量读在哪个色相类空间里。色相与饱和度各家不同：HSV 的 S 是 C/V，HSL 的是 C/(1−|2L−1|)，HSI 的是 1−min/I，HSY 的是裸彩度 C。色相角 HSV、HSL、HSY 三者相同；HSI 用余弦定义，最多差 1.1°。"
+
+msgid "What the output shows. Hue, Saturation and Lightness give a grey map of that one component; Colour keeps hue and saturation and replaces lightness with a fixed value, so it reads as 'the image with the light taken out'."
+msgstr "输出显示什么。色相、饱和度、明度各给该分量的灰度图；颜色保留色相和饱和度、把明度换成固定值，读起来就是「把光抽掉的那张图」。"
+
+msgid "Chroma below which the hue map fades to 50% grey. The hue angle of a neutral pixel is 0/0: without the fade, hair and shadows break into solid black and white blocks. 0 keeps the raw angle (and the artefact), 0.3 fades almost everything but the most saturated colours."
+msgstr "彩度低于此值时色相图淡出到 50% 灰。中性像素的色相角是 0/0：不淡出的话，头发和暗部会成片跳成纯黑纯白。0 保留裸色相角（也保留那个副作用），0.3 只留最艳的部分。"
+
+msgid "The flat HSL lightness used by Colour mode. At 0.5 the output is the most saturated version of the image's hue and saturation; lower it for a darker colour map."
+msgstr "颜色模式用的固定 HSL 明度。0.5 时输出是该色相饱和度最艳的版本；调低得到更暗的颜色图。"
+
+msgid "Turn one colour component into a viewable image: a grey hue / saturation / lightness map, or a colour map with the lightness flattened. Backs the Observe menu."
+msgstr "把一个颜色要素变成能直接看的图：色相 / 饱和度 / 明度的灰度图，或明度拍平的彩色图。观察层菜单的后端。"
+
+msgid "HSV (V = max)"
+msgstr "HSV（V = 最大值）"
+
+msgid "HSL (L = mid)"
+msgstr "HSL（L = 中值）"
+
+msgid "HSI (I = mean)"
+msgstr "HSI（I = 均值）"
+
+msgid "HSY (Y = luma)"
+msgstr "HSY（Y = 亮度）"
+
 msgid "Desaturate"
 msgstr "去色"
 
