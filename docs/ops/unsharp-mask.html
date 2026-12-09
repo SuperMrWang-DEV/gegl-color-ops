@@ -84,7 +84,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <div class="meta">
     <code>lb:unsharp-mask</code>
     <span class="tag t-sharpen">锐化</span>
-    <span>AreaFilter</span>
+    <span>邻域区域</span>
   </div>
   <p class="lede">Photoshop「锐化 → USM 锐化 / 智能锐化」的等价物：用模糊版做参考，把原图与模糊版的差值按百分比加回去。</p>
 </section><figure class="shot">
@@ -114,7 +114,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <p>Windows 模块 <code>unsharp-mask.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>unsharp-mask.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
   <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/unsharp-mask.dll">下载 unsharp-mask.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/unsharp-mask.so">下载 unsharp-mask.so<span class="size">Linux x86_64</span></a></div>
-</div><nav class="pager"><a class="prev" href="max-min.html"><span>上一个</span>Maximum / Minimum</a><a class="next" href="add-noise.html"><span>下一个</span>Add Noise</a></nav>
+</div><nav class="pager"><a class="prev" href="max-min.html"><span>上一个</span>Maximum / Minimum</a><a class="next" href="band-pass.html"><span>下一个</span>Band Pass</a></nav>
   </article>
   <aside class="toc">
   <p class="toc-title">本页目录</p>
@@ -131,7 +131,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <div class="meta">
     <code>lb:unsharp-mask</code>
     <span class="tag t-sharpen">Sharpen</span>
-    <span>AreaFilter</span>
+    <span>neighbourhood</span>
   </div>
   <p class="lede">Sharpen against a blurred copy with the amount, radius and threshold of Photoshop's Unsharp Mask, plus a halo stage that keeps hard edges from growing white fringes.</p>
 </section><figure class="shot">
@@ -161,7 +161,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <p>Windows module <code>unsharp-mask.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>unsharp-mask.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
   <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/unsharp-mask.dll">Download unsharp-mask.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/unsharp-mask.so">Download unsharp-mask.so<span class="size">Linux x86_64</span></a></div>
-</div><nav class="pager"><a class="prev" href="max-min.html"><span>Previous</span>Maximum / Minimum</a><a class="next" href="add-noise.html"><span>Next</span>Add Noise</a></nav>
+</div><nav class="pager"><a class="prev" href="max-min.html"><span>Previous</span>Maximum / Minimum</a><a class="next" href="band-pass.html"><span>Next</span>Band Pass</a></nav>
   </article>
   <aside class="toc">
   <p class="toc-title">On this page</p>
@@ -184,7 +184,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">04144c6c</span>
+    <span class="muted">d00090ca</span>
   </div>
 </footer>
 <script>

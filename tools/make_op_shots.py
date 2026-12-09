@@ -302,14 +302,36 @@ CASES = [
     ("gray-to-component", "lb:gray-to-component", {},
      "灰度图按默认映射编码成彩色分量",
      "Encode a greyscale image into colour components (default mapping)", None),
+    # ---- 表达式家族（Affinity 独有的三个入口）----
+    ("equations", "lb:equations",
+     {"expr-r": "b*0.9", "expr-g": "g*0.9", "expr-b": "r*1.05"},
+     "通道对调：红取蓝、蓝取红、绿压 0.9",
+     "Channel swap: red from blue, blue from red, green ×0.9", None),
+    ("procedural-texture", "lb:procedural-texture",
+     {"scale": 60, "seed": 4,
+      "expr-r": "mix(0.30,0.90,fbm(x,y))",
+      "expr-g": "mix(0.25,0.85,fbm(x+0.2,y+0.1))",
+      "expr-b": "mix(0.20,0.80,fbm(x+0.4,y+0.25))"},
+     "三层轻微错位的 fbm：云纹带一点暖冷变化",
+     "Three barely offset fbm fields: clouds with a warm-to-cool drift", None),
+    ("band-pass", "lb:band-pass",
+     {"frequency": 8, "bandwidth": 1.2},
+     "频率 8、带宽 1.2：只剩皮肤纹理那一档",
+     "Frequency 8, bandwidth 1.2: the skin-texture band only", None),
 ]
 
 
 def env():
+    """build/ 优先，再挂一个系统 GEGL 目录（核心算子 png-load/png-save 在那儿）。
+
+    只挂两个：同一份 lb_*.dll 在三个目录里各有一份时，GEGL 的模块扫描会
+    在第一次「Two different plugins tried to register」之后放弃，后面那些
+    新算子直接查不到（报 No such op），而屏幕上只有一行 CRITICAL 警告。
+    LOCALAPPDATA 那份是 ./install.sh 的默认目标，与 GIMP 目录内容相同，
+    这里不挂它。"""
     e = dict(os.environ)
     e["GEGL_PATH"] = os.pathsep.join([
         os.path.join(ROOT, "build"),
-        os.path.join(os.environ.get("LOCALAPPDATA", ""), "gegl-0.4", "plug-ins"),
         r"D:\fastsoftware\GIMP 3\lib\gegl-0.4",
     ])
     return e

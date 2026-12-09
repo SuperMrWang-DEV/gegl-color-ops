@@ -108,6 +108,12 @@ ops = [
   # 抖动：误差扩散（FS / Atkinson / Sierra / Burkes / Stucki / Jarvis）
   # 与有序抖动（Bayer 4×4 / 8×8），把连续色调压成少量色阶
   ['dither',                  'dither',                  'dither.c'],
+  # 表达式家族：一个公式引擎（common/expr.h）撑起两个算子——改现有像素的
+  # Equations、从坐标长出纹理的 Procedural Texture；外加只留一段空间频率的
+  # Band Pass。三个都是 Affinity Photo 有、PS 与 GIMP 都没有的入口。
+  ['equations',               'equations',               'equations.c'],
+  ['procedural-texture',      'procedural-texture',      'procedural-texture.c'],
+  ['band-pass',               'band-pass',               'band-pass.c'],
   ['color-temperature-tint',   'color-temperature-tint',   'color-temperature-tint.c'],
   # 图层样式（非破坏版）：参数挂在滤镜栈上，供 GIMP 的「图层滤镜」使用。
   # 破坏性的 Python 版在 plugin/layer-style，两版并存、各走各的入口。

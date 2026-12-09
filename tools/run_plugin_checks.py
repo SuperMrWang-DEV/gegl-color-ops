@@ -50,6 +50,8 @@ SUITES = [
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）
     ("check_denoise_family", "python"),
     ("check_stack_denoise_gimp", "gimp"),
+    # 表达式家族：公式引擎（equations / procedural-texture）与带通，纯 gegl
+    ("check_expr_family", "python"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

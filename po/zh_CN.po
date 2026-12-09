@@ -4963,3 +4963,152 @@ msgstr "对齐图层"
 
 msgid "Estimate translation between frames by cross-correlating luminance projections. Only fixes shift, not rotation."
 msgstr "按亮度投影的互相关估计帧间平移。只修位移，不修旋转。"
+
+#: ops/band-pass/band-pass.c:48
+msgid "Frequency"
+msgstr "频率"
+
+#: ops/band-pass/band-pass.c:49
+msgid "Spatial frequency of the band centre: higher keeps finer detail, lower keeps coarser shading. Internally the radius is 60/f pixels, so 6 is a 10 px band — fine skin texture. This is the number you tune when you set up a frequency separation."
+msgstr "带中心的空间频率：越大保留越细的细节，越小保留越粗的明暗。内部半径是 60/f 像素，所以 6 对应 10 像素的带——正好是皮肤纹理。做频率分离时调的就是这个数。"
+
+#: ops/band-pass/band-pass.c:58
+msgid "Bandwidth"
+msgstr "带宽"
+
+#: ops/band-pass/band-pass.c:59
+msgid "Width of the band in octaves. 1 keeps roughly a factor of two above and below the centre; 0.25 is a very narrow band that isolates one texture scale; 4 takes in almost everything between the low and high side."
+msgstr "带的宽度，单位是倍频程。1 大约是中心上下各一倍；0.25 是极窄的带，只隔离一个纹理尺度；4 几乎把低频侧和高频侧之间的东西全收进来。"
+
+#: ops/band-pass/band-pass.c:68
+msgid "Band gives the isolated band on mid grey — stack it with Overlay or Linear Light to sharpen. Blur gives the low side that the band was cut from. Sharpen adds the band back to the original in one step."
+msgstr "「带」输出灰底上的孤立频带——叠上 Overlay 或 Linear Light 就是锐化。「模糊侧」输出被砍掉的那一侧。「原地锐化」把带直接加回原图。"
+
+#: ops/band-pass/band-pass.c:73
+#: ops/color-lookup/color-lookup.c:39
+#: ops/nlm-denoise/nlm-denoise.c:40
+#: ops/reduce-noise/reduce-noise.c:36
+#: plugin/black-white/black-white.py:449
+msgid "Strength"
+msgstr "强度"
+
+#: ops/band-pass/band-pass.c:74
+msgid "Multiplier on the band, in percent. Ignored by Blur."
+msgstr "带通的倍数，按百分比。模糊侧模式不用。"
+
+#: ops/band-pass/band-pass.c:396
+#: ops/band-pass/band-pass.c:403
+msgid "Band Pass"
+msgstr "带通"
+
+#: ops/band-pass/band-pass.c:397
+msgid "Keep one band of spatial frequencies: frequency picks the centre radius, bandwidth the width in octaves. Band for the isolated band on mid grey, Blur for the low side, Sharpen to add it back in place."
+msgstr "只留一段空间频率：频率决定中心半径，带宽决定宽度（倍频程）。带模式输出灰底上的孤立频带，模糊侧输出低频，原地锐化把它加回去。"
+
+#: ops/band-pass/band-pass.c:43
+msgid "Band (grey)"
+msgstr "带（灰底）"
+
+#: ops/band-pass/band-pass.c:44
+msgid "Blur (low side)"
+msgstr "模糊侧（低频）"
+
+#: ops/band-pass/band-pass.c:45
+msgid "Sharpen (in place)"
+msgstr "原地锐化"
+
+#: ops/equations/equations.c:49
+msgid "Formula for the red channel. Available: r g b a (this pixel, 0–1), x y (pixel coordinates), w h (image size), u v (normalised 0–1), seed. Functions: abs floor ceil round trunc sign sqrt exp log log10 sin cos tan asin acos atan atan2 pow min max mod step clamp mix smoothstep if fract noise cell fbm turb. Constants pi and e."
+msgstr "红通道的公式。可用：r g b a（当前像素，0–1）、x y（像素坐标）、w h（整幅尺寸）、u v（归一化 0–1）、seed。函数：abs floor ceil round trunc sign sqrt exp log log10 sin cos tan asin acos atan atan2 pow min max mod step clamp mix smoothstep if fract noise cell fbm turb。常数 pi 与 e。"
+
+#: ops/equations/equations.c:57
+msgid "Formula for the green channel, same vocabulary as Red."
+msgstr "绿通道的公式，可用名字与红通道相同。"
+
+#: ops/equations/equations.c:60
+msgid "Formula for the blue channel, same vocabulary as Red."
+msgstr "蓝通道的公式，可用名字与红通道相同。"
+
+#: ops/equations/equations.c:63
+msgid "Formula for the alpha channel. Leave empty to keep the original alpha — most edits should not touch it."
+msgstr "Alpha 通道的公式。留空表示保持原 alpha——多数编辑不该动它。"
+
+#: ops/equations/equations.c:66
+#: ops/procedural-texture/procedural-texture.c:72
+msgid "Evaluate in"
+msgstr "求值空间"
+
+#: ops/equations/equations.c:68
+msgid "sRGB evaluates the encoded values, so r = 0.5 is the grey the colour picker calls 128 and the numbers match what you see. Linear evaluates light intensity: mixing two colours with mix() then matches a physical blend, but 0.5 is a much darker grey than it looks."
+msgstr "sRGB 在编码值上求值，r = 0.5 就是取色器里叫 128 的那个灰，数字与看到的一致。线性在线性光上求值：用 mix() 混两个颜色更接近物理混合，但 0.5 比看起来暗得多。"
+
+#: ops/equations/equations.c:74
+#: ops/procedural-texture/procedural-texture.c:78
+msgid "Clamp to 0–1"
+msgstr "夹到 0–1"
+
+#: ops/equations/equations.c:75
+msgid "Keep results inside the displayable range. Turn it off when you are writing to a 32-bit float image and want the overshoot to survive."
+msgstr "把结果限制在可显示范围内。写 32 位浮点图、想保留过冲时关掉它。"
+
+#: ops/equations/equations.c:321
+#: ops/equations/equations.c:328
+msgid "Equations"
+msgstr "像素公式"
+
+#: ops/equations/equations.c:322
+msgid "Write a formula per channel: r/g/b/a, coordinates x/y, size w/h, 31 functions from sin to fbm. Affinity Photo's Equations, which neither Photoshop nor GIMP has."
+msgstr "给每个通道写公式：r/g/b/a、坐标 x/y、尺寸 w/h，31 个函数从 sin 到 fbm。Affinity Photo 的 Equations，PS 与 GIMP 都没有。"
+
+#: ops/equations/equations.c:44
+#: ops/procedural-texture/procedural-texture.c:38
+msgid "sRGB"
+msgstr "sRGB"
+
+#: ops/equations/equations.c:45
+#: ops/layer-style/layer-style.c:78
+#: ops/layer-style/layer-style.c:114
+#: ops/procedural-texture/procedural-texture.c:39
+msgid "Linear"
+msgstr "线性"
+
+#: ops/procedural-texture/procedural-texture.c:43
+msgid "Formula for the red channel. x and y are pixel coordinates divided by Scale; u and v are 0–1 across the image. noise/cell/fbm/turb give you the randomness."
+msgstr "红通道的公式。x 与 y 是像素坐标除以尺度；u 与 v 是整幅的 0–1 坐标。noise/cell/fbm/turb 提供随机。"
+
+#: ops/procedural-texture/procedural-texture.c:48
+msgid "Formula for the green channel."
+msgstr "绿通道的公式。"
+
+#: ops/procedural-texture/procedural-texture.c:51
+msgid "Formula for the blue channel. Identical expressions on all three give a grey texture; offset the coordinates to get colour variation."
+msgstr "蓝通道的公式。三个通道写完全相同的表达式得到灰度纹理；把坐标错开就有色彩变化。"
+
+#: ops/procedural-texture/procedural-texture.c:56
+msgid "Formula for the alpha channel. 1 is opaque. Use smoothstep() on a noise field for a torn edge."
+msgstr "Alpha 通道的公式。1 是不透明。想要撕纸边就对噪声场做 smoothstep()。"
+
+#: ops/procedural-texture/procedural-texture.c:60
+msgid "How many pixels make one texture unit. Larger values zoom the texture in — the same formula covers the image with fewer, bigger blobs."
+msgstr "多少个像素算一个纹理单位。数值越大纹理越粗——同一条公式在画面上铺出更少、更大的团块。"
+
+#: ops/procedural-texture/procedural-texture.c:68
+msgid "Shifts the noise lattice. A different seed is a different texture, not a moved one."
+msgstr "平移噪声格点。换种子得到的是另一张纹理，不是挪了位置的同一张。"
+
+#: ops/procedural-texture/procedural-texture.c:74
+msgid "sRGB evaluates the encoded values, so 0.5 is mid grey. Linear evaluates light intensity, which is what you want when the texture feeds a physical blend."
+msgstr "sRGB 在编码值上求值，0.5 就是中灰。线性在线性光上求值，纹理要参与物理混合时用它。"
+
+#: ops/procedural-texture/procedural-texture.c:79
+msgid "Keep results inside the displayable range. Turn it off for 32-bit float work where the overshoot matters."
+msgstr "把结果限制在可显示范围内。32 位浮点工作、过冲有意义时关掉它。"
+
+#: ops/procedural-texture/procedural-texture.c:320
+#: ops/procedural-texture/procedural-texture.c:326
+msgid "Procedural Texture"
+msgstr "程序纹理"
+
+#: ops/procedural-texture/procedural-texture.c:321
+msgid "Grow a texture from a formula: noise, cell, fbm and turb over the pixel coordinates, one expression per channel. Affinity Photo's Procedural Texture."
+msgstr "用公式长出纹理：在像素坐标上取 noise、cell、fbm、turb，每个通道一条表达式。Affinity Photo 的 Procedural Texture。"

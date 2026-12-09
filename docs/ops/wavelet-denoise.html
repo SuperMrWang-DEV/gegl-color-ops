@@ -68,7 +68,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <div class="meta">
     <code>lb:wavelet-denoise</code>
     <span class="tag t-noise">杂色</span>
-    <span>AreaFilter</span>
+    <span>邻域区域</span>
   </div>
   <p class="lede">按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。</p>
 </section><figure class="shot">
@@ -124,7 +124,7 @@ w' = w · max(1 − T²/S, 0)</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">04144c6c</span>
+    <span class="muted">d00090ca</span>
   </div>
 </footer>
 </body>

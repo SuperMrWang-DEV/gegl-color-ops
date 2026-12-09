@@ -90,16 +90,18 @@ GROUP_DESC = {
     "Blend": "把两层或多路通道混起来：应用图像、计算、通道混合器、XYZ 正片叠底、颜色查找、灰度转分量。",
     "Mask":  "按颜色或数值区间取蒙版：色彩范围、通道区间到 alpha。",
     "Sharpen": "把边缘加陡：PS「锐化 → USM 锐化」的等价物，外加可调的光晕抑制，"
-               "硬边不再长出白边。",
+               "硬边不再长出白边；另有 Band Pass，只留一段空间频率，"
+               "给频率分离做中间层。",
     "Noise": "颗粒与瑕疵：添加杂色（可复现）、减少杂色（只磨平坦区）、"
              "蒙尘与划痕（孤立点用邻域中值换掉）。",
     "Distort": "按位移图重采样：一张 RGBA 图同时给 X/Y，单位可换成长边百分比，"
                "覆盖不到的区域原样输出。",
     "Layer": "挂在图层上的效果：图层样式做成 GEGL 运算，参数存在滤镜栈里，"
               "改一根滑杆就重算一遍，原像素不动。",
-    "Pixel": "把连续色调压成少量档位：误差扩散（FS / Atkinson / Sierra / Burkes / "
-             "Stucki / Jarvis）与有序抖动（Bayer 4×4 / 8×8）。效果要 1:1 看，"
-             "缩略图里点会被平均成一片灰。",
+    "Pixel": "逐像素重写：把连续色调压成少量档位（误差扩散 FS / Atkinson / "
+             "Sierra / Burkes / Stucki / Jarvis 与 Bayer 有序抖动），"
+             "以及写公式改像素的 Equations、写公式长像素的 Procedural Texture。"
+             "抖动效果要 1:1 看，缩略图里点会被平均成一片灰。",
 }
 
 GROUP_DESC_EN = {
@@ -122,7 +124,9 @@ GROUP_DESC_EN = {
     "Mask":  "Build masks from colour ranges or value intervals: colour range, "
              "channel range to alpha.",
     "Sharpen": "Steepen edges: Photoshop's Unsharp Mask with an adjustable halo "
-               "suppression, so hard edges stop growing white fringes.",
+               "suppression, so hard edges stop growing white fringes. Band Pass "
+               "keeps a single band of spatial frequencies — the middle layer of "
+               "a frequency separation.",
     "Noise": "Grain and blemishes: add noise (reproducible from a seed), reduce "
              "noise (flat areas only), dust & scratches (isolated specks replaced "
              "by the median of similar neighbours).",
@@ -132,14 +136,25 @@ GROUP_DESC_EN = {
     "Layer": "Effects attached to the layer: layer styles as a GEGL operation, with "
              "the parameters living on the filter stack — one slider move recomputes "
              "it, and the pixels stay untouched.",
-    "Pixel": "Continuous tone squeezed into a few levels: error diffusion (FS / "
-             "Atkinson / Sierra / Burkes / Stucki / Jarvis) and ordered dithering "
-             "(Bayer 4×4 / 8×8). Judge it at 1:1 — thumbnails average the dots away.",
+    "Pixel": "Per-pixel rewrites: continuous tone squeezed into a few levels "
+             "(error diffusion — FS / Atkinson / Sierra / Burkes / Stucki / "
+             "Jarvis — and Bayer ordered dithering), plus Equations, which edits "
+             "pixels with a formula, and Procedural Texture, which grows them "
+             "from one. Judge dithering at 1:1 — thumbnails average the dots away.",
+}
+
+# 少数算子的 GEGL 基类说不清它是什么：equations 是 GeglOperationFilter，
+# 但逐像素重写、不碰邻域；procedural-texture 同样挂 Filter，其实是生成器。
+# 这里按 op id 覆盖徽标，比为了一个标签去改基类划算。
+TYPE_OVERRIDE = {
+    "lb:equations":          "逐像素",
+    "lb:procedural-texture": "生成器",
 }
 
 TYPE_ZH = {
     "PointFilter":    "逐像素",
     "Filter":         "整块区域",
+    "AreaFilter":     "邻域区域",
     "PointComposer":  "双输入 · 逐像素",
     "Composer":       "双输入",
     "PointRender":    "生成器",
@@ -299,7 +314,9 @@ def load_ops():
             "purpose_html": inline(zh),
             "purpose_text": plain(zh),
             "purpose_en": en,
-            "type": TYPE_ZH.get(tm.group(1) if tm else "", tm.group(1) if tm else "算子"),
+            "type": TYPE_OVERRIDE.get(
+                head["id"][0],
+                TYPE_ZH.get(tm.group(1) if tm else "", tm.group(1) if tm else "算子")),
             "disabled": os.path.exists(os.path.join(d, ".disabled")),
             "deprecated": is_deprecated(os.path.join(d, ".disabled")),
             "discouraged": os.path.exists(os.path.join(d, ".discouraged")),
@@ -1369,6 +1386,7 @@ def split_legacy_bilingual(md):
 TYPE_EN = {
     "逐像素": "per-pixel",
     "整块区域": "area",
+    "邻域区域": "neighbourhood",
     "双输入 · 逐像素": "two inputs · per-pixel",
     "双输入": "two inputs",
     "生成器": "generator",

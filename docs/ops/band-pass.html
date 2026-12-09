@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="Band Pass · gegl-color-ops" data-title-en="Band Pass · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Band Pass · gegl-color-ops</title>
+<meta name="description" content="只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。" data-desc-zh="只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。" data-desc-en="只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。">
+<meta property="og:title" content="Band Pass · gegl-color-ops" data-title-zh="Band Pass · gegl-color-ops" data-title-en="Band Pass · gegl-color-ops">
+<meta property="og:description" content="只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。" data-desc-zh="只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。" data-desc-en="只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 锐化</p>
+  <h1>Band Pass</h1>
+  <div class="meta">
+    <code>lb:band-pass</code>
+    <span class="tag t-sharpen">锐化</span>
+    <span>邻域区域</span>
+  </div>
+  <p class="lede">只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/band-pass/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:band-pass</code> 处理后的输出 —— 频率 8、带宽 1.2：只剩皮肤纹理那一档。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<blockquote><p><code>lb:band-pass</code> · 菜单 <strong>SuperMrWang → Sharpen → Band Pass</strong> · 单输入</p></blockquote>
+<p>只留一段空间频率，其余全砍掉。低频是脸型、明暗、色块；高频是毛孔、绒毛、噪点；中间那一圈才是<strong>皮肤纹理</strong>。频率分离的全部技巧就是把这圈单独拿出来。</p>
+<p>Affinity 把它做成一个独立滤镜，两个滑杆（频率、带宽）。PS 只有「高反差保留」，要自己拿两层高斯相减；GIMP 一个都没有。这个名字来自电子学：只让一段频率通过。</p>
+<h2 id="参数-parameters">参数 / Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>frequency</code> 频率</td><td>1–200</td><td>6</td><td>带中心的空间频率，<strong>越大越细</strong>。内部半径 = 60/f 像素</td></tr><tr><td><code>bandwidth</code> 带宽</td><td>0.1–4</td><td>1</td><td>带有多宽，单位是倍频程。每 +1 大约多一个八度</td></tr><tr><td><code>mode</code> 输出</td><td>带 / 模糊侧 / 原地锐化</td><td>带</td><td>见下</td></tr><tr><td><code>strength</code> 强度</td><td>0–300%</td><td>100</td><td>带通的倍数。模糊侧不用</td></tr></tbody></table></div>
+<p><code>frequency = 6</code> 对应半径 10 像素——正适合 2400 万像素的人像（皮肤纹理在 6–20 像素这个尺度上）。<code>frequency = 2</code> 是 30 像素，出来的是明暗过渡； <code>frequency = 30</code> 是 2 像素，出来的是噪点和锯齿。</p>
+<h3 id="三种输出">三种输出</h3>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th>输出</th><th>用途</th></tr></thead><tbody><tr><td><strong>带</strong>（默认）</td><td><code>0.5 + 带通 × 强度</code>，灰底中间调</td><td>当高频层：叠到低频层上，图层模式 Overlay / Linear Light</td></tr><tr><td><strong>模糊侧</strong></td><td><code>G(σ_low)</code>，被砍掉的那一侧</td><td>看"低频长什么样"；也是频率分离的低频层</td></tr><tr><td><strong>原地锐化</strong></td><td><code>原图 + 带通 × 强度</code></td><td>一步到位的锐化，不建层</td></tr></tbody></table></div>
+<p>「带」输出的是<strong>零均值</strong>的灰底图：整幅平均正好是 0.5，亮的地方是边缘的亮侧，暗的地方是边缘的暗侧。所以叠回去不会整体变亮变暗，只加细节。</p>
+<h2 id="数学">数学</h2>
+<p>两条高斯，中心半径 <code>σ = 60/f</code>，带宽系数 <code>s = 2^(bandwidth/2)</code>：</p>
+<pre><code>σ_low  = σ / s
+σ_high = σ × s
+带通   = G(σ_low) − G(σ_high)</code></pre>
+<p><code>G(σ_low)</code> 保留了比 1/σ_low 低的所有频率，<code>G(σ_high)</code> 只保留比 1/σ_high 低的。两者相减，剩下的就是中间那一段。带宽 1 时 s = 1.41，上下各差半个倍频程，整条带大约一个八度；带宽 3 时 s = 2.83，跨三个八度。</p>
+<p>σ ≤ 4 用真高斯核（3σ 半径的卷积），更大的半径退化成三次盒式——三次盒式在 σ 较大时和高斯的差别小于 1%，但代价与半径无关，半径 60 和半径 6 一样快。</p>
+<h2 id="和频率分离的关系">和频率分离的关系</h2>
+<p>本站已经有 <code>plugin/frequency-separation</code>（三层：低频 / 中频 / 高频），它内部用的就是这个思路。这个算子的区别是：<strong>只出一层</strong>，参数在滤镜栈上，不建图层组。</p>
+<p>手搓两层频率分离：</p>
+<ol><li>复制原图层两份，下面那份叫低频，上面那份叫高频。</li><li>低频层：<code>Band Pass</code> → 模式「模糊侧」，频率 6。</li><li>高频层：<code>Band Pass</code> → 模式「带」，频率 6，图层模式 Linear Light。</li><li>低频层上用「混合器画笔 / 修复」抹色斑，高频层上修毛孔——两层互不干扰。</li></ol>
+<p>第 2、3 步的频率必须<strong>完全一样</strong>，否则两层加起来不等于原图：低频用 6、高频用 8 的话，6–8 这一段会被算两次，皮肤上会出现一圈脏边。</p>
+<h2 id="和-usm-的关系">和 USM 的关系</h2>
+<p><code>lb:unsharp-mask</code> 是「原图 + (原图 − 高斯) × 数量」，只减了一条高斯，所以它锐化的是<strong>所有</strong>高于 1/σ 的频率——包括噪点。</p>
+<p><code>Band Pass</code> 的「原地锐化」模式减了两条，把最高那一小段（噪点）和最低那一大段（明暗）都排除掉了，只加中间那圈。同样的强度下，USM 让噪点更脏，Band Pass 让纹理更实。</p>
+<p>要更硬的锐化用 USM，要更干净的纹理用 Band Pass。</p>
+<h2 id="几个坑">几个坑</h2>
+<p><strong>频率是"越大越细"</strong>，但内部是 <code>60/f</code>，所以滑杆左端是粗、右端是细。这个方向和 Affinity 一致；如果你习惯了「半径」的写法（越大越糊），会反一次。</p>
+<p><strong>「带」模式的输出是灰图，不是透明层</strong>。别指望它有 alpha——它是给 Overlay / Linear Light 这类"以 0.5 为中性"的模式用的。挂 Screen 会整体提亮。</p>
+<p><strong>带宽太窄会出振铃</strong>。带宽 0.1 时两条高斯几乎重合，减出来的差值很小，再乘强度 300% 放大，边缘两侧会出现细密的水波纹。带宽 0.5 以上没有这个问题。</p>
+<p><strong>8 位图会在原地锐化模式里削顶</strong>。<code>原图 + 带通</code> 很容易冲过 255，8 位图上直接夹住，硬边会出现一段平顶。要么把强度降到 60% 以下，要么在 32 位浮点图上做。</p>
+<h2 id="回归">回归</h2>
+<p><code>tools/check_expr_family.py</code>：平图上带通 = 0.5 灰 / 平图上模糊侧 = 原值 / 平图上原地锐化不动 / 硬边处有响应 / 远处回到 0.5 / 整行零均值 / 频率越高带越窄 / 锐化模式确实过冲 / 强度 0 时等于原图 / 带宽越大响应越强。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>band-pass.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/band-pass.dll">下载 band-pass.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="unsharp-mask.html"><span>上一个</span>Unsharp Mask / Smart Sharpen</a><a class="next" href="add-noise.html"><span>下一个</span>Add Noise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数-parameters">参数 / Parameters</a></li>
+<li class="l3"><a href="#三种输出">三种输出</a></li>
+<li class="l2"><a href="#数学">数学</a></li>
+<li class="l2"><a href="#和频率分离的关系">和频率分离的关系</a></li>
+<li class="l2"><a href="#和-usm-的关系">和 USM 的关系</a></li>
+<li class="l2"><a href="#几个坑">几个坑</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Sharpen</p>
+  <h1>Band Pass</h1>
+  <div class="meta">
+    <code>lb:band-pass</code>
+    <span class="tag t-sharpen">Sharpen</span>
+    <span>neighbourhood</span>
+  </div>
+  <p class="lede">Keep one band of spatial frequencies — frequency picks the scale, bandwidth the width, and the output can be the band, the low side or a one-step sharpen.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/band-pass/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:band-pass</code> — Frequency 8, bandwidth 1.2: the skin-texture band only.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:band-pass</code> · menu <strong>SuperMrWang → Sharpen → Band Pass</strong> · one input</p>
+<p>Keep one band of spatial frequencies and drop the rest. Low frequencies carry the face shape, the shading, the colour blocks; high frequencies carry pores, peach fuzz and sensor noise; the band in between carries <strong>skin texture</strong>. The whole trick of a frequency separation is lifting that band out on its own.</p>
+<p>Affinity ships it as a filter with two sliders. Photoshop only has High Pass and makes you subtract two gaussians by hand; GIMP has neither. The name is from electronics: let one band of frequencies through.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Range</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>frequency</code></td><td>1–200</td><td>6</td><td>centre spatial frequency, <strong>higher is finer</strong>; internally radius = 60/f px</td></tr><tr><td><code>bandwidth</code></td><td>0.1–4</td><td>1</td><td>width in octaves; +1 adds roughly one octave</td></tr><tr><td><code>mode</code></td><td>band / blur / sharpen</td><td>band</td><td>see below</td></tr><tr><td><code>strength</code></td><td>0–300%</td><td>100</td><td>multiplier on the band; ignored by blur</td></tr></tbody></table></div>
+<p><code>frequency = 6</code> is a 10-pixel radius — about right for a 24 MP portrait, where skin texture lives at 6–20 px. <code>frequency = 2</code> is 30 px and gives you the shading transitions; <code>frequency = 30</code> is 2 px and gives you noise and jaggies.</p>
+<h3 id="three-outputs">Three outputs</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Output</th><th>Use</th></tr></thead><tbody><tr><td><strong>Band</strong> (default)</td><td><code>0.5 + band × strength</code>, mid grey</td><td>the high-frequency layer: stack it over the low side with Overlay or Linear Light</td></tr><tr><td><strong>Blur</strong></td><td><code>G(σ_low)</code>, the side that was cut away</td><td>to see what the low frequencies look like; also the low layer of a frequency separation</td></tr><tr><td><strong>Sharpen</strong></td><td><code>original + band × strength</code></td><td>one-step sharpening, no layers</td></tr></tbody></table></div>
+<p>The band output is <strong>zero-mean</strong>: the frame averages exactly 0.5, bright where an edge is bright, dark where it is dark. Stacking it back therefore adds detail without shifting the overall brightness.</p>
+<h2 id="the-maths">The maths</h2>
+<p>Two gaussians with centre radius <code>σ = 60/f</code> and <code>s = 2^(bandwidth/2)</code>:</p>
+<pre><code>σ_low  = σ / s
+σ_high = σ × s
+band   = G(σ_low) − G(σ_high)</code></pre>
+<p><code>G(σ_low)</code> keeps everything below 1/σ_low, <code>G(σ_high)</code> keeps only what is below 1/σ_high. Subtracting leaves the slice in between. At bandwidth 1, s = 1.41 and the band is about one octave wide; at bandwidth 3, s = 2.83 and it spans three.</p>
+<p>Below σ = 4 this uses a true gaussian kernel; larger radii fall back to three box passes, which differ from a gaussian by under 1% at that scale and cost the same no matter how large the radius is.</p>
+<h2 id="frequency-separation-with-it">Frequency separation with it</h2>
+<p>The repo already has <code>plugin/frequency-separation</code>, which builds three layers (low / mid / high) using this idea. This operator gives you <strong>one layer</strong>, with the parameters living on the filter stack instead of in a layer group.</p>
+<p>By hand, two layers:</p>
+<ol><li>Duplicate the layer twice: the lower copy is the low side, the upper is high.</li><li>Low copy: <code>Band Pass</code> in <strong>Blur</strong> mode, frequency 6.</li><li>High copy: <code>Band Pass</code> in <strong>Band</strong> mode, frequency 6, layer mode Linear Light.</li><li>Retouch colour on the low copy, pores on the high copy — the two never fight.</li></ol>
+<p>Both steps must use <strong>exactly the same frequency</strong>. Low at 6 and high at 8 double-counts 6–8, and that shows up as a dirty rim around every edge.</p>
+<h2 id="against-unsharp-mask">Against Unsharp Mask</h2>
+<p><code>lb:unsharp-mask</code> is "original + (original − gaussian) × amount": one gaussian, so it sharpens <em>everything</em> above 1/σ, noise included.</p>
+<p>Band Pass's sharpen mode subtracts two, dropping both the very high band (noise) and the very low band (shading), and adds only the middle. At equal strength, USM makes noise dirtier; Band Pass makes texture more solid.</p>
+<p>Harder sharpening: USM. Cleaner texture: Band Pass.</p>
+<h2 id="traps">Traps</h2>
+<ul><li><strong>Frequency runs the "wrong" way</strong> — higher is finer, because the radius is 60/f. That matches Affinity; if you are used to a radius slider, you will invert it once.</li><li><strong>Band output is grey, not transparent.</strong> It is meant for modes whose neutral is 0.5. Screen will lift the whole image.</li><li><strong>Very narrow bands ring.</strong> At bandwidth 0.1 the two gaussians nearly coincide, the difference is tiny, and strength 300% magnifies it into ripples either side of an edge. Stay at 0.5 or above.</li><li><strong>8-bit images clip in sharpen mode.</strong> <code>original + band</code> overshoots 255 easily and flat-tops hard edges. Drop strength below 60% or work in 32-bit float.</li></ul>
+<h2 id="regression">Regression</h2>
+<p><code>tools/check_expr_family.py</code>: band on a flat image is mid grey, blur equals the original, sharpen leaves it alone, a hard edge gets a response, the far field returns to 0.5, the whole row is zero-mean, higher frequency narrows the band, sharpen really overshoots, strength 0 equals the original, and wider bandwidth gives a stronger response.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>band-pass.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/band-pass.dll">Download band-pass.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="unsharp-mask.html"><span>Previous</span>Unsharp Mask</a><a class="next" href="add-noise.html"><span>Next</span>Add Noise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l3"><a href="#three-outputs">Three outputs</a></li>
+<li class="l2"><a href="#the-maths">The maths</a></li>
+<li class="l2"><a href="#frequency-separation-with-it">Frequency separation with it</a></li>
+<li class="l2"><a href="#against-unsharp-mask">Against Unsharp Mask</a></li>
+<li class="l2"><a href="#traps">Traps</a></li>
+<li class="l2"><a href="#regression">Regression</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">d00090ca</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

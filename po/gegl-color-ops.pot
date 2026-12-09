@@ -35,6 +35,7 @@ msgstr ""
 
 #: ops/add-noise/add-noise.c:56
 #: ops/dither/dither.c:107
+#: ops/procedural-texture/procedural-texture.c:67
 #: plugin/ai-inpaint/ai-inpaint.py:1414
 #: plugin/ai-outpaint/ai-outpaint.py:567
 msgid "Seed"
@@ -76,6 +77,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:99
 #: ops/calculations/calculations.c:109
 #: ops/lens-correction/lens-correction.c:71
+#: ops/procedural-texture/procedural-texture.c:59
 #: plugin/blend/blend.py:605
 #: plugin/blend/blend.py:642
 #: plugin/blend/blend.py:787
@@ -191,6 +193,7 @@ msgid "Leave fully transparent pixels untouched"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:135
+#: ops/band-pass/band-pass.c:66
 #: ops/calculations/calculations.c:131
 #: ops/dither/dither.c:79
 #: ops/min-mid-max/min-mid-max.c:48
@@ -404,6 +407,8 @@ msgstr ""
 #: ops/channel-range-to-alpha/channel-range-to-alpha.c:32
 #: ops/color-mask-select/color-mask-select.c:75
 #: ops/displace/displace.c:53
+#: ops/equations/equations.c:48
+#: ops/procedural-texture/procedural-texture.c:42
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:33
 #: plugin/alpha-curves/alpha-curves.py:88
 #: plugin/blend/blend.py:595
@@ -421,6 +426,8 @@ msgstr ""
 #: ops/channel-range-to-alpha/channel-range-to-alpha.c:33
 #: ops/color-mask-select/color-mask-select.c:76
 #: ops/displace/displace.c:54
+#: ops/equations/equations.c:56
+#: ops/procedural-texture/procedural-texture.c:47
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:45
 #: plugin/alpha-curves/alpha-curves.py:89
 #: plugin/blend/blend.py:595
@@ -438,6 +445,8 @@ msgstr ""
 #: ops/channel-range-to-alpha/channel-range-to-alpha.c:34
 #: ops/color-mask-select/color-mask-select.c:77
 #: ops/displace/displace.c:55
+#: ops/equations/equations.c:59
+#: ops/procedural-texture/procedural-texture.c:50
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:57
 #: plugin/alpha-curves/alpha-curves.py:90
 #: plugin/blend/blend.py:596
@@ -459,6 +468,8 @@ msgstr ""
 #: ops/apply-image/apply-image.c:73
 #: ops/calculations/calculations.c:76
 #: ops/displace/displace.c:56
+#: ops/equations/equations.c:62
+#: ops/procedural-texture/procedural-texture.c:55
 #: plugin/blend/blend.py:596
 msgid "Alpha"
 msgstr ""
@@ -478,6 +489,59 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:86
 msgid "This layer"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:48
+msgid "Frequency"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:49
+msgid "Spatial frequency of the band centre: higher keeps finer detail, lower keeps coarser shading. Internally the radius is 60/f pixels, so 6 is a 10 px band — fine skin texture. This is the number you tune when you set up a frequency separation."
+msgstr ""
+
+#: ops/band-pass/band-pass.c:58
+msgid "Bandwidth"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:59
+msgid "Width of the band in octaves. 1 keeps roughly a factor of two above and below the centre; 0.25 is a very narrow band that isolates one texture scale; 4 takes in almost everything between the low and high side."
+msgstr ""
+
+#: ops/band-pass/band-pass.c:68
+msgid "Band gives the isolated band on mid grey — stack it with Overlay or Linear Light to sharpen. Blur gives the low side that the band was cut from. Sharpen adds the band back to the original in one step."
+msgstr ""
+
+#: ops/band-pass/band-pass.c:73
+#: ops/color-lookup/color-lookup.c:39
+#: ops/nlm-denoise/nlm-denoise.c:40
+#: ops/reduce-noise/reduce-noise.c:36
+#: plugin/black-white/black-white.py:449
+msgid "Strength"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:74
+msgid "Multiplier on the band, in percent. Ignored by Blur."
+msgstr ""
+
+#: ops/band-pass/band-pass.c:396
+#: ops/band-pass/band-pass.c:403
+msgid "Band Pass"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:397
+msgid "Keep one band of spatial frequencies: frequency picks the centre radius, bandwidth the width in octaves. Band for the isolated band on mid grey, Blur for the low side, Sharpen to add it back in place."
+msgstr ""
+
+#: ops/band-pass/band-pass.c:43
+msgid "Band (grey)"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:44
+msgid "Blur (low side)"
+msgstr ""
+
+#: ops/band-pass/band-pass.c:45
+msgid "Sharpen (in place)"
 msgstr ""
 
 #: ops/brightness-contrast/lb-brightness-contrast.c:39
@@ -1488,13 +1552,6 @@ msgstr ""
 msgid "Cube LUT (.cube), 1D and/or 3D"
 msgstr ""
 
-#: ops/color-lookup/color-lookup.c:39
-#: ops/nlm-denoise/nlm-denoise.c:40
-#: ops/reduce-noise/reduce-noise.c:36
-#: plugin/black-white/black-white.py:449
-msgid "Strength"
-msgstr ""
-
 #: ops/color-lookup/color-lookup.c:42
 msgid "Blend the mapped colour back towards the source"
 msgstr ""
@@ -2052,6 +2109,61 @@ msgstr ""
 
 #: ops/dust-scratches/dust-scratches.c:227
 msgid "Replaces a pixel with the median of the neighbours that are within the threshold, so isolated dust and scratches vanish while real edges — whose neighbours differ too much — stay untouched."
+msgstr ""
+
+#: ops/equations/equations.c:49
+msgid "Formula for the red channel. Available: r g b a (this pixel, 0–1), x y (pixel coordinates), w h (image size), u v (normalised 0–1), seed. Functions: abs floor ceil round trunc sign sqrt exp log log10 sin cos tan asin acos atan atan2 pow min max mod step clamp mix smoothstep if fract noise cell fbm turb. Constants pi and e."
+msgstr ""
+
+#: ops/equations/equations.c:57
+msgid "Formula for the green channel, same vocabulary as Red."
+msgstr ""
+
+#: ops/equations/equations.c:60
+msgid "Formula for the blue channel, same vocabulary as Red."
+msgstr ""
+
+#: ops/equations/equations.c:63
+msgid "Formula for the alpha channel. Leave empty to keep the original alpha — most edits should not touch it."
+msgstr ""
+
+#: ops/equations/equations.c:66
+#: ops/procedural-texture/procedural-texture.c:72
+msgid "Evaluate in"
+msgstr ""
+
+#: ops/equations/equations.c:68
+msgid "sRGB evaluates the encoded values, so r = 0.5 is the grey the colour picker calls 128 and the numbers match what you see. Linear evaluates light intensity: mixing two colours with mix() then matches a physical blend, but 0.5 is a much darker grey than it looks."
+msgstr ""
+
+#: ops/equations/equations.c:74
+#: ops/procedural-texture/procedural-texture.c:78
+msgid "Clamp to 0–1"
+msgstr ""
+
+#: ops/equations/equations.c:75
+msgid "Keep results inside the displayable range. Turn it off when you are writing to a 32-bit float image and want the overshoot to survive."
+msgstr ""
+
+#: ops/equations/equations.c:321
+#: ops/equations/equations.c:328
+msgid "Equations"
+msgstr ""
+
+#: ops/equations/equations.c:322
+msgid "Write a formula per channel: r/g/b/a, coordinates x/y, size w/h, 31 functions from sin to fbm. Affinity Photo's Equations, which neither Photoshop nor GIMP has."
+msgstr ""
+
+#: ops/equations/equations.c:44
+#: ops/procedural-texture/procedural-texture.c:38
+msgid "sRGB"
+msgstr ""
+
+#: ops/equations/equations.c:45
+#: ops/layer-style/layer-style.c:78
+#: ops/layer-style/layer-style.c:114
+#: ops/procedural-texture/procedural-texture.c:39
+msgid "Linear"
 msgstr ""
 
 #: ops/exposure/lb-exposure.c:52
@@ -3511,11 +3623,6 @@ msgstr ""
 msgid "Lighter color"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:78
-#: ops/layer-style/layer-style.c:114
-msgid "Linear"
-msgstr ""
-
 #: ops/layer-style/layer-style.c:79
 msgid "Cone"
 msgstr ""
@@ -4282,6 +4389,47 @@ msgstr ""
 
 #: ops/nlm-denoise/nlm-denoise.c:292
 msgid "Non-local means: every pixel is replaced by a weighted average of patches that look like its own, wherever they are in the search window. Keeps repeated texture (bricks, grass, hair) while removing grain. Slow by design."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:43
+msgid "Formula for the red channel. x and y are pixel coordinates divided by Scale; u and v are 0–1 across the image. noise/cell/fbm/turb give you the randomness."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:48
+msgid "Formula for the green channel."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:51
+msgid "Formula for the blue channel. Identical expressions on all three give a grey texture; offset the coordinates to get colour variation."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:56
+msgid "Formula for the alpha channel. 1 is opaque. Use smoothstep() on a noise field for a torn edge."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:60
+msgid "How many pixels make one texture unit. Larger values zoom the texture in — the same formula covers the image with fewer, bigger blobs."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:68
+msgid "Shifts the noise lattice. A different seed is a different texture, not a moved one."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:74
+msgid "sRGB evaluates the encoded values, so 0.5 is mid grey. Linear evaluates light intensity, which is what you want when the texture feeds a physical blend."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:79
+msgid "Keep results inside the displayable range. Turn it off for 32-bit float work where the overshoot matters."
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:320
+#: ops/procedural-texture/procedural-texture.c:326
+msgid "Procedural Texture"
+msgstr ""
+
+#: ops/procedural-texture/procedural-texture.c:321
+msgid "Grow a texture from a formula: noise, cell, fbm and turb over the pixel coordinates, one expression per channel. Affinity Photo's Procedural Texture."
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:45

@@ -551,6 +551,20 @@
        蒙版转选区），这里一步到位，而且彩色图层也能直接用。</summary>
   </entry>
   <entry>
+    <title>Procedural Texture</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/procedural-texture/README.md"/>
+    <id>tag:github.com,2026:lb:procedural-texture</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>不用画、用公式长出一张纹理。跟 Equations 共用同一个表达式引擎，但这里不吃输入像素——四个通道的公式从坐标算起，结果直接写满整幅。fbm/turb 给云和石头，cell 给马赛克和砖，noise 给沙。</summary>
+  </entry>
+  <entry>
+    <title>Equations</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/equations/README.md"/>
+    <id>tag:github.com,2026:lb:equations</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>给每个像素写公式。四个通道各一个表达式，能引用 r/g/b/a、坐标x/y、整幅尺寸 w/h、归一化坐标 u/v，可以调 sin/cos/floor/clamp/mix/step/smoothstep/noise/fbm 等 31 个函数。这是 Affinity Photo独有的 Equations 滤镜——PS 与 GIMP 都没有等价物（GIMP 的Script-Fu 是给整幅图写脚本，不是给</summary>
+  </entry>
+  <entry>
     <title>Dither</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/dither/README.md"/>
     <id>tag:github.com,2026:lb:dither</id>
@@ -633,6 +647,13 @@
     <id>tag:github.com,2026:lb:add-noise</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>Photoshop「滤镜 → 杂色 → 添加杂色」的等价物：给每个像素叠一层随机扰动。加颗粒、做旧、掩盖色带、给渐变加「胶片感」都是它。</summary>
+  </entry>
+  <entry>
+    <title>Band Pass</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/band-pass/README.md"/>
+    <id>tag:github.com,2026:lb:band-pass</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>只留一段空间频率，其余全砍掉。给「频率分离」做中间层：低频糊、高频锐，中间那圈才是皮肤纹理和毛孔所在的尺度。Affinity 把它做成独立滤镜并给了频率/带宽两个滑杆；PS 只有「高反差保留」，GIMP 什么都没有，要自己拿两个高斯相减。</summary>
   </entry>
   <entry>
     <title>Unsharp Mask / Smart Sharpen</title>

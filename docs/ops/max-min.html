@@ -84,7 +84,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <div class="meta">
     <code>lb:max-min</code>
     <span class="tag t-mask">蒙版</span>
-    <span>AreaFilter</span>
+    <span>邻域区域</span>
   </div>
   <p class="lede">形态学的两个基本算子，也是 Photoshop「最大值 / 最小值」滤镜的等价物：每个像素取邻域内最大（膨胀）或最小值（腐蚀）。最大值把亮区向外推、吞掉暗处的小点；最小值反过来收亮区、啃掉残留的白边。蒙版精修、去灰尘点、发光底图都用它。</p>
 </section><figure class="shot">
@@ -162,7 +162,7 @@ $ strings libgegl-0.4-0.dll | grep gegl:dilate   # 空</code></pre>
   <div class="meta">
     <code>lb:max-min</code>
     <span class="tag t-mask">Mask</span>
-    <span>AreaFilter</span>
+    <span>neighbourhood</span>
   </div>
   <p class="lede">Morphological dilate and erode — Photoshop's Maximum / Minimum filter. Grows or shrinks bright areas, radius 1–100, square or disc, compared in the buffer's own precision.</p>
 </section><figure class="shot">
@@ -246,7 +246,7 @@ $ strings libgegl-0.4-0.dll | grep gegl:dilate  # empty</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">04144c6c</span>
+    <span class="muted">d00090ca</span>
   </div>
 </footer>
 <script>

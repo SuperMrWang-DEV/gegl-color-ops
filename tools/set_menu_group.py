@@ -52,7 +52,7 @@ GROUPS = {
     "Mask":  ["color-mask-select", "channel-range-to-alpha", "max-min"],
     # 2026-11 加的 PS 滤镜三组：锐化、杂色、扭曲。和 PS 的菜单同名，
     # 从 PS 迁过来的人按原路径找得到。
-    "Sharpen": ["unsharp-mask"],
+    "Sharpen": ["unsharp-mask", "band-pass"],
     "Noise":   ["add-noise", "reduce-noise", "chroma-denoise", "wavelet-denoise",
                 "nlm-denoise", "dust-scratches"],
     "Distort": ["displace", "lens-correction", "puppet-warp", "mesh-warp"],
@@ -60,8 +60,9 @@ GROUPS = {
     # 样式…」是烤图层的，一个「Layer Style (live)…」是挂滤镜的。
     "Layer": ["layer-style"],
     # 像素：把连续色调压成少量色阶的算子。抖动的结果必须 1:1 看，
-    # 缩略图里会被平均成一片灰。
-    "Pixel": ["dither"],
+    # 缩略图里会被平均成一片灰。另外两个是「写公式改像素」的算子：
+    # Equations 拿公式改现有像素，Procedural Texture 拿公式长出像素。
+    "Pixel": ["dither", "equations", "procedural-texture"],
 }
 
 # 曲线家族按色彩空间在 GIMP 菜单里再分一级：<Image>/SuperMrWang/Curves/<空间>。

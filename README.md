@@ -174,6 +174,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:lens-correction` | Lens Correction | Lens Correction | Distort | Filter | 镜头校正三项：Brown–Conrady 径向畸变（k1·r² + k2·r⁴，半对角线归一化、四角 r=1）、径向暗角（强度/中点/羽化）、横向色差（红蓝各按角落像素偏移，绿不动）。一次重采样；自动缩放按 1/(1+k1+k2) 兜住四角；几何全关时走拷贝快路径（1600×2400 纯暗角 0.05 s） |
 | `lb:displace` | Displace | Displace | Distort | Composer | 按位移图重采样：一张 RGBA 图同时给 X/Y（R/G），位移图不乘 alpha，覆盖不到的像素原样输出，单位可按长边百分比，五种越界策略，默认 nohalo 不振铃 |
 | `lb:unsharp-mask` | Unsharp Mask | Unsharp Mask | Sharpen | Area | PS「USM 锐化 / 智能锐化」等价：σ ≤ 4 用真高斯、更大退化为三次盒式（O(n)）；数量/半径/阈值齐备，外加把结果夹到原图 3×3 极值的光晕抑制 |
+| `lb:band-pass` | Band Pass | Band Pass | Sharpen | Area | 只留一段空间频率：频率 f 对应半径 60/f 像素（越大越细），带宽按倍频程。三条高斯相减出零均值带通，输出可选「带（灰底）/ 模糊侧 / 原地锐化」。频率分离的中间层，Affinity 有、PS 与 GIMP 都没有 |
 | `lb:add-noise` | Add Noise | Add Noise | Noise | Filter | PS「添加杂色」等价：高斯 / 均匀、可单色、按行播种所以分带不影响结果，同种子逐位可复现 |
 | `lb:reduce-noise` | Reduce Noise | Reduce Noise | Noise | Area | PS「减少杂色」等价：sigma 滤波（Lee），只平均与中心相近的邻居，强度 / 保留细节 / 每通道可调，边缘不动 |
 | `lb:chroma-denoise` | Chroma Denoise | Chroma Denoise | Noise | Area | 亮度/色度分开降噪：色度走 L 引导的 guided filter（大半径糊 a/b，但不跨亮度边缘串色），亮度走 sigma。方框均值用滑动窗前缀和，O(1) 每像素，半径开到 40 也不变慢 |
@@ -182,6 +183,8 @@ Python 插件走另一条线，两种取法都行：
 | `lb:dust-scratches` | Dust & Scratches | Dust & Scratches | Noise | Area | PS「蒙尘与划痕」等价：取阈值内邻居的中值，中心自己不入集合，所以孤立灰尘被抹掉而真实边缘不动 |
 | `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式的**非破坏**版：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。破坏性的 Python 版见 `plugin/layer-style` |
 | `lb:dither` | Dither | Dither | Pixel | Filter | 误差扩散抖动：Floyd–Steinberg / Atkinson / Sierra Lite / Burkes / Stucki / Jarvis，外加 Bayer 4×4 / 8×8、白噪声与纯阈值。2–16 级，灰阶 / 双色 / 彩色三种输出；误差在 sRGB 编码值上扩散，开 `linear` 会变成物理正确但发闷的版本 |
+| `lb:equations` | Equations | Equations | Pixel | Filter | 给每个像素写公式：四个通道各一条表达式，可引用 r/g/b/a、坐标 x/y、尺寸 w/h、归一化 u/v，31 个函数（sin…fbm）。编译成 RPN 栈指令，逐像素一次数组遍历。Affinity 独有的滤镜，PS 与 GIMP 都没有等价物 |
+| `lb:procedural-texture` | Procedural Texture | Procedural Texture | Pixel | Filter | 用公式长纹理：同一个引擎，但忽略输入像素，四通道全从坐标算。noise / cell / fbm / turb 四种噪声，scale 定「多少像素一个单位」，seed 换一张纹理而不是平移。Affinity 的 Procedural Texture |
 | `lb:puppet-warp` | Puppet Warp (live) | Puppet Warp (live) | Distort | Filter | 木偶变形的**非破坏**版：钉子串挂在图层滤镜栈上，MLS（相似/仿射）与 ARAP 三档解算，钉子上严格插值、影响圈外逐字节恒等；对话框点应用只写滤镜参数，重跑会把钉子读回来接着拖。破坏性的 Python 版见 `plugin/puppet-warp` |
 | `lb:mesh-warp` | Mesh Warp (live) | Mesh Warp (live) | Distort | Filter | 自由变形的**非破坏**版：FFD + 双三次 Bezier 面片，一个 `mesh` 串挂在滤镜上，Newton 反解格内参数、把手自动限幅；重跑对话框从滤镜读回网格。破坏性的 Python 版见 `plugin/mesh-warp` |
 
@@ -2192,7 +2195,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 61 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 65 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2581,7 +2584,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-61 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
+65 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
 避免一长串：
 
 ```
@@ -2606,14 +2609,14 @@ SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / �
                           色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
                           （这些是「给没有对话框的算子套界面」的 Python 插件，
                            带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 61 个算子里）
+                          （以上都是 Python 插件，不在 65 个算子里）
 ```
 
 菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
 四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
 出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
 
-61 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
+65 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|
@@ -2773,6 +2776,62 @@ python tools/set_menu_group.py           # 写入
 （22 条，真 GIMP：注册 / 少于两层报错 / 降噪量接近 1/√N / 中值抹移动物体 /
 对齐后误差减半 / 新层在最上面且原层不动）。
 
+## 表达式家族（三个入口，Affinity 有、PS 与 GIMP 都没有）
+
+这三个不是「又一个滤镜」，是三种**写代码改像素**的入口。Photoshop 一个都没有
+（动作是操作序列，不是数值公式），GIMP 只有 Script-Fu（给整幅图写脚本，跑完
+生成新图层，不能逐像素算）。Affinity Photo 有前两个，第三个是它的 Band Pass。
+
+| 入口 | 干什么 | 输入 | 输出 |
+| --- | --- | --- | --- |
+| `Pixel → Equations` | 用公式**改**现有像素 | 读像素 + 坐标 | 四通道各一条表达式 |
+| `Pixel → Procedural Texture` | 用公式**长**像素 | 只读坐标 | 忽略输入，铺满整幅 |
+| `Sharpen → Band Pass` | 只留一段空间频率 | 读邻域 | 带 / 低频侧 / 原地锐化 |
+
+### 公式引擎是怎么做的
+
+`common/expr.h`：tokenizer → 递归下降 → **RPN 栈指令** → 逐像素一次数组遍历
++ 一个 switch。没有 AST，所以求值时不追指针；常数进独立池，一条指令 8 字节。
+
+优先级从松到紧：`?:` → `||` → `&&` → `== !=` → `< > <= >=` → `+ -` →
+`* / %` → `^` → 一元 `- !`。`^` 右结合且比一元负号紧，所以 `-r^2 = -(r^2)`，
+和数学写法一致。
+
+31 个函数，其中四个是噪声：`noise`（值噪声）、`cell`（格内同色）、`fbm`
+（四层叠加，云和石头）、`turb`（取 \|2n−1\|，火焰和锈）。噪声用整数哈希，
+同一个 `(x,y)` 在任何机器、任何线程上都是同一个数——所以同参数逐位可复现，
+回归才测得动。
+
+### 三个必须写对的细节
+
+**编译放在 `prepare` 里，不放在 `process` 里。** GEGL 按 tile 多线程调
+`process`，两个线程同时 `g_object_set_qdata_full` 会各建一份状态、后写的覆盖
+先写的，先建的那份指针立刻悬空。实测 200×200 的图偶尔段错误、300×300 反而
+正常，纯看调度——这类 bug 只在用户的大图上偶发。改成 prepare 里建好、加锁
+编译、process 只读，同一份代码跑 5 轮 200/300/960 三种尺寸零崩溃。
+
+**Lab `L` 是 0–100、sRGB 是 0–1、线性光是 0–1 但含义不同。** 表达式默认在
+sRGB 编码值上算，因为 `r = 0.5` 要等于取色器里的 128——数字对得上眼睛，公式
+才写得下去。切到 linear 时同一个 `r*0.5` 会把 128 变成 92 而不是 64。
+
+**编译失败必须原样透传。** 用户少打一个括号，不能得到半幅被写坏的图。现在
+四条表达式各自编译，谁失败谁那一路不动；四条全失败就整幅透传，同时往 GIMP
+的警告里留一句话。
+
+### Band Pass 的频率方向
+
+Affinity 的滑杆叫 Frequency，**越大越细**。内部半径是 `60/f` 像素：f=6 是
+10 像素（人像皮肤纹理正好在这个尺度），f=2 是 30 像素（明暗过渡），f=30 是
+2 像素（噪点和锯齿）。带宽 `s = 2^(bandwidth/2)`，`σ_low = σ/s`、
+`σ_high = σ·s`，带通 = 两条高斯相减。
+
+「带」模式的输出是零均值的灰底图：整幅平均正好 0.5，所以叠回原图不会整体
+变亮变暗。它给 Overlay / Linear Light 用，不是透明层。
+
+回归：`tools/check_expr_family.py`（45 条，gegl 命令行：恒等 / 算术 / 坐标
+端点 / 函数数值 / 三元与优先级 / 噪声可复现 / sRGB 与线性确实不同 / 编译失败
+透传 / alpha 留空与写 0 的区别 / 带通零均值与频率方向）。
+
 ## 验证与回归（tools/）
 
 ```bash
@@ -2801,6 +2860,7 @@ python tools/check_menu.py                  # 每个算子都有 id / menu-path 
 python tools/check_ai_inpaint.py            # AI 重绘的 HTTP/PNG 链路（对着 mock ComfyUI，不需要显卡）
 python tools/check_curves_presets.py        # 曲线预设表：结构 / 控制点 / 不过冲 / 每条预设的方向（352 条，不用 GIMP）
 python tools/check_denoise_family.py        # 降噪四档：恒等 / 平坦区 / 边缘 / 色度与亮度分离 / 过冲 / 分工（21 条，不用 GIMP）
+python tools/check_expr_family.py           # 表达式三档：公式数值 / 坐标 / 噪声复现 / 带通零均值与频率方向（45 条，不用 GIMP）
 python tools/check_export_lut_gimp.py       # 滤镜栈 → .cube：布局 / 恒等 / 插值误差 / 格式（gimp-console 跑，33 项）
 python tools/check_setup_comfy.py           # AI 依赖安装器：台账 / 档位 / 找 ComfyUI / 断点续传 / 体检（53 条）
 python tools/check_comfy_launcher.py        # ComfyUI 目录探测、自动启动、真起进程（54 条）

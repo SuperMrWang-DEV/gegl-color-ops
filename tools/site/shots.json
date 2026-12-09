@@ -7,6 +7,10 @@
   "zh": "以正片叠底把自己的内容叠回自身",
   "en": "Multiply blended onto itself"
  },
+ "band-pass": {
+  "zh": "频率 8、带宽 1.2：只剩皮肤纹理那一档",
+  "en": "Frequency 8, bandwidth 1.2: the skin-texture band only"
+ },
  "brightness-contrast": {
   "zh": "亮度 +30、对比 +28（新版曲线）",
   "en": "Brightness +30, Contrast +28 (modern curve)"
@@ -66,6 +70,10 @@
  "dust-scratches": {
   "zh": "半径 4、阈值 60",
   "en": "Radius 4, Threshold 60"
+ },
+ "equations": {
+  "zh": "通道对调：红取蓝、蓝取红、绿压 0.9",
+  "en": "Channel swap: red from blue, blue from red, green ×0.9"
  },
  "exposure": {
   "zh": "曝光 +0.8 EV、偏移 +0.02（线性光里加）",
@@ -182,6 +190,10 @@
  "nlm-denoise": {
   "zh": "强度 40、3×3 块、搜索半径 4",
   "en": "Strength 40, 3×3 patches, search radius 4"
+ },
+ "procedural-texture": {
+  "zh": "三层轻微错位的 fbm：云纹带一点暖冷变化",
+  "en": "Three barely offset fbm fields: clouds with a warm-to-cool drift"
  },
  "puppet-warp": {
   "zh": "一个钉子从 (480,320) 拖到 (545,430)，保形模式",
