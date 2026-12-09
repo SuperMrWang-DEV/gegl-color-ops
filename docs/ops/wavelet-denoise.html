@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-title-zh="Wavelet Denoise · gegl-color-ops" data-title-en="Wavelet Denoise · gegl-color-ops">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wavelet Denoise · gegl-color-ops</title>
-<meta name="description" content="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-zh="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-en="">
+<meta name="description" content="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-zh="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-en="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。">
 <meta property="og:title" content="Wavelet Denoise · gegl-color-ops" data-title-zh="Wavelet Denoise · gegl-color-ops" data-title-en="Wavelet Denoise · gegl-color-ops">
-<meta property="og:description" content="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-zh="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-en="">
+<meta property="og:description" content="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-zh="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。" data-desc-en="按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。所以把图拆成几层尺度、只压细尺度的小系数、再把层叠回去，就能在保住轮廓和纹理的同时把噪点剥掉。">
 <link rel="stylesheet" href="../assets/style.css?v=4730c96de3">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -47,7 +47,19 @@ window.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
-</script></head>
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
 <body class="article">
 <a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
 <header class="site-head">
@@ -60,9 +72,13 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
     <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
   </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
 </header>
 <main id="main">
-<section class="page-head">
+<div class="l-zh"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 杂色</p>
   <h1>Wavelet Denoise</h1>
   <div class="meta">
@@ -80,7 +96,6 @@ window.addEventListener("DOMContentLoaded", function () {
   <article class="prose">
 <blockquote><p><code>lb:wavelet-denoise</code> · 菜单 <strong>SuperMrWang → Noise → Wavelet Denoise</strong> · 单输入</p></blockquote>
 <p>按<strong>尺度</strong>降噪，而不是按距离。噪点和真实细节在不同尺度上的分布完全不同：细尺度上几乎全是噪声，粗尺度上几乎全是结构。把图拆成几层尺度、只压细尺度的小系数、再叠回去，就能在保住轮廓的同时把颗粒剥掉。</p>
-<p>Denoises in scale space instead of in space. Noise and real detail live on different scales, so shrinking the small coefficients of the fine detail planes removes grain while structure stays.</p>
 <h2 id="参数-parameters">参数 / Parameters</h2>
 <div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>levels</code> 层数</td><td>1–5</td><td>3</td><td>拆几层细节。3 应付普通颗粒，4–5 给噪点很重的片子</td></tr><tr><td><code>threshold</code> 阈值</td><td>0–100</td><td>40</td><td>在估计出的噪声水平上乘一个系数</td></tr><tr><td><code>soft</code> garrote 收缩</td><td>开 / 关</td><td>开</td><td>开：按比例缩，强边几乎原样留下；关：硬阈值，更脆但可能留斑点</td></tr><tr><td><code>luma-only</code> 只动亮度</td><td>开 / 关</td><td>关</td><td>开：只处理 L，色度不动</td></tr></tbody></table></div>
 <h2 id="算法">算法</h2>
@@ -111,7 +126,58 @@ w' = w · max(1 − T²/S, 0)</code></pre>
 <li class="l2"><a href="#什么时候用它">什么时候用它</a></li>
 <li class="l2"><a href="#注意">注意</a></li></ul>
 </aside>
-</div>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Noise</p>
+  <h1>Wavelet Denoise</h1>
+  <div class="meta">
+    <code>lb:wavelet-denoise</code>
+    <span class="tag t-noise">Noise</span>
+    <span>neighbourhood</span>
+  </div>
+  <p class="lede">Denoises in scale space instead of in space. Noise and real detail live on different scales, so shrinking the small coefficients of the fine planes removes grain while structure stays.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/wavelet-denoise/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:wavelet-denoise</code> — 3 levels, threshold 45, garrote shrinkage.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p>Menu: <code>Colors → SuperMrWang → Noise → Wavelet Denoise</code> (a filter op)</p>
+<h2 id="overview">Overview</h2>
+<p>Denoise by <strong>scale</strong>, not by distance. Noise and real detail distribute quite differently across scales: the fine planes are almost all noise, the coarse ones almost all structure. Split the image into a few detail planes, shrink only the small coefficients, add them back — the grain peels off and the outlines stay.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Range</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>levels</code></td><td>1–5</td><td>3</td><td>How many detail planes; 3 handles ordinary grain, 4–5 for very noisy frames</td></tr><tr><td><code>threshold</code></td><td>0–100</td><td>40</td><td>Multiplier on the estimated noise level</td></tr><tr><td><code>soft</code></td><td>on / off</td><td>on</td><td>On: shrink proportionally, strong edges pass nearly intact. Off: hard threshold, crisper but prone to speckle</td></tr><tr><td><code>luma-only</code></td><td>on / off</td><td>off</td><td>On: process L only, leave chroma alone</td></tr></tbody></table></div>
+<h2 id="algorithm">Algorithm</h2>
+<p>à trous (starlet) stationary wavelet, B3-spline kernel <code>[1,4,6,4,1]/16</code>, holes doubling per level:</p>
+<pre><code>c_{j+1} = c_j ⊛ h_j        w_j = c_j − c_{j+1}</code></pre>
+<p>It <strong>never downsamples</strong>, so it is shift-invariant — no blocking, no alignment bookkeeping.</p>
+<p>Detail planes are shrunk with <strong>NeighShrink</strong>, which judges a 3×3 neighbourhood's energy rather than a single coefficient:</p>
+<pre><code>S = Σ_{3×3} w²
+w' = w · max(1 − T²/S, 0)</code></pre>
+<p>That step is the whole trick. On a hard edge all nine coefficients are large, the energy is high, the shrink factor sits near 1 and the edge survives. Noise coefficients are independent and small, so the factor goes to zero. <strong>Pointwise thresholding cannot make that distinction</strong> — an edge's single coefficient is as small as a noise coefficient.</p>
+<p>Noise level is estimated from the first detail plane's <strong>median absolute deviation</strong> (<code>σ = median(|w|)/0.6745</code>) through a 512-bucket histogram, O(n) with no sorting. The median is essential: edge magnitudes are huge but rare, so a mean would be pulled up, σ overestimated, the threshold raised, and the edges shaved along with the grain.</p>
+<p>Reconstruction: <code>L' = c_N + Σ w'_j</code>.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li><strong>Uniform grain</strong> (high ISO, scanned film) — noise everywhere, no obvious colour blotches. This is the pass it is best at.</li><li><strong>Far faster than <code>nlm-denoise</code></strong> — each plane is a 5×5 sparse kernel, O(1) per pixel, so large frames do not stall.</li><li><strong>Together with <code>chroma-denoise</code></strong> — clear the blotches first, then press the luminance grain here.</li></ul>
+<h2 id="caveats">Caveats</h2>
+<ul><li><strong>Threshold above 60 overshoots.</strong> Structure gets shaved more than noise, and measured noise actually climbs back (σ≈3.5 at 40, 4.8 at 100). The slider going nowhere is not a bug; this algorithm should not be used in that range. The regression pins this down.</li><li>Higher <code>levels</code> is stronger and slower, and beyond 4 it starts flattening mid-frequency texture — fabric weave, skin pores.</li><li>It does not distinguish "grain" from "fine texture"; in the wavelet domain they look the same. On frames with fine detail (knitwear, leaves, hair) keep the threshold conservative.</li></ul><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>wavelet-denoise.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/wavelet-denoise.dll">Download wavelet-denoise.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="chroma-denoise.html"><span>Previous</span>Chroma Denoise</a><a class="next" href="nlm-denoise.html"><span>Next</span>Non-local Means Denoise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#overview">Overview</a></li>
+<li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#algorithm">Algorithm</a></li>
+<li class="l2"><a href="#when-to-use-it">When to use it</a></li>
+<li class="l2"><a href="#caveats">Caveats</a></li></ul>
+</aside>
+</div></div>
 </main>
 <footer class="site-foot">
   <div>
@@ -124,8 +190,51 @@ w' = w · max(1 − T²/S, 0)</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">8c154daf</span>
+    <span class="muted">c7236ef4</span>
   </div>
 </footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
 </body>
 </html>

@@ -796,7 +796,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
     
   </div>
   <h3><span class="l-zh">Chroma Denoise</span><span class="l-en">Chroma Denoise</span></h3>
-  <p><span class="l-zh">把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径…</span><span class="l-en">Separate luminance and chroma denoising — what high-ISO photos need.</span></p>
+  <p><span class="l-zh">把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径…</span><span class="l-en">Splits colour noise from luminance noise. Chroma is low-frequency by nature, so it can be…</span></p>
   <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
 </a>
     <a class="card" href="ops/wavelet-denoise.html">
@@ -806,7 +806,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
     
   </div>
   <h3><span class="l-zh">Wavelet Denoise</span><span class="l-en">Wavelet Denoise</span></h3>
-  <p><span class="l-zh">按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全…</span><span class="l-en">Scale-space denoising: shrink the small coefficients of the fine detail planes, leave the…</span></p>
+  <p><span class="l-zh">按「尺度」降噪，而不是按「距离」。噪点在不同尺度上的能量分布和真实细节完全不同：细尺度上几乎全是噪声，粗尺度上几乎全…</span><span class="l-en">Denoises in scale space instead of in space. Noise and real detail live on different…</span></p>
   <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
 </a>
     <a class="card" href="ops/nlm-denoise.html">
@@ -816,7 +816,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
     
   </div>
   <h3><span class="l-zh">Non-local Means Denoise</span><span class="l-en">Non-local Means Denoise</span></h3>
-  <p><span class="l-zh">降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长…</span><span class="l-en">Non-local means: average similar patches found anywhere in the search window, not just…</span></p>
+  <p><span class="l-zh">降噪最强的一档。普通邻域滤波只信「离得近的像素」，可噪点是随机的、离得近不等于长得像。非局部均值反过来：在全图搜「长…</span><span class="l-en">The strongest denoiser here. Instead of trusting nearby pixels it searches the whole…</span></p>
   <span class="more"><span class="l-zh">读算法说明 →</span><span class="l-en">Read the notes →</span></span>
 </a>
     <a class="card" href="ops/dust-scratches.html">
@@ -944,7 +944,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
          <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，重启 GIMP 即可。</span><span class="l-en">75 <code>.dll</code> files (3.2 MB). Unpack into
          <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code> and restart GIMP.</span></p>
       <a class="btn primary" href="download/gegl-color-ops-windows-x64.zip">gegl-color-ops-windows-x64.zip</a>
-      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 be56055b96c4fcd4b759c9540730238d…</code></p>
+      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 ea7a417bd4c9d9a23ba76738b9f4726c…</code></p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Linux x86_64</h3></div>
@@ -952,7 +952,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
          <code>~/.local/share/gegl-0.4/plug-ins</code>，重启 GIMP 即可。　注意：component 家族那 28 个模块（各空间的 dual / compose 与 gray-to-component）还没出包，要用就 <code>./build.sh</code> 自编（Windows 端齐全）。</span><span class="l-en">47 <code>.so</code> files (0.6 MB). Unpack into
          <code>~/.local/share/gegl-0.4/plug-ins</code> and restart GIMP. Note: the 28 component modules (dual / compose for each space, plus gray-to-component) are not in this bundle yet — build them with <code>./build.sh</code> (the Windows bundle has them all).</span></p>
       <a class="btn" href="download/gegl-color-ops-linux-x64.zip">gegl-color-ops-linux-x64.zip</a>
-      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 410da3d0a0024faa1c0f5a86109ab314…</code></p>
+      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 0f7a04dba65da8f97f0586170744d6a5…</code></p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>macOS arm64</h3></div>
@@ -1060,7 +1060,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">8c154daf</span>
+    <span class="muted">c7236ef4</span>
   </div>
 </footer>
 <script>

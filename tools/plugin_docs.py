@@ -3135,7 +3135,7 @@ TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具
           "锐化": "Sharpen", "选区": "Selection",
           "通道": "Channels", "蒙版": "Mask", "转换": "Convert", "AI": "AI",
           "观察": "Inspect", "变形": "Distort", "图层": "Layer",
-          "影调": "Tone", "合成": "Composite"}
+          "影调": "Tone", "合成": "Composite", "降噪": "Denoise"}
 
 TITLE_EN = {
     "cmyk-primary-correction": "Selective Color (UI)",

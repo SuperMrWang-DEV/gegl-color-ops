@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-title-zh="Chroma Denoise · gegl-color-ops" data-title-en="Chroma Denoise · gegl-color-ops">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chroma Denoise · gegl-color-ops</title>
-<meta name="description" content="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-zh="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-en="">
+<meta name="description" content="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-zh="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-en="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。">
 <meta property="og:title" content="Chroma Denoise · gegl-color-ops" data-title-zh="Chroma Denoise · gegl-color-ops" data-title-en="Chroma Denoise · gegl-color-ops">
-<meta property="og:description" content="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-zh="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-en="">
+<meta property="og:description" content="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-zh="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。" data-desc-en="把「亮度噪点」和「彩色噪点」分开处理 —— 这是高 ISO 照片真正的降噪方式。彩色噪点（红绿斑、紫边块）要用大半径、只在色度上抹；亮度噪点要用小半径、保边地抹。两者混在一起做，要么彩斑去不掉，要么细节全糊。">
 <link rel="stylesheet" href="../assets/style.css?v=4730c96de3">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
@@ -47,7 +47,19 @@ window.addEventListener("DOMContentLoaded", function () {
     });
   }
 });
-</script></head>
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
 <body class="article">
 <a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
 <header class="site-head">
@@ -60,9 +72,13 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
     <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
   </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
 </header>
 <main id="main">
-<section class="page-head">
+<div class="l-zh"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 杂色</p>
   <h1>Chroma Denoise</h1>
   <div class="meta">
@@ -80,7 +96,6 @@ window.addEventListener("DOMContentLoaded", function () {
   <article class="prose">
 <blockquote><p><code>lb:chroma-denoise</code> · 菜单 <strong>SuperMrWang → Noise → Chroma Denoise</strong> · 单输入</p></blockquote>
 <p>把彩色噪点和亮度噪点分开处理。高 ISO 照片上那层红绿相间的斑点是<strong>色度</strong>噪点，它比亮度噪点更显眼、也更好治——色度本来就是低频的，可以大半径地糊，眼睛看不出来；而亮度细节一点都不能糊。混在一起降，要么彩斑去不掉，要么细节全丢。</p>
-<p>Separates colour noise from luminance noise. The red-green blotches on high-ISO shots are chroma noise: they are low-frequency by nature, so they can be smoothed over a large radius without the eye noticing. Luminance detail cannot.</p>
 <h2 id="参数-parameters">参数 / Parameters</h2>
 <div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>chroma-strength</code> 色度强度</td><td>0–100%</td><td>70</td><td>彩色噪点的去除量</td></tr><tr><td><code>chroma-radius</code> 色度半径</td><td>1–40</td><td>8</td><td>色度的邻域半径。色噪点很粗，这个值通常远大于亮度半径</td></tr><tr><td><code>chroma-edge</code> 色度保边</td><td>0–100%</td><td>30</td><td>越大越不容易跨亮度边缘串色</td></tr><tr><td><code>luma-strength</code> 亮度强度</td><td>0–100%</td><td>0</td><td>默认 0：色噪点是难看的那一半，亮度平滑要拿细节换</td></tr><tr><td><code>luma-radius</code> 亮度半径</td><td>1–5</td><td>2</td><td>亮度邻域半径</td></tr><tr><td><code>luma-detail</code> 保留细节</td><td>0–100%</td><td>20</td><td>收窄亮度侧的阈值，保住细纹理</td></tr></tbody></table></div>
 <h2 id="算法">算法</h2>
@@ -110,7 +125,58 @@ q = mean(a)·I + mean(b)</code></pre>
 <li class="l2"><a href="#什么时候用它">什么时候用它</a></li>
 <li class="l2"><a href="#注意">注意</a></li></ul>
 </aside>
-</div>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Noise</p>
+  <h1>Chroma Denoise</h1>
+  <div class="meta">
+    <code>lb:chroma-denoise</code>
+    <span class="tag t-noise">Noise</span>
+    <span>neighbourhood</span>
+  </div>
+  <p class="lede">Splits colour noise from luminance noise. Chroma is low-frequency by nature, so it can be smoothed over a wide radius without the eye noticing — luminance detail cannot.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/chroma-denoise/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:chroma-denoise</code> — Chroma 90, radius 10, luma 30.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p>Menu: <code>Colors → SuperMrWang → Noise → Chroma Denoise</code> (a filter op)</p>
+<h2 id="overview">Overview</h2>
+<p>High-ISO photographs carry two kinds of grain, and they behave nothing alike. The red-green blotches are <strong>chroma noise</strong>: low-frequency, easy to see, and easy to remove — a wide blur over the colour channels leaves no visible trace because the eye resolves very little colour detail. Luminance grain is the opposite: one code of smoothing costs one code of texture.</p>
+<p>Denoise them together and you get the worst of both — blotches survive the small radius that luminance needs, or detail dies under the radius chroma needs.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Range</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>chroma-strength</code></td><td>0–100%</td><td>70</td><td>How much colour noise to remove</td></tr><tr><td><code>chroma-radius</code></td><td>1–40</td><td>8</td><td>Neighbourhood radius for chroma; chroma noise is coarse, so this runs far above the luminance radius</td></tr><tr><td><code>chroma-edge</code></td><td>0–100%</td><td>30</td><td>Higher values resist bleeding across luminance edges</td></tr><tr><td><code>luma-strength</code></td><td>0–100%</td><td>0</td><td>Default 0: the blotches are the ugly half, and luminance smoothing trades detail</td></tr><tr><td><code>luma-radius</code></td><td>1–5</td><td>2</td><td>Luminance neighbourhood radius</td></tr><tr><td><code>luma-detail</code></td><td>0–100%</td><td>20</td><td>Tightens the luminance threshold to keep fine texture</td></tr></tbody></table></div>
+<h2 id="algorithm">Algorithm</h2>
+<p>Chroma goes through a <strong>guided filter guided by <code>L</code></strong> (He, Sun &amp; Tang 2010):</p>
+<pre><code>mean_I, mean_p, corr_I, corr_Ip   ← box means at radius R
+a = cov(I,p) / (var(I) + eps)
+b = mean_p − a·mean_I
+q = mean(a)·I + mean(b)</code></pre>
+<p>The guide is lightness, so <code>a</code> and <code>b</code> are smoothed <strong>without crossing luminance edges</strong>. That is the whole difference from "blur a/b with a wide Gaussian", which smears a dirty fringe across every red-blue boundary — and that fringe is painfully obvious at 100%.</p>
+<p>The box means run as prefix-sum sliding windows: O(1) per pixel, so radius 40 costs no more than radius 2.</p>
+<p>The luminance side is a sigma filter (Lee 1983), averaging only neighbours close to the centre pixel.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li><strong>High-ISO portraits and night shots</strong> — push chroma to the top and the blotches vanish while skin texture stays untouched.</li><li><strong>Purple fringing</strong> — fringing is a chroma anomaly; a wide chroma pass removes most of it.</li><li><strong>Why not <code>lb:reduce-noise</code></strong> — that one averages all three channels together, which leaves colour noise behind and grinds luminance detail at the same time. Here the two jobs are separated.</li></ul>
+<h2 id="caveats">Caveats</h2>
+<ul><li>Too wide a chroma radius also erases <strong>small saturated patches</strong> — a distant red light, a flower. The test: after processing, is any small pure-colour spot still there?</li><li>Turning on <code>luma-strength</code> degrades into "two denoisers in one pass"; the only difference from <code>reduce-noise</code> is how edges are protected. For serious luminance denoising use <code>wavelet-denoise</code> or <code>nlm-denoise</code>.</li></ul><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>chroma-denoise.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/chroma-denoise.dll">Download chroma-denoise.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="reduce-noise.html"><span>Previous</span>Reduce Noise</a><a class="next" href="wavelet-denoise.html"><span>Next</span>Wavelet Denoise</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#overview">Overview</a></li>
+<li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#algorithm">Algorithm</a></li>
+<li class="l2"><a href="#when-to-use-it">When to use it</a></li>
+<li class="l2"><a href="#caveats">Caveats</a></li></ul>
+</aside>
+</div></div>
 </main>
 <footer class="site-foot">
   <div>
@@ -123,8 +189,51 @@ q = mean(a)·I + mean(b)</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">8c154daf</span>
+    <span class="muted">c7236ef4</span>
   </div>
 </footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
 </body>
 </html>

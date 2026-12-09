@@ -70,7 +70,10 @@ def call(tok, path, raw=False):
 
 
 def latest_run(tok, owner, repo, want):
-    data = call(tok, f"/repos/{owner}/{repo}/actions/runs?per_page=20&branch=main")
+    # 必须钉住 build.yml：仓库里还有 pages-build-deployment，它的 run 也标
+    # success，但只有 github-pages 一个 artifact，抓错了会报「没有产物」。
+    data = call(tok, f"/repos/{owner}/{repo}/actions/workflows/build.yml/runs"
+                     "?per_page=20&branch=main")
     for run in data.get("workflow_runs", []):
         if run.get("status") != "completed":
             continue
