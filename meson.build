@@ -50,6 +50,7 @@ ops = [
   ['lch-levels',              'lch-levels',              'lch-levels.c'],
   ['cmyk-levels',             'cmyk-levels',             'cmyk-levels.c'],
   ['hsi-levels',              'hsi-levels',              'hsi-levels.c'],
+  ['hsy-levels',              'hsy-levels',              'hsy-levels.c'],
   # 曲线家族：四条任意曲线，共用 common/curve.h 的单调三次插值
   ['lab-curves',              'lab-curves',              'lab-curves.c'],
   ['lch-curves',              'lch-curves',              'lch-curves.c'],
@@ -80,6 +81,11 @@ ops = [
   ['lab-compose',             'lab-compose',             'lab-compose.c'],
   ['hsi-dual',                'hsi-dual',                'hsi-dual.c'],
   ['hsi-compose',             'hsi-compose',             'hsi-compose.c'],
+  # HSY：色相同 HSV，S 是裸彩度、Y 是 Rec.601 亮度。三者都是 RGB 的线性
+  # 组合/分量比，逆变换闭式可解，但 GIMP 没有对应的分量混合模式，同样只能
+  # 挤进一张数据图。
+  ['hsy-dual',                'hsy-dual',                'hsy-dual.c'],
+  ['hsy-compose',             'hsy-compose',             'hsy-compose.c'],
   ['hsv-dual',                'hsv-dual',                'hsv-dual.c'],
   ['hsv-compose',             'hsv-compose',             'hsv-compose.c'],
   # LCh 与 Lab 同一套 D50 口径，但色相是极角、彩度上限 140，分量曲线单独一对

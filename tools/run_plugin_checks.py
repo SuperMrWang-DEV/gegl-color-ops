@@ -59,6 +59,8 @@ SUITES = [
     ("check_tricks3", "python"),
     # 分量观察层：四个色相类空间 × 四个分量，纯 gegl
     ("check_component_observe", "python"),
+    # HSY：dual/compose/levels 三个算子 + HSY Split 插件，要真 GIMP
+    ("check_hsy", "gimp"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

@@ -470,4 +470,201 @@ lb_cl_process_hsi (GeglBuffer          *in_buf,
   return TRUE;
 }
 
+/* ------------------------------------------------------------------ HSY ---
+ * 第四个色相类空间，也是《色点移动》附录表里的那一列：色相与 HSV / HSL 用
+ * 同一个六扇区参数角，饱和度就是裸彩度 C（不再除以 max 或 (1−|2L−1|)），
+ * 明度换成 Rec.601 亮度 Y = 0.30R + 0.59G + 0.11B。
+ *
+ * 和 HSI 的区别：HSI 的 I 是三通道平均、S 是 1−min/I、色相是余弦角；HSY 的
+ * 三个量全是 RGB 的线性组合 + 分量比，所以逆变换能闭式解出来，不用迭代。
+ *
+ * 逆变换为什么能精确：给定 H 和 C，三个通道的形状就定了——max = m + C、
+ * min = m、mid = m + C·t（t 由扇区决定）。而 Y 对 m 的系数正好是三个 Rec.601
+ * 权重之和 = 1，于是
+ *     Y = m + C·(w_max + w_mid·t)   ⇒   m = Y − C·(w_max + w_mid·t)
+ * 是 (H, C, Y) ↔ RGB 的严格双射（在立方体内）。只有曲线把数据推出 0…1 时
+ * 才需要夹 m ∈ [0, 1−C]，此时 Y 会跟着变——那是色域边界，不是误差。
+ *
+ * 第四列（Y = luma）与 HSV 的 V = max 只在纯色和灰轴上重合，中间差得很多，
+ * 所以不能借 HSV 的分量混合模式，必须自己算。
+ * ======================================================================== */
+
+/* 六扇区参数角，0° 红，与 HSV / HSL / HSY 共用。c 必须 > 0。
+ * The six-sector channel-ratio hue shared by HSV, HSL and HSY. */
+static inline gfloat
+lb_cl_hue_sector (gfloat r, gfloat g, gfloat b, gfloat mx, gfloat c)
+{
+  gfloat h;
+
+  if (mx == r)
+    h = 60.0f * fmodf ((g - b) / c, 6.0f);
+  else if (mx == g)
+    h = 60.0f * ((b - r) / c + 2.0f);
+  else
+    h = 60.0f * ((r - g) / c + 4.0f);
+
+  return lb_cl_wrap360 (h);
+}
+
+static inline void
+lb_cl_rgb_to_hsy (gfloat  r, gfloat g, gfloat b,
+                  gfloat *h, gfloat *s, gfloat *y)
+{
+  gfloat mx = MAX (r, MAX (g, b));
+  gfloat mn = MIN (r, MIN (g, b));
+  gfloat c  = mx - mn;
+
+  *s = CLAMP (c, 0.0f, 1.0f);
+  *y = CLAMP (0.30f * r + 0.59f * g + 0.11f * b, 0.0f, 1.0f);
+
+  if (c <= LB_CL_EPS)
+    *h = 0.0f;
+  else
+    *h = lb_cl_hue_sector (r, g, b, mx, c);
+}
+
+static inline void
+lb_cl_hsy_to_rgb (gfloat h, gfloat s, gfloat y,
+                  gfloat *r, gfloat *g, gfloat *b)
+{
+  gfloat hh, f, m, w;
+  gint   i;
+
+  s  = CLAMP (s, 0.0f, 1.0f);
+  y  = CLAMP (y, 0.0f, 1.0f);
+  hh = lb_cl_wrap360 (h);
+
+  if (s <= LB_CL_EPS)
+    {
+      *r = *g = *b = y;
+      return;
+    }
+
+  f = hh / 60.0f;
+  i = (gint) f;
+  if (i > 5) i = 5;
+  f -= (gfloat) i;
+
+  /* w = 该扇区里「随 C 增长的权重」，max 贡献 w_max、mid 贡献 w_mid·t。
+   * w is the luma weight riding on the chroma in this sector. */
+  switch (i)
+    {
+    case 0:  w = 0.30f + 0.59f * f;            break;
+    case 1:  w = 0.59f + 0.30f * (1.0f - f);   break;
+    case 2:  w = 0.59f + 0.11f * f;            break;
+    case 3:  w = 0.11f + 0.59f * (1.0f - f);   break;
+    case 4:  w = 0.11f + 0.30f * f;            break;
+    default: w = 0.30f + 0.11f * (1.0f - f);   break;
+    }
+
+  m = CLAMP (y - s * w, 0.0f, 1.0f - s);
+
+  switch (i)
+    {
+    case 0:  *r = m + s;             *g = m + s * f;
+             *b = m;                 break;
+    case 1:  *r = m + s * (1.0f - f); *g = m + s;
+             *b = m;                 break;
+    case 2:  *r = m;                 *g = m + s;
+             *b = m + s * f;         break;
+    case 3:  *r = m;                 *g = m + s * (1.0f - f);
+             *b = m + s;             break;
+    case 4:  *r = m + s * f;         *g = m;
+             *b = m + s;             break;
+    default: *r = m + s;             *g = m;
+             *b = m + s * (1.0f - f); break;
+    }
+}
+
+/* HSY 版整块处理：输入输出都是 RGB(A)，逐像素来回转换。参数顺序与
+ * lb_cl_process_hsi 一致：H 用 0…360、S 与 Y 用 0…100（百分数）。
+ * HSY pass: RGB(A) in and out; H in degrees, S and Y in percent. */
+static inline gboolean
+lb_cl_process_hsy (GeglBuffer          *in_buf,
+                   GeglBuffer          *out_buf,
+                   const GeglRectangle *roi,
+                   const gdouble       *p)
+{
+  if (!roi || roi->width <= 0 || roi->height <= 0)
+    return TRUE;
+
+  const Babl *fmt    = babl_format ("R'G'B'A float");
+  gint        stride = roi->width * 4;
+
+  gfloat *lut_h = g_new (gfloat, LB_CL_LUT_N);
+  gfloat *lut_s = g_new (gfloat, LB_CL_LUT_N);
+  gfloat *lut_y = g_new (gfloat, LB_CL_LUT_N);
+
+  lb_cl_lut_build_hue (lut_h,
+                       (gfloat) LB_CL_PARAM (p, 0, LB_CL_IB),
+                       (gfloat) LB_CL_PARAM (p, 0, LB_CL_IW),
+                       (gfloat) MAX (LB_CL_PARAM (p, 0, LB_CL_G), 0.01),
+                       (gfloat) LB_CL_PARAM (p, 0, LB_CL_OB),
+                       (gfloat) LB_CL_PARAM (p, 0, LB_CL_OW));
+  lb_cl_lut_build_linear (lut_s, 0.0f, 100.0f,
+                          (gfloat) LB_CL_PARAM (p, 1, LB_CL_IB),
+                          (gfloat) LB_CL_PARAM (p, 1, LB_CL_IW),
+                          (gfloat) MAX (LB_CL_PARAM (p, 1, LB_CL_G), 0.01),
+                          (gfloat) LB_CL_PARAM (p, 1, LB_CL_OB),
+                          (gfloat) LB_CL_PARAM (p, 1, LB_CL_OW));
+  lb_cl_lut_build_linear (lut_y, 0.0f, 100.0f,
+                          (gfloat) LB_CL_PARAM (p, 2, LB_CL_IB),
+                          (gfloat) LB_CL_PARAM (p, 2, LB_CL_IW),
+                          (gfloat) MAX (LB_CL_PARAM (p, 2, LB_CL_G), 0.01),
+                          (gfloat) LB_CL_PARAM (p, 2, LB_CL_OB),
+                          (gfloat) LB_CL_PARAM (p, 2, LB_CL_OW));
+
+  gfloat *in_line  = g_new (gfloat, stride);
+  gfloat *out_line = g_new (gfloat, stride);
+
+  for (gint y = 0; y < roi->height; y++)
+    {
+      GeglRectangle row = { roi->x, roi->y + y, roi->width, 1 };
+
+      gegl_buffer_get (in_buf, &row, 1.0f, fmt, in_line,
+                       GEGL_AUTO_ROWSTRIDE, GEGL_ABYSS_NONE);
+
+      for (gint x = 0; x < roi->width; x++)
+        {
+          gint   px = x * 4;
+          gfloat a  = in_line[px + 3];
+
+          if (a <= 0.0f)
+            {
+              out_line[px + 0] = in_line[px + 0];
+              out_line[px + 1] = in_line[px + 1];
+              out_line[px + 2] = in_line[px + 2];
+              out_line[px + 3] = 0.0f;
+              continue;
+            }
+
+          gfloat h, s, yy, r, g, b;
+
+          lb_cl_rgb_to_hsy (in_line[px + 0], in_line[px + 1], in_line[px + 2],
+                            &h, &s, &yy);
+
+          h  = lb_cl_lut_sample_hue (lut_h, h);
+          s  = lb_cl_lut_sample_linear (lut_s, s * 100.0f, 0.0f, 100.0f) / 100.0f;
+          yy = lb_cl_lut_sample_linear (lut_y, yy * 100.0f, 0.0f, 100.0f) / 100.0f;
+
+          lb_cl_hsy_to_rgb (h, s, yy, &r, &g, &b);
+
+          out_line[px + 0] = r;
+          out_line[px + 1] = g;
+          out_line[px + 2] = b;
+          out_line[px + 3] = a;
+        }
+
+      gegl_buffer_set (out_buf, &row, 0, fmt, out_line, GEGL_AUTO_ROWSTRIDE);
+    }
+
+  g_free (in_line);
+  g_free (out_line);
+  g_free (lut_h);
+  g_free (lut_s);
+  g_free (lut_y);
+
+  return TRUE;
+}
+
 #endif /* LB_COLOR_LEVELS_H */

@@ -31,7 +31,7 @@ BASE = "<Image>/SuperMrWang"
 # Levels 与 Component 是一级目录（各自的家族全在自己名下），其余四组平铺。
 GROUPS = {
     "Levels": ["levels", "lab-levels", "hsl-levels", "hsb-levels", "lch-levels",
-               "cmyk-levels", "hsi-levels"],
+               "cmyk-levels", "hsi-levels", "hsy-levels"],
     # 曲线：四个空间的曲线算子 + LCh 牵引。Python 那边的五个 split-curves
     # 插件也挂在同一个 Curves 子菜单里（单通道与多通道拆分），两边合起来才是
     # 完整的「曲线」入口——所以这个组名不要改。
@@ -40,8 +40,8 @@ GROUPS = {
     # gray-to-component 是单分量的编码器（HSV / LCh 的分量曲线插件用它）。
     "Component": ["hsl-dual", "hsl-compose", "hsv-dual", "hsv-compose",
                   "lab-dual", "lab-compose", "lch-dual", "lch-compose",
-                  "hsi-dual", "hsi-compose", "gray-to-component",
-                  "component-observe"],
+                  "hsi-dual", "hsi-compose", "hsy-dual", "hsy-compose",
+                  "gray-to-component", "component-observe"],
     "Tone":  ["exposure", "brightness-contrast",
               "shadows-highlights", "rgb-domain-grayscale", "min-mid-max"],
     "Color": ["hue-saturation", "hue-saturation-basic", "hsl-bands", "color-balance",

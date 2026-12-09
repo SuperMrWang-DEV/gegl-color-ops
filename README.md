@@ -2201,7 +2201,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 72 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 75 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2590,18 +2590,18 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-66 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
+75 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
 避免一长串：
 
 ```
-SuperMrWang → Levels    → <算子>   （7 个色阶）
+SuperMrWang → Levels    → <算子>   （8 个色阶）
 SuperMrWang → Curves    → <算子>   （Lab / LCh / HSV / CMYK 曲线 + LCh 牵引）
-SuperMrWang → Component → <算子>   （10 个 dual / compose + 灰度转分量）
+SuperMrWang → Component → <算子>   （12 个 dual / compose + 灰度转分量 + 分量观察层）
 SuperMrWang → Tone / Color / Blend / Mask → <算子>
 SuperMrWang → Sharpen / Noise / Distort → <算子>
 SuperMrWang → AI        → AI Inpaint… / AI Inpaint (Advanced)… /
                           AI Select by Name… / AI Environment…
-SuperMrWang → Curves    → 五个空间的拆分曲线：HSV / LCh / HSL / Lab / HSI，
+SuperMrWang → Curves    → 六个空间的拆分曲线：HSV / LCh / HSL / Lab / HSI / HSY，
                           各分单通道与多通道两条（Python 插件，和上面的曲线算子
                           同一个子菜单——一条改整幅，一条只改选中的色带）
 SuperMrWang → Retouch   → 高低频 / 减淡加深 / 中性灰磨皮
@@ -2615,18 +2615,18 @@ SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / �
                           色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
                           （这些是「给没有对话框的算子套界面」的 Python 插件，
                            带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 66 个算子里）
+                          （以上都是 Python 插件，不在 75 个算子里）
 ```
 
 菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
 四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
 出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
 
-66 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
+75 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|
-| `Levels` | 拉黑白场 / 调中间调（gamma） | Levels、LAB / HSL / HSB / LCH / CMYK / HSI 色阶——一级目录 |
+| `Levels` | 拉黑白场 / 调中间调（gamma） | Levels、LAB / HSL / HSB / LCH / CMYK / HSI / HSY 色阶——一级目录 |
 | `Curves` | 任意形状的曲线 | Lab / LCh / HSV / CMYK 曲线，加 LCh 牵引 |
 | `Component` | 把分量拆开 / 拼回来 | HSV / HSL / Lab / LCh / HSI 的 `dual` + `compose` 成对，加灰度 → 分量编码——一级目录 |
 | `Tone` | 太暗 / 太灰 / 反差不对 | 曝光、亮度/对比度、阴影-高光、黑白、min-mid-max |

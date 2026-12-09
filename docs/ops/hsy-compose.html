@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="HSY Compose · gegl-color-ops" data-title-en="HSY Compose · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSY Compose · gegl-color-ops</title>
+<meta name="description" content="HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色" data-desc-zh="HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色" data-desc-en="HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色">
+<meta property="og:title" content="HSY Compose · gegl-color-ops" data-title-zh="HSY Compose · gegl-color-ops" data-title-en="HSY Compose · gegl-color-ops">
+<meta property="og:description" content="HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色" data-desc-zh="HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色" data-desc-en="HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 分量</p>
+  <h1>HSY Compose</h1>
+  <div class="meta">
+    <code>lb:hsy-compose</code>
+    <span class="tag t-component">分量</span>
+    <span>整块区域</span>
+  </div>
+  <p class="lede">HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p>把「<code>R = 彩度</code>、<code>G = 亮度</code>、<code>B = 色相/360</code>」的数据图还原成真实颜色。是 <code>lb:hsy-dual</code> 的逆运算。</p>
+<h2 id="逆变换是闭式的">逆变换是闭式的</h2>
+<p>给定色相 H 和彩度 C，三个通道的形状就定了：最亮的那个是 <code>m + C</code>，最暗的是 <code>m</code>，中间那个是 <code>m + C·t</code>（<code>t</code> 由色相落在哪个扇区的哪个位置决定）。而 Rec.601 的三个权重之和正好是 1，所以</p>
+<pre><code>Y = m·(0.30 + 0.59 + 0.11) + C·(w_max + w_mid·t)
+  = m + C·w</code></pre>
+<p>于是</p>
+<pre><code>m = Y − C·w</code></pre>
+<p>一步解出来，不用迭代、不用查表。反过来也成立：因为 <code>m ↔ Y</code> 是仿射双射， <code>(H, C, Y)</code> 与立方体内的 RGB 是<strong>严格一一对应</strong>的。这就是恒等往返能逐位还原的原因，也是它和 HSI 的区别——HSI 的色域是六边形棱锥，逆变换要分段算余弦。</p>
+<p><code>w</code> 的六种取值（<code>t</code> 是扇区内的位置，0…1）：</p>
+<div class="table-wrap"><table><thead><tr><th>扇区</th><th>最亮</th><th>中间</th><th><code>w</code></th></tr></thead><tbody><tr><td>0°–60°</td><td>R</td><td>G</td><td><code>0.30 + 0.59t</code></td></tr><tr><td>60°–120°</td><td>G</td><td>R</td><td><code>0.59 + 0.30(1−t)</code></td></tr><tr><td>120°–180°</td><td>G</td><td>B</td><td><code>0.59 + 0.11t</code></td></tr><tr><td>180°–240°</td><td>B</td><td>G</td><td><code>0.11 + 0.59(1−t)</code></td></tr><tr><td>240°–300°</td><td>B</td><td>R</td><td><code>0.11 + 0.30t</code></td></tr><tr><td>300°–360°</td><td>R</td><td>B</td><td><code>0.30 + 0.11(1−t)</code></td></tr></tbody></table></div>
+<h2 id="输入输出">输入输出</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>格式</th><th>含义</th></tr></thead><tbody><tr><td>input</td><td><code>R'G'B'A float</code></td><td>数据图（<code>lb:hsy-dual</code> 的输出，或自己拼的三通道数据图）</td></tr><tr><td>output</td><td><code>R'G'B'A float</code></td><td>sRGB 编码值，alpha 恒 1</td></tr></tbody></table></div>
+<h2 id="色域边界">色域边界</h2>
+<p>曲线把 C 或 Y 推得太远时，<code>m = Y − C·w</code> 会落在 <code>[0, 1−C]</code> 之外。这时只能把 m 夹回去，Y 也就跟着变——这不是误差，是 (H, C, Y) 这组数在立方体里根本不存在。所以「只动 Y」的断言必须只在色域内做，<code>tools/check_hsy.py</code> 里专门留了 0.02 的余量。</p>
+<h2 id="实测">实测</h2>
+<ul><li>恒等往返：32 位浮点 <strong>0.0001 码</strong>，8 位 <strong>0.499 码</strong>。</li><li>逆变换与参考实现逐像素对拍（六个扇区）：<strong>≤0.05 码</strong>。</li></ul>
+<h2 id="注意">注意</h2>
+<p>「R 是彩度、G 是亮度」是硬约定。本算子无法分辨输入是一张数据图还是一张普通照片，挂错地方会把照片当数据解释。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>hsy-compose.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsy-compose.dll">下载 hsy-compose.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="hsy-dual.html"><span>上一个</span>HSY Dual Extract</a><a class="next" href="gray-to-component.html"><span>下一个</span>Gray To Component</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#逆变换是闭式的">逆变换是闭式的</a></li>
+<li class="l2"><a href="#输入输出">输入输出</a></li>
+<li class="l2"><a href="#色域边界">色域边界</a></li>
+<li class="l2"><a href="#实测">实测</a></li>
+<li class="l2"><a href="#注意">注意</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Component</p>
+  <h1>HSY Compose</h1>
+  <div class="meta">
+    <code>lb:hsy-compose</code>
+    <span class="tag t-component">Component</span>
+    <span>area</span>
+  </div>
+  <p class="lede">Turns the HSY data image (R = chroma, G = luma, B = hue) back into colour — a closed-form inverse, because the Rec.601 weights sum to one.</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p>Menu: <code>Colors → SuperMrWang → Component → HSY Compose</code> (a filter op)</p>
+<h2 id="overview">Overview</h2>
+<p>Turns the data image <code>R = chroma</code>, <code>G = luma</code>, <code>B = hue/360</code> back into real colour. It is the inverse of <code>lb:hsy-dual</code>.</p>
+<h2 id="the-inverse-is-closed-form">The inverse is closed-form</h2>
+<p>Given hue H and chroma C the shape of the RGB triple is fixed: the brightest channel is <code>m + C</code>, the darkest is <code>m</code>, and the middle one is <code>m + C·t</code>, where <code>t</code> is the position inside the sector. The three Rec.601 weights sum to exactly 1, so</p>
+<pre><code>Y = m·(0.30 + 0.59 + 0.11) + C·(w_max + w_mid·t)
+  = m + C·w</code></pre>
+<p>and therefore</p>
+<pre><code>m = Y − C·w</code></pre>
+<p>One step, no iteration, no table. The other direction holds too: since <code>m ↔ Y</code> is an affine bijection, <code>(H, C, Y)</code> and RGB inside the cube are in <strong>exact one-to-one correspondence</strong>. That is why the identity round trip is bit-exact, and it is the difference from HSI, whose gamut is a hexagonal pyramid and whose inverse needs piecewise cosines.</p>
+<p>The six values of <code>w</code> (<code>t</code> is the position inside the sector, 0…1):</p>
+<div class="table-wrap"><table><thead><tr><th>Sector</th><th>Brightest</th><th>Middle</th><th><code>w</code></th></tr></thead><tbody><tr><td>0°–60°</td><td>R</td><td>G</td><td><code>0.30 + 0.59t</code></td></tr><tr><td>60°–120°</td><td>G</td><td>R</td><td><code>0.59 + 0.30(1−t)</code></td></tr><tr><td>120°–180°</td><td>G</td><td>B</td><td><code>0.59 + 0.11t</code></td></tr><tr><td>180°–240°</td><td>B</td><td>G</td><td><code>0.11 + 0.59(1−t)</code></td></tr><tr><td>240°–300°</td><td>B</td><td>R</td><td><code>0.11 + 0.30t</code></td></tr><tr><td>300°–360°</td><td>R</td><td>B</td><td><code>0.30 + 0.11(1−t)</code></td></tr></tbody></table></div>
+<h2 id="input-and-output">Input and output</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Format</th><th>Meaning</th></tr></thead><tbody><tr><td>input</td><td><code>R'G'B'A float</code></td><td>the data image (<code>lb:hsy-dual</code> output, or your own three-channel data)</td></tr><tr><td>output</td><td><code>R'G'B'A float</code></td><td>sRGB encoded values, alpha always 1</td></tr></tbody></table></div>
+<h2 id="gamut-boundary">Gamut boundary</h2>
+<p>When a curve pushes C or Y far enough, <code>m = Y − C·w</code> lands outside <code>[0, 1−C]</code>. There is nothing to do but clamp m, and then Y changes too — that is not an error, it means the triple (H, C, Y) does not exist inside the cube. Any "Y only moved" assertion therefore has to be restricted to in-gamut pixels; <code>tools/check_hsy.py</code> keeps a 0.02 margin for exactly that reason.</p>
+<h2 id="verification">Verification</h2>
+<ul><li>Identity round trip: <strong>0.0001 codes</strong> at 32-bit float, <strong>0.499 codes</strong> at 8-bit.</li><li>Inverse against the reference implementation, all six sectors: <strong>≤0.05 codes</strong>.</li></ul>
+<h2 id="notes">Notes</h2>
+<p>"R is chroma, G is luma" is a hard contract. The op cannot tell a data image from an ordinary photo, so feeding it a photo makes it read the photo as data.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>hsy-compose.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsy-compose.dll">Download hsy-compose.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="hsy-dual.html"><span>Previous</span>HSY Triple Extract</a><a class="next" href="gray-to-component.html"><span>Next</span>Gray to Component</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#overview">Overview</a></li>
+<li class="l2"><a href="#the-inverse-is-closed-form">The inverse is closed-form</a></li>
+<li class="l2"><a href="#input-and-output">Input and output</a></li>
+<li class="l2"><a href="#gamut-boundary">Gamut boundary</a></li>
+<li class="l2"><a href="#verification">Verification</a></li>
+<li class="l2"><a href="#notes">Notes</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">b2a9bcf7</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

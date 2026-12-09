@@ -5485,3 +5485,123 @@ msgstr "皮肤蒙版（R−G）"
 #: ops/skin-mask/skin-mask.c:325
 msgid "A skin mask built from the red-minus-green gap, gated by a Lab hue window and softened: one continuous field across a face, including the shadows that a colour-range selection would leak."
 msgstr "用 R−G 通道差做的皮肤蒙版，经 Lab 色相窗过滤并柔化：脸上是一整片连续的高值，连色彩范围选择器会漏掉的暗部都在里面。"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "HSY Levels"
+msgstr "HSY 色阶"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Independent levels for H, S (chroma) and Y (luma) channels"
+msgstr "H、S（彩度）、Y（Rec.601 亮度）三个分量各自独立的色阶"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Chroma input black: values below it are clamped to the output black point."
+msgstr "彩度输入黑场：低于它的值压到输出黑场"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Chroma input white: values above it are lifted to the output white point."
+msgstr "彩度输入白场：高于它的值抬到输出白场"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Chroma midtones: >1 lightens the midtones, <1 darkens them."
+msgstr "彩度中间调：>1 提亮中间调，<1 压暗"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Chroma output black; swap it with the output white to invert."
+msgstr "彩度输出黑场；与输出白场对调即反相"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Chroma output white."
+msgstr "彩度输出白场"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Y input black (%)"
+msgstr "Y 输入黑场（%）"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Y input white (%)"
+msgstr "Y 输入白场（%）"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Y Gamma"
+msgstr "Y 伽马"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Y output black (%)"
+msgstr "Y 输出黑场（%）"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Y output white (%)"
+msgstr "Y 输出白场（%）"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Luma input black: values below it are clamped to the output black point."
+msgstr "亮度输入黑场：低于它的值压到输出黑场"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Luma input white: values above it are lifted to the output white point."
+msgstr "亮度输入白场：高于它的值抬到输出白场"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Luma midtones: >1 lightens the midtones, <1 darkens them."
+msgstr "亮度中间调：>1 提亮中间调，<1 压暗"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Luma output black; swap it with the output white to invert."
+msgstr "亮度输出黑场；与输出白场对调即反相"
+
+#: ops/hsy-levels/hsy-levels.c
+msgid "Luma output white."
+msgstr "亮度输出白场"
+
+#: ops/hsy-dual/hsy-dual.c ops/hsy-compose/hsy-compose.c
+msgid "HSY Dual Extract"
+msgstr "HSY 三联提取"
+
+#: ops/hsy-compose/hsy-compose.c
+msgid "HSY Compose"
+msgstr "HSY 合成"
+
+#: ops/hsy-dual/hsy-dual.c
+msgid "Pack HSY chroma, luma and hue into one data image (R=S, G=Y, B=H/360) for curve editing"
+msgstr "把 HSY 的彩度、亮度、色相打包成一张数据图（R=S、G=Y、B=H/360），供曲线编辑"
+
+#: ops/hsy-compose/hsy-compose.c
+msgid "Turn the data image (R=S, G=Y, B=H/360) back into real HSY colour"
+msgstr "把数据图（R=S、G=Y、B=H/360）还原成真实的 HSY 颜色"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "HSY split"
+msgstr "HSY 分解"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "1 · HSY S/Y/H"
+msgstr "1 · HSY 彩度/亮度/色相"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "3 · Y curve"
+msgstr "3 · 亮度曲线"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "HSY Split (Curves, UI) · %s"
+msgstr "HSY 分量曲线（UI） · %s"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "Adjust curves in HSY space: builds a three-channel data image (red = chroma, green = Rec.601 luma, blue = hue) with one curve per component. Identity curves reproduce the original exactly, and editing a curve only moves that HSY component."
+msgstr "在 HSY 空间里调曲线：生成一张三联数据图（红通道 = 彩度、绿通道 = Rec.601 亮度、蓝通道 = 色相），三条曲线各管一个分量。恒等曲线时精确还原原图，调哪条曲线就只动那个 HSY 分量。"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "Curve HSY itself. One data layer (R = chroma, G = luma, B = hue/360) with three curves; identity curves reproduce the image exactly. Needs lb:hsy-dual and lb:hsy-compose."
+msgstr "直接调 HSY。一层数据图（R = 彩度、G = 亮度、B = 色相/360）挂三条曲线；恒等曲线精确还原原图。需要 lb:hsy-dual 与 lb:hsy-compose。"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "Puts this layer into a pass-through group named HSY split; turn it off to stack it directly above the original layer."
+msgstr "把这一层放进一个「HSY 分解」穿透组里；关掉就直接叠在原图层上方"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "Required operations are missing: %s. They are essential for exact HSY fitting (the Rec.601 luma Y and the raw chroma S have no counterpart among GIMP's component blend modes and can only be computed together). Install this repository's GEGL operations hsy-dual / hsy-compose (./install.sh) and restart GIMP."
+msgstr "缺少适配算子：%s。它们是 HSY 精确适配的必需组件（Rec.601 亮度 Y 与裸彩度 S 在 GIMP 的分量混合模式里都没有对应项，只能联合计算）。请先安装本仓库的 GEGL 算子的 hsy-dual / hsy-compose（./install.sh），重启 GIMP 再试。"
+
+#: plugin/curves/hsy/hsy-split-curves/hsy-split-curves.py
+msgid "HSY layers created: %s. The S curve lives in \"2 · S curve\" (red channel), the Y curve in \"3 · Y curve\" (green channel) and the hue curve in \"4 · H curve\" (blue channel). Hide the original layer; this one reproduces it on its own."
+msgstr "HSY 层已建立：%s。S 曲线在「2 · S curve」（红通道）、Y 曲线在「3 · Y curve」（绿通道）、色相曲线在「4 · H curve」（蓝通道）。原图层可以隐藏，这一层自己就能还原。"

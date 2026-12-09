@@ -901,6 +901,20 @@
     <summary>通道灰度调色工作流的编码器：把分解出的分量灰度重新编码成「携带该分量」的彩色图层，供 GIMP 分量混合模式（Hue /Saturation / Lightness / LCh 系）读取还原，全程非破坏</summary>
   </entry>
   <entry>
+    <title>HSY Compose</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsy-compose/README.md"/>
+    <id>tag:github.com,2026:lb:hsy-compose</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSY 分量曲线工作流的合成器：把「R = 彩度、G = 亮度、B = 色相/360」的数据图还原成真实颜色</summary>
+  </entry>
+  <entry>
+    <title>HSY Dual Extract</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsy-dual/README.md"/>
+    <id>tag:github.com,2026:lb:hsy-dual</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSY 分量曲线工作流的提取器：把一张图拆成「R = 彩度、G = 亮度、B = 色相/360」的数据图，一张图同时携带三个分量</summary>
+  </entry>
+  <entry>
     <title>HSI Compose</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsi-compose/README.md"/>
     <id>tag:github.com,2026:lb:hsi-compose</id>
@@ -997,6 +1011,13 @@
     <id>tag:github.com,2026:lb:lab-curves</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>LAB 三通道各自一条任意曲线</summary>
+  </entry>
+  <entry>
+    <title>HSY Levels</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsy-levels/README.md"/>
+    <id>tag:github.com,2026:lb:hsy-levels</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSY 三个分量各自设输入 / 输出黑白场与伽马</summary>
   </entry>
   <entry>
     <title>HSI Levels</title>
