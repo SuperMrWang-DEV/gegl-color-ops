@@ -979,8 +979,13 @@ def test_plugin_source():
             continue
         pys = [f for f in os.listdir(d) if f.endswith(".py")
                and not f.startswith("_")]
-        if pys:
-            plugins.append(os.path.join(d, pys[0]))
+        if not pys:
+            continue
+        # 入口文件与目录同名（blend/blend.py）。不能直接取 pys[0]：listdir 的
+        # 顺序随文件系统而变，Linux CI 上会先列出 blend_kernel.py——那是辅助
+        # 模块，本来就不注册菜单，检查它只会报假失败。
+        entry = name + ".py"
+        plugins.append(os.path.join(d, entry if entry in pys else sorted(pys)[0]))
 
     ok("找到插件源文件", len(plugins) >= 4, "%d 个" % len(plugins))
     for path in plugins:
