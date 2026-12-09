@@ -111,9 +111,9 @@ out = Σ w·I(q) / Σ w</code></pre>
 <ul><li><strong>慢是设计的一部分</strong>。耗时约按 <code>(2S+1)²·(2P+1)²</code> 增长：S=4、P=1 是每像素 729 次乘加，1 MP 图大约 2–4 秒。交互预览时先把强度调好，再放大看。</li><li><strong>强度超过 60 会过冲</strong>：h 一大，跨边缘的块距离也被压到与 <code>h²</code> 同量级， 边缘两侧开始互相平均，画面从「降噪」变成「抹平」。实测强度 45 时 σ=0.9， 80 时回升到 3.0。这是算法本身的性质，不是参数没调好。</li><li>大块纯色区域（天空、墙面）它会降得极干净，但这也意味着<strong>轻微的渐变会被 压成平涂</strong>，天空容易出现色带。</li></ul><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>nlm-denoise.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>nlm-denoise.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>nlm-denoise.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>nlm-denoise.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/nlm-denoise.dll">下载 nlm-denoise.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/nlm-denoise.dll">下载 nlm-denoise.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/nlm-denoise.so">下载 nlm-denoise.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/nlm-denoise.dylib">下载 nlm-denoise.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="wavelet-denoise.html"><span>上一个</span>Wavelet Denoise</a><a class="next" href="dust-scratches.html"><span>下一个</span>Dust &amp; Scratches</a></nav>
   </article>
   <aside class="toc">
@@ -158,9 +158,9 @@ out = Σ w·I(q) / Σ w</code></pre>
 <ul><li><strong>Slow by design.</strong> Cost grows with <code>(2S+1)²·(2P+1)²</code>: at S=4, P=1 that is 729 multiply-adds per pixel, roughly 2–4 seconds per megapixel. Tune strength on a preview, then zoom in to judge.</li><li><strong>Strength above 60 overshoots.</strong> As h grows, cross-edge patch distances fall to the same order as <code>h²</code>, the two sides start averaging each other, and denoising turns into flattening. Measured, σ is 0.9 at strength 45 and climbs back to 3.0 at 80. That is the algorithm, not a badly chosen parameter.</li><li>Large flat areas come out extremely clean — which also means <strong>gentle gradients get posterised</strong>, and skies band.</li></ul><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>nlm-denoise.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>nlm-denoise.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>nlm-denoise.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>nlm-denoise.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/nlm-denoise.dll">Download nlm-denoise.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/nlm-denoise.dll">Download nlm-denoise.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/nlm-denoise.so">Download nlm-denoise.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/nlm-denoise.dylib">Download nlm-denoise.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="wavelet-denoise.html"><span>Previous</span>Wavelet Denoise</a><a class="next" href="dust-scratches.html"><span>Next</span>Dust &amp; Scratches</a></nav>
   </article>
   <aside class="toc">
@@ -184,7 +184,7 @@ out = Σ w·I(q) / Σ w</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

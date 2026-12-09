@@ -126,9 +126,9 @@ out = 0.5 + w · (h/360 − 0.5)</code></pre>
 <p><code>tools/check_component_observe.py</code>：四空间 × 四分量对 20 个色块与 Python 参考实现对拍，最大偏差 1 码（8 位量化）；颜色图 + 明度图还原原图 ≤ 3 码。 <code>tools/check_observe.py</code>：四条菜单项的图层结构、滤镜、数值行为。</p><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>component-observe.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>component-observe.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>component-observe.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>component-observe.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/component-observe.dll">下载 component-observe.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/component-observe.dll">下载 component-observe.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/component-observe.so">下载 component-observe.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/component-observe.dylib">下载 component-observe.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="gray-to-component.html"><span>上一个</span>Gray To Component</a><a class="next" href="exposure.html"><span>下一个</span>Exposure EV</a></nav>
   </article>
   <aside class="toc">
@@ -191,9 +191,9 @@ Colour Map (Color mode)     &lt;- top
 <p><code>tools/check_component_observe.py</code>: four spaces × four components against a Python reference over 20 patches, worst deviation 1 code (8-bit quantisation); colour map + lightness map rebuild the original within 3 codes. <code>tools/check_observe.py</code>: layer structure, filter and numeric behaviour of the four menu items.</p><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>component-observe.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>component-observe.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>component-observe.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>component-observe.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/component-observe.dll">Download component-observe.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/component-observe.dll">Download component-observe.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/component-observe.so">Download component-observe.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/component-observe.dylib">Download component-observe.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="gray-to-component.html"><span>Previous</span>Gray to Component</a><a class="next" href="exposure.html"><span>Next</span>Exposure EV</a></nav>
   </article>
   <aside class="toc">
@@ -220,7 +220,7 @@ Colour Map (Color mode)     &lt;- top
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

@@ -62,7 +62,7 @@
   <div class="all-dl">
     <a class="btn primary" href="download/gegl-color-ops-all-in-one.zip">
       <span class="l-zh">一键下载全部</span><span class="l-en">Download everything</span>
-      <span class="size">4.6 MB</span>
+      <span class="size">5.6 MB</span>
     </a>
     <p><span class="l-zh">Windows 和 Linux 的全部算子模块，加上 56 个插件，一个包。解压后按系统挑目录，包里有 <code>开始这里.txt</code>。</span><span class="l-en">Every operator module for Windows and Linux plus all 56 plug-ins in one archive, with a per-platform README inside.</span></p>
   </div>
@@ -78,28 +78,24 @@
      under one top-level menu.</span></p>
     <div class="door-meta">
       <span><b>75</b> <span class="l-zh">个 Windows 模块</span><span class="l-en">Windows modules</span></span>
-      <span><b>47</b> <span class="l-zh">个 Linux 模块</span><span class="l-en">Linux modules</span></span>
-      <span><b>0</b> <span class="l-zh">个 macOS 模块</span><span class="l-en">macOS modules</span></span>
+      <span><b>75</b> <span class="l-zh">个 Linux 模块</span><span class="l-en">Linux modules</span></span>
+      <span><b>75</b> <span class="l-zh">个 macOS 模块</span><span class="l-en">macOS modules</span></span>
       <span><b>12</b> <span class="l-zh">个分组</span><span class="l-en">groups</span></span>
     </div>
     <div class="door-dl"><a class="dl-link" href="download/gegl-color-ops-windows-x64.zip">
         <span class="os"><span class="l-zh">Windows x64</span><span class="l-en">Windows x64</span></span>
         <span class="meta"><span class="l-zh">75 个 .dll · 3.2 MB</span><span class="l-en">75 .dll · 3.2 MB</span></span>
         <span class="arrow" aria-hidden="true">↓</span>
-      </a><a class="dl-link is-missing" href="download/gegl-color-ops-linux-x64.zip">
+      </a><a class="dl-link" href="download/gegl-color-ops-linux-x64.zip">
         <span class="os"><span class="l-zh">Linux x86_64</span><span class="l-en">Linux x86_64</span></span>
-        <span class="meta"><span class="l-zh">47 个 .so · 0.6 MB</span><span class="l-en">47 .so · 0.6 MB</span></span>
+        <span class="meta"><span class="l-zh">75 个 .so · 0.9 MB</span><span class="l-en">75 .so · 0.9 MB</span></span>
         <span class="arrow" aria-hidden="true">↓</span>
-      </a><a class="dl-link" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/actions/workflows/build.yml">
+      </a><a class="dl-link" href="download/gegl-color-ops-macos-arm64.zip">
         <span class="os"><span class="l-zh">macOS arm64</span><span class="l-en">macOS arm64</span></span>
-        <span class="meta"><span class="l-zh">待合并 · 可从 Actions 下载</span><span class="l-en">pending — grab it from Actions</span></span>
+        <span class="meta"><span class="l-zh">75 个 .dylib · 0.7 MB</span><span class="l-en">75 .dylib · 0.7 MB</span></span>
         <span class="arrow" aria-hidden="true">↓</span>
       </a></div>
-    <p class="door-note"><span class="l-zh">Linux 端少 28 个分量模块（各空间的
-      dual / compose 与 gray-to-component），要用就 <code>./build.sh</code> 自编；
-      Windows 端 75 个齐全。</span><span class="l-en">The Linux bundle is missing 28
-      component modules (dual / compose for each space, plus gray-to-component) — build
-      them with <code>./build.sh</code>. The Windows bundle has all 75.</span></p>
+    
     <div class="door-foot">
       <a href="ops.html"><span class="l-zh">看全部 74 个算子</span><span class="l-en">Browse all 74</span> <span aria-hidden="true">→</span></a>
       <a class="sub" href="overview.html#download"><span class="l-zh">单个模块</span><span class="l-en">One module at a time</span></a>
@@ -127,17 +123,14 @@
         <span class="arrow" aria-hidden="true">↓</span>
       </a><a class="dl-link is-missing" href="download/gegl-color-ops-plugins-linux-x64.zip">
         <span class="os"><span class="l-zh">Linux x86_64</span><span class="l-en">Linux x86_64</span></span>
-        <span class="meta"><span class="l-zh">56 个 .py · 21 个模块 · 1.0 MB</span><span class="l-en">56 .py · 21 modules · 1.0 MB</span></span>
+        <span class="meta"><span class="l-zh">56 个 .py · 28 个模块 · 1.0 MB</span><span class="l-en">56 .py · 28 modules · 1.0 MB</span></span>
         <span class="arrow" aria-hidden="true">↓</span>
-      </a><a class="dl-link" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/actions/workflows/build.yml">
+      </a><a class="dl-link" href="download/gegl-color-ops-plugins-macos-arm64.zip">
         <span class="os"><span class="l-zh">macOS arm64</span><span class="l-en">macOS arm64</span></span>
-        <span class="meta"><span class="l-zh">.py 跨平台，模块等 Mac 产物</span><span class="l-en">portable .py — modules pending</span></span>
+        <span class="meta"><span class="l-zh">56 个 .py · 28 个模块 · 1.0 MB</span><span class="l-en">56 .py · 28 modules · 1.0 MB</span></span>
         <span class="arrow" aria-hidden="true">↓</span>
       </a></div>
-    <p class="door-note"><span class="l-zh">Linux 整包里没有那 7 个分量模块，
-      所以五个 <b>Split (Curves)</b> 插件要先自编再用；其余插件在 Linux 上装完即用。</span><span class="l-en">The Linux bundle leaves out those 7 component
-      modules, so the five <b>Split (Curves)</b> plug-ins need a local build first; every
-      other plug-in works out of the box on Linux.</span></p>
+    
     <div class="door-foot">
       <a href="plugins.html"><span class="l-zh">看全部 56 个插件</span><span class="l-en">Browse all 56</span> <span aria-hidden="true">→</span></a>
       <a class="sub" href="guide.html"><span class="l-zh">怎么装</span><span class="l-en">How to install</span></a>
@@ -241,7 +234,7 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

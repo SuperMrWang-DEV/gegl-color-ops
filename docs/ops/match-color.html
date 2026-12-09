@@ -135,9 +135,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <p><code>mkl</code> / <code>mklhist</code> 另有 13 项，验的是「映射该有的性质」而不是重抄矩阵运算： MKL 之后输出均值、标准差、相关系数必须等于来源；<code>mklhist</code> 之后各通道的 10/25/50/75/90% 分位必须贴着来源；两者在 aux=自身、渐隐 100 时都必须恒等；纯色层（奇异协方差）必须安全退回且不出 NaN。期望值由 Python 镜像模型算出， Lab 读数直接取自 babl（与算子同一转换路径，不循环论证）。</p><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>match-color.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>match-color.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>match-color.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>match-color.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>match-color.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/match-color.dll">下载 match-color.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/match-color.so">下载 match-color.so<span class="size">Linux x86_64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/match-color.dll">下载 match-color.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/match-color.so">下载 match-color.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/match-color.dylib">下载 match-color.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="hue-range-basic.html"><span>上一个</span>Hue/Saturation Range</a><a class="next" href="clarity-dehaze.html"><span>下一个</span>Clarity &amp; Dehaze（SuperMrWang → Color）</a></nav>
   </article>
   <aside class="toc">
@@ -207,9 +207,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <p><code>mkl</code> / <code>mklhist</code> add 13 that test the <em>properties</em> the map must have rather than copying the matrix algebra: after MKL the output mean, standard deviation and correlation must equal the donor's; after <code>mklhist</code> each channel's 10/25/50/75/90% quantiles must track the donor's; both must be identities with aux = input and with Fade 100; and a flat layer (singular covariance) must fall back safely without NaNs. Expected values come from a Python mirror of the model, with Lab readings taken straight from babl (the same conversion path as the operator, so the test does not argue in a circle).</p><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>match-color.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>match-color.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>match-color.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>match-color.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>match-color.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/match-color.dll">Download match-color.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/match-color.so">Download match-color.so<span class="size">Linux x86_64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/match-color.dll">Download match-color.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/match-color.so">Download match-color.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/match-color.dylib">Download match-color.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="hue-range-basic.html"><span>Previous</span>Hue/Saturation Range</a><a class="next" href="clarity-dehaze.html"><span>Next</span>Clarity &amp; Dehaze</a></nav>
   </article>
   <aside class="toc">
@@ -234,7 +234,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

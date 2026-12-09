@@ -119,9 +119,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <ul><li>50% 灰必须抖出 50% 白点（±4%）——这是 sRGB 空间的判据，线性实现会掉到 21.6%；</li><li>渐变上 16×16 块均值与原图的平均偏差（FS &lt; 4/255，Atkinson 因丢误差放宽到 16）；</li><li>列均值做 7 列平滑后的最大跳变 &lt; 8/255——抓「按块并行、误差不过边界」的接缝；</li><li>六种扩散核两两结果不同，Bayer 4×4 必须 4 像素周期，白噪声同种子逐字节相同；</li><li>强度 0 退化成纯阈值，强度 150 仍只有两级；</li><li>双色模式只出现黑与墨色，彩色模式每通道独立量化。</li></ul><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>dither.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>dither.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>dither.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>dither.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/dither.dll">下载 dither.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/dither.dll">下载 dither.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/dither.so">下载 dither.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/dither.dylib">下载 dither.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="layer-style.html"><span>上一个</span>Layer Style (live)</a><a class="next" href="equations.html"><span>下一个</span>Equations</a></nav>
   </article>
   <aside class="toc">
@@ -176,9 +176,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <ul><li>50% grey must dither to 50% white dots (±4%) — an sRGB criterion; a linear implementation lands at 21.6%;</li><li>mean deviation of 16×16 block averages from the source on a ramp (FS &lt; 4/255, relaxed to 16 for Atkinson, which discards error);</li><li>largest jump in column means after 7-column smoothing &lt; 8/255 — catches "tiled diffusion with no error across the boundary" seams;</li><li>six diffusion kernels all differ; Bayer 4×4 has a 4-pixel period; white noise is byte-identical with the same seed;</li><li>strength 0 degrades to pure threshold; strength 150 still yields two levels;</li><li>duotone contains only black and ink; colour quantises each channel on its own.</li></ul><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>dither.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>dither.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>dither.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>dither.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/dither.dll">Download dither.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/dither.dll">Download dither.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/dither.so">Download dither.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/dither.dylib">Download dither.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="layer-style.html"><span>Previous</span>Layer Style (live)</a><a class="next" href="equations.html"><span>Next</span>Equations</a></nav>
   </article>
   <aside class="toc">
@@ -204,7 +204,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

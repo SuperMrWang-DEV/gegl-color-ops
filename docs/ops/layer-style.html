@@ -147,9 +147,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>改参数在「图层」对话框里：滤镜是图层下面的一条子项（带自己的眼睛图标），双击它就打开 GIMP 按属性自动生成的参数面板，改完确认，画面立刻重算。参数不会丢，但也没有 PS 那样一个把所有效果竖着排开的面板——GEGL 的 UI 是按属性名自动生成的，效果的层级只能靠参数名前面的缩进表示。</p><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>layer-style.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>layer-style.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>layer-style.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>layer-style.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/layer-style.dll">下载 layer-style.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/layer-style.dll">下载 layer-style.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/layer-style.so">下载 layer-style.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/layer-style.dylib">下载 layer-style.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="mesh-warp.html"><span>上一个</span>Mesh Warp (live)</a><a class="next" href="dither.html"><span>下一个</span>Dither</a></nav>
   </article>
   <aside class="toc">
@@ -230,9 +230,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>Parameters are edited in the Layers dialog: the filter is a child row under the layer with its own eye icon, and double-clicking it opens the panel GIMP generates from the property tree. Nothing is lost, but there is no Photoshop-style panel that stacks all ten effects — the hierarchy is expressed by the indentation in the property names.</p><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>layer-style.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>layer-style.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>layer-style.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>layer-style.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/layer-style.dll">Download layer-style.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/layer-style.dll">Download layer-style.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/layer-style.so">Download layer-style.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/layer-style.dylib">Download layer-style.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="mesh-warp.html"><span>Previous</span>Mesh Warp (live)</a><a class="next" href="dither.html"><span>Next</span>Dither</a></nav>
   </article>
   <aside class="toc">
@@ -258,7 +258,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

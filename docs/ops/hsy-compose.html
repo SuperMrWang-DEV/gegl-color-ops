@@ -109,9 +109,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>「R 是彩度、G 是亮度」是硬约定。本算子无法分辨输入是一张数据图还是一张普通照片，挂错地方会把照片当数据解释。</p><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>hsy-compose.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>hsy-compose.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>hsy-compose.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>hsy-compose.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsy-compose.dll">下载 hsy-compose.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsy-compose.dll">下载 hsy-compose.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/hsy-compose.so">下载 hsy-compose.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/hsy-compose.dylib">下载 hsy-compose.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="hsy-dual.html"><span>上一个</span>HSY Dual Extract</a><a class="next" href="gray-to-component.html"><span>下一个</span>Gray To Component</a></nav>
   </article>
   <aside class="toc">
@@ -156,9 +156,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>"R is chroma, G is luma" is a hard contract. The op cannot tell a data image from an ordinary photo, so feeding it a photo makes it read the photo as data.</p><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>hsy-compose.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>hsy-compose.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>hsy-compose.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>hsy-compose.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsy-compose.dll">Download hsy-compose.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsy-compose.dll">Download hsy-compose.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/hsy-compose.so">Download hsy-compose.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/hsy-compose.dylib">Download hsy-compose.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="hsy-dual.html"><span>Previous</span>HSY Triple Extract</a><a class="next" href="gray-to-component.html"><span>Next</span>Gray to Component</a></nav>
   </article>
   <aside class="toc">
@@ -183,7 +183,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

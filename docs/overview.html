@@ -944,25 +944,25 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
          <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，重启 GIMP 即可。</span><span class="l-en">75 <code>.dll</code> files (3.2 MB). Unpack into
          <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code> and restart GIMP.</span></p>
       <a class="btn primary" href="download/gegl-color-ops-windows-x64.zip">gegl-color-ops-windows-x64.zip</a>
-      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 ea7a417bd4c9d9a23ba76738b9f4726c…</code></p>
+      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 e0525a16d231071d5ebc28d06b40adc2…</code></p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Linux x86_64</h3></div>
-      <p><span class="l-zh">47 个 <code>.so</code>（0.6 MB）。解到
-         <code>~/.local/share/gegl-0.4/plug-ins</code>，重启 GIMP 即可。　注意：component 家族那 28 个模块（各空间的 dual / compose 与 gray-to-component）还没出包，要用就 <code>./build.sh</code> 自编（Windows 端齐全）。</span><span class="l-en">47 <code>.so</code> files (0.6 MB). Unpack into
-         <code>~/.local/share/gegl-0.4/plug-ins</code> and restart GIMP. Note: the 28 component modules (dual / compose for each space, plus gray-to-component) are not in this bundle yet — build them with <code>./build.sh</code> (the Windows bundle has them all).</span></p>
+      <p><span class="l-zh">75 个 <code>.so</code>（0.9 MB）。解到
+         <code>~/.local/share/gegl-0.4/plug-ins</code>，重启 GIMP 即可。</span><span class="l-en">75 <code>.so</code> files (0.9 MB). Unpack into
+         <code>~/.local/share/gegl-0.4/plug-ins</code> and restart GIMP.</span></p>
       <a class="btn" href="download/gegl-color-ops-linux-x64.zip">gegl-color-ops-linux-x64.zip</a>
-      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 0f7a04dba65da8f97f0586170744d6a5…</code></p>
+      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 a7200703ad027988b51adb1ec8d5a50a…</code></p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>macOS arm64</h3></div>
-      <p><span class="l-zh">预编译包还没合并进来。macOS 产物由一台 Apple Silicon 机器编译，
-         跑 <code>./tools/dist_mac.sh</code> 后推到 <code>dist/mac</code> 分支；也可以自己
-         <code>brew install gegl &amp;&amp; ./build.sh</code>。</span><span class="l-en">No bundle merged in yet. macOS builds come from a separate Apple Silicon
-         machine: run <code>./tools/dist_mac.sh</code>, which pushes to the
-         <code>dist/mac</code> branch. Or build your own with
-         <code>brew install gegl &amp;&amp; ./build.sh</code>.</span></p>
-      <a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/tree/dist/mac/dist/macos-arm64"><span class="l-zh">看 macOS 目录</span><span class="l-en">Browse the macOS directory</span></a>
+      <p><span class="l-zh">75 个 <code>.dylib</code>（0.7 MB），Apple Silicon 专用。解到
+         <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，重启 GIMP 即可
+         （GEGL 0.4.60+ 在 macOS 只认 <code>.dylib</code>，不是 <code>.so</code>）。</span><span class="l-en">75 <code>.dylib</code> files (0.7 MB), Apple Silicon only. Unpack into
+         <code>~/Library/Application Support/gegl-0.4/plug-ins</code> and restart GIMP
+         (GEGL 0.4.60+ on macOS loads <code>.dylib</code>, not <code>.so</code>).</span></p>
+      <a class="btn" href="download/gegl-color-ops-macos-arm64.zip">gegl-color-ops-macos-arm64.zip</a>
+      <p class="muted small"><span class="l-zh">校验：</span><span class="l-en">Checksum: </span><code>SHA256 6cae005cf2d01ac21131ade24c4aafd8…</code></p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3><span class="l-zh">单个算子</span><span class="l-en">A single operator</span></h3></div>
@@ -1060,7 +1060,7 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

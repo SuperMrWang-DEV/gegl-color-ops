@@ -121,9 +121,9 @@ window.addEventListener("DOMContentLoaded", function () {
 <ul><li>局部去雾（按深度图或亮度分区只处理天空）——加参数的事；</li><li>多尺度清晰度（当前半径只有一个）——同理；</li><li>PS 那种「自动」按钮——估参数的事，不是算子的事。</li></ul><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>clarity-dehaze.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>clarity-dehaze.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>clarity-dehaze.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>clarity-dehaze.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/clarity-dehaze.dll">下载 clarity-dehaze.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/clarity-dehaze.dll">下载 clarity-dehaze.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/clarity-dehaze.so">下载 clarity-dehaze.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/clarity-dehaze.dylib">下载 clarity-dehaze.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="match-color.html"><span>上一个</span>Match Color</a><a class="next" href="color-warp.html"><span>下一个</span>Colour Warp</a></nav>
   </article>
   <aside class="toc">
@@ -193,9 +193,9 @@ O     = I + s · (J − I)                     s = amount / 100</code></pre>
 <p>Local dehazing (depth- or luma-masked, sky only), multi-scale clarity (the radius is single), and a Photoshop-style "Auto". The first two are a matter of more parameters; the third is a matter of estimating them.</p><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>clarity-dehaze.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>clarity-dehaze.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>clarity-dehaze.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>clarity-dehaze.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/clarity-dehaze.dll">Download clarity-dehaze.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/clarity-dehaze.dll">Download clarity-dehaze.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/clarity-dehaze.so">Download clarity-dehaze.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/clarity-dehaze.dylib">Download clarity-dehaze.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="match-color.html"><span>Previous</span>Match Color</a><a class="next" href="color-warp.html"><span>Next</span>Colour Warp</a></nav>
   </article>
   <aside class="toc">
@@ -221,7 +221,7 @@ O     = I + s · (J − I)                     s = amount / 100</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>

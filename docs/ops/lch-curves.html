@@ -122,9 +122,9 @@ m_i \leftarrow t\,a\,d_i,\ m_{i+1} \leftarrow t\,b\,d_i$$</div>
 gegl in.png -o out.png -- lb:lch-curves curves="L 0,0 0.5,0.7 1,1"</code></pre><div class="op-dl">
   <div>
     <h3>只要这一个</h3>
-    <p>Windows 模块 <code>lch-curves.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+    <p>Windows 模块 <code>lch-curves.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>；Linux 模块 <code>lch-curves.so</code>，放进 <code>~/.local/share/gegl-0.4/plug-ins</code>；macOS 模块 <code>lch-curves.dylib</code>，放进 <code>~/Library/Application Support/gegl-0.4/plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/lch-curves.dll">下载 lch-curves.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/lch-curves.dll">下载 lch-curves.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/lch-curves.so">下载 lch-curves.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/lch-curves.dylib">下载 lch-curves.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="lab-curves.html"><span>上一个</span>LAB Curves</a><a class="next" href="hsv-curves.html"><span>下一个</span>HSV Curves</a></nav>
   </article>
   <aside class="toc">
@@ -183,9 +183,9 @@ gegl in.png -o out.png -- lb:lch-curves curves="L 0,0 0.5,0.7 1,1"</code></pre><
 gegl in.png -o out.png -- lb:lch-curves curves="L 0,0 0.5,0.7 1,1"</code></pre><div class="op-dl">
   <div>
     <h3>Just this one</h3>
-    <p>Windows module <code>lch-curves.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+    <p>Windows module <code>lch-curves.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>; Linux module <code>lch-curves.so</code>, drop it into <code>~/.local/share/gegl-0.4/plug-ins</code>; macOS module <code>lch-curves.dylib</code>, drop it into <code>~/Library/Application Support/gegl-0.4/plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
   </div>
-  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/lch-curves.dll">Download lch-curves.dll<span class="size">Windows x64</span></a></div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/lch-curves.dll">Download lch-curves.dll<span class="size">Windows x64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/linux-x64/lch-curves.so">Download lch-curves.so<span class="size">Linux x86_64</span></a><a class="btn ghost" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/macos-arm64/lch-curves.dylib">Download lch-curves.dylib<span class="size">macOS arm64</span></a></div>
 </div><nav class="pager"><a class="prev" href="lab-curves.html"><span>Previous</span>LAB Curves</a><a class="next" href="hsv-curves.html"><span>Next</span>HSV Curves</a></nav>
   </article>
   <aside class="toc">
@@ -211,7 +211,7 @@ gegl in.png -o out.png -- lb:lch-curves curves="L 0,0 0.5,0.7 1,1"</code></pre><
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c7236ef4</span>
+    <span class="muted">ca616317</span>
   </div>
 </footer>
 <script>
