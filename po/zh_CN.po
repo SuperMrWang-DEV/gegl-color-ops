@@ -5260,3 +5260,143 @@ msgstr "K 版锐化"
 #: ops/k-sharpen/k-sharpen.c:394
 msgid "Sharpen the black plate only: K = 1 − max(R,G,B) gets the unsharp mask, then RGB is scaled by (1−K')/(1−K). Hue and saturation survive untouched, so coloured edges never pick up a fringe."
 msgstr "只锐化黑版：K = 1 − max(R,G,B) 拿去做反锐化蒙版，再按 (1−K')/(1−K) 把 RGB 缩回去。色相和饱和度一个码都不动，所以彩色边缘不会出彩边。"
+
+#: ops/bleach-bypass/bleach-bypass.c:75
+msgid "How far the copy is pulled towards grey before it is blended back, in percent. 100 is the classic bleach bypass: the copy is fully neutral, so all the colour left in the result comes from the original half of the blend. Lower values keep some of the copy's colour and read as a softer, more colourful version of the look."
+msgstr "副本叠回去之前被拉向灰到什么程度，按百分比。100 是经典漂白：副本完全中性，结果里剩下的颜色全部来自混合中「原图」那一半。调低会让副本保留些颜色，读起来更柔、更艳。"
+
+#: ops/bleach-bypass/bleach-bypass.c:86
+msgid "How much of the blended result lands, in percent. 0 is a bit-exact pass-through, 100 is the full effect, past 100 pushes it further into a poster-like wash."
+msgstr "混合结果落进来多少，按百分比。0 是逐位透传，100 是完整效果，超过 100 会继续推，洗成海报一样的一片。"
+
+#: ops/bleach-bypass/bleach-bypass.c:94
+msgid "How the desaturated copy is laid back over the original. Overlay is the classic bleach bypass. Hard light is the same curve applied the other way round, so it bites harder and crushes the shadows sooner. Soft light is the gentle version: the colour drains but the contrast barely moves."
+msgstr "去色副本怎么叠回原图。叠加是经典漂白；强光是同一条曲线反过来用，咬得更狠、暗部更早压死；柔光最温和，颜色褪了但对比几乎不动。"
+
+#: ops/bleach-bypass/bleach-bypass.c:100
+msgid "Final saturation"
+msgstr "最终饱和度"
+
+#: ops/bleach-bypass/bleach-bypass.c:101
+msgid "Pull the finished result back towards grey, in percent. The blend on its own only fades the highlights — a colour whose channels all sit below 0.5 keeps its saturation exactly — so this is the step that washes the whole frame out. 100 leaves the blend untouched, 0 is fully neutral."
+msgstr "把成品朝灰收多少，按百分比。混合本身只褪高光——三个通道都在 0.5 以下的颜色饱和度严格不变——所以「整幅洗白」是这一步的事。100 不动混合结果，0 完全中性。"
+
+#: ops/bleach-bypass/bleach-bypass.c:110
+msgid "Extra contrast"
+msgstr "附加对比"
+
+#: ops/bleach-bypass/bleach-bypass.c:111
+msgid "An extra S-curve on top of the blend, in percent. Bleach bypass already hardens the tone through the overlay; this is for when it is not enough. 0 leaves the blend alone."
+msgstr "在混合之上再加一条 S 曲线，按百分比。漂白已经靠叠加把影调压硬了；这里是不够时再补。0 不动混合结果。"
+
+#: ops/bleach-bypass/bleach-bypass.c:257
+msgid "Lay a desaturated copy back over the original: contrast hardens and the colour drains out, the look of film processed without its bleach step. Strength 0 is a bit-exact pass-through."
+msgstr "把去色副本叠回原图：对比变硬、颜色褪掉，像冲洗时跳过漂白那一步的胶片。强度 0 是逐位透传。"
+
+#: ops/bleach-bypass/bleach-bypass.c:69
+msgid "Overlay (the standard)"
+msgstr "叠加（经典）"
+
+#: ops/bleach-bypass/bleach-bypass.c:70
+msgid "Hard light (harder)"
+msgstr "强光（更狠）"
+
+#: ops/bleach-bypass/bleach-bypass.c:71
+msgid "Soft light (gentler)"
+msgstr "柔光（更温和）"
+
+#: ops/multi-sharpen/multi-sharpen.c:48
+msgid "Detail radius"
+msgstr "细节半径"
+
+#: ops/multi-sharpen/multi-sharpen.c:49
+msgid "Radius of the finest band, in pixels. Below about 1 px it only touches the one-pixel edge the lens or the resample softened; that is exactly what capture sharpening wants."
+msgstr "最细那一档的半径，单位像素。1 像素以下只碰镜头或重采样软掉的那一条边，正是「捕捉锐化」要的。"
+
+#: ops/multi-sharpen/multi-sharpen.c:55
+msgid "Detail amount"
+msgstr "细节量"
+
+#: ops/multi-sharpen/multi-sharpen.c:56
+msgid "How much of the finest band gets added back, in percent."
+msgstr "最细那一档加回多少，按百分比。"
+
+#: ops/multi-sharpen/multi-sharpen.c:61
+msgid "Structure radius"
+msgstr "结构半径"
+
+#: ops/multi-sharpen/multi-sharpen.c:62
+msgid "Radius of the middle band, in pixels. This is the band that makes a picture read as crisp at normal viewing size — texture, pores, fabric. It is also the band that produces visible halos if pushed too hard."
+msgstr "中间那一档的半径，单位像素。正常观看尺寸下「清晰」就是它——纹理、毛孔、织物；也是推过头时最先出白边的那一档。"
+
+#: ops/multi-sharpen/multi-sharpen.c:69
+msgid "Structure amount"
+msgstr "结构量"
+
+#: ops/multi-sharpen/multi-sharpen.c:70
+msgid "How much of the middle band gets added back, in percent. 0 leaves the band out entirely, which is what you want on a portrait where texture is the enemy."
+msgstr "中间那一档加回多少，按百分比。0 完全跳过这一档，人像把纹理当敌人时就用它。"
+
+#: ops/multi-sharpen/multi-sharpen.c:77
+msgid "Large radius"
+msgstr "大对比半径"
+
+#: ops/multi-sharpen/multi-sharpen.c:78
+msgid "Radius of the coarsest band, in pixels. This one is local contrast, not sharpness: it deepens the shading between a face and its background rather than making any edge crisper. Keep it well above the structure radius or the two bands overlap and the halo doubles."
+msgstr "最粗那一档的半径，单位像素。这一档是局部对比不是锐度：它压深脸和背景之间的明暗，不会让哪条边更利。要比结构半径大得多，否则两档重叠、白边翻倍。"
+
+#: ops/multi-sharpen/multi-sharpen.c:86
+msgid "Large amount"
+msgstr "大对比量"
+
+#: ops/multi-sharpen/multi-sharpen.c:87
+msgid "How much of the coarse band gets added back, in percent. 0 is the default: most images want detail and structure, and a coarse pass is a separate creative decision (clarity), not part of sharpening."
+msgstr "最粗那一档加回多少，按百分比。默认 0：多数图只要细节和结构，大对比是另一个创作决定（clarity），不算锐化的一部分。"
+
+#: ops/multi-sharpen/multi-sharpen.c:96
+msgid "Differences smaller than this many 8-bit steps are left alone in every band, so flat areas and film grain do not get amplified. 0 sharpens everything."
+msgstr "差别小于这么多 8 位码数的就不动，三档都适用，用来护住平坦区和胶片颗粒。0 是全都锐化。"
+
+#: ops/multi-sharpen/multi-sharpen.c:455
+msgid "Three-Scale Sharpen"
+msgstr "三尺度锐化"
+
+#: ops/multi-sharpen/multi-sharpen.c:456
+msgid "Sharpen in three frequency bands at once: detail (0.8 px), structure (3 px) and large contrast (24 px). Each band has its own amount, and the work happens on max(R,G,B), so hue and saturation never move."
+msgstr "一次在三档频率上锐化：细节 0.8 px、结构 3 px、大对比 24 px。每档各有自己的量，运算落在 max(R,G,B) 上，所以色相和饱和度一个码都不动。"
+
+#: ops/skin-mask/skin-mask.c:54
+msgid "How big a red-minus-green gap counts as full skin, in encoded units where 1.0 is 255. Pale skin sits around 0.10–0.15, tanned or flushed skin at 0.25 and up. Lower it to pull more of the face in, raise it to keep only the strongest skin."
+msgstr "R−G 差到多少算满值，单位是编码值（1.0 = 255）。白皮肤大约 0.10–0.15，晒过或泛红的 0.25 以上。调低圈进更多脸，调高只留最红的那部分。"
+
+#: ops/skin-mask/skin-mask.c:63
+msgid "Hue centre"
+msgstr "色相中心"
+
+#: ops/skin-mask/skin-mask.c:64
+msgid "Centre of the Lab hue window, in degrees. Skin sits around 45–55°; the window is there to drop orange fruit and magenta fabric, which are also red-dominant."
+msgstr "Lab 色相窗的中心，单位度。皮肤大约在 45–55°；这个窗用来排掉同样红占优的橙色水果与品红布料。"
+
+#: ops/skin-mask/skin-mask.c:70
+msgid "Hue width"
+msgstr "色相半宽"
+
+#: ops/skin-mask/skin-mask.c:71
+msgid "Half-width of the hue window, in degrees. 0 disables the hue gate entirely and leaves a plain R−G mask; wider keeps more skin tones but lets more non-skin through."
+msgstr "色相窗的半宽，单位度。0 完全关掉色相窗、退回纯 R−G 蒙版；越宽保住越多肤色，也放进越多不是皮肤的东西。"
+
+#: ops/skin-mask/skin-mask.c:78
+msgid "Box blur radius applied to the finished mask, in pixels. A hard mask shows stair-steps when it is used for a local correction; 1–4 px is enough at normal viewing size."
+msgstr "成品蒙版过的盒式模糊半径，单位像素。硬边蒙版做局部调整会出台阶；正常观看尺寸下 1–4 像素就够。"
+
+#: ops/skin-mask/skin-mask.c:85
+msgid "Output the complement: everything that is not skin. Handy for protecting the skin while grading everything else."
+msgstr "输出补集：不是皮肤的部分。用来「保护皮肤、调其他所有地方」。"
+
+#: ops/skin-mask/skin-mask.c:324
+msgid "Skin Mask (R−G)"
+msgstr "皮肤蒙版（R−G）"
+
+#: ops/skin-mask/skin-mask.c:325
+msgid "A skin mask built from the red-minus-green gap, gated by a Lab hue window and softened: one continuous field across a face, including the shadows that a colour-range selection would leak."
+msgstr "用 R−G 通道差做的皮肤蒙版，经 Lab 色相窗过滤并柔化：脸上是一整片连续的高值，连色彩范围选择器会漏掉的暗部都在里面。"

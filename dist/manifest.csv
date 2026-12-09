@@ -2,6 +2,7 @@ platform,file,op_id,title,bytes,sha256
 windows-x64,add-noise.dll,lb:add-noise,Add Noise,124026,4f83a6e187d2801ecdba2c0e3ec348b1b1a5ac03e46469f713339e23f0d8f850
 windows-x64,apply-image.dll,lb:apply-image,Apply Image,121502,b7ca7f2cd8b9785e00b44016f55403eb286175b570798c29998f73e7500cb6fc
 windows-x64,band-pass.dll,lb:band-pass,Band Pass,144942,129803ccd11a71caab61d446ca68026a3f9de76d602349d94b1ae950538dcf42
+windows-x64,bleach-bypass.dll,lb:bleach-bypass,Bleach Bypass,109273,58f83c47179e8e7b41d6ed13cc465f34fe7f4d13f26c683a740d63f35e58d95e
 windows-x64,calculations.dll,lb:calculations,Calculations,113472,47860d69df380b9f3cb8ca14e39fc3633d3ac8d9e4f23d0a21d6429cb11ed723
 windows-x64,channel-mixer-plus.dll,lb:channel-mixer-plus,Channel Mixer Plus,110265,05406e9ab3b53bf14646d766d965633f83412521c8466f6baca57585fc1db53d
 windows-x64,channel-range-to-alpha.dll,lb:channel-range-to-alpha,Channel Range to Alpha,132045,81e24c9b16dfbee913193926fc1cbf7cf4e5ab4f2b1a0b23f9d0fe50affb36a3
@@ -55,6 +56,7 @@ windows-x64,match-color.dll,lb:match-color,Match Color,120908,5d98b9852e962ac53e
 windows-x64,max-min.dll,lb:max-min,Maximum / Minimum,126012,6139359b0a37404aa0ccc084589a4eb6e32bdac15836c2342e58115575a48041
 windows-x64,mesh-warp.dll,lb:mesh-warp,Mesh Warp (live),128081,eb5c7b4c7c05890ff848e561060552821fdb9c0d81251e6eacb1ddf1b640980c
 windows-x64,min-mid-max.dll,lb:min-mid-max,Min / Mid / Max,107801,bd5add96cbffd3b0d2f2804611ffcf1f1cb5d64706594d707cebdb3785c215f1
+windows-x64,multi-sharpen.dll,lb:multi-sharpen,Three-Scale Sharpen,126451,269d85236eda3c090d52121dcd89b32cd13b04bc376b8af51331b8a5dbf78c78
 windows-x64,nlm-denoise.dll,lb:nlm-denoise,Non-local Means Denoise,115886,989d4ab8c21fc42f9d872a2eec066b2f8197781dc792c7396be9d7660f754be1
 windows-x64,orton.dll,lb:orton,Orton Glow,124705,2d25148b83149601eef927ba1fbaca44c3e08ffa55e62058f090515df1649847
 windows-x64,procedural-texture.dll,lb:procedural-texture,Procedural Texture,171716,bab10d49338fa3ac7e8c33a3510a8d7407802fef230ba19f63fbbe740e8f39e0
@@ -62,6 +64,7 @@ windows-x64,puppet-warp.dll,lb:puppet-warp,Puppet Warp (live),135794,006a457694f
 windows-x64,reduce-noise.dll,lb:reduce-noise,Reduce Noise,109008,4f0fc864fa5606e48c3f1b42c87c440fe1abdda3793ba4fc6638bd28a2db8e66
 windows-x64,rgb-domain-grayscale.dll,lb:rgb-domain-grayscale,Black & White,111568,6259e13a12b1e9a1a9b6c9e65a1f4439943b484aa332d97c0b23d0da67bfe286
 windows-x64,shadows-highlights.dll,lb:shadows-highlights,Shadows/Highlights,171026,6e1878b69bd5e701a32258ad28ead984331a41edc937c1e21073576c33402f14
+windows-x64,skin-mask.dll,lb:skin-mask,Skin Mask (R−G),117359,89129bc6f046063b88dd2c4698b507c1b27e64e16257741fa8dc7521a3556f8f
 windows-x64,unsharp-mask.dll,lb:unsharp-mask,Unsharp Mask,123009,06c70b3d619fb13a5ef17784b782f0d2ef5cd68a332a652d66ed47672ac06fc3
 windows-x64,vibrance-hyper.dll,lb:vibrance-hyper,Natural Saturation,139210,6cff9b00e513d3aa58026aa3d080b36198ceb20faed98989997b8ada21d61d20
 windows-x64,vibrance.dll,lb:vibrance,Vibrance,135413,5108fd83b86478850844b07f40e3f2fedc3807b8ad9ff59cd75b600262633561

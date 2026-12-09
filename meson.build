@@ -119,6 +119,11 @@ ops = [
   # 两个都没有现成文档，做法只在工作室和论坛里传。
   ['orton',                   'orton',                   'orton.c'],
   ['k-sharpen',               'k-sharpen',               'k-sharpen.c'],
+  # 口传技法续三个：漂白（去色副本叠回原图）、三尺度锐化（细节/结构/大对比
+  # 分档给量）、R−G 皮肤蒙版（通道差当蒙版，暗部不漏）。
+  ['bleach-bypass',           'bleach-bypass',           'bleach-bypass.c'],
+  ['multi-sharpen',           'multi-sharpen',           'multi-sharpen.c'],
+  ['skin-mask',               'skin-mask',               'skin-mask.c'],
   ['color-temperature-tint',   'color-temperature-tint',   'color-temperature-tint.c'],
   # 图层样式（非破坏版）：参数挂在滤镜栈上，供 GIMP 的「图层滤镜」使用。
   # 破坏性的 Python 版在 plugin/layer-style，两版并存、各走各的入口。

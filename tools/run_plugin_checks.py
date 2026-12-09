@@ -55,6 +55,8 @@ SUITES = [
     # 色彩推移：Lab 位移场，纯 gegl
     ("check_color_warp", "python"),
     ("check_orton_ksharpen", "python"),
+    # 口传技法续三：漂白 / 三尺度锐化 / R−G 皮肤蒙版，纯 gegl
+    ("check_tricks3", "python"),
     ("check_scene3d", "python"),
     ("check_retouch_ai", "python"),
     ("check_color_scope", "python"),

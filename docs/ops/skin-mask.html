@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="Skin Mask (R−G) · gegl-color-ops" data-title-en="Skin Mask (R−G) · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Mask (R−G) · gegl-color-ops</title>
+<meta name="description" content="通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了" data-desc-zh="通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了" data-desc-en="通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了">
+<meta property="og:title" content="Skin Mask (R−G) · gegl-color-ops" data-title-zh="Skin Mask (R−G) · gegl-color-ops" data-title-en="Skin Mask (R−G) · gegl-color-ops">
+<meta property="og:description" content="通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了" data-desc-zh="通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了" data-desc-en="通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了">
+<link rel="stylesheet" href="../assets/style.css?v=0c0af37a4f">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 蒙版</p>
+  <h1>Skin Mask (R−G)</h1>
+  <div class="meta">
+    <code>lb:skin-mask</code>
+    <span class="tag t-mask">蒙版</span>
+    <span>邻域区域</span>
+  </div>
+  <p class="lede">通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了；R−G 不会。</p>
+</section><figure class="shot">
+  <img src="../assets/ops/skin-mask/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:skin-mask</code> 处理后的输出 —— R−G 通道差：脸上是一整片连续高值，暗部也不漏。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:skin-mask</code> · 菜单 <strong>SuperMrWang → Mask → Skin Mask (R−G)</strong> · 单输入 · 输出灰度</p>
+<p>皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关。所以 <code>R−G</code> 在脸上是一整片连续的高值——连鼻影、下巴底下的暗部都在里面。</p>
+<p>按颜色选（色彩范围、按色相选）在暗部会漏，因为暗部像素的色相和彩度都被压扁了。<code>R−G</code> 不管这个。</p>
+<h2 id="参数">参数</h2>
+<div class="table-wrap"><table><thead><tr><th>参数</th><th>范围</th><th>默认</th><th>作用</th></tr></thead><tbody><tr><td><code>sensitivity</code> 灵敏度</td><td>0.02–0.60</td><td>0.18</td><td><code>R−G</code> 差到多少算满值。白皮肤大约 0.10–0.15，晒过或泛红 0.25 以上</td></tr><tr><td><code>hue-center</code> 色相中心</td><td>0–120°</td><td>48</td><td>Lab 色相窗的中心。皮肤在 45–55°，这个窗用来排掉同样红占优但不在皮肤色相上的东西（橙子、品红布料）</td></tr><tr><td><code>hue-width</code> 色相半宽</td><td>0–90°</td><td>30</td><td>窗有多宽。0 = 关掉色相窗，退回纯 <code>R−G</code></td></tr><tr><td><code>softness</code> 柔化</td><td>0–40 px</td><td>2</td><td>成品蒙版的盒式模糊半径。硬边蒙版做局部调整会出台阶</td></tr><tr><td><code>invert</code> 反转</td><td>开 / 关</td><td>关</td><td>输出补集：不是皮肤的部分。用来「保护皮肤、调其他所有地方」</td></tr></tbody></table></div>
+<h2 id="数学">数学</h2>
+<p>主信号：</p>
+<pre><code>d = R − G                     （编码值，1.0 = 255）
+m = clamp(d / sensitivity, 0, 1)</code></pre>
+<p>色相窗：</p>
+<pre><code>hue   = atan2(b, a)           （Lab，度）
+w_hue = clamp(1 − (Δhue / hue_width)², 0, 1)</code></pre>
+<p>低彩度处色相角是噪声——灰区的 <code>a</code>、<code>b</code> 都在 0 附近乱跳——所以色相窗按彩度淡入：</p>
+<pre><code>w = 1 − smoothstep(2, 10, chroma) · (1 − w_hue)</code></pre>
+<p>最后 <code>mask = m · w</code>，再过一遍 <code>softness</code> 的盒式模糊。</p>
+<p>输出是灰度（<code>R = G = B = mask</code>），alpha 原样透传，可以直接当图层蒙版用。</p>
+<h2 id="为什么暗部不漏">为什么暗部不漏</h2>
+<p>拿实测数据说。同一个人，亮皮肤 <code>(185,141,119)</code>，暗皮肤 <code>(90,60,50)</code>：</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>亮皮肤</th><th>暗皮肤</th></tr></thead><tbody><tr><td>Lab <code>L</code></td><td>63</td><td>28</td></tr><tr><td><code>R−G</code> / 255</td><td>0.173</td><td>0.118</td></tr><tr><td>蒙版值</td><td>255</td><td>166</td></tr></tbody></table></div>
+<p>明度掉了 55%，蒙版只掉了 35%。因为 <code>R−G</code> 跟着皮肤的透光度走，不跟着曝光走。色彩范围选择器在这一步会直接失效：暗皮肤的彩度只有亮皮肤的一半，阈值一卡就漏出去。</p>
+<h2 id="它的边界">它的边界</h2>
+<p><strong>红衣服和皮肤在 Lab 里是邻居。</strong> 纯红大约在色相 40°，皮肤 50–55°，色相窗分不开。金发也会被部分圈进来（<code>R−G</code> 有 0.08 左右，色相 65–70°）。</p>
+<p>这个算子不打算假装能分：它是给「已经大致圈好人」的场合做精细蒙版的，不是自动抠人。要分开就叠一个手画选区，或者把 <code>hue-width</code> 收到 18 左右、<code>hue-center</code> 调到 53——实测这样能把金发压到 0.08 以下，代价是偏红的皮肤会淡一点。</p>
+<h2 id="什么时候用">什么时候用</h2>
+<ul><li><strong>只修皮肤、不碰背景</strong>：<code>softness</code> 3–4，蒙版直接挂到调整层上；</li><li><strong>保护皮肤再调整体</strong>：勾 <code>invert</code>，把蒙版反过来用；</li><li><strong>配合 <code>lb:frequency-separation</code></strong>：皮肤蒙版当低频层的作用范围，纹理留在 高频层不动。</li></ul>
+<h2 id="回归">回归</h2>
+<p><code>tools/check_tricks3.py</code> 的蒙版部分（14 条，不需要 GIMP）：输出是灰 / 亮皮肤接近满值 / 暗皮肤仍是高值 / 中灰接近 0 / 绿蓝接近 0 / 暗部蒙版损失远小于明度损失 / 色相窗收窄后橙色掉下去 / 收窄后皮肤还在 / <code>hue-width</code> 0 时橙色与皮肤同等对待 / 灵敏度调高后变淡 / invert 逐像素取反 / <code>softness</code> 让边缘出现中间值 / alpha 透传。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>skin-mask.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/skin-mask.dll">下载 skin-mask.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="max-min.html"><span>上一个</span>Maximum / Minimum</a><a class="next" href="unsharp-mask.html"><span>下一个</span>Unsharp Mask / Smart Sharpen</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#参数">参数</a></li>
+<li class="l2"><a href="#数学">数学</a></li>
+<li class="l2"><a href="#为什么暗部不漏">为什么暗部不漏</a></li>
+<li class="l2"><a href="#它的边界">它的边界</a></li>
+<li class="l2"><a href="#什么时候用">什么时候用</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Mask</p>
+  <h1>Skin Mask (R−G)</h1>
+  <div class="meta">
+    <code>lb:skin-mask</code>
+    <span class="tag t-mask">Mask</span>
+    <span>neighbourhood</span>
+  </div>
+  <p class="lede">A skin mask built from the red-minus-green gap — one continuous field across a face, including the shadows a colour-range selection would leak.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/skin-mask/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:skin-mask</code> — The R−G gap: one continuous high field across a face, shadows included.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p><code>lb:skin-mask</code> · menu <strong>SuperMrWang → Mask → Skin Mask (R−G)</strong> · one input · greyscale output</p>
+<p>Skin has more red than green, and the gap follows how translucent the skin is rather than how bright it is. So <code>R−G</code> reads as one continuous high field across a face, including the shadow under the nose and the jaw.</p>
+<p>Colour-range selection leaks there, because a shadow's hue and chroma are both squashed. <code>R−G</code> does not care.</p>
+<h2 id="parameters">Parameters</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Range</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><td><code>sensitivity</code></td><td>0.02–0.60</td><td>0.18</td><td>how big a red-minus-green gap counts as full skin (1.0 = 255). Pale skin sits at 0.10–0.15, tanned or flushed at 0.25 and up</td></tr><tr><td><code>hue-center</code></td><td>0–120°</td><td>48</td><td>centre of the Lab hue window. Skin sits at 45–55°; the window drops things that are also red-dominant but not skin — orange fruit, magenta fabric</td></tr><tr><td><code>hue-width</code></td><td>0–90°</td><td>30</td><td>half-width of the window. 0 disables it and leaves a plain <code>R−G</code> mask</td></tr><tr><td><code>softness</code></td><td>0–40 px</td><td>2</td><td>box blur radius on the finished mask. A hard mask stair-steps when used for a local correction</td></tr><tr><td><code>invert</code></td><td>on/off</td><td>off</td><td>output the complement: everything that is not skin, for protecting skin while grading the rest</td></tr></tbody></table></div>
+<h2 id="the-maths">The maths</h2>
+<p>The signal:</p>
+<pre><code>d = R − G                     (encoded, 1.0 = 255)
+m = clamp(d / sensitivity, 0, 1)</code></pre>
+<p>The hue gate:</p>
+<pre><code>hue   = atan2(b, a)           (Lab, degrees)
+w_hue = clamp(1 − (Δhue / hue_width)², 0, 1)</code></pre>
+<p>In a low-chroma area the hue angle is pure noise — <code>a</code> and <code>b</code> both wander around zero — so the gate fades in with chroma:</p>
+<pre><code>w = 1 − smoothstep(2, 10, chroma) · (1 − w_hue)</code></pre>
+<p>Finally <code>mask = m · w</code>, box-blurred by <code>softness</code>.</p>
+<p>The output is greyscale (<code>R = G = B = mask</code>) with alpha passed through, so it drops straight onto a layer mask.</p>
+<h2 id="why-the-shadows-do-not-leak">Why the shadows do not leak</h2>
+<p>Measured on one face: light skin <code>(185,141,119)</code>, shadowed skin <code>(90,60,50)</code>.</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>light</th><th>shadowed</th></tr></thead><tbody><tr><td>Lab <code>L</code></td><td>63</td><td>28</td></tr><tr><td><code>R−G</code> / 255</td><td>0.173</td><td>0.118</td></tr><tr><td>mask value</td><td>255</td><td>166</td></tr></tbody></table></div>
+<p>Value falls 55%; the mask falls 35%. Because <code>R−G</code> tracks how translucent the skin is, not how it is exposed. A colour-range selector fails exactly here: the shadow's chroma is half the lit skin's, so any threshold leaks.</p>
+<h2 id="where-it-stops">Where it stops</h2>
+<p><strong>Red cloth and skin are neighbours in Lab.</strong> Pure red sits near hue 40°, skin near 50–55°, and no hue window separates them. Blonde hair gets partly caught too (<code>R−G</code> around 0.08, hue 65–70°).</p>
+<p>This operator does not pretend otherwise: it refines a mask where the subject is already roughly isolated, it does not find people on its own. To separate them, overlay a hand-drawn selection, or pull <code>hue-width</code> to about 18 and <code>hue-center</code> to 53 — measured, that pushes blonde hair below 0.08, at the cost of slightly thinning redder skin.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<ul><li><strong>Retouch skin only</strong>: <code>softness</code> 3–4, hang the mask on an adjustment layer;</li><li><strong>Protect skin, grade everything else</strong>: tick <code>invert</code>;</li><li><strong>With <code>lb:frequency-separation</code></strong>: use it as the scope for the low-frequency layer, leaving texture in the high-frequency one.</li></ul>
+<h2 id="regression">Regression</h2>
+<p>The mask part of <code>tools/check_tricks3.py</code> (14 assertions, no GIMP needed): output is grey / light skin near full / shadowed skin still high / mid-grey near 0 / green and blue near 0 / the shadow loses far less mask than value / a narrower hue window drops orange / skin survives the narrowing / <code>hue-width</code> 0 treats orange like skin / higher sensitivity thins the mask / invert is a per-pixel complement / <code>softness</code> produces in-between edge values / alpha passes through.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>skin-mask.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/skin-mask.dll">Download skin-mask.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="max-min.html"><span>Previous</span>Maximum / Minimum</a><a class="next" href="unsharp-mask.html"><span>Next</span>Unsharp Mask</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#the-maths">The maths</a></li>
+<li class="l2"><a href="#why-the-shadows-do-not-leak">Why the shadows do not leak</a></li>
+<li class="l2"><a href="#where-it-stops">Where it stops</a></li>
+<li class="l2"><a href="#when-to-use-it">When to use it</a></li>
+<li class="l2"><a href="#regression">Regression</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">8fca602b</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

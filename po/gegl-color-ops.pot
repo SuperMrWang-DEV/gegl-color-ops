@@ -514,9 +514,10 @@ msgid "Band gives the isolated band on mid grey — stack it with Overlay or Lin
 msgstr ""
 
 #: ops/band-pass/band-pass.c:73
+#: ops/bleach-bypass/bleach-bypass.c:85
 #: ops/color-lookup/color-lookup.c:39
 #: ops/nlm-denoise/nlm-denoise.c:40
-#: ops/orton/orton.c:57
+#: ops/orton/orton.c:66
 #: ops/reduce-noise/reduce-noise.c:36
 #: plugin/black-white/black-white.py:449
 msgid "Strength"
@@ -545,6 +546,69 @@ msgstr ""
 
 #: ops/band-pass/band-pass.c:45
 msgid "Sharpen (in place)"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:74
+#: plugin/observe/observe.py:133
+#: plugin/tricks/tricks.py:130
+#: plugin/tricks/tricks.py:191
+#: plugin/tricks/tricks.py:462
+msgid "Desaturate"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:75
+msgid "How far the copy is pulled towards grey before it is blended back, in percent. 100 is the classic bleach bypass: the copy is fully neutral, so all the colour left in the result comes from the original half of the blend. Lower values keep some of the copy's colour and read as a softer, more colourful version of the look."
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:86
+msgid "How much of the blended result lands, in percent. 0 is a bit-exact pass-through, 100 is the full effect, past 100 pushes it further into a poster-like wash."
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:93
+#: ops/orton/orton.c:74
+msgid "Blend"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:94
+msgid "How the desaturated copy is laid back over the original. Overlay is the classic bleach bypass. Hard light is the same curve applied the other way round, so it bites harder and crushes the shadows sooner. Soft light is the gentle version: the colour drains but the contrast barely moves."
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:100
+msgid "Final saturation"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:101
+msgid "Pull the finished result back towards grey, in percent. The blend on its own only fades the highlights — a colour whose channels all sit below 0.5 keeps its saturation exactly — so this is the step that washes the whole frame out. 100 leaves the blend untouched, 0 is fully neutral."
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:110
+msgid "Extra contrast"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:111
+msgid "An extra S-curve on top of the blend, in percent. Bleach bypass already hardens the tone through the overlay; this is for when it is not enough. 0 leaves the blend alone."
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:256
+#: ops/bleach-bypass/bleach-bypass.c:263
+#: plugin/tricks/tricks.py:282
+msgid "Bleach Bypass"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:257
+msgid "Lay a desaturated copy back over the original: contrast hardens and the colour drains out, the look of film processed without its bleach step. Strength 0 is a bit-exact pass-through."
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:69
+msgid "Overlay (the standard)"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:70
+msgid "Hard light (harder)"
+msgstr ""
+
+#: ops/bleach-bypass/bleach-bypass.c:71
+msgid "Soft light (gentler)"
 msgstr ""
 
 #: ops/brightness-contrast/lb-brightness-contrast.c:39
@@ -1708,6 +1772,7 @@ msgid "Pixels whose chroma (saturation times value) is below this never match a 
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:135
+#: ops/skin-mask/skin-mask.c:84
 #: plugin/channel-to-mask/channel-to-mask.py:205
 #: plugin/color-range/color-range.py:271
 #: plugin/gray-mask/gray-mask.py:194
@@ -2143,6 +2208,7 @@ msgstr ""
 #: ops/dither/dither.c:56
 #: ops/dust-scratches/dust-scratches.c:41
 #: ops/k-sharpen/k-sharpen.c:67
+#: ops/multi-sharpen/multi-sharpen.c:95
 #: ops/unsharp-mask/unsharp-mask.c:51
 #: ops/wavelet-denoise/wavelet-denoise.c:55
 #: plugin/observe/observe.py:230
@@ -2165,7 +2231,7 @@ msgstr ""
 #: ops/dust-scratches/dust-scratches.c:35
 #: ops/k-sharpen/k-sharpen.c:51
 #: ops/max-min/max-min.c:63
-#: ops/orton/orton.c:48
+#: ops/orton/orton.c:57
 #: ops/reduce-noise/reduce-noise.c:46
 #: ops/unsharp-mask/unsharp-mask.c:37
 #: plugin/max-min/max-min.py:230
@@ -4452,6 +4518,67 @@ msgstr ""
 msgid "Weighted mix"
 msgstr ""
 
+#: ops/multi-sharpen/multi-sharpen.c:48
+msgid "Detail radius"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:49
+msgid "Radius of the finest band, in pixels. Below about 1 px it only touches the one-pixel edge the lens or the resample softened; that is exactly what capture sharpening wants."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:55
+msgid "Detail amount"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:56
+msgid "How much of the finest band gets added back, in percent."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:61
+msgid "Structure radius"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:62
+msgid "Radius of the middle band, in pixels. This is the band that makes a picture read as crisp at normal viewing size — texture, pores, fabric. It is also the band that produces visible halos if pushed too hard."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:69
+msgid "Structure amount"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:70
+msgid "How much of the middle band gets added back, in percent. 0 leaves the band out entirely, which is what you want on a portrait where texture is the enemy."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:77
+msgid "Large radius"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:78
+msgid "Radius of the coarsest band, in pixels. This one is local contrast, not sharpness: it deepens the shading between a face and its background rather than making any edge crisper. Keep it well above the structure radius or the two bands overlap and the halo doubles."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:86
+msgid "Large amount"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:87
+msgid "How much of the coarse band gets added back, in percent. 0 is the default: most images want detail and structure, and a coarse pass is a separate creative decision (clarity), not part of sharpening."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:96
+msgid "Differences smaller than this many 8-bit steps are left alone in every band, so flat areas and film grain do not get amplified. 0 sharpens everything."
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:455
+#: ops/multi-sharpen/multi-sharpen.c:462
+msgid "Three-Scale Sharpen"
+msgstr ""
+
+#: ops/multi-sharpen/multi-sharpen.c:456
+msgid "Sharpen in three frequency bands at once: detail (0.8 px), structure (3 px) and large contrast (24 px). Each band has its own amount, and the work happens on max(R,G,B), so hue and saturation never move."
+msgstr ""
+
 #: ops/nlm-denoise/nlm-denoise.c:41
 msgid "Filtering parameter h. Higher averages more aggressively and starts to smear fine texture."
 msgstr ""
@@ -4490,41 +4617,45 @@ msgstr ""
 msgid "Non-local means: every pixel is replaced by a weighted average of patches that look like its own, wherever they are in the search window. Keeps repeated texture (bricks, grass, hair) while removing grain. Slow by design."
 msgstr ""
 
-#: ops/orton/orton.c:49
+#: ops/orton/orton.c:58
 msgid "Blur radius of the copy that gets laid over the original, in pixels. The Orton look wants a big radius — roughly a thirtieth of the short side, so 20–40 px on a 1000 px image. Small radii read as a sharpening halo, not as glow."
 msgstr ""
 
-#: ops/orton/orton.c:58
+#: ops/orton/orton.c:67
 msgid "How much of the blended copy ends up in the result, in percent. 0 is a bit-exact pass-through, 100 is the full blend, past 100 pushes it further for a poster-like wash."
 msgstr ""
 
-#: ops/orton/orton.c:65
-msgid "Blend"
-msgstr ""
-
-#: ops/orton/orton.c:66
+#: ops/orton/orton.c:75
 msgid "Screen lifts highlights and blooms them — the classic look. Soft light keeps local contrast while still hazing the shadows. Multiply darkens instead, which turns the same recipe into a moody, dirty haze."
 msgstr ""
 
-#: ops/orton/orton.c:409
-#: ops/orton/orton.c:416
+#: ops/orton/orton.c:80
+msgid "Highlight cap"
+msgstr ""
+
+#: ops/orton/orton.c:81
+msgid "Scale the blurred copy down before it is blended, in percent of full. 100 is the raw recipe, and Screen then lifts the whole shadow range — that is the milky look. The darkroom version under-exposed the blurred frame, which is roughly 60–80 here: the highlights still bloom but the shadows stay where they were."
+msgstr ""
+
+#: ops/orton/orton.c:429
+#: ops/orton/orton.c:436
 #: plugin/tricks/tricks.py:332
 msgid "Orton Glow"
 msgstr ""
 
-#: ops/orton/orton.c:410
+#: ops/orton/orton.c:430
 msgid "Lay a blurred copy over the original: Screen blooms the highlights, Soft light keeps local contrast, Multiply turns it into a dark haze. Radius sets how far the glow spreads, Strength how much of it lands."
 msgstr ""
 
-#: ops/orton/orton.c:43
+#: ops/orton/orton.c:52
 msgid "Screen (glow)"
 msgstr ""
 
-#: ops/orton/orton.c:44
+#: ops/orton/orton.c:53
 msgid "Soft light (gentle)"
 msgstr ""
 
-#: ops/orton/orton.c:45
+#: ops/orton/orton.c:54
 msgid "Multiply (haze)"
 msgstr ""
 
@@ -4808,6 +4939,53 @@ msgstr ""
 
 #: ops/shadows-highlights/shadows-highlights.c:1441
 msgid "the classic editor's Shadows/Highlights: lifts shadows and pulls highlights back according to an edge-aware local neighbourhood, with colour correction, midtone contrast and black/white clipping."
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:53
+#: plugin/cutout/cutout.py:600
+#: plugin/select-subject/select-subject.py:480
+msgid "Sensitivity"
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:54
+msgid "How big a red-minus-green gap counts as full skin, in encoded units where 1.0 is 255. Pale skin sits around 0.10–0.15, tanned or flushed skin at 0.25 and up. Lower it to pull more of the face in, raise it to keep only the strongest skin."
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:63
+msgid "Hue centre"
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:64
+msgid "Centre of the Lab hue window, in degrees. Skin sits around 45–55°; the window is there to drop orange fruit and magenta fabric, which are also red-dominant."
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:70
+msgid "Hue width"
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:71
+msgid "Half-width of the hue window, in degrees. 0 disables the hue gate entirely and leaves a plain R−G mask; wider keeps more skin tones but lets more non-skin through."
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:77
+msgid "Softness"
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:78
+msgid "Box blur radius applied to the finished mask, in pixels. A hard mask shows stair-steps when it is used for a local correction; 1–4 px is enough at normal viewing size."
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:85
+msgid "Output the complement: everything that is not skin. Handy for protecting the skin while grading everything else."
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:324
+#: ops/skin-mask/skin-mask.c:331
+msgid "Skin Mask (R−G)"
+msgstr ""
+
+#: ops/skin-mask/skin-mask.c:325
+msgid "A skin mask built from the red-minus-green gap, gated by a Lab hue window and softened: one continuous field across a face, including the shadows that a colour-range selection would leak."
 msgstr ""
 
 #: ops/unsharp-mask/unsharp-mask.c:38
@@ -7934,11 +8112,6 @@ msgstr ""
 msgid "Long edge sent to ComfyUI and RMBG's process_res; 1024 is the model's native size. Defaults one step higher on a big GPU, which helps hair on a large photo. Ignored by the BiRefNet-* models — they run at a fixed size of their own"
 msgstr ""
 
-#: plugin/cutout/cutout.py:600
-#: plugin/select-subject/select-subject.py:480
-msgid "Sensitivity"
-msgstr ""
-
 #: plugin/cutout/cutout.py:601
 #: plugin/select-subject/select-subject.py:481
 msgid "Higher keeps more of the subject's soft edges"
@@ -8925,13 +9098,6 @@ msgstr ""
 
 #: plugin/observe/observe.py:105
 msgid "This GIMP build has no \"%s\" filter."
-msgstr ""
-
-#: plugin/observe/observe.py:133
-#: plugin/tricks/tricks.py:130
-#: plugin/tricks/tricks.py:191
-#: plugin/tricks/tricks.py:462
-msgid "Desaturate"
 msgstr ""
 
 #: plugin/observe/observe.py:148
@@ -10386,10 +10552,6 @@ msgstr ""
 
 #: plugin/tricks/tricks.py:269
 msgid "漂白 2/2 · 反差柔光"
-msgstr ""
-
-#: plugin/tricks/tricks.py:282
-msgid "Bleach Bypass"
 msgstr ""
 
 #: plugin/tricks/tricks.py:283

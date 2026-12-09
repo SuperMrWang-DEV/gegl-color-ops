@@ -177,6 +177,9 @@ Python 插件走另一条线，两种取法都行：
 | `lb:displace` | Displace | Displace | Distort | Composer | 按位移图重采样：一张 RGBA 图同时给 X/Y（R/G），位移图不乘 alpha，覆盖不到的像素原样输出，单位可按长边百分比，五种越界策略，默认 nohalo 不振铃 |
 | `lb:unsharp-mask` | Unsharp Mask | Unsharp Mask | Sharpen | Area | PS「USM 锐化 / 智能锐化」等价：σ ≤ 4 用真高斯、更大退化为三次盒式（O(n)）；数量/半径/阈值齐备，外加把结果夹到原图 3×3 极值的光晕抑制 |
 | `lb:k-sharpen` | K Channel Sharpen | K Channel Sharpen | Sharpen | Area | 只锐化黑版：`K = 1 − max(R,G,B)` 做 USM，再按 `(1−K')/(1−K)` 把 RGB 缩回去。缩放三通道用同一系数，HSV 色相与饱和度逐位不动，彩色边缘不出彩边（回归里拿逐通道 USM 做对照，USM 推走十几度）|
+| `lb:multi-sharpen` | Three-Scale Sharpen | Three-Scale Sharpen | Sharpen | Area | 三档频率分别给量：细节 0.8 px / 结构 3 px / 大对比 24 px，`V' = V + Σ aᵢ(V − blur(V, rᵢ))` 再按 `V'/V` 缩放 RGB，色相饱和度逐位不动。三档加性叠加，`aᵢ = 0` 即关掉该档；σ ≤ 4 真高斯、更大走三次盒式 |
+| `lb:bleach-bypass` | Bleach Bypass | Bleach Bypass | Color | Point | 漂白：去色副本（`(max+min)/2`，即 PS 的去色命令）用叠加叠回原图，再按最终饱和度整体收灰。**褪色集中在高光**——三通道都 <0.5 时 overlay 严格保饱和，暗部留色、高光发白，正是银盐堆在高光的样子 |
+| `lb:skin-mask` | Skin Mask (R−G) | Skin Mask (R−G) | Mask | Area | `R−G` 通道差做皮肤蒙版：信号跟皮肤透光度走而不跟曝光走，所以暗部不漏（实测明度掉 55% 蒙版只掉 35%）。Lab 色相窗排掉橙与品红、按彩度淡入免得灰区乱切，成品盒式柔化 |
 | `lb:band-pass` | Band Pass | Band Pass | Sharpen | Area | 只留一段空间频率：频率 f 对应半径 60/f 像素（越大越细），带宽按倍频程。三条高斯相减出零均值带通，输出可选「带（灰底）/ 模糊侧 / 原地锐化」。频率分离的中间层，Affinity 有、PS 与 GIMP 都没有 |
 | `lb:add-noise` | Add Noise | Add Noise | Noise | Filter | PS「添加杂色」等价：高斯 / 均匀、可单色、按行播种所以分带不影响结果，同种子逐位可复现 |
 | `lb:reduce-noise` | Reduce Noise | Reduce Noise | Noise | Area | PS「减少杂色」等价：sigma 滤波（Lee），只平均与中心相近的邻居，强度 / 保留细节 / 每通道可调，边缘不动 |
@@ -2198,7 +2201,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 68 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 71 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 

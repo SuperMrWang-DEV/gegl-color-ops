@@ -11,6 +11,10 @@
   "zh": "频率 8、带宽 1.2：只剩皮肤纹理那一档",
   "en": "Frequency 8, bandwidth 1.2: the skin-texture band only"
  },
+ "bleach-bypass": {
+  "zh": "去色副本叠回原图，再把最终饱和度收到 55：对比变硬、高光发白",
+  "en": "A desaturated copy over the original, final saturation pulled to 55: harder contrast, blown highlights"
+ },
  "brightness-contrast": {
   "zh": "亮度 +30、对比 +28（新版曲线）",
   "en": "Brightness +30, Contrast +28 (modern curve)"
@@ -195,6 +199,10 @@
   "zh": "3×3 网格，内侧交点下移 72 px（网格变形）",
   "en": "3×3 mesh, inner handles pulled down 72 px"
  },
+ "multi-sharpen": {
+  "zh": "细节 140 / 结构 70：边缘和纹理分开加力，颜色不动",
+  "en": "Detail 140 / structure 70: edges and texture pushed separately, colour untouched"
+ },
  "nlm-denoise": {
   "zh": "强度 40、3×3 块、搜索半径 4",
   "en": "Strength 40, 3×3 patches, search radius 4"
@@ -222,6 +230,10 @@
  "shadows-highlights": {
   "zh": "阴影 +60、高光 −45、半径 25",
   "en": "Shadows +60, Highlights −45, radius 25"
+ },
+ "skin-mask": {
+  "zh": "R−G 通道差：脸上是一整片连续高值，暗部也不漏",
+  "en": "The R−G gap: one continuous high field across a face, shadows included"
  },
  "unsharp-mask": {
   "zh": "半径 2.5、数量 180%、阈值 0",

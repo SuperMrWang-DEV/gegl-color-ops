@@ -338,6 +338,24 @@ CASES = [
      "半径 1.4、量 200：只锐化 K，色相饱和度一个码都不动",
      "Radius 1.4, amount 200: only K is sharpened, hue and saturation are "
      "untouched", None),
+    # 漂白：对比变硬、高光发白、颜色褪掉
+    ("bleach-bypass", "lb:bleach-bypass",
+     {"strength": 100, "desaturate": 100, "saturation": 55, "contrast": 25},
+     "去色副本叠回原图，再把最终饱和度收到 55：对比变硬、高光发白",
+     "A desaturated copy over the original, final saturation pulled to 55: "
+     "harder contrast, blown highlights", None),
+    # 三尺度锐化：细节 + 结构两档
+    ("multi-sharpen", "lb:multi-sharpen",
+     {"detail_amount": 140, "structure_amount": 70, "contrast_amount": 0},
+     "细节 140 / 结构 70：边缘和纹理分开加力，颜色不动",
+     "Detail 140 / structure 70: edges and texture pushed separately, colour "
+     "untouched", None),
+    # 皮肤蒙版：R−G 当蒙版，暗部也在里面
+    ("skin-mask", "lb:skin-mask",
+     {"sensitivity": 0.16, "hue_center": 48, "hue_width": 28, "softness": 3},
+     "R−G 通道差：脸上是一整片连续高值，暗部也不漏",
+     "The R−G gap: one continuous high field across a face, shadows included",
+     None),
 ]
 
 

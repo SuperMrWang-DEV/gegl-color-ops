@@ -649,6 +649,13 @@
     <summary>Photoshop「滤镜 → 杂色 → 添加杂色」的等价物：给每个像素叠一层随机扰动。加颗粒、做旧、掩盖色带、给渐变加「胶片感」都是它。</summary>
   </entry>
   <entry>
+    <title>Three-Scale Sharpen</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/multi-sharpen/README.md"/>
+    <id>tag:github.com,2026:lb:multi-sharpen</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>三尺度锐化：把锐化拆成三档频率分别给量——细节（0.8 px）、结构（3 px）、大对比（24 px）。一档半径管不了全部：小半径只能救镜头软掉的那条边，大半径动的是局部对比而不是锐度，中间那档是「看起来清晰」的真正来源。Bruce Fraser 的锐化工作流就是这么分的；PS 里要做三遍 USM、各建一个图层、各调不透明度，GIMP 里连概念都没有。</summary>
+  </entry>
+  <entry>
     <title>K Channel Sharpen</title>
     <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/k-sharpen/README.md"/>
     <id>tag:github.com,2026:lb:k-sharpen</id>
@@ -668,6 +675,13 @@
     <id>tag:github.com,2026:lb:unsharp-mask</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>Photoshop「锐化 → USM 锐化 / 智能锐化」的等价物：用模糊版做参考，把原图与模糊版的差值按百分比加回去。</summary>
+  </entry>
+  <entry>
+    <title>Skin Mask (R−G)</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/skin-mask/README.md"/>
+    <id>tag:github.com,2026:lb:skin-mask</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>通道差做皮肤蒙版：皮肤的 R 永远高于 G，差多少跟「红得透不透」有关，跟明暗几乎无关——所以 R−G 在脸上是一整片连续的高值，连鼻影、下巴底下的暗部都在里面。按颜色选（色彩范围、按色相选）在暗部会漏掉，因为暗部像素的色相和彩度都被压扁了；R−G 不会。</summary>
   </entry>
   <entry>
     <title>Maximum / Minimum</title>
@@ -724,6 +738,13 @@
     <id>tag:github.com,2026:lb:apply-image</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>经典图像编辑器 应用图像：把 aux 输入当成源，按混合模式、不透明度与遮罩压到主输入上，可选只作用于某一个通道</summary>
+  </entry>
+  <entry>
+    <title>Bleach Bypass</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/bleach-bypass/README.md"/>
+    <id>tag:github.com,2026:lb:bleach-bypass</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>漂白：把一张去色的副本叠回原图，颜色被抽掉、影调被压硬，像冲洗时跳过了漂白这一步，银盐留在片基上。电影里常用来做脏、硬、冷的战争片质感（《拯救大兵瑞恩》《七宗罪》都有）。PS 里要复制图层 →去色 → 叠加 → 调不透明度，四步，而且没法回头改。</summary>
   </entry>
   <entry>
     <title>Orton Glow</title>
