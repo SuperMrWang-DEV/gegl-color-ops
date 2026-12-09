@@ -3,32 +3,27 @@
 这里放的是**已经编译好的 GEGL 模块**，下载后扔进 GEGL 插件目录就能用，不需要装
 GCC、MSYS2、meson 那一套。内容与当前分支的源码同步（`tools/make_dist.py` 生成）。
 
-想要一次性拿齐（59 个 `.dll` 打成一个包、附安装说明）：
-[`docs/download/gegl-color-ops-windows-x64.zip`](../docs/download/)（约 1.3 MB，
-由 `python tools/site_build.py` 顺带打包）。在线说明页：
+想要一次性拿齐（75 个 `.dll` 打成一个包、附安装说明）：
+[`docs/download/gegl-color-ops-windows-x64.zip`](../docs/download/)（约 3.2 MB，
+由 `python tools/site_build.py` 顺带打包）。三个平台打在一起的整包是
+[`gegl-color-ops-all-in-one.zip`](../docs/download/)（5.6 MB）。在线说明页：
 <https://superMrwang-dev.github.io/gegl-color-ops/>。
 
 ## 选哪个目录
 
 | 系统 | 下载 | 放到 |
 |---|---|---|
-| Windows x64 | [`windows-x64/`](windows-x64) 里的 59 个 `.dll` | `%LOCALAPPDATA%\gegl-0.4\plug-ins` |
-| Linux x86_64 | [`linux-x64/`](linux-x64) 里的 47 个 `.so` | `~/.local/share/gegl-0.4/plug-ins` |
-| macOS arm64 | [`macos-arm64/`](macos-arm64) 里的 `.dylib`（由另一台 Apple Silicon 机器编，推 `dist/mac` 分支） | `~/Library/Application Support/gegl-0.4/plug-ins` |
+| Windows x64 | [`windows-x64/`](windows-x64) 里的 75 个 `.dll` | `%LOCALAPPDATA%\gegl-0.4\plug-ins` |
+| Linux x86_64 | [`linux-x64/`](linux-x64) 里的 75 个 `.so` | `~/.local/share/gegl-0.4/plug-ins` |
+| macOS arm64 | [`macos-arm64/`](macos-arm64) 里的 75 个 `.dylib` | `~/Library/Application Support/gegl-0.4/plug-ins` |
 
-> **两端产物同源**：Windows 由本机 MSYS2 交叉编译，Linux 由 GitHub Actions 的
-> `ubuntu-latest` 编出后取回，模块名与 `manifest.csv` 一一对应。
+> **三端产物同源**：Windows 由本机 MSYS2 交叉编译，Linux 与 macOS 由 GitHub Actions
+> 的 `ubuntu-latest` / `macos-15` 编出后取回（`tools/fetch_ci.py`），模块名与
+> `manifest.csv` 一一对应。三份都是 75 个（`ls dist/<平台>/*.dll|*.so|*.dylib | wc -l`）。
 >
-> `gray-to-component` / `hsl-dual` / `hsl-compose` / `lab-dual` / `lab-compose` /
-> `hsi-dual` / `hsi-compose` 目前只有 Windows 版（Linux 那几个 `.so` 等下一次 CI 出）。
-> `gray-to-component` 只给分量曲线插件当编码器，缺它时自动退回三条曲线；
-> `hsl-dual` / `lab-dual` / `hsi-dual` 那三对是精确适配的必需组件，缺了插件会直接
-> 报错（二维映射没有一维回退）。
-> `lb:gray-to-component` 2026-11-15 曾停编，2026-11-17 起恢复（HSV/LCh 分量曲线
-> 插件要用它当编码器，一个滤镜顶三条曲线），所以模块数从 28 变成 30/31。
->
-> `hsl-bands`（2026-11-18 由 `hsl-seven` 改名）同样只有 Windows 版，Linux 等下一次
-> CI 出包。旧 id 的 `hsl-seven.so` 已从本目录移除，免得两个 id 在 Linux 上同时存在。
+> 2026-11-19 之前的 Linux / macOS 快照停在 47 个，缺的是那之后新增的锐化 / 杂色 /
+> 置换 / 观察层（`component-observe`）/ HSY 那一批；Windows 更早的包只有 43 个。
+> 三个目录现在是同一次源码编出来的，不存在「某个平台少几个」的情况。
 
 - GIMP Flatpak（Linux）：放进 `~/.var/app/org.gimp.GIMP/data/gegl-0.4/plug-ins`
 
@@ -37,18 +32,19 @@ GCC、MSYS2、meson 那一套。内容与当前分支的源码同步（`tools/ma
 两条路，产物同源：
 
 1. **[`macos-arm64/`](macos-arm64)**（推荐）——直接点开下载，跟另外两个平台一样。
-   这些 `.dylib` 由一台 Apple Silicon Mac 跑 `./tools/dist_mac.sh` 编出，提交到
-   `dist/mac` 分支后合并进 main。
+   这 75 个 `.dylib` 由 GitHub Actions 的 `macos-15` 跑 `build.sh` 编出，
+   `tools/fetch_ci.py` 取回后提交进 main。
 2. **GitHub Actions artifact**——每次 push 都会在 `macos-15` 上构建一份
-   （名字 `macos-arm64`，90 天过期，要登录才能下）。仓库还没合并 macOS 那一份
-   时用它兜底。
+   （名字 `macos-arm64`，90 天过期，要登录才能下）。想拿还没合并进 main 的最新
+   构建时用它。
 
 装了 Homebrew GIMP 的用户把这些 `.dylib` 放到
 `~/Library/Application Support/gegl-0.4/plug-ins` 即可。
 
-> **为什么 macOS 单独走一条分支**：二进制冲突没法 merge，只能整份选一边。
-> 让 Mac 只写 `dist/macos-arm64/`、只推 `dist/mac`，开发机的 main 就不会被两个
-> 平台的产物互相搅动。开发机要用 macOS 产物：`git merge origin/dist/mac --no-ff`。
+> **也可以在 Mac 上自己编**：`brew install gegl` 后跑 `./tools/dist_mac.sh`，
+> 它会 `build.sh` → `make_dist` → 只提交本平台 → 推 `dist/mac` 分支。二进制冲突
+> 没法 merge，所以那条分支整份选一边；开发机取用
+> `git merge origin/dist/mac --no-ff`。
 
 注意：**macOS 上 GEGL 0.4.60+ 只加载 `.dylib`**（GEGL 自己的模块扫描写死了
 平台后缀，`.so` 会被静默跳过；Linux 上仍是 `.so`）。build.sh 按平台输出正确
@@ -59,7 +55,7 @@ Tone / Color / Blend / Mask 四个分组里。
 
 ## 可以只下一个
 
-每个 `.dll` / `.so` 都是独立算子，只想要某个滤镜就只下那一个文件。
+每个 `.dll` / `.so` / `.dylib` 都是独立算子，只想要某个滤镜就只下那一个文件。
 
 ## 每个文件对应哪个滤镜
 
@@ -76,7 +72,7 @@ gegl --info lb:hue-saturation
 |---|---|---|
 | `windows-x64` | MSYS2 mingw-w64 gcc 13，GEGL 0.4.72 头文件 | 64 位 GIMP 3（GEGL 0.4.x） |
 | `linux-x64` | Ubuntu 24.04，gcc 13，GEGL 0.4.48 | x86_64，**glibc ≥ 2.39**（Ubuntu 24.04+、Fedora 40+、Debian 13、Arch）；更老的发行版请自己编译 |
-| `macos-arm64`（CI artifact） | GitHub Actions macos-15，clang，Homebrew GEGL | Apple Silicon（M1/M2/M3/M4），装了 Homebrew GIMP 或带 GEGL 的应用 |
+| `macos-arm64` | GitHub Actions macos-15，clang，Homebrew GEGL | Apple Silicon（M1/M2/M3/M4），装了 Homebrew GIMP 或带 GEGL 的应用 |
 
 两点实话说在前面：
 

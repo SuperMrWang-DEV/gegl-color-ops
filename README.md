@@ -114,11 +114,13 @@ Python 插件走另一条线，两种取法都行：
 不用再单独找算子。`.py` 放进 GIMP 的 `plug-ins`，附带的模块放进 GEGL 的
 `gegl-0.4/plug-ins`——两个目录不同，包内 `安装说明.txt` 分步写了。
 
-> Linux 端 component 家族的 11 个模块（各空间的 dual / compose 与 gray-to-component）
-> 还没出预编译包，所以 Linux 插件整包里只有 `channel-range-to-alpha`；五个
-> **Split (Curves)** 插件要在 Linux 上用，先 `./build.sh` 编一份放进 GEGL 目录。
-> `hsl-bands`（2026-11-18 由 `hsl-seven` 改名）的 Linux `.so` 同样等下一次 CI。
-> Windows 端是齐的。
+> 三个平台现在都是齐的：算子包 75 个模块（Windows `.dll` / Linux `.so` /
+> macOS arm64 `.dylib`），单个插件包里也按 `modules-windows-x64` /
+> `modules-linux-x64` / `modules-macos-arm64` 三个目录给全。五个
+> **Split (Curves)** 插件在 Linux 和 macOS 上装完即用，不用自己编。
+> `hsl-bands`（2026-11-18 由 `hsl-seven` 改名）在三个平台上都在包里。
+> 旧的 Linux / macOS 快照停在 2026-11-19（47 个模块），缺的是那之后新增的
+> 锐化 / 杂色 / 置换 / 观察层那一批，重下一次整包即可。
 
 ## 算子清单
 

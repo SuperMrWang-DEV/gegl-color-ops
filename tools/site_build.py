@@ -3474,9 +3474,14 @@ def build_all_bundle(out_dir, stats):
     mac_line = ("macos-arm64/ 里的全部 .dylib 拷到\n"
                 "            ~/Library/Application Support/gegl-0.4/plug-ins"
                 if has_mac else
-                "这一包里还没有 macOS（Apple Silicon 版在另一台机器上编），\n"
+                "这一包里还没有 macOS（Apple Silicon 版由 CI 的 macos-15 编），\n"
                 "            先从 GitHub Actions 的构建产物里拿")
     plat_note = "三个平台" if has_mac else "两个平台"
+    # 只有真的少了模块才写「少」这件事；三端齐了就别留旧文案
+    short_note = ""
+    if n_lin != n_win:
+        short_note = ("Linux 包比 Windows 少 %d 个模块，依赖它们的插件在 Linux 上要先\n"
+                      "自己编一份（源码目录跑 ./build.sh）。\n" % (n_win - n_lin))
     readme = """gegl-color-ops · 全部安装包（一次下载）
 ========================================
 
@@ -3518,16 +3523,13 @@ plugins\\ 里的**全部内容**（含 _shared\\ 与 locale\\）拷到 GIMP 的�
   manifest.csv    模块清单
   SHA256SUMS.txt  校验和
 
-Linux 包比 Windows 少一些分量模块（各空间的 dual / compose），受影响的是
-五个 * Split (Curves) 插件；其余插件开箱可用。要齐全就在源码目录跑 ./build.sh。
-
-AI 局部重绘还要一个在跑的 ComfyUI：先双击 plugins\\ai-setup\\setup-ai.bat
+{short_note}AI 局部重绘还要一个在跑的 ComfyUI：先双击 plugins\\ai-setup\\setup-ai.bat
 跑一次（约 10 GB，无人值守），之后在 GIMP 里走 SuperMrWang → AI → AI Environment。
 
 源码与算法说明：{repo}
 GPL-3.0-or-later
 """.format(py=py_n, n_win=n_win, n_lin=n_lin, plat_note=plat_note,
-           mac_line=mac_line,
+           mac_line=mac_line, short_note=short_note,
            mac_note=("\n  macos-arm64/    %d 个 .dylib" % len(stats["dylibs"]))
            if has_mac else "",
            repo=REPO)
