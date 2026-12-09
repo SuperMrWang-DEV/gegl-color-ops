@@ -432,7 +432,7 @@ gegl_op_class_init (GeglOpClass *klass)
                      "turns it into a dark haze. Radius sets how far the glow "
                      "spreads, Strength how much of it lands."),
     "categories",  "generic",
-    "gimp:menu-path",  "<Image>/SuperMrWang/Color",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Color/Look",
     "gimp:menu-label", _("Orton Glow"),
     NULL);
 }
