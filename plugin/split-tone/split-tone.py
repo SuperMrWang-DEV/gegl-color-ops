@@ -55,6 +55,7 @@ except Exception:
 
 import mask_io as MI                           # noqa: E402
 import live_canvas as LC    # noqa: E402  主画布跟着滑块实时变
+import lb_style as ST      # noqa: E402  对话框尺寸/贴皮共用一份
 
 PROC = 'lb-plugin-split-tone'
 OP = 'lb:color-grading'
@@ -167,7 +168,7 @@ def build_dialog(procedure, config, image, drawable):
     settings = load_settings(drawable)
 
     dlg = Gtk.Dialog(title=_("分离色调"))
-    dlg.set_default_size(480, -1)
+    ST.fit_dialog(dlg)      # 高度统一 = 屏幕可用区的一半，宽度按内容
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)

@@ -115,10 +115,9 @@ def _is_preset_sep(model, it, _data=None):
 
 LIVE_LAYER_NAME = '__curves_live_canvas__'   # 临时预览层，退出对话框一定删掉
 GRAPH_NP = 480         # 画布的下限（小屏 / 拿不到显示器时用这个）
-NP_CANVAS_MIN = 360    # 屏幕实在太矮时的硬底线：放得下比画布大更重要
+NP_CANVAS_MIN = 300    # 屏幕实在太矮时的硬底线：放得下比画布大更重要
 NP_CANVAS_MAX = 1000   # 再大就只是空放大：1000 px 里曲线和抓点已经够用
 NP_MARGIN_W = 24       # 左右留给窗口边框/阴影
-NP_MARGIN_H = 48       # 上下留给标题栏和任务栏余量，别让窗口被顶出屏
 GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会被框裁掉半个圆
 HIT = 12               # 抓点的半径（px）
 DEBOUNCE_MS = 45       # 拖动时画布同步的去抖间隔（越大越省，越小越跟手）
@@ -252,22 +251,30 @@ def np_strip_w(side):
 
 
 def np_canvas_side(dlg, garea, side, area=None):
-    """画布该多大：按窗口所在屏的可用区，把窗口塞满但不顶出屏。
+    """画布该多大：让**整个对话框**落在「屏幕可用区高度的一半」里。
+
+    高度不再按整屏算——十个家族的弹窗统一成半屏高（lb_style.FIT_FRACTION），
+    曲线上限跟着这条走，否则画布 request 撑到 700 多，窗口比别的家族高出一半。
 
     除画布以外的高度（标题、预设行、通道行、底栏、以及 LCh Pull 那两张
     参数卡）是变量——字体、主题、翻译文案都会改它。所以先量一遍首选尺寸，
-    再拿可用区减掉「画布以外的部分」，不写死系数。
+    再拿目标高度减掉「画布以外的部分」，不写死系数。
 
     量两次：画布变宽会让色相条跟着变宽，宽度会再动一点，第二遍就收敛。
     """
     wa = area or PG.monitor_workarea(dlg) or PG.workarea()
+    target_h = int(round(float(wa[1]) * ST.FIT_FRACTION))
     for _ in range(2):
         garea.set_size_request(side, side)
         nat = dlg.get_preferred_size()[1]
         chrome_w = max(0, nat.width - side)
-        chrome_h = max(0, nat.height - side)
+        # 画布以外的固定部分（预设行 / 通道行 / 数值框 / 底栏）实测在 200~240
+        # 之间。窗口还没 map 时 get_preferred_size 只算到一半，量出来可能只有
+        # 40 多——照着算会把画布放得过大，整个框比别的家族高出一截。给个下限
+        # 兜住，宁可画布小一点。
+        chrome_h = max(0, nat.height - side, 200)
         room = min(wa[0] - chrome_w - NP_MARGIN_W,
-                   wa[1] - chrome_h - NP_MARGIN_H)
+                   target_h - chrome_h)
         want = int(min(NP_CANVAS_MAX, room))
         if want < GRAPH_NP:
             # 屏幕矮（1366×768 这类）：宁可画布小一点也别把按钮顶到屏外
@@ -778,7 +785,13 @@ def build_dialog(procedure, config, image, drawable, space):
     right.add(chan_row)
 
     garea = Gtk.DrawingArea.new()
-    gside = GRAPH_NP
+    # 初始画布不能给 GRAPH_NP(480)：那是「占满整屏」时代的默认值，450 的
+    # request 会把窗口的最小高度顶到 700 多，后面就算把画布算小了，窗口也
+    # 缩不回来（Gtk 窗口不会自己减小到 min 以下之外）。先按统一高度减掉
+    # 固定部分给个初值，map 之后 on_first_map 再精确算一遍。
+    _wa = PG.monitor_workarea(None) or PG.workarea()
+    gside = max(NP_CANVAS_MIN,
+                min(GRAPH_NP, int(round(float(_wa[1]) * ST.FIT_FRACTION)) - 220))
     garea.set_size_request(gside, gside)
     garea.set_can_focus(True)
     # size_request 当下限用，画布随窗口一起长：geom() 取分配区里最大的
@@ -1056,6 +1069,17 @@ def build_dialog(procedure, config, image, drawable, space):
         np_resize_to_fit(dlg, garea)
         return False
 
+    def force_fit():
+        """首次显示：直接收到首选尺寸。
+
+        np_resize_to_fit 故意「只放大不缩小」（用户把框拉大过，换屏重算时
+        不该缩回去）。可第一次 map 时分配值可能是初始 request 定出来的
+        649，比真实需要的 523 高——不强制收一次，画布就永远多出 126px 空白。
+        """
+        nat = dlg.get_preferred_size()[1]
+        dlg.resize(nat.width, nat.height)
+        return False
+
     def on_screen_change(_win, _ev):
         """拖到另一块屏：按新屏的可用区重算画布，窗口跟着长。
 
@@ -1078,7 +1102,7 @@ def build_dialog(procedure, config, image, drawable, space):
             return False
         ctx['fitted'] = True
         fit_canvas()
-        GLib.idle_add(apply_fit)
+        GLib.idle_add(force_fit)
         return False
 
     dlg.connect('map', on_first_map)

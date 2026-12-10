@@ -1,6 +1,6 @@
 {
   "note": "由 tools/run_plugin_checks.py 生成，勿手改。站点构建读 total。",
-  "generated": "2026-12-10 21:08:51",
+  "generated": "2026-12-10 22:27:02",
   "suites": {
     "check_ai_inpaint": 434,
     "check_comfy_launcher": 54,
@@ -17,7 +17,7 @@
     "check_curves_presets": 352,
     "check_curves_presets_gimp": 28,
     "check_curves_live_sync": 19,
-    "check_live_canvas": 95,
+    "check_live_canvas": 94,
     "check_levels_dialog": 60,
     "check_levels_family": 179,
     "check_edit_filter": 25,
@@ -34,7 +34,7 @@
     "check_color_scope": 532,
     "check_super_palette": 831,
     "check_ring_palette": 1294,
-    "check_plugin_dialogs": 353,
+    "check_plugin_dialogs": 366,
     "check_retouch": 76,
     "check_channel_smooth": 40,
     "check_channel_smooth_gimp": 12,
@@ -77,5 +77,5 @@
     "check_cmyk_primary": 26,
     "check_tricks": 43
   },
-  "total": 7601
+  "total": 7613
 }

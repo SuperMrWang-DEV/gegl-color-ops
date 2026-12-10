@@ -495,6 +495,69 @@ def _mark_dialog(dlg):
         pass
 
 
+FIT_FRACTION = 0.5      # 对话框统一高度 = 屏幕可用区高度的这一份
+FIT_MIN_H = 220         # 再小的屏幕也留这点高，别把按钮压没
+
+
+def screen_workarea(dlg=None):
+    """窗口所在显示器的可用区 (w, h)，扣掉任务栏 / 面板。
+
+    自己算而不用 preview_geom：那份是给「预览画布贴到屏幕四分之一」用的，
+    带启动缓存；这里要的是「窗口当前在哪块屏」。也少一个模块依赖——每个
+    插件包带的 _shared 文件是白名单，多拉一个模块多一个漏打包的机会。
+    """
+    try:
+        import gi
+        gi.require_version('Gdk', '3.0')
+        from gi.repository import Gdk
+        display = Gdk.Display.get_default()
+        if display is None:
+            return None
+        mon = None
+        if dlg is not None:
+            try:
+                win = dlg.get_window()
+                if win is not None:
+                    mon = display.get_monitor_at_window(win)
+            except Exception:
+                mon = None
+        if mon is None:
+            mon = display.get_primary_monitor() or display.get_monitor(0)
+        if mon is None:
+            return None
+        a = mon.get_workarea()
+        return (a.width, a.height)
+    except Exception:
+        return None
+
+
+def fit_dialog(dlg, frac=None):
+    """把对话框统一成「屏幕可用区高度的 frac 倍」，宽度交给内容。
+
+    为什么按屏幕而不是按内容：每个家族的控件行数不一样（色阶两条通道行、
+    曲线一条预设行 + 通道行、可选颜色九组色带），按内容算出来高矮差一大截，
+    并排看像三个软件的窗口。统一成一个高度，切家族时眼睛不用重新找按钮。
+
+    宽度写 -1 表示「按内容自然宽度」，不强行拉宽——色阶、可选颜色的右栏
+    本来就窄，拉宽只会让滑块变长、数值框离得远。
+
+    幂等：贴皮路径会多次经过同一个 dlg，不能每次都改一遍尺寸。
+    """
+    if getattr(dlg, '_lb_fitted', False):
+        return None
+    dlg._lb_fitted = True
+    wa = screen_workarea(dlg)
+    if not wa:
+        return None
+    try:
+        h = int(round(float(wa[1]) * (FIT_FRACTION if frac is None else frac)))
+        h = max(FIT_MIN_H, h)
+        dlg.set_default_size(-1, h)
+        return h
+    except Exception:
+        return None
+
+
 def _style_action_buttons(dlg):
     """动作区按钮分主次：带 `default` 类的那个实心，其余 ghost。
 
@@ -502,6 +565,9 @@ def _style_action_buttons(dlg):
     · 不能按文字判断——按钮名随界面语言变（OK / 确定 / 应用…）；
     · 也不能按 get_receives_default()——GIMP 把动作区里的按钮**全都**设成
       receives_default=True，六个按钮会一起变成实心蓝块。
+
+    顺手把尺寸统一掉：所有自绘对话框都会经过这里，与其在二十个文件里各加
+    一行，不如在唯一必经的路上收口。
     """
     import gi
     gi.require_version('Gtk', '3.0')
@@ -519,6 +585,7 @@ def _style_action_buttons(dlg):
                           else 'lb-ghost')
         except Exception:
             pass
+    fit_dialog(dlg)
 
 
 def skin_panel(dlg, panel, pad=12):

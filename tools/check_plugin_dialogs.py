@@ -128,6 +128,22 @@ def test_static():
             ok("%s 面板以 block=True 打开" % rel, "block=True)" in src,
                "open_panel 默认不阻塞，插件必须显式要")
 
+    # 尺寸统一：调色家族各画各的界面，但高度不能各长各的。收口只有两处——
+    # lb_style.fit_dialog（直接调）和 _style_action_buttons（贴皮路径里顺带调）。
+    # 少一处，那个家族的框就比别的矮一截或高一头，切家族时按钮位置一直跳。
+    uniform = ['levels', 'curves', 'black-white', 'channel-mixer',
+               'photo-filter', 'cmyk-primary-correction', 'hue-saturation',
+               'split-tone', 'clarity-dehaze', 'lens-correction']
+    for name in uniform:
+        paths = [os.path.join(ROOT, "plugin", name, name + ".py")]
+        if name == "levels":
+            # 色阶八支的界面在共享模块里
+            paths.append(os.path.join(ROOT, "plugin", "_shared", "levels_ui.py"))
+        body = "".join(open(p, encoding="utf-8").read() for p in paths)
+        ok("%s 用统一对话框高度" % name,
+           "fit_dialog(" in body or "_style_action_buttons(" in body,
+           "要么调 fit_dialog，要么走贴皮路径")
+
 
 def test_runtime():
     """动态层面：每个**已装**的过程都能把参数控件建出来。
@@ -252,8 +268,25 @@ def test_helper():
        lb_dialog.run_dialog(None, Gimp.RunMode.WITH_LAST_VALS, None) is True)
 
 
+def test_fit():
+    """尺寸统一助手本身的语义：屏幕可用区的一半、宽度交给内容、幂等。"""
+    sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
+    import lb_style
+    from gi.repository import Gtk
+    dlg = Gtk.Dialog.new()
+    h = lb_style.fit_dialog(dlg)
+    wa = lb_style.screen_workarea(dlg)
+    ok("fit_dialog 取屏幕可用区的一半",
+       bool(wa) and h == int(round(float(wa[1]) * 0.5)),
+       "算出 %s，可用区 %s" % (h, wa))
+    ok("fit_dialog 宽度交给内容", dlg.get_default_size().width == -1)
+    ok("fit_dialog 幂等（贴皮会重复经过）", lb_style.fit_dialog(dlg) is None)
+    dlg.destroy()
+
+
 def main():
     test_helper()
+    test_fit()
     test_static()
     test_skin()
     test_runtime()
