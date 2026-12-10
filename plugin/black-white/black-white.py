@@ -179,6 +179,28 @@ def props_of(st):
     return p
 
 
+def find_filter(drawable):
+    """图层上已有的黑白滤镜（重开对话框时改它，不再叠一条）。"""
+    try:
+        for filt in drawable.get_filters():
+            if filt.get_operation_name() == OP:
+                return filt
+    except Exception:
+        pass
+    return None
+
+
+def load_state(drawable):
+    """把图层上那条滤镜的参数读回来；没有返回 None。"""
+    filt = find_filter(drawable)
+    if filt is None:
+        return None
+    try:
+        return state_from_args(filt.get_config())
+    except Exception:
+        return None
+
+
 def apply_state(image, drawable, st):
     """图层挂非破坏滤镜；蒙版 / 通道直接写像素。"""
     if drawable is None:
@@ -193,12 +215,19 @@ def apply_state(image, drawable, st):
     image.undo_group_start()
     try:
         if is_layer:
-            filt = Gimp.DrawableFilter.new(drawable, OP, _("Black & White"))
+            # 复用已有滤镜：叠两条会把黑白算两遍，重开对话框再改一次等于把
+            # 上一次的结果又压了一遍，和用户在对话框里看到的不是一回事
+            filt = find_filter(drawable)
+            fresh = filt is None
+            if fresh:
+                filt = Gimp.DrawableFilter.new(drawable, OP,
+                                               _("Black & White"))
             cfg = filt.get_config()
             for k, v in props.items():
                 cfg.set_property(k, v)
             filt.update()
-            drawable.append_filter(filt)
+            if fresh:
+                drawable.append_filter(filt)
         else:
             filt = None
             OPV.bake(drawable, OP, props)
@@ -573,7 +602,9 @@ class BlackWhitePlugin(Gimp.PlugIn):
                 Gimp.PDBStatusType.CALLING_ERROR,
                 GLib.Error(_("Select a layer or one of its masks.")))
 
-        st = state_from_args(config)
+        # 图层上已经有一条黑白滤镜（比如从「以插件界面编辑」进来）：接着它的
+        # 参数改，而不是拿默认值重来
+        st = load_state(drawables[0]) or state_from_args(config)
         if run_mode == Gimp.RunMode.INTERACTIVE:
             ok, st = show_dialog(procedure, image, drawables[0], st)
             if not ok:

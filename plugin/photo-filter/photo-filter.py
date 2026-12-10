@@ -119,6 +119,34 @@ def props_of(st):
             'preserve-luminosity': bool(st['preserve'])}
 
 
+def find_filter(drawable):
+    """图层上已有的照片滤镜（重开对话框时改它，不再叠一条）。"""
+    try:
+        for filt in drawable.get_filters():
+            if filt.get_operation_name() == OP:
+                return filt
+    except Exception:
+        pass
+    return None
+
+
+def load_state(drawable):
+    """把图层上那条滤镜的参数读回来；没有返回 None。
+
+    算子本身没有 preset 属性，预设是按颜色反查回来的——所以这里读完颜色再
+    补一次 match_preset，不然重开对话框会显示「自定」。
+    """
+    filt = find_filter(drawable)
+    if filt is None:
+        return None
+    try:
+        st = state_from_args(filt.get_config())
+    except Exception:
+        return None
+    st['preset'] = match_preset(st['color'])
+    return st
+
+
 def apply_state(image, drawable, st):
     if drawable is None:
         raise RuntimeError(_("Nothing to work on: no drawable."))
@@ -132,12 +160,19 @@ def apply_state(image, drawable, st):
     image.undo_group_start()
     try:
         if is_layer:
-            filt = Gimp.DrawableFilter.new(drawable, OP, _("Photo Filter"))
+            # 复用已有滤镜：滤两遍等于密度翻倍，重开对话框再改一次就成了
+            # 另一个浓度，和用户在对话框里看到的不是一回事
+            filt = find_filter(drawable)
+            fresh = filt is None
+            if fresh:
+                filt = Gimp.DrawableFilter.new(drawable, OP,
+                                               _("Photo Filter"))
             cfg = filt.get_config()
             for k, v in props.items():
                 cfg.set_property(k, v)
             filt.update()
-            drawable.append_filter(filt)
+            if fresh:
+                drawable.append_filter(filt)
         else:
             filt = None
             OPV.bake(drawable, OP, props)
@@ -452,7 +487,8 @@ class PhotoFilterPlugin(Gimp.PlugIn):
                 Gimp.PDBStatusType.CALLING_ERROR,
                 GLib.Error(_("Select a layer or one of its masks.")))
 
-        st = state_from_args(config)
+        # 图层上已经有一条（比如从「以插件界面编辑」进来）：接着它的参数改
+        st = load_state(drawables[0]) or state_from_args(config)
         if run_mode == Gimp.RunMode.INTERACTIVE:
             ok, st = show_dialog(procedure, image, drawables[0], st)
             if not ok:

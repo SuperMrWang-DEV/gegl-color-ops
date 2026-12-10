@@ -151,6 +151,25 @@ def selftest():
     chk(ET.target('lb:levels') == 'lb-plugin-levels', "lb:levels 映射正确")
     chk(ET.target('lb:not-a-real-op') is None, "未知算子返回 None")
 
+    # 覆盖面：凡是有「读回参数」对话框的家族都得在表里，少一个就等于那个
+    # 滤镜在列表里点不出自己的界面
+    expect = [
+        'lb:levels', 'lb:lab-levels', 'lb:lch-levels', 'lb:hsl-levels',
+        'lb:hsb-levels', 'lb:hsi-levels', 'lb:hsy-levels', 'lb:cmyk-levels',
+        'lb:hue-saturation', 'lb:rgb-domain-grayscale',
+        'lb:channel-mixer-plus', 'lb:clarity-dehaze',
+        'lb:cmyk-primary-correction',
+        'lb:lab-curves', 'lb:lch-curves', 'lb:hsv-curves', 'lb:cmyk-curves',
+        'lb:lch-pull', 'lb:lens-correction', 'lb:xyz-multiply',
+        'lb:color-grading', 'lb:mesh-warp', 'lb:puppet-warp',
+    ]
+    missing = [op for op in expect if op not in ET.TARGETS]
+    chk(not missing,
+        "十个家族 %d 个算子都在表里（缺：%s）"
+        % (len(expect), '、'.join(missing) or '无'))
+    extra = [op for op in ET.TARGETS if op not in expect]
+    chk(not extra, "表里没有多出来的算子（多：%s）" % ('、'.join(extra) or '无'))
+
     # 滤镜栈
     img = Gimp.Image.new(32, 32, Gimp.ImageBaseType.RGB)
     layer = Gimp.Layer.new(img, 'selftest', 32, 32,
@@ -209,6 +228,28 @@ def selftest():
     chk(res.index(0) == Gimp.PDBStatusType.SUCCESS, "目标插件非交互跑完")
     n_levels = sum(1 for op, _f in ET.stack(layer) if op == 'lb:levels')
     chk(n_levels == 1, "调完没有叠第二条色阶")
+
+    # 「以插件界面编辑」要求目标插件重开时改在同一条滤镜上。非交互连跑两遍，
+    # 栈里要正好一条——红了说明那个家族还在 append 新滤镜。
+    # 只挑「非交互给默认值时真的会挂滤镜」的几个：曲线 / 可选颜色的非交互
+    # 参数为空就当恒等直接返回，挂不上东西，放在这里只会验个寂寞
+    for proc in ('lb-plugin-black-white', 'lb-plugin-channel-mixer',
+                 'lb-plugin-photo-filter', 'lb-plugin-split-tone',
+                 'lb-plugin-clarity-dehaze', 'lb-plugin-lens-correction'):
+        img2 = Gimp.Image.new(32, 32, Gimp.ImageBaseType.RGB)
+        lay2 = Gimp.Layer.new(img2, 'twice', 32, 32,
+                              Gimp.ImageType.RGBA_IMAGE, 100,
+                              Gimp.LayerMode.NORMAL)
+        img2.insert_layer(lay2, None, 0)
+        for _i in range(2):
+            t = pdb.lookup_procedure(proc)
+            c = t.create_config()
+            c.set_property('run-mode', Gimp.RunMode.NONINTERACTIVE)
+            c.set_property('image', img2)
+            c.set_core_object_array('drawables', [lay2])
+            t.run(c)
+        n = len(ET.stack(lay2))
+        chk(n == 1, "%s 连跑两遍只剩一条滤镜（栈里 %d 条）" % (proc, n))
 
     n = len(rows)
     bad = [lab for good, lab in rows if not good]
@@ -280,8 +321,10 @@ class EditFilterPlugin(Gimp.PlugIn):
 
         proc_name = ET.target(op)
         if not proc_name:
-            return fail(procedure, _("%s has no plug-in dialog of its own; "
-                                     "use the filter's own options.") % op)
+            return fail(procedure, _("%s cannot be reopened as a plug-in yet: "
+                                     "its dialog has no way to read this "
+                                     "filter back. Use the filter's own "
+                                     "options.") % op)
         if not Gimp.get_pdb().procedure_exists(proc_name):
             return fail(procedure, _("Plug-in %s is not installed.")
                         % proc_name)

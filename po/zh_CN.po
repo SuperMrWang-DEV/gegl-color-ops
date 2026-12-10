@@ -5728,10 +5728,6 @@ msgstr "缺少适配算子：%s。它们是 HSY 精确适配的必需组件（Re
 msgid "HSY layers created: %s. The S curve lives in \"2 · S curve\" (red channel), the Y curve in \"3 · Y curve\" (green channel) and the hue curve in \"4 · H curve\" (blue channel). Hide the original layer; this one reproduces it on its own."
 msgstr "HSY 层已建立：%s。S 曲线在「2 · S curve」（红通道）、Y 曲线在「3 · Y curve」（绿通道）、色相曲线在「4 · H curve」（蓝通道）。原图层可以隐藏，这一层自己就能还原。"
 
-#: plugin/_shared/np_variant.py plugin/curves/curves.py
-msgid "No Preview"
-msgstr "无预览"
-
 #: plugin/edit-filter/edit-filter.py
 msgid "Edit as Plug-in..."
 msgstr "以插件界面编辑…"
@@ -5761,8 +5757,8 @@ msgid "This layer has more than one SuperMrWang filter. Pick the one to open:"
 msgstr "这一层上有多条本项目的滤镜，选一条打开："
 
 #: plugin/edit-filter/edit-filter.py
-msgid "%s has no plug-in dialog of its own; use the filter's own options."
-msgstr "%s 没有配套的插件对话框，请直接用滤镜自己的选项。"
+msgid "%s cannot be reopened as a plug-in yet: its dialog has no way to read this filter back. Use the filter's own options."
+msgstr "%s 还不能回到插件界面：它的对话框没法把这条滤镜的参数读回来。请直接用滤镜自己的选项。"
 
 #: plugin/edit-filter/edit-filter.py
 msgid "Plug-in %s is not installed."

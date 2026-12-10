@@ -201,7 +201,7 @@ msgstr ""
 #: ops/min-mid-max/min-mid-max.c:48
 #: plugin/bg-eraser/bg-eraser.py:310
 #: plugin/bg-eraser/bg-eraser.py:452
-#: plugin/channel-mixer/channel-mixer.py:269
+#: plugin/channel-mixer/channel-mixer.py:298
 #: plugin/clarity-dehaze/clarity-dehaze.py:328
 #: plugin/curves/curves.py:826
 #: plugin/curves/curves.py:1138
@@ -390,7 +390,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:62
 #: ops/calculations/calculations.c:55
 #: ops/layer-style/layer-style.c:70
-#: plugin/photo-filter/photo-filter.py:210
+#: plugin/photo-filter/photo-filter.py:245
 msgid "Color"
 msgstr ""
 
@@ -419,7 +419,7 @@ msgstr ""
 #: plugin/blend/blend.py:595
 #: plugin/channel-mixer/channel-mixer.py:68
 #: plugin/channel-mixer/channel-mixer.py:69
-#: plugin/channel-mixer/channel-mixer.py:603
+#: plugin/channel-mixer/channel-mixer.py:632
 #: plugin/color-range/color-range.py:85
 #: plugin/levels/levels.py:77
 #: plugin/photo-filter/photo-filter.py:68
@@ -439,7 +439,7 @@ msgstr ""
 #: plugin/blend/blend.py:595
 #: plugin/channel-mixer/channel-mixer.py:68
 #: plugin/channel-mixer/channel-mixer.py:70
-#: plugin/channel-mixer/channel-mixer.py:603
+#: plugin/channel-mixer/channel-mixer.py:632
 #: plugin/color-range/color-range.py:87
 #: plugin/levels/levels.py:78
 #: plugin/photo-filter/photo-filter.py:71
@@ -459,7 +459,7 @@ msgstr ""
 #: plugin/blend/blend.py:596
 #: plugin/channel-mixer/channel-mixer.py:68
 #: plugin/channel-mixer/channel-mixer.py:71
-#: plugin/channel-mixer/channel-mixer.py:604
+#: plugin/channel-mixer/channel-mixer.py:633
 #: plugin/color-range/color-range.py:89
 #: plugin/levels/levels.py:79
 #: plugin/photo-filter/photo-filter.py:73
@@ -525,7 +525,7 @@ msgstr ""
 #: ops/nlm-denoise/nlm-denoise.c:40
 #: ops/orton/orton.c:66
 #: ops/reduce-noise/reduce-noise.c:36
-#: plugin/black-white/black-white.py:385
+#: plugin/black-white/black-white.py:414
 msgid "Strength"
 msgstr ""
 
@@ -738,8 +738,8 @@ msgid "Alpha mask"
 msgstr ""
 
 #: ops/channel-mixer-plus/channel-mixer-plus.c:28
-#: plugin/channel-mixer/channel-mixer.py:263
-#: plugin/channel-mixer/channel-mixer.py:599
+#: plugin/channel-mixer/channel-mixer.py:292
+#: plugin/channel-mixer/channel-mixer.py:628
 msgid "Monochrome"
 msgstr ""
 
@@ -760,7 +760,7 @@ msgid "Blue channel contribution for monochrome output"
 msgstr ""
 
 #: ops/channel-mixer-plus/channel-mixer-plus.c:45
-#: plugin/channel-mixer/channel-mixer.py:609
+#: plugin/channel-mixer/channel-mixer.py:638
 msgid "Monochrome Offset"
 msgstr ""
 
@@ -1485,7 +1485,7 @@ msgstr ""
 
 #: ops/color-balance/color-balance.c:86
 #: ops/xyz-multiply/xyz-multiply.c:53
-#: plugin/photo-filter/photo-filter.py:444
+#: plugin/photo-filter/photo-filter.py:479
 msgid "Preserve Luminosity"
 msgstr ""
 
@@ -1822,9 +1822,9 @@ msgid "Warm / cool shift, -100 to +100. Negative is cooler (blue), positive warm
 msgstr ""
 
 #: ops/color-temperature-tint/color-temperature-tint.c:41
-#: plugin/black-white/black-white.py:355
-#: plugin/black-white/black-white.py:359
-#: plugin/black-white/black-white.py:557
+#: plugin/black-white/black-white.py:384
+#: plugin/black-white/black-white.py:388
+#: plugin/black-white/black-white.py:586
 msgid "Tint"
 msgstr ""
 
@@ -4980,8 +4980,8 @@ msgid "Enable tinting mode"
 msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:73
-#: plugin/black-white/black-white.py:364
-#: plugin/black-white/black-white.py:561
+#: plugin/black-white/black-white.py:393
+#: plugin/black-white/black-white.py:590
 msgid "Tint Color"
 msgstr ""
 
@@ -4990,7 +4990,7 @@ msgid "Color used for tinting"
 msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:76
-#: plugin/black-white/black-white.py:565
+#: plugin/black-white/black-white.py:594
 msgid "Tint Strength"
 msgstr ""
 
@@ -5000,9 +5000,9 @@ msgstr ""
 
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:331
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:335
-#: plugin/black-white/black-white.py:196
-#: plugin/black-white/black-white.py:230
-#: plugin/black-white/black-white.py:244
+#: plugin/black-white/black-white.py:224
+#: plugin/black-white/black-white.py:259
+#: plugin/black-white/black-white.py:273
 #: plugin/tricks/tricks.py:161
 msgid "Black & White"
 msgstr ""
@@ -5273,8 +5273,8 @@ msgid "Undecimated (à trous) wavelet shrinkage: splits the image into detail pl
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:34
-#: plugin/photo-filter/photo-filter.py:215
-#: plugin/photo-filter/photo-filter.py:436
+#: plugin/photo-filter/photo-filter.py:250
+#: plugin/photo-filter/photo-filter.py:471
 msgid "Filter Color"
 msgstr ""
 
@@ -5307,8 +5307,8 @@ msgid "D75 Cool proof light"
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:48
-#: plugin/photo-filter/photo-filter.py:220
-#: plugin/photo-filter/photo-filter.py:440
+#: plugin/photo-filter/photo-filter.py:255
+#: plugin/photo-filter/photo-filter.py:475
 msgid "Density"
 msgstr ""
 
@@ -5322,9 +5322,9 @@ msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:467
 #: ops/xyz-multiply/xyz-multiply.c:471
-#: plugin/photo-filter/photo-filter.py:135
-#: plugin/photo-filter/photo-filter.py:165
-#: plugin/photo-filter/photo-filter.py:179
+#: plugin/photo-filter/photo-filter.py:169
+#: plugin/photo-filter/photo-filter.py:200
+#: plugin/photo-filter/photo-filter.py:214
 msgid "Photo Filter"
 msgstr ""
 
@@ -5445,20 +5445,20 @@ msgid "Custom"
 msgstr ""
 
 #: plugin/_shared/levels_ui.py:326
-#: plugin/black-white/black-white.py:185
-#: plugin/channel-mixer/channel-mixer.py:174
+#: plugin/black-white/black-white.py:207
+#: plugin/channel-mixer/channel-mixer.py:196
 #: plugin/levels/levels.py:258
 #: plugin/max-min/max-min.py:144
-#: plugin/photo-filter/photo-filter.py:124
+#: plugin/photo-filter/photo-filter.py:152
 msgid "Nothing to work on: no drawable."
 msgstr ""
 
 #: plugin/_shared/levels_ui.py:329
-#: plugin/black-white/black-white.py:188
-#: plugin/channel-mixer/channel-mixer.py:177
+#: plugin/black-white/black-white.py:210
+#: plugin/channel-mixer/channel-mixer.py:199
 #: plugin/levels/levels.py:261
 #: plugin/max-min/max-min.py:147
-#: plugin/photo-filter/photo-filter.py:127
+#: plugin/photo-filter/photo-filter.py:155
 msgid "A layer group has no pixels of its own; pick a raster layer or its mask."
 msgstr ""
 
@@ -5466,14 +5466,14 @@ msgstr ""
 #: plugin/ai-inpaint/ai-inpaint.py:923
 #: plugin/ai-inpaint/ai-inpaint.py:941
 #: plugin/bg-eraser/bg-eraser.py:237
-#: plugin/black-white/black-white.py:231
+#: plugin/black-white/black-white.py:260
 #: plugin/blend/blend.py:567
-#: plugin/channel-mixer/channel-mixer.py:221
+#: plugin/channel-mixer/channel-mixer.py:250
 #: plugin/color-scope/color-scope.py:512
 #: plugin/curves/curves.py:703
 #: plugin/levels/levels.py:309
 #: plugin/mesh-warp/mesh-warp.py:286
-#: plugin/photo-filter/photo-filter.py:166
+#: plugin/photo-filter/photo-filter.py:201
 #: plugin/puppet-warp/puppet-warp.py:313
 #: plugin/refine-mask/refine-mask.py:386
 #: plugin/tricks/tricks.py:507
@@ -5483,12 +5483,12 @@ msgstr ""
 
 #: plugin/_shared/levels_ui.py:423
 #: plugin/bg-eraser/bg-eraser.py:238
-#: plugin/black-white/black-white.py:232
-#: plugin/channel-mixer/channel-mixer.py:222
+#: plugin/black-white/black-white.py:261
+#: plugin/channel-mixer/channel-mixer.py:251
 #: plugin/curves/curves.py:704
 #: plugin/levels/levels.py:310
 #: plugin/mesh-warp/mesh-warp.py:287
-#: plugin/photo-filter/photo-filter.py:167
+#: plugin/photo-filter/photo-filter.py:202
 #: plugin/puppet-warp/puppet-warp.py:314
 #: plugin/refine-mask/refine-mask.py:387
 #: plugin/tricks/tricks.py:508
@@ -5498,14 +5498,14 @@ msgstr ""
 
 #: plugin/_shared/levels_ui.py:465
 #: plugin/_shared/levels_ui.py:992
-#: plugin/black-white/black-white.py:264
-#: plugin/black-white/black-white.py:543
-#: plugin/channel-mixer/channel-mixer.py:253
-#: plugin/channel-mixer/channel-mixer.py:594
+#: plugin/black-white/black-white.py:293
+#: plugin/black-white/black-white.py:572
+#: plugin/channel-mixer/channel-mixer.py:282
+#: plugin/channel-mixer/channel-mixer.py:623
 #: plugin/curves/curves.py:735
 #: plugin/levels/levels.py:349
 #: plugin/levels/levels.py:846
-#: plugin/photo-filter/photo-filter.py:431
+#: plugin/photo-filter/photo-filter.py:466
 #: plugin/refine-mask/refine-mask.py:440
 msgid "Preset"
 msgstr ""
@@ -5530,11 +5530,11 @@ msgid "Set the black and white points at the 0.5% and 99.5% marks of this compon
 msgstr ""
 
 #: plugin/_shared/levels_ui.py:828
-#: plugin/black-white/black-white.py:417
-#: plugin/channel-mixer/channel-mixer.py:444
+#: plugin/black-white/black-white.py:446
+#: plugin/channel-mixer/channel-mixer.py:473
 #: plugin/curves/curves.py:774
 #: plugin/levels/levels.py:689
-#: plugin/photo-filter/photo-filter.py:241
+#: plugin/photo-filter/photo-filter.py:276
 #: plugin/tricks/tricks.py:577
 msgid "Reset"
 msgstr ""
@@ -5548,13 +5548,13 @@ msgid "Levels for the %s component."
 msgstr ""
 
 #: plugin/_shared/levels_ui.py:1011
-#: plugin/black-white/black-white.py:574
-#: plugin/channel-mixer/channel-mixer.py:634
-#: plugin/edit-filter/edit-filter.py:260
-#: plugin/edit-filter/edit-filter.py:265
+#: plugin/black-white/black-white.py:603
+#: plugin/channel-mixer/channel-mixer.py:663
+#: plugin/edit-filter/edit-filter.py:299
+#: plugin/edit-filter/edit-filter.py:304
 #: plugin/levels/levels.py:864
 #: plugin/max-min/max-min.py:255
-#: plugin/photo-filter/photo-filter.py:453
+#: plugin/photo-filter/photo-filter.py:488
 msgid "Select a layer or one of its masks."
 msgstr ""
 
@@ -5573,14 +5573,6 @@ msgstr ""
 
 #: plugin/_shared/mask_io.py:346
 msgid "Failed to read the layers below: expected %d bytes, got %d"
-msgstr ""
-
-#: plugin/_shared/op_preview.py:296
-msgid "对比"
-msgstr ""
-
-#: plugin/_shared/op_preview.py:298
-msgid "按住并左右拖动分割线，看原图 / 效果的分界"
 msgstr ""
 
 #: plugin/_shared/retouch_prep.py:91
@@ -7058,43 +7050,43 @@ msgstr ""
 msgid "Yellow Filter"
 msgstr ""
 
-#: plugin/black-white/black-white.py:246
+#: plugin/black-white/black-white.py:275
 msgid "six hue weights · optional tint"
 msgstr ""
 
-#: plugin/black-white/black-white.py:275
+#: plugin/black-white/black-white.py:304
 msgid "Colors"
 msgstr ""
 
-#: plugin/black-white/black-white.py:527
+#: plugin/black-white/black-white.py:556
 msgid "Black & White (UI)..."
 msgstr ""
 
-#: plugin/black-white/black-white.py:532
+#: plugin/black-white/black-white.py:561
 msgid "Six hue sliders (red, yellow, green, cyan, blue, magenta) weight the grey conversion, with optional tinting: the classic editor's Black & White. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/black-white/black-white.py:536
+#: plugin/black-white/black-white.py:565
 msgid "Per-hue weighted desaturation with optional tint, attached as a non-destructive drawable filter."
 msgstr ""
 
-#: plugin/black-white/black-white.py:544
+#: plugin/black-white/black-white.py:573
 msgid "A named starting point. 'Custom' keeps the six values below; the other entries override them with the preset's values."
 msgstr ""
 
-#: plugin/black-white/black-white.py:551
+#: plugin/black-white/black-white.py:580
 msgid "Weight for this hue family, same −200…300 scale as the classic editor (40 = 0.4)."
 msgstr ""
 
-#: plugin/black-white/black-white.py:558
+#: plugin/black-white/black-white.py:587
 msgid "Colour the result with the tint colour."
 msgstr ""
 
-#: plugin/black-white/black-white.py:562
+#: plugin/black-white/black-white.py:591
 msgid "Colour used for tinting."
 msgstr ""
 
-#: plugin/black-white/black-white.py:566
+#: plugin/black-white/black-white.py:595
 msgid "0 = pure black and white, 1 = full tint."
 msgstr ""
 
@@ -7310,74 +7302,74 @@ msgstr ""
 msgid "Orange Filter"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:185
-#: plugin/channel-mixer/channel-mixer.py:220
-#: plugin/channel-mixer/channel-mixer.py:234
+#: plugin/channel-mixer/channel-mixer.py:213
+#: plugin/channel-mixer/channel-mixer.py:249
+#: plugin/channel-mixer/channel-mixer.py:263
 #: plugin/tricks/tricks.py:153
 msgid "Channel Mixer"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:236
+#: plugin/channel-mixer/channel-mixer.py:265
 msgid "each output channel is a weighted sum of R/G/B"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:280
+#: plugin/channel-mixer/channel-mixer.py:309
 msgid "Source channels"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:329
+#: plugin/channel-mixer/channel-mixer.py:358
 msgid "Total %.0f%%"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:334
+#: plugin/channel-mixer/channel-mixer.py:363
 msgid "Total %.0f%% — over 100%%, highlights may clip"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:420
+#: plugin/channel-mixer/channel-mixer.py:449
 msgid "Constant"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:578
+#: plugin/channel-mixer/channel-mixer.py:607
 msgid "Channel Mixer (UI)..."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:583
+#: plugin/channel-mixer/channel-mixer.py:612
 msgid "Each output channel is a weighted sum of the R/G/B sources plus a constant. Monochrome folds the three outputs into one grey mix. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:587
+#: plugin/channel-mixer/channel-mixer.py:616
 msgid "Per-output-channel mixing matrix with a constant offset and a monochrome mode."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:595
+#: plugin/channel-mixer/channel-mixer.py:624
 msgid "Named starting point. 'Custom' keeps the values below."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:600
+#: plugin/channel-mixer/channel-mixer.py:629
 msgid "Produce a greyscale image from one set of coefficients."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:606
+#: plugin/channel-mixer/channel-mixer.py:635
 msgid "Monochrome contribution (1.0 = 100%)."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:610
+#: plugin/channel-mixer/channel-mixer.py:639
 msgid "Constant added to the monochrome value."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:617
+#: plugin/channel-mixer/channel-mixer.py:646
 msgid "%(src)s in the %(out)s channel"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:619
+#: plugin/channel-mixer/channel-mixer.py:648
 msgid "Source contribution for this output channel (1.0 = 100%)."
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:625
+#: plugin/channel-mixer/channel-mixer.py:654
 msgid "%(out)s Offset"
 msgstr ""
 
-#: plugin/channel-mixer/channel-mixer.py:626
+#: plugin/channel-mixer/channel-mixer.py:655
 msgid "Constant added to this output channel."
 msgstr ""
 
@@ -8494,27 +8486,27 @@ msgstr ""
 msgid "This layer has more than one SuperMrWang filter. Pick the one to open:"
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:246
+#: plugin/edit-filter/edit-filter.py:285
 msgid "Edit as Plug-in..."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:250
+#: plugin/edit-filter/edit-filter.py:289
 msgid "Reopen the SuperMrWang plug-in dialog for the filter on this layer. Double-clicking a filter in the filter list only opens GIMP's generic operator options; this entry finds the operator on the layer and calls the matching plug-in instead."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:254
+#: plugin/edit-filter/edit-filter.py:293
 msgid "Reopen the plug-in dialog for a filter already on the layer."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:270
+#: plugin/edit-filter/edit-filter.py:309
 msgid "This layer has no SuperMrWang filter yet. Run one of the plug-ins first."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:283
-msgid "%s has no plug-in dialog of its own; use the filter's own options."
+#: plugin/edit-filter/edit-filter.py:322
+msgid "%s cannot be reopened as a plug-in yet: its dialog has no way to read this filter back. Use the filter's own options."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:286
+#: plugin/edit-filter/edit-filter.py:327
 msgid "Plug-in %s is not installed."
 msgstr ""
 
@@ -9653,43 +9645,43 @@ msgstr ""
 msgid "Underwater"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:181
+#: plugin/photo-filter/photo-filter.py:216
 msgid "a colour filter in front of the lens"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:198
+#: plugin/photo-filter/photo-filter.py:233
 msgid "Filter"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:232
+#: plugin/photo-filter/photo-filter.py:267
 msgid "Preserve luminosity"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:416
+#: plugin/photo-filter/photo-filter.py:451
 msgid "Photo Filter (UI)..."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:421
+#: plugin/photo-filter/photo-filter.py:456
 msgid "Simulates a colour filter in front of the lens: a filter colour multiplied into the image, density as opacity, with optional preserve-luminosity. The classic editor's Photo Filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:424
+#: plugin/photo-filter/photo-filter.py:459
 msgid "Filter colour + density + preserve luminosity, attached as a non-destructive drawable filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:432
+#: plugin/photo-filter/photo-filter.py:467
 msgid "Named filter colour. 'Custom' uses the colour argument."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:437
+#: plugin/photo-filter/photo-filter.py:472
 msgid "The colour of the filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:441
+#: plugin/photo-filter/photo-filter.py:476
 msgid "How much of the filter colour is mixed in, in percent."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:445
+#: plugin/photo-filter/photo-filter.py:480
 msgid "Keep the original luminance, so the image does not get darker."
 msgstr ""
 

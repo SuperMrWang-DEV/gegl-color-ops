@@ -14,7 +14,15 @@ PDB 里确实存在。
 """
 
 # 算子名 → 插件过程名 / operator name -> plug-in procedure name
+#
+# 收录条件只有一条：这个插件重开时会把图层上那条滤镜的参数读回来、改在同一条
+# 上（find_filter + load_state）。只有这样的才能叫「以插件界面编辑」——否则重开
+# 会叠第二条，或者把用户调好的值抹回默认，比不提供这个入口更糟。
+#
+# 生成类 / 一次性工具（通道转选区、色彩范围、最大最小值、AI 那些）没有这条回读
+# 路径，表里就不放，入口会明说「这个滤镜还不能回读」。
 TARGETS = {
+    # 色阶八支 / levels, eight spaces
     'lb:levels':         'lb-plugin-levels',
     'lb:lab-levels':     'lb-plugin-levels-lab',
     'lb:lch-levels':     'lb-plugin-levels-lch',
@@ -23,7 +31,31 @@ TARGETS = {
     'lb:hsi-levels':     'lb-plugin-levels-hsi',
     'lb:hsy-levels':     'lb-plugin-levels-hsy',
     'lb:cmyk-levels':    'lb-plugin-levels-cmyk',
+    # 色相 / 饱和度
     'lb:hue-saturation': 'lb-plugin-hue-saturation',
+    # 黑白 / black & white
+    'lb:rgb-domain-grayscale': 'lb-plugin-black-white',
+    # 通道混合器 / channel mixer
+    'lb:channel-mixer-plus':   'lb-plugin-channel-mixer',
+    # 清晰度 / 去朦胧
+    'lb:clarity-dehaze':       'lb-plugin-clarity-dehaze',
+    # 可选颜色
+    'lb:cmyk-primary-correction': 'lb-plugin-cmyk-primary-correction',
+    # 曲线五支（含 LCh Pull）
+    'lb:lab-curves':     'lb-plugin-curves-lab',
+    'lb:lch-curves':     'lb-plugin-curves-lch',
+    'lb:hsv-curves':     'lb-plugin-curves-hsv',
+    'lb:cmyk-curves':    'lb-plugin-curves-cmyk',
+    'lb:lch-pull':       'lb-plugin-curves-lchpull',
+    # 镜头校正
+    'lb:lens-correction': 'lb-plugin-lens-correction',
+    # 照片滤镜
+    'lb:xyz-multiply':    'lb-plugin-photo-filter',
+    # 分离色调
+    'lb:color-grading':   'lb-plugin-split-tone',
+    # 网格变形 / 木偶变形（网格串存在滤镜里，重开读回同一张网）
+    'lb:mesh-warp':       'lb-plugin-mesh-warp',
+    'lb:puppet-warp':     'lb-plugin-puppet-warp',
 }
 
 
