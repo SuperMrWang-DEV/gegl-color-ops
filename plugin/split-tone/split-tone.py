@@ -54,9 +54,7 @@ except Exception:
         return s
 
 import mask_io as MI                           # noqa: E402
-import np_variant as NPV        # noqa: E402  两个入口的命名
-import preview_geom as PG                      # noqa: E402
-import live_canvas as LC    # noqa: E402  无预览版：主画布跟着滑块实时变
+import live_canvas as LC    # noqa: E402  主画布跟着滑块实时变
 
 PROC = 'lb-plugin-split-tone'
 OP = 'lb:color-grading'
@@ -65,7 +63,6 @@ OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
 OUTPUT_NEW = 'new'
 
-PREVIEW_EDGE = PG.edge(560)
 DEBOUNCE_MS = 80
 
 # 只开放分离色调的四个旋钮 + 平衡/过渡；其余算子属性保持中性。
@@ -131,57 +128,6 @@ def apply_settings(drawable, settings, output=OUTPUT_FILTER):
     return filt
 
 
-# ---- 预览 -------------------------------------------------------------------
-
-def _fit(w, h, edge):
-    if w >= h:
-        return max(1, edge), max(1, int(round(h * edge / float(w))))
-    return max(1, int(round(w * edge / float(h)))), max(1, edge)
-
-
-def preview_rgba(image, drawable, settings, edge=PREVIEW_EDGE):
-    src_w, src_h = drawable.get_width(), drawable.get_height()
-    pw, ph = _fit(src_w, src_h, edge)
-    tmp = None
-    image.undo_disable()
-    try:
-        tmp = drawable.copy()
-        image.insert_layer(tmp, None, 0)
-        if (tmp.get_width(), tmp.get_height()) != (pw, ph):
-            try:
-                tmp.scale(pw, ph, False)
-            except Exception:
-                pass
-        filt = Gimp.DrawableFilter.new(tmp, OP, "split tone preview")
-        cfg = filt.get_config()
-        for key, val in settings.items():
-            if key in DEFAULTS:
-                cfg.set_property(key, val)
-        for key, val in NEUTRAL.items():
-            cfg.set_property(key, val)
-        filt.update()
-        tmp.append_filter(filt)
-        try:
-            tmp.merge_filter(filt)
-        except Exception:
-            pass
-        return MI.read_drawable_rgba(tmp, edge, exact=(pw, ph))
-    finally:
-        try:
-            if tmp is not None:
-                image.remove_layer(tmp)
-        except Exception:
-            pass
-        image.undo_enable()
-
-
-def _pixbuf(rgba, w, h):
-    from gi.repository import GdkPixbuf
-    return GdkPixbuf.Pixbuf.new_from_bytes(
-        GLib.Bytes.new(bytes(rgba)), GdkPixbuf.Colorspace.RGB, True, 8,
-        w, h, w * 4)
-
-
 # ---- 对话框 -----------------------------------------------------------------
 
 def _slider(grid, row, title, lo, hi, step, digits=0):
@@ -216,14 +162,12 @@ def _hint(grid, row, markup):
     return lab
 
 
-def build_dialog(procedure, config, image, drawable, compact=False):
+def build_dialog(procedure, config, image, drawable):
     """搭界面但不 run()，便于无头环境截图验收。"""
     settings = load_settings(drawable)
 
-    dlg = Gtk.Dialog(title=NPV.title(_("分离色调"), compact))
-    dlg.set_default_size(950, -1)
-    if compact:
-        dlg.set_default_size(480, -1)   # 只剩参数栏，不必留预览的位置
+    dlg = Gtk.Dialog(title=_("分离色调"))
+    dlg.set_default_size(480, -1)
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)
@@ -265,23 +209,7 @@ def build_dialog(procedure, config, image, drawable, compact=False):
     f3.add(g3)
     left.pack_start(f3, False, False, 0)
 
-    right = None
-
-    # 无预览版整块不要：窗口只剩左边的参数栏和下面的输出方式，拖滑块
-    # 不用逐帧重跑一遍算子——大图上这一项一次就是几十毫秒。
-    parea = None
-    if not compact:
-        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        outer.pack_start(right, True, True, 0)
-
-        parea = Gtk.DrawingArea()
-        _pw, _ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
-        parea.set_size_request(_pw, _ph)
-        dlg.set_default_size(min(PREVIEW_EDGE + 380, PG.workarea()[0] - 80), -1)
-        parea.set_hexpand(True)
-        parea.set_vexpand(True)
-        right.pack_start(parea, True, True, 0)
-
+    # ---- 输出 ------------------------------------------------------------
     outrow = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
     outrow.pack_start(Gtk.Label(label=_("输出"), xalign=0.0), False, False, 0)
     combo_out = Gtk.ComboBoxText()
@@ -292,14 +220,9 @@ def build_dialog(procedure, config, image, drawable, compact=False):
     outrow.pack_start(combo_out, True, True, 0)
     reset = Gtk.Button(label=_("重置"))
     outrow.pack_start(reset, False, False, 0)
-    if compact:
-        # 没有预览栏了，输出方式贴着参数栏放，别留一块空的右边
-        left.pack_start(outrow, False, False, 0)
-    else:
-        right.pack_start(outrow, False, False, 0)
+    left.pack_start(outrow, False, False, 0)
 
-    ctx = {'rgba': None, 'w': 0, 'h': 0, 'timer': 0,
-           'parea': parea, 'compact': bool(compact), 'live': None}
+    ctx = {'timer': 0, 'live': None}
 
     def values():
         return {
@@ -319,35 +242,8 @@ def build_dialog(procedure, config, image, drawable, compact=False):
         bal.set_value(float(src.get('balance', 0.0)))
         blen.set_value(float(src.get('blending', 50.0)))
 
-    def draw_preview(_area, cr):
-        alloc = parea.get_allocation()
-        cr.set_source_rgb(0.16, 0.16, 0.17)
-        cr.paint()
-        rgba, w, h = ctx['rgba'], ctx['w'], ctx['h']
-        if not rgba or not w or not h:
-            return False
-        scale = min((alloc.width - 16) / float(w),
-                    (alloc.height - 16) / float(h))
-        scale = max(scale, 0.01)
-        dw, dh = w * scale, h * scale
-        x = (alloc.width - dw) * 0.5
-        y = (alloc.height - dh) * 0.5
-        from gi.repository import Gdk
-        pb = _pixbuf(rgba, w, h)
-        cr.save()
-        cr.translate(x, y)
-        cr.scale(scale, scale)
-        Gdk.cairo_set_source_pixbuf(cr, pb, 0.0, 0.0)
-        cr.paint()
-        cr.restore()
-        cr.set_source_rgba(1, 1, 1, 0.22)
-        cr.set_line_width(1)
-        cr.rectangle(x + 0.5, y + 0.5, dw - 1, dh - 1)
-        cr.stroke()
-        return False
-
     def refresh_preview():
-        # 无预览版：缩略图没有了，但主画布要跟着走（副本层上同步参数）
+        # 主画布要跟着走：副本层上同步参数
         live = ctx['live']
         if live is not None and live.get('layer') is not None:
             try:
@@ -355,16 +251,6 @@ def build_dialog(procedure, config, image, drawable, compact=False):
             except Exception as exc:
                 Gimp.message('split-tone live: %s' % exc)
                 ctx['live'] = None
-        if parea is None:      # 无预览版：连像素都不读
-            return
-        try:
-            w, h, rgba = preview_rgba(image, drawable, values(), edge=ctx['edge'])
-            ctx.update({'rgba': rgba, 'w': w, 'h': h})
-        except Exception as exc:
-            import traceback
-            traceback.print_exc()
-            Gimp.message("split-tone preview: %s" % exc)
-        parea.queue_draw()
 
     def do_refresh():
         ctx['timer'] = 0
@@ -383,37 +269,18 @@ def build_dialog(procedure, config, image, drawable, compact=False):
     for sc in (sh_h, sh_s, hi_h, hi_s, bal, blen):
         sc.connect('value-changed', schedule)
     reset.connect('clicked', on_reset)
-    if parea is not None:
-        parea.connect('draw', draw_preview)
 
     push_values(settings)
     ctx['values'] = values
     ctx['combo_out'] = combo_out
 
-    def on_monitor_edge(new_full):
-        if parea is None:
-            return
-        ctx['edge'] = new_full
-        pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
-        parea.set_size_request(pw, ph)
-        wa = PG.monitor_workarea(dlg.get_window())
-        dlg.set_default_size(min(new_full + 380, wa[0] - 80) if wa else -1, -1)
-        GLib.idle_add(refresh_preview)
-
-    ctx['edge'] = PREVIEW_EDGE
-    if parea is not None:
-        PG.FollowMonitor(dlg, 560, on_monitor_edge)
     ctx['refresh'] = refresh_preview
-    if compact:
-        # 只在无预览版开实时：带预览版已有缩略图，再算一遍纯属浪费
-        ctx['live'] = LC.attach(image, drawable, OP, lambda: values())
-    if parea is not None:
-        refresh_preview()
+    ctx['live'] = LC.attach(image, drawable, OP, lambda: values())
     return dlg, ctx
 
 
-def show_dialog(procedure, config, image, drawable, compact=False):
-    dlg, ctx = build_dialog(procedure, config, image, drawable, compact=compact)
+def show_dialog(procedure, config, image, drawable):
+    dlg, ctx = build_dialog(procedure, config, image, drawable)
     dlg.show_all()
     try:
         from gi.repository import GimpUi
@@ -475,16 +342,14 @@ class SplitTonePlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        # 两个入口：带预览的照旧，另一个同参数但不跑缩略图
-        return NPV.variants(PROC)
+        return [PROC]
 
     def do_create_procedure(self, name):
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*, GRAY*")
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        compact = NPV.is_nopreview(name)
-        procedure.set_menu_label(NPV.label(_("分离色调（UI）…"), compact))
+        procedure.set_menu_label(_("分离色调（UI）…"))
         procedure.set_documentation(
             _("Split toning: tint shadows and highlights separately"),
             _("Tint the dark and light parts of a photo with two independent "
@@ -512,8 +377,7 @@ class SplitTonePlugin(Gimp.PlugIn):
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
                 ok, settings, output = show_dialog(
-                    procedure, config, image, drawable,
-                    compact=NPV.is_nopreview(procedure.get_name()))
+                    procedure, config, image, drawable)
                 if not ok:
                     return procedure.new_return_values(
                         Gimp.PDBStatusType.CANCEL, None)

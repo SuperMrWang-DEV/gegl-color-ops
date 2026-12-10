@@ -12,7 +12,7 @@
            写超范围 GEGL 会整条丢弃，不是钳位。
 
  菜单      SuperMrWang → Color/Grade → Lab 色阶（UI）…
-           SuperMrWang → Color/Grade → Lab 色阶（UI）… — 无预览
+           SuperMrWang → Color/Grade → Lab 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""

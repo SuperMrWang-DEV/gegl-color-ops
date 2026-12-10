@@ -992,6 +992,11 @@ def test_plugin_source():
         src = open(path, encoding="utf-8").read()
         rel = os.path.relpath(path, ROOT).replace("\\", "/")
         has_menu = "add_menu_path(" in src
+        if not has_menu and "import levels_ui" in src:
+            # 分量色阶七支只写 SPEC，菜单在公共底座 levels_ui.py 里注册
+            has_menu = "add_menu_path(" in open(
+                os.path.join(ROOT, "plugin", "_shared", "levels_ui.py"),
+                encoding="utf-8").read()
         has_proc = "lb-plugin-" in src
         ok("%s 注册了菜单" % rel, has_menu)
         ok("%s 有 lb-plugin- 过程名" % rel, has_proc)

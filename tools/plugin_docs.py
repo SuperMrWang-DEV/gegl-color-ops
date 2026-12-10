@@ -3131,7 +3131,7 @@ BRIEF = {
               "每一步都是复制层上的非破坏滤镜，关掉眼睛就复原。",
     "levels": "PS 版式的色阶：三个输入框压在直方图上、两个输出框压在渐变条上，"
               "拖三角不改滑块。RGB 之外还铺到 Lab / LCh / HSL / HSB / HSI / HSY / "
-              "CMYK 七个空间，共 16 个入口。",
+              "CMYK 七个空间，共 8 个入口。",
 }
 
 TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具": "Tools",
@@ -4788,7 +4788,7 @@ PAGES.append(dict(
     slug='levels',
     title='色阶（Levels，UI）',
     tag=('调色', 't-color'),
-    count='八个空间 · 16 个入口',
+    count='八个空间 · 8 个入口',
     area='Color',
     menu='SuperMrWang → Color/Grade → 色阶（UI）',
     menus=['SuperMrWang → Color/Grade → 色阶（UI）…',
@@ -4799,7 +4799,7 @@ PAGES.append(dict(
     lede="""经典 Levels 的那个版式：三个输入框压在直方图上，两个输出框压在渐变条上，
    拖的是直方图底边的小三角，<b>不是滑块</b>。这里先做 RGB 一份，再按同一个模子铺到
    Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间：每个分量五个字段，
-   共 <b>16 个菜单项</b>（八支各带一个「无预览」变体）。""",
+   共 <b>8 个菜单项</b>。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>PS 的五段，一段不少</h3><span class="pill">零滑块</span></div>
@@ -4875,9 +4875,8 @@ PAGES.append(dict(
 
   <div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>无预览版：主画布实时</h3><span class="pill">临时副本</span></div>
-      <p>带预览的版本左边是 440px 缩略图，可切「左原图 / 右效果」分屏。无预览版把
-         缩略图整块去掉，对话框收窄一半，但<b>不是盲调</b>：打开时在原图层上方插一条
+      <div class="dl-head"><h3>没有缩略图：主画布实时</h3><span class="pill">临时副本</span></div>
+      <p>对话框里不放缩略图，收窄一半，但<b>不是盲调</b>：打开时在原图层上方插一条
          临时副本、挂同名滤镜，拖三角时只改副本的参数，主画布逐帧跟着变。</p>
       <p>关窗或取消直接 <code>remove_layer</code> 删副本，原层的像素与滤镜栈一个字节
          都不动。用副本而不是给原层挂滤镜，是因为 GIMP 3.2 没有

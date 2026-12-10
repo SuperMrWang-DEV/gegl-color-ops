@@ -9,8 +9,7 @@
   · live_begin 在原图层上方插临时副本，原图像素和层数在退出前都可控；
   · live_sync 只改那条滤镜的参数，重复同步不会叠出第二条；
   · 对话框一建出来就带着 live 层，ctx['refresh']() 会同时推进它；
-  · live_end 把临时层删干净，原图层还留在原位；preview_rgba 在
-    「原图层本来就有曲线滤镜」时不会再把曲线叠两遍。
+  · live_end 把临时层删干净，原图层还留在原位。
 """
 
 import importlib.util
@@ -174,27 +173,11 @@ report("refresh 同步推进画布滤镜",
 report("refresh 后仍只有一条滤镜",
        len(live['layer'].get_filters()) == 1,
        len(live['layer'].get_filters()))
-report("缩略图也出图了", ctx['pixbuf'] is not None)
 report("refresh 不碰原图像素", pixels(lay) == before)
 dlg.destroy()
 MOD.live_end(ctx['live'])
 report("关掉对话框后临时层走掉", len(img.get_layers()) == 1,
        len(img.get_layers()))
-
-print("\n[4] preview_rgba 不把已有曲线叠两遍")
-# 给原图层挂上一条非恒等曲线，再走预览：copy() 会带上它，旧版会再挂一条。
-MOD.apply_curves(lay, OP, bent(), MOD.OUTPUT_FILTER)
-img2, lay2 = make_image()
-MOD.apply_curves(lay2, OP, bent(), MOD.OUTPUT_FILTER)
-for f in list(lay2.get_filters()):
-    lay2.merge_filter(f)
-expected = pixels(lay2)
-w, h, actual = MOD.preview_rgba(img, lay, OP, bent(), edge=64)
-report("重开预览 = 单次应用结果", bytes(actual) == expected,
-       "%d vs %d 字节" % (len(actual), len(expected)))
-report("预览尺寸按 edge 缩", (w, h) == (64, 48), (w, h))
-img2.delete()
-img.delete()
 
 print("\n%s  OK  %d assertions" % ("PASS" if not FAIL else "FAIL", PASS))
 if FAIL:

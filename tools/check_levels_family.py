@@ -79,7 +79,6 @@ if SHARED not in sys.path:
 
 import live_canvas as LC  # noqa: E402
 import mask_io as MI  # noqa: E402
-import np_variant as NPV  # noqa: E402
 import levels_ui as LU  # noqa: E402
 
 
@@ -225,7 +224,7 @@ for folder, mod in mods.items():
                sum(sum(hist.get(c['p']) or []) for c in spec['comps']) > 0)
 
     dlg, ctx = LU.build_dialog(spec, img, lay, LU.state_from_args(spec, Cfg()),
-                              compact=True)
+                              )
     dlg.show_all()
     pump()
     report("%s 没有滑块" % folder, 'scales' not in ctx)
@@ -238,7 +237,7 @@ for folder, mod in mods.items():
     if folder in ('levels-lab', 'levels-cmyk', 'levels-hsl'):
         pb = grab(dlg.get_window())
         if pb is not None:
-            shots.append((pb, "%s-nopreview.png" % folder))
+            shots.append((pb, "%s-dialog.png" % folder))
 
     comp0 = spec['comps'][0]
     lo, hi = comp0['rng']['in_black']
@@ -321,17 +320,17 @@ print("\n[6] PDB 入口")
 pdb = Gimp.get_pdb()
 missing = []
 for folder, mod in mods.items():
-    for proc in NPV.variants(mod.SPEC['proc']):
+    for proc in [mod.SPEC['proc']]:
         if pdb.lookup_procedure(proc) is None:
             missing.append(proc)
-report("14 个入口都在", not missing, ",".join(missing[:3]))
+report("7 个入口都在", not missing, ",".join(missing[:3]))
 labels = []
 for folder, mod in mods.items():
-    p = pdb.lookup_procedure(mod.SPEC['proc'] + NPV.NP_SUFFIX)
+    p = pdb.lookup_procedure(mod.SPEC['proc'])
     if p is not None:
         labels.append(p.get_menu_label() or "")
-report("无预览入口的菜单名带 No Preview",
-       all("No Preview" in s or "无预览" in s for s in labels),
+report("菜单名不带 No Preview 后缀",
+       all("No Preview" not in s and "无预览" not in s for s in labels),
        labels[:2])
 
 print("\n%s  OK  %d assertions" % ("PASS" if not FAIL else "FAIL", PASS))

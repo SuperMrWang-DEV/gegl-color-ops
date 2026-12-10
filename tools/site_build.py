@@ -3149,24 +3149,35 @@ PLUGIN_SPECS = [
                 ("plugin/levels-hsi/levels-hsi.py", "levels-hsi.py"),
                 ("plugin/levels-hsy/levels-hsy.py", "levels-hsy.py"),
                 ("plugin/levels-cmyk/levels-cmyk.py", "levels-cmyk.py")],
-         shared=["levels_ui.py", "lb_style.py", "np_variant.py",
-                 "op_preview.py", "preview_geom.py", "live_canvas.py",
-                 "mask_io.py"],
+         shared=["levels_ui.py", "lb_style.py", "op_preview.py",
+                 "live_canvas.py", "mask_io.py"],
          menus="    SuperMrWang → Color/Grade → 色阶（UI）…\n"
                "    SuperMrWang → Color/Grade → Lab / LCh / HSL / HSB / HSI / HSY / "
                "CMYK 色阶（UI）…\n"
                "    图层右键 → SuperMrWang → Color/Grade → 同上全部\n"
-               "    每一支都带一个「— 无预览」变体，共 16 个入口",
+               "    八支各一个入口，对话框里没有缩略图",
          desc="色阶（Levels）：经典版式——三个输入框压在直方图上、两个输出框压在"
               "渐变条上，拖的是直方图底边的三角，不是滑块。RGB 之外还铺到 Lab / "
               "LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间，每个分量都有输入黑 / "
               "灰 / 白与输出黑 / 白。直方图按目标色彩空间取像素，柱子按分量上色。"
-              "图层上是非破坏滤镜；带预览版有 440px 缩略图，无预览版靠临时副本让"
-              "主画布实时跟着变。",
+              "图层上是非破坏滤镜；对话框里没有缩略图，靠临时副本让主画布"
+              "实时跟着变。",
          pdb="lb-plugin-levels(image, drawables, preset, comp-in-black … blue-out-white)\n"
              "lb-plugin-levels-lab(image, drawables, preset, L-in-black … b-out-white)\n"
              "lb-plugin-levels-lch / -hsl / -hsb / -hsi / -hsy / -cmyk：同 Lab 的形状，\n"
              "    分量前缀依次是 l/c/h、h/s/l、h/s/b、h/s/i、h/s/y、c/m/y/k"),
+    dict(key="edit-filter", ops=[],
+         name="gegl-color-ops-plugin-edit-filter.zip",
+         src_dir=os.path.join(ROOT, "plugin", "edit-filter"),
+         py="edit-filter.py", menu="Edit as Plug-in",
+         shared=["edit_targets.py", "lb_i18n.py"],
+         menus="    SuperMrWang → Tools → 以插件界面编辑…\n"
+               "    图层右键 → SuperMrWang → Tools → 以插件界面编辑…",
+         desc="以插件界面编辑：图层上已经挂了本项目的滤镜时，双击滤镜列表只会打开"
+              "GIMP 的通用算子框（那个框由算子属性表自动生成，插件接管不了）。这一"
+              "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来，参数由插件"
+              "自己读回，不叠第二条滤镜。",
+         pdb="lb-plugin-edit-filter(image, drawables)"),
 ]
 
 

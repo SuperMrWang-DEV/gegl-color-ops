@@ -117,7 +117,9 @@ echo "                             AI Expand（扩画布，扩出来的那圈让
 echo "                             AI Upscale（超分放大 2~4 倍，需 upscale_models 里有权重）"
 echo "                             AI Environment（手选 ComfyUI 目录 / 自动启动 / 一键装 / 看模型清单）"
 echo "    SuperMrWang → Tools      超级色板（常驻取色面板：基色 → 整套同色系，点一下换前景色）
-                              环形色板（色相环取色：环管色相，明度/饱和度两根滑块）"
+                              环形色板（色相环取色：环管色相，明度/饱和度两根滑块）
+                              以插件界面编辑（双击滤镜只会开算子通用框；这一项认出
+                              图层上的 lb: 滤镜，再把对应的插件对话框拉起来）"
 echo "    SuperMrWang → Retouch/Classic  高低频 / 双曲线 / 中性灰 / 蓝通道 / 智能 / 表面磨皮 / 质感还原 / 三频分离 / 高反差锐化（本地算法）"
 echo "    SuperMrWang → Retouch/AI       同三样，走 ComfyUI 预修（结构 + 预修一起给）"
 echo "    SuperMrWang → Blend      一键换天（泛洪认天空 + 边缘去污 + 影调匹配 + 前景重打光）"

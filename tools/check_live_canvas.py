@@ -5,14 +5,13 @@
         --batch-interpreter=python-fu-eval \
         -b "exec(open(r'<repo>/tools/check_live_canvas.py').read())" --quit
 
-八个套壳插件的紧凑版打开对话框时就该在原图层上方插一条临时副本，参数写在
+八个套壳插件打开对话框时就该在原图层上方插一条临时副本，参数写在
 副本的滤镜上，主画布跟着拖——不是「等点应用才看得见」。这里验的就是那条
 通路：
 
   · 副本层存在、正好压在原层上方、上面挂的确实是该插件的算子；
   · 改参数后副本滤镜的数值真的变了，而原图层的滤镜栈与像素一字不动；
   · 关窗（取消）后副本层消失、活动图层回到原位；
-  · 完整版（带预览）不插副本——它已经有缩略图，别多算一遍。
 
 结束语必须写 `OK  N assertions`：run_plugin_checks 的 COUNT_RE 只认几种格式。
 """
@@ -54,7 +53,7 @@ def repo_root():
     cands += [cwd, os.path.join(cwd, "SuperMrWang"),
               os.path.join(cwd, "..", "SuperMrWang")]
     for c in cands:
-        if os.path.exists(os.path.join(c, "plugin", "_shared", "np_variant.py")):
+        if os.path.exists(os.path.join(c, "plugin", "_shared", "lb_style.py")):
             return os.path.abspath(c)
     raise SystemExit("找不到仓库根目录")
 
@@ -132,11 +131,11 @@ PLUGINS = [
 ]
 
 
-def build(mod, shape, img, lay, compact):
+def build(mod, shape, img, lay):
     if shape == "st":
         st0 = mod.state_from_args(Cfg())
-        return mod.build_dialog(img, lay, st0, compact=compact)
-    return mod.build_dialog(None, Cfg(), img, lay, compact=compact)
+        return mod.build_dialog(img, lay, st0)
+    return mod.build_dialog(None, Cfg(), img, lay)
 
 
 def live_layer(img):
@@ -191,7 +190,7 @@ img.delete()
 
 # ---- 八个插件 ---------------------------------------------------------------
 
-print("\n[2] 紧凑版打开即插实时副本")
+print("\n[2] 打开即插实时副本")
 for name, rel, proc, shape in PLUGINS:
     print("\n  -- %s" % name, flush=True)
     mod = load("lc_" + name.replace('-', '_'), rel)
@@ -199,7 +198,7 @@ for name, rel, proc, shape in PLUGINS:
     img, lay = make_image()
     before = pixels(lay)
 
-    dlg, ctx = build(mod, shape, img, lay, compact=True)
+    dlg, ctx = build(mod, shape, img, lay)
     dlg.show_all()
     pump()
     copy = live_layer(img)
@@ -247,16 +246,7 @@ for name, rel, proc, shape in PLUGINS:
     dlg.destroy()
     pump(2)
 
-    # 完整版：有缩略图，不该再插副本
-    dlg2, ctx2 = build(mod, shape, img, lay, compact=False)
-    dlg2.show_all()
-    pump()
-    report("%s 完整版不插副本" % name, live_layer(img) is None,
-           "%d 层" % len(img.get_layers()))
-    LC.end(ctx2.get('live'))
-    dlg2.destroy()
-    pump(2)
-    report("%s 两个版本都关干净" % name,
+    report("%s 关掉后图层数回到 1" % name,
            len(img.get_layers()) == 1 and pixels(lay) == before,
            len(img.get_layers()))
     img.delete()

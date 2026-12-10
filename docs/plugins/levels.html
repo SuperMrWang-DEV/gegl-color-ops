@@ -62,7 +62,7 @@
   <p class="lede">经典 Levels 的那个版式：三个输入框压在直方图上，两个输出框压在渐变条上，
    拖的是直方图底边的小三角，<b>不是滑块</b>。这里先做 RGB 一份，再按同一个模子铺到
    Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间：每个分量五个字段，
-   共 <b>16 个菜单项</b>（八支各带一个「无预览」变体）。</p>
+   共 <b>8 个菜单项</b>。</p>
 </section>
 <div class="article-layout">
   <article class="prose">
@@ -150,9 +150,8 @@
 
   <div class="dl-grid">
     <div class="dl" id="zh-sec-6">
-      <div class="dl-head"><h3>无预览版：主画布实时</h3><span class="pill">临时副本</span></div>
-      <p>带预览的版本左边是 440px 缩略图，可切「左原图 / 右效果」分屏。无预览版把
-         缩略图整块去掉，对话框收窄一半，但<b>不是盲调</b>：打开时在原图层上方插一条
+      <div class="dl-head"><h3>没有缩略图：主画布实时</h3><span class="pill">临时副本</span></div>
+      <p>对话框里不放缩略图，收窄一半，但<b>不是盲调</b>：打开时在原图层上方插一条
          临时副本、挂同名滤镜，拖三角时只改副本的参数，主画布逐帧跟着变。</p>
       <p>关窗或取消直接 <code>remove_layer</code> 删副本，原层的像素与滤镜栈一个字节
          都不动。用副本而不是给原层挂滤镜，是因为 GIMP 3.2 没有
@@ -183,7 +182,7 @@
     <div class="dl-head"><h3>色阶（UI）</h3><span class="pill">含 8 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、8 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-levels.zip">下载 色阶（UI）</a>
-    <p class="muted small">655.6 KB · 校验：<code>SHA256 8c1f8786964ddca00fdf2ac46fcdc249…</code></p>
+    <p class="muted small">644.9 KB · 校验：<code>SHA256 885e08a48c02c96d640e78f0e1fc166c…</code></p>
   </div>
 </section>
 
@@ -196,7 +195,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">PS 的五段，一段不少</a></li><li><a href="#zh-sec-2">为什么一个模子能套八个空间</a></li><li><a href="#zh-sec-3">八个空间，八套量程</a></li><li><a href="#zh-sec-4">直方图从哪来</a></li><li><a href="#zh-sec-5">柱子按分量上色</a></li><li><a href="#zh-sec-6">无预览版：主画布实时</a></li><li><a href="#zh-sec-7">三个坑</a></li>
+<li><a href="#zh-sec-1">PS 的五段，一段不少</a></li><li><a href="#zh-sec-2">为什么一个模子能套八个空间</a></li><li><a href="#zh-sec-3">八个空间，八套量程</a></li><li><a href="#zh-sec-4">直方图从哪来</a></li><li><a href="#zh-sec-5">柱子按分量上色</a></li><li><a href="#zh-sec-6">没有缩略图：主画布实时</a></li><li><a href="#zh-sec-7">三个坑</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -218,7 +217,7 @@
    two output boxes on top of the gradient strip, and the thing you drag is the small
    triangle along the histogram's bottom edge — <b>not a slider</b>. Built once for RGB,
    then spread across seven more colour spaces (Lab, LCh, HSL, HSB, HSI, HSY, CMYK):
-   five fields per component, <b>16 menu entries</b> in all, each with a no-preview twin.</p>
+   five fields per component, <b>8 menu entries</b> in all.</p>
 </section>
 <div class="article-layout">
   <article class="prose">
@@ -315,10 +314,9 @@
 
   <div class="dl-grid">
     <div class="dl" id="en-sec-6">
-      <div class="dl-head"><h3>The no-preview build is still live</h3><span class="pill">temp copy</span></div>
-      <p>The preview build keeps a 440px thumbnail on the left with a left-original /
-         right-result split. The no-preview build drops that panel and halves the width, but
-         it is <b>not blind editing</b>: on open it inserts a temporary copy above the layer
+      <div class="dl-head"><h3>No thumbnail, still live</h3><span class="pill">temp copy</span></div>
+      <p>There is no thumbnail panel, so the dialog is half the width — but it is
+         <b>not blind editing</b>: on open it inserts a temporary copy above the layer
          with the same filter attached, and dragging a triangle rewrites only that copy's
          parameters, so the main canvas follows every frame.</p>
       <p>Closing or cancelling calls <code>remove_layer</code> on the copy; the original's
@@ -356,7 +354,7 @@
     <div class="dl-head"><h3>Levels (UI)</h3><span class="pill">8 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 8 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-levels.zip">Download Levels (UI)</a>
-    <p class="muted small">655.6 KB · checksum: <code>SHA256 8c1f8786964ddca00fdf2ac46fcdc249…</code></p>
+    <p class="muted small">644.9 KB · checksum: <code>SHA256 885e08a48c02c96d640e78f0e1fc166c…</code></p>
   </div>
 </section>
 
@@ -370,7 +368,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">Five bands, all of them</a></li><li><a href="#en-sec-2">Why one layout covers eight spaces</a></li><li><a href="#en-sec-3">Eight spaces, eight sets of ranges</a></li><li><a href="#en-sec-4">Where the histogram comes from</a></li><li><a href="#en-sec-5">Bars take the component&#x27;s colour</a></li><li><a href="#en-sec-6">The no-preview build is still live</a></li><li><a href="#en-sec-7">Three traps</a></li>
+<li><a href="#en-sec-1">Five bands, all of them</a></li><li><a href="#en-sec-2">Why one layout covers eight spaces</a></li><li><a href="#en-sec-3">Eight spaces, eight sets of ranges</a></li><li><a href="#en-sec-4">Where the histogram comes from</a></li><li><a href="#en-sec-5">Bars take the component&#x27;s colour</a></li><li><a href="#en-sec-6">No thumbnail, still live</a></li><li><a href="#en-sec-7">Three traps</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -391,7 +389,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">ac2876d1</span>
+    <span class="muted">09d41576</span>
   </div>
 </footer>
 <script>

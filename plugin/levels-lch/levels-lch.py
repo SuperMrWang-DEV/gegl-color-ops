@@ -9,7 +9,7 @@
  量程      L 0…100、C 0…132（sRGB 全色域）、H 0…360（度）。
 
  菜单      SuperMrWang → Color/Grade → LCh 色阶（UI）…
-           SuperMrWang → Color/Grade → LCh 色阶（UI）… — 无预览
+           SuperMrWang → Color/Grade → LCh 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""

@@ -9,7 +9,7 @@
            ——改值靠拖直方图下面那三个三角、或者拖渐变条两端，和 PS 一样。
 
  menu      SuperMrWang → Color → Grade → 色阶（UI）…
-           SuperMrWang → Color → Grade → 色阶（UI）… — 无预览
+           SuperMrWang → Color → Grade → 色阶（UI）…
 
  usage     选一个图层（或它的蒙版），挑通道（合成 / 红 / 绿 / 蓝），然后：
 
@@ -28,7 +28,7 @@
            「先合成、后单通道」的顺序作用——与 PS 的 Levels 一致。图层上挂
            非破坏滤镜，蒙版 / 通道没有滤镜栈，直接写像素。
 
-           无预览版：左边那张缩略图整块去掉，主画布靠临时副本实时跟随
+           没有缩略图：主画布靠临时副本实时跟随，对话框只放参数
            （live_canvas），直方图保留——它是编辑对象，不是预览。
            the no-preview entry drops the thumbnail but keeps the histogram:
            the canvas follows each drag through a temp copy above the layer.
@@ -57,17 +57,13 @@ for _cand in (os.path.join(_HERE, '_shared'),
         break
 from lb_i18n import _            # noqa: E402
 import lb_style as ST            # noqa: E402
-import np_variant as NPV         # noqa: E402  带预览 / 无预览两个入口的命名
-import op_preview as OPV         # noqa: E402
-import preview_geom as PG        # noqa: E402
-import live_canvas as LC         # noqa: E402  无预览版：主画布跟着滑块实时变
+import op_preview as OPV         # noqa: E402  bake：蒙版上直接写像素
+import live_canvas as LC         # noqa: E402  主画布跟着滑块实时变
 import mask_io as MI             # noqa: E402  直方图要读像素
 
 OP = 'lb:levels'
 PROC = 'lb-plugin-levels'
 
-PREVIEW_EDGE = PG.edge(440)
-DRAG_EDGE = min(460, max(300, int(PREVIEW_EDGE * 0.682)))
 DEBOUNCE = 45
 FULL_DELAY = 260
 
@@ -294,11 +290,10 @@ def apply_state(image, drawable, st):
 
 # ---- 对话框 -----------------------------------------------------------------
 
-def build_dialog(image, drawable, st0, compact=False):
-    """建对话框但不 run()：无头回归直接调 ctx['refresh']() 验证预览变了。
+def build_dialog(image, drawable, st0):
+    """建对话框但不 run()：无头回归直接调 ctx['apply_in'] / ctx['drag']。
 
-    compact=True 走「无预览」那条路：左边整张预览卡不要，直方图留在右栏顶部。
-    滑块、通道、预设、输出结果全是同一份代码。
+    没有缩略图：效果直接落在主画布的实时副本上，对话框只放直方图与参数。
     """
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
@@ -310,7 +305,7 @@ def build_dialog(image, drawable, st0, compact=False):
     ST.install_css()
 
     dlg = Gtk.Dialog.new()
-    dlg.set_title(NPV.title(_("Levels"), compact))
+    dlg.set_title(_("Levels"))
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
@@ -327,70 +322,8 @@ def build_dialog(image, drawable, st0, compact=False):
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 
-    # -- 左：预览 -------------------------------------------------------------
-    left = left_head = parea = note = None
-    if not compact:
-        left = ST.card(8)
-        left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-        left_head.add(ST.sect(_("Preview")))
-        size_lbl = ST.label('%d × %d' % (drawable.get_width(),
-                                         drawable.get_height()),
-                            dim=True, xalign=1.0)
-        size_lbl.set_hexpand(True)
-        left_head.add(size_lbl)
-        left.add(left_head)
-
-        parea = Gtk.DrawingArea.new()
-        pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(),
-                         PREVIEW_EDGE)
-        parea.set_size_request(pw, ph)
-        parea.set_valign(Gtk.Align.CENTER)
-        left.add(parea)
-
-        note = ST.label(_('The histogram shows the current channel. Auto sets '
-                          'the black and white points at the 0.5% and 99.5% '
-                          'marks.'),
-                        dim=True)
-        note.set_line_wrap(True)
-        note.set_max_width_chars(30)
-        note.set_valign(Gtk.Align.END)
-        left.add(note)
-        body.add(left)
-
-    ctx = {'pixbuf': None, 'pending': False, 'upgrade': False,
-           'parea': parea, 'compact': bool(compact), 'live': None,
+    ctx = {'pending': False, 'upgrade': False, 'live': None,
            'group': 'comp', 'hist': None}
-    pv = (OPV.OpPreview(image, drawable, OP, PREVIEW_EDGE)
-          if (not compact and OPV.previewable(drawable)) else None)
-    cmp = (OPV.SplitCompare(pv, lambda: ctx['pixbuf'],
-                            labels=(_('原图'), _('效果')))
-           if pv is not None else None)
-    if cmp is not None:
-        left_head.add(cmp.button())
-        ctx['cmp'] = cmp
-
-    def on_draw(w, cr):
-        pb = ctx['pixbuf']
-        if pb is None:
-            cr.set_source_rgb(*ST.GRAPH_BG)
-            cr.paint()
-            return False
-        if cmp is not None and cmp.active:
-            cmp.draw(cr, w, pb)
-            return False
-        aw, ah = w.get_allocated_width(), w.get_allocated_height()
-        cr.save()
-        cr.scale(aw / float(pb.get_width()), ah / float(pb.get_height()))
-        Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0)
-        cr.paint()
-        cr.restore()
-        return False
-
-    if parea is not None:
-        parea.connect('draw', on_draw)
-        if cmp is not None:
-            cmp.connect(parea)
-        parea.connect('size-allocate', lambda *_a: parea.queue_draw())
 
     # -- 右：控制（PS 版式）---------------------------------------------------
     # PS 的 Levels 没有滑块：数值框直接压在直方图 / 渐变条上，改值靠拖下面
@@ -546,13 +479,13 @@ def build_dialog(image, drawable, st0, compact=False):
         if ctx['pending']:
             return
         ctx['pending'] = True
-        GLib.timeout_add(DEBOUNCE, lambda: refresh(DRAG_EDGE))
+        GLib.timeout_add(DEBOUNCE, lambda: refresh())
 
     def full_later():
         if ctx['upgrade']:
             return False
         ctx['upgrade'] = True
-        GLib.timeout_add(FULL_DELAY, lambda: refresh(PREVIEW_EDGE, full=True))
+        GLib.timeout_add(FULL_DELAY, lambda: refresh(full=True))
         return False
 
     def set_val(key, val, src=None):
@@ -831,12 +764,11 @@ def build_dialog(image, drawable, st0, compact=False):
     ctx['nearest_in'] = lambda x: nearest(in_handles(), harea, x)[0]
     ctx['nearest_out'] = lambda x: nearest(out_handles(), oarea, x)[0]
 
-    # -- 预览刷新 -------------------------------------------------------------
-    def refresh(edge=DRAG_EDGE, full=False):
+    # -- 实时刷新（主画布上的副本层）------------------------------------------
+    def refresh(full=False):
         ctx['pending'] = False
         if full:
             ctx['upgrade'] = False
-        # 无预览版：缩略图没有了，但主画布要跟着走（副本层上同步参数）
         live = ctx['live']
         if live is not None and live.get('layer') is not None:
             try:
@@ -844,45 +776,19 @@ def build_dialog(image, drawable, st0, compact=False):
             except Exception as exc:
                 Gimp.message('levels live: %s' % exc)
                 ctx['live'] = None
-        if pv is None:
-            return False
-        try:
-            w, h, rgba = pv.render(props_of(st))
-            ctx['pixbuf'] = OPV.pixbuf(rgba, w, h)
-        except Exception as exc:
-            Gimp.message('levels preview: %s' % exc)
-            return False
-        parea.queue_draw()
         return False
 
     ctx['refresh'] = refresh
-    if compact:
-        # 只在无预览版开实时：带预览版已经有缩略图，主画布再算一遍纯属浪费
-        ctx['live'] = LC.attach(image, drawable, OP, lambda: props_of(st))
-
-    def on_monitor_edge(new_full):
-        if parea is None:
-            return
-        pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), new_full)
-        parea.set_size_request(pw, ph)
-        if pv is not None:
-            pv.edge = new_full
-            pv.buffer = None
-        GLib.idle_add(lambda: refresh(new_full, full=True))
-
-    if parea is not None:
-        PG.FollowMonitor(dlg, 440, on_monitor_edge)
+    ctx['live'] = LC.attach(image, drawable, OP, lambda: props_of(st))
 
     ctx['hist'] = build_hist(image, drawable)
     push_group()
-    if parea is not None:
-        GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
     harea.queue_draw()
     return dlg, ctx
 
 
-def show_dialog(procedure, image, drawable, st0, compact=False):
-    dlg, ctx = build_dialog(image, drawable, st0, compact=compact)
+def show_dialog(procedure, image, drawable, st0):
+    dlg, ctx = build_dialog(image, drawable, st0)
     dlg.show_all()
     try:
         gi.require_version('GimpUi', '3.0')
@@ -910,8 +816,7 @@ class LevelsPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        # 两个入口：带预览的照旧，另一个同参数但不跑缩略图
-        return NPV.variants(PROC)
+        return [PROC]
 
     def do_create_procedure(self, name):
         procedure = Gimp.ImageProcedure.new(
@@ -921,8 +826,7 @@ class LevelsPlugin(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
-        compact = NPV.is_nopreview(name)
-        procedure.set_menu_label(NPV.label(_("Levels (UI)..."), compact))
+        procedure.set_menu_label(_("Levels (UI)..."))
         procedure.add_menu_path("<Image>/SuperMrWang/Color/Grade")
         procedure.add_menu_path("<Layers>/SuperMrWang/Color/Grade")
 
@@ -961,9 +865,7 @@ class LevelsPlugin(Gimp.PlugIn):
 
         st = state_from_args(config)
         if run_mode == Gimp.RunMode.INTERACTIVE:
-            ok, st = show_dialog(procedure, image, drawables[0], st,
-                                 compact=NPV.is_nopreview(
-                                     procedure.get_name()))
+            ok, st = show_dialog(procedure, image, drawables[0], st)
             if not ok:
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, None)

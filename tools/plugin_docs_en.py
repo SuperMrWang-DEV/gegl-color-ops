@@ -2885,14 +2885,11 @@ PLUGIN_EN["curves"] = dict(
     <div class="dl">
       <div class="dl-head"><h3>How the preview works</h3></div>
       <p>A GEGL filter is a <b>display layer</b>: reading a drawable gives you the pixels without
-         it. The thumbnail therefore copies the layer, attaches the filter,
-         <code>merge_filter</code>s it, reads the pixels and deletes the copy — all with undo
-         disabled, because a temporary layer has no business in the user's history. Dragging is
-         debounced at 45 ms, not to save CPU but to keep dozens of layer copies per second from
-         stalling the UI.</p>
-      <p>The main canvas gets its own <b>temporary preview layer</b>: opening the dialog inserts
-         a copy above the source layer, and dragging the curve edits that one filter so the
-         canvas and the thumbnail move together. Cancel or close removes the copy — the source
+         it. So the live canvas gets its own <b>temporary layer</b>: opening the dialog inserts
+         a copy above the source layer, and dragging the curve edits that one filter. Dragging is
+         debounced at 45 ms, not to save CPU but to keep dozens of parameter writes per second
+         from stalling the UI.</p>
+      <p>Cancel or close removes the copy — the source
          pixels never change. This GIMP has no <code>remove_filter</code>, so nothing is attached
          to the source just to be taken off again; <code>remove_layer</code> on a copy is enough.
          On re-open, <code>copy()</code> brings the old filter along, and both paths look it up
@@ -4299,7 +4296,7 @@ PLUGIN_EN["levels"] = dict(
    two output boxes on top of the gradient strip, and the thing you drag is the small
    triangle along the histogram's bottom edge — <b>not a slider</b>. Built once for RGB,
    then spread across seven more colour spaces (Lab, LCh, HSL, HSB, HSI, HSY, CMYK):
-   five fields per component, <b>16 menu entries</b> in all, each with a no-preview twin.""",
+   five fields per component, <b>8 menu entries</b> in all.""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>Five bands, all of them</h3><span class="pill">zero sliders</span></div>
@@ -4384,10 +4381,9 @@ PLUGIN_EN["levels"] = dict(
 
   <div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>The no-preview build is still live</h3><span class="pill">temp copy</span></div>
-      <p>The preview build keeps a 440px thumbnail on the left with a left-original /
-         right-result split. The no-preview build drops that panel and halves the width, but
-         it is <b>not blind editing</b>: on open it inserts a temporary copy above the layer
+      <div class="dl-head"><h3>No thumbnail, still live</h3><span class="pill">temp copy</span></div>
+      <p>There is no thumbnail panel, so the dialog is half the width — but it is
+         <b>not blind editing</b>: on open it inserts a temporary copy above the layer
          with the same filter attached, and dragging a triangle rewrites only that copy's
          parameters, so the main canvas follows every frame.</p>
       <p>Closing or cancelling calls <code>remove_layer</code> on the copy; the original's

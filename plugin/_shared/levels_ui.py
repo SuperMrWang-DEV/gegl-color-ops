@@ -42,9 +42,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 from lb_i18n import _            # noqa: E402
 import lb_style as ST            # noqa: E402
-import np_variant as NPV         # noqa: E402
 import op_preview as OPV         # noqa: E402
-import preview_geom as PG        # noqa: E402
 import live_canvas as LC         # noqa: E402
 import mask_io as MI             # noqa: E402
 
@@ -401,7 +399,12 @@ def _hsv(h, s, v):
 
 # ---- 对话框 ----------------------------------------------------------------
 
-def build_dialog(spec, image, drawable, st0, compact=False):
+def build_dialog(spec, image, drawable, st0):
+    """参数对话框：直方图 + 输入/输出 + 三个分量。
+
+    没有缩略图——效果直接落在主画布的实时副本上（live_canvas），
+    对话框只放参数，滑块拖动不用再逐帧算一遍算子。
+    """
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
     from gi.repository import Gtk, Gdk, GdkPixbuf
@@ -415,7 +418,7 @@ def build_dialog(spec, image, drawable, st0, compact=False):
     title = spec['title']
 
     dlg = Gtk.Dialog.new()
-    dlg.set_title(NPV.title(title, compact))
+    dlg.set_title(title)
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
@@ -430,71 +433,8 @@ def build_dialog(spec, image, drawable, st0, compact=False):
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 
-    # -- 左：预览 -------------------------------------------------------------
-    parea = None
-    left_head = None
-    if not compact:
-        left = ST.card(8)
-        left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-        left_head.add(ST.sect(_("Preview")))
-        size_lbl = ST.label('%d × %d' % (drawable.get_width(),
-                                         drawable.get_height()),
-                            dim=True, xalign=1.0)
-        size_lbl.set_hexpand(True)
-        left_head.add(size_lbl)
-        left.add(left_head)
-
-        parea = Gtk.DrawingArea.new()
-        edge = PG.edge(440)
-        pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), edge)
-        parea.set_size_request(pw, ph)
-        parea.set_valign(Gtk.Align.CENTER)
-        left.add(parea)
-
-        note = ST.label(_('The histogram shows the current component. Auto sets '
-                          'the black and white points at the 0.5% and 99.5% '
-                          'marks.'), dim=True)
-        note.set_line_wrap(True)
-        note.set_max_width_chars(30)
-        note.set_valign(Gtk.Align.END)
-        left.add(note)
-        body.add(left)
-
-    ctx = {'pixbuf': None, 'pending': False, 'upgrade': False,
-           'parea': parea, 'compact': bool(compact), 'live': None,
+    ctx = {'pending': False, 'upgrade': False, 'live': None,
            'group': comps[0]['p'], 'hist': None, 'spec': spec}
-
-    pv = (OPV.OpPreview(image, drawable, spec['op'], PG.edge(440))
-          if (not compact and OPV.previewable(drawable)) else None)
-    cmp = (OPV.SplitCompare(pv, lambda: ctx['pixbuf'],
-                            labels=(_('原图'), _('效果')))
-           if pv is not None else None)
-    if cmp is not None and left_head is not None:
-        left_head.add(cmp.button())
-        ctx['cmp'] = cmp
-
-    def on_draw(w, cr):
-        pb = ctx['pixbuf']
-        if pb is None:
-            cr.set_source_rgb(*ST.GRAPH_BG)
-            cr.paint()
-            return False
-        if cmp is not None and cmp.active:
-            cmp.draw(cr, w, pb)
-            return False
-        aw, ah = w.get_allocated_width(), w.get_allocated_height()
-        cr.save()
-        cr.scale(aw / float(pb.get_width()), ah / float(pb.get_height()))
-        Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0)
-        cr.paint()
-        cr.restore()
-        return False
-
-    if parea is not None:
-        parea.connect('draw', on_draw)
-        if cmp is not None:
-            cmp.connect(parea)
-        parea.connect('size-allocate', lambda *_a: parea.queue_draw())
 
     # -- 右：控制（PS 版式）---------------------------------------------------
     right = ST.card(10)
@@ -970,7 +910,7 @@ def build_dialog(spec, image, drawable, st0, compact=False):
     ctx['nearest_out'] = lambda x: nearest(out_handles(), oarea, x,
                                            'out_black')[0]
 
-    # -- 预览刷新 -------------------------------------------------------------
+    # -- 实时刷新（主画布上的副本层）------------------------------------------
     def refresh(full=False):
         ctx['pending'] = False
         if full:
@@ -982,48 +922,23 @@ def build_dialog(spec, image, drawable, st0, compact=False):
             except Exception as exc:
                 Gimp.message('%s live: %s' % (spec['op'], exc))
                 ctx['live'] = None
-        if pv is None:
-            return False
-        try:
-            w, h, rgba = pv.render(props_of(spec, st))
-            ctx['pixbuf'] = OPV.pixbuf(rgba, w, h)
-        except Exception as exc:
-            Gimp.message('%s preview: %s' % (spec['op'], exc))
-            return False
-        parea.queue_draw()
         return False
 
     ctx['refresh'] = refresh
-    if compact:
-        ctx['live'] = LC.attach(image, drawable, spec['op'],
-                                lambda: props_of(spec, st))
-
-    def on_monitor_edge(new_full):
-        if parea is None:
-            return
-        pw, ph = OPV.fit(drawable.get_width(), drawable.get_height(), new_full)
-        parea.set_size_request(pw, ph)
-        if pv is not None:
-            pv.edge = new_full
-            pv.buffer = None
-        GLib.idle_add(lambda: refresh(full=True))
-
-    if parea is not None:
-        PG.FollowMonitor(dlg, 440, on_monitor_edge)
+    ctx['live'] = LC.attach(image, drawable, spec['op'],
+                            lambda: props_of(spec, st))
 
     ctx['hist'] = read_hist(spec, drawable)
     # 预设下拉的条目按第一个分量建一次，换分量时只换选中项
     for nick, lab, _v in make_presets(comps[0]['p']):
         combo_preset.append(nick, lab)
     push_group()
-    if parea is not None:
-        GLib.idle_add(lambda: refresh(full=True))
     harea.queue_draw()
     return dlg, ctx
 
 
-def show_dialog(spec, procedure, image, drawable, st0, compact=False):
-    dlg, ctx = build_dialog(spec, image, drawable, st0, compact=compact)
+def show_dialog(spec, procedure, image, drawable, st0):
+    dlg, ctx = build_dialog(spec, image, drawable, st0)
     dlg.show_all()
     try:
         gi.require_version('GimpUi', '3.0')
@@ -1053,7 +968,7 @@ class LevelsBase(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return NPV.variants(self.SPEC['proc'])
+        return [self.SPEC['proc']]
 
     def do_create_procedure(self, name):
         spec = self.SPEC
@@ -1064,8 +979,7 @@ class LevelsBase(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
-        compact = NPV.is_nopreview(name)
-        procedure.set_menu_label(NPV.label(spec['menu'], compact))
+        procedure.set_menu_label(spec['menu'])
         procedure.add_menu_path("<Image>/SuperMrWang/Color/Grade")
         procedure.add_menu_path("<Layers>/SuperMrWang/Color/Grade")
 
@@ -1098,9 +1012,7 @@ class LevelsBase(Gimp.PlugIn):
 
         st = state_from_args(spec, config)
         if run_mode == Gimp.RunMode.INTERACTIVE:
-            ok, st = show_dialog(spec, procedure, image, drawables[0], st,
-                                 compact=NPV.is_nopreview(
-                                     procedure.get_name()))
+            ok, st = show_dialog(spec, procedure, image, drawables[0], st)
             if not ok:
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, None)

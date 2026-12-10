@@ -10,7 +10,7 @@
  量程      四个分量都是 0…100（% 墨量）。
 
  菜单      SuperMrWang → Color/Grade → CMYK 色阶（UI）…
-           SuperMrWang → Color/Grade → CMYK 色阶（UI）… — 无预览
+           SuperMrWang → Color/Grade → CMYK 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""

@@ -54,7 +54,7 @@
     <summary>经典 Levels 的那个版式：三个输入框压在直方图上，两个输出框压在渐变条上，
    拖的是直方图底边的小三角，不是滑块。这里先做 RGB 一份，再按同一个模子铺到
    Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间：每个分量五个字段，
-   共 16 个菜单项（八支各带一个「无预览」变体）。</summary>
+   共 8 个菜单项。</summary>
   </entry>
   <entry>
     <title>插件 · 分离色调</title>

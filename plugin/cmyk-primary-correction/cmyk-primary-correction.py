@@ -58,10 +58,7 @@ except Exception:                               # helper 不在：保持可用�
         return GLib.dgettext(None, message)
 
 import lb_style as ST                           # noqa: E402
-import np_variant as NPV     # noqa: E402  带预览 / 无预览两个入口的命名
-import preview_geom as PG   # noqa: E402  预览按当前屏算尺寸
-import live_canvas as LC    # noqa: E402  无预览版：主画布跟着滑块实时变
-import mask_io as MI                            # noqa: E402
+import live_canvas as LC    # noqa: E402  主画布跟着滑块实时变
 
 
 # ---- 常量 -------------------------------------------------------------------
@@ -96,8 +93,6 @@ CHANNELS = [
 OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
 
-PREVIEW_EDGE = PG.edge(460)   # 4K 屏约 955，1920 屏保持 460
-DRAG_EDGE = min(460, max(340, int(PREVIEW_EDGE * 0.739)))   # 草稿同步放大，封顶保住跟手
 DRAG_DEBOUNCE = 45     # 拖动时的合并间隔（ms）
 FULL_DELAY = 220       # 停手多久后补一张全尺寸
 
@@ -224,54 +219,6 @@ def apply_state(drawable, st, output=OUTPUT_FILTER):
     return filt
 
 
-def _fit(w, h, edge):
-    if w >= h:
-        return max(1, edge), max(1, int(round(h * edge / float(w))))
-    return max(1, int(round(w * edge / float(h)))), max(1, edge)
-
-
-def preview_rgba(image, drawable, st, edge=PREVIEW_EDGE):
-    """复制图层 → 缩放 → 挂滤镜 → 烘焙 → 读像素 → 删副本。
-
-    整段关 undo：临时图层不该进用户的历史。像素读取走 mask_io，和别的
-    预览共用一份实现。
-    """
-    pw, ph = _fit(drawable.get_width(), drawable.get_height(), edge)
-    tmp = None
-    image.undo_disable()
-    try:
-        tmp = drawable.copy()
-        image.insert_layer(tmp, None, 0)
-        if (tmp.get_width(), tmp.get_height()) != (pw, ph):
-            try:
-                tmp.scale(pw, ph, False)
-            except Exception:
-                pass
-        filt = Gimp.DrawableFilter.new(tmp, OP, 'cmyk preview')
-        write_state(filt.get_config(), st)
-        filt.update()
-        tmp.append_filter(filt)
-        try:
-            tmp.merge_filter(filt)
-        except Exception:
-            pass
-        return MI.read_drawable_rgba(tmp, edge, exact=(pw, ph))
-    finally:
-        try:
-            if tmp is not None:
-                image.remove_layer(tmp)
-        except Exception:
-            pass
-        image.undo_enable()
-
-
-def _pixbuf(rgba, w, h):
-    from gi.repository import GdkPixbuf
-    return GdkPixbuf.Pixbuf.new_from_bytes(
-        GLib.Bytes.new(bytes(rgba)), GdkPixbuf.Colorspace.RGB, True, 8,
-        w, h, w * 4)
-
-
 # ---- 九宫格选择器 -----------------------------------------------------------
 
 def _hex_rgb(text):
@@ -352,10 +299,9 @@ def _chip_hit(x, y):
 
 # ---- 对话框 -----------------------------------------------------------------
 
-def build_dialog(procedure, config, image, drawable, compact=False):
-    """建对话框但不 run()：无头回归直接调 ctx['refresh']() 验证预览变了。
+def build_dialog(procedure, config, image, drawable):
+    """建对话框但不 run()：无头回归直接调 ctx['set_val'] / ctx['refresh']()。
 
-    compact=True = 无预览版：预览卡整块不要，参数与结果完全一致。
     """
     gi.require_version('Gtk', '3.0')
     gi.require_version('Gdk', '3.0')
@@ -369,7 +315,7 @@ def build_dialog(procedure, config, image, drawable, compact=False):
     ST.install_css()
 
     dlg = Gtk.Dialog.new()
-    dlg.set_title(NPV.title(_('可选颜色'), compact))
+    dlg.set_title(_('可选颜色'))
     dlg.add_button(_('_Cancel'), Gtk.ResponseType.CANCEL)
     dlg.add_button(_('_Apply'), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
@@ -393,59 +339,8 @@ def build_dialog(procedure, config, image, drawable, compact=False):
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 
-    left = left_head = parea = note = None
-    # 无预览版整块不要：缩略图和主画布是同一份信息，去掉之后窗口只剩
-    # 参数栏，拖滑块也不用再逐帧重跑一遍算子。
-    if not compact:
-        # -- 左：预览 -------------------------------------------------------------
-        left = ST.card(8)
-        left_head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-        left_head.add(ST.sect(_('预览')))
-        size_lbl = ST.label('%d × %d' % (drawable.get_width(),
-                                         drawable.get_height()),
-                            dim=True, xalign=1.0)
-        size_lbl.set_hexpand(True)
-        left_head.add(size_lbl)
-        left.add(left_head)
-
-        parea = Gtk.DrawingArea.new()
-        pw, ph = _fit(drawable.get_width(), drawable.get_height(), PREVIEW_EDGE)
-        parea.set_size_request(pw, ph)
-        # 卡片被右栏拉高时让画面居中：空白上下对称，读起来还是「一块预览区」，
-        # 而不是下面漏了一大块背景
-        parea.set_valign(Gtk.Align.CENTER)
-        left.add(parea)
-
-        note = ST.label(_('相对：按原有墨量的百分比增减。\n'
-                          '绝对：直接按百分比加减。'), dim=True)
-        note.set_line_wrap(True)
-        note.set_max_width_chars(30)
-        note.set_valign(Gtk.Align.END)
-        left.add(note)
-        body.add(left)
-
-    ctx = {'state': st, 'cur': cur, 'pixbuf': None, 'pending': False,
-           'upgrade': False, 'parea': parea, 'compact': bool(compact), 'live': None}
-
-    def on_draw(w, cr):
-        pb = ctx['pixbuf']
-        if pb is None:
-            cr.set_source_rgb(*ST.GRAPH_BG)
-            cr.paint()
-            return False
-        # 拖动中出的是 220px 草稿，比画布小；不缩放就贴在左上角，
-        # 右下留一块黑。放大到画布尺寸，糊一点正好是「先糊后清」的第一档。
-        aw, ah = w.get_allocated_width(), w.get_allocated_height()
-        if (pb.get_width(), pb.get_height()) != (aw, ah):
-            from gi.repository import GdkPixbuf
-            pb = pb.scale_simple(aw, ah, GdkPixbuf.InterpType.BILINEAR)
-        from gi.repository import Gdk
-        Gdk.cairo_set_source_pixbuf(cr, pb, 0, 0)
-        cr.paint()
-        return False
-
-    if parea is not None:
-        parea.connect('draw', on_draw)
+    ctx = {'state': st, 'cur': cur, 'pending': False,
+           'upgrade': False, 'live': None}
 
     # -- 右：控制 -------------------------------------------------------------
     right = ST.card(10)
@@ -484,13 +379,13 @@ def build_dialog(procedure, config, image, drawable, compact=False):
         if ctx['pending']:
             return
         ctx['pending'] = True
-        GLib.timeout_add(DRAG_DEBOUNCE, lambda: refresh(DRAG_EDGE))
+        GLib.timeout_add(DRAG_DEBOUNCE, lambda: refresh())
 
     def full_later():
         if ctx['upgrade']:
             return False
         ctx['upgrade'] = True
-        GLib.timeout_add(FULL_DELAY, lambda: refresh(PREVIEW_EDGE, full=True))
+        GLib.timeout_add(FULL_DELAY, lambda: refresh(full=True))
         return False
 
     def set_val(ch, val, src=None):
@@ -588,7 +483,6 @@ def build_dialog(procedure, config, image, drawable, compact=False):
         sync['busy'] = False
         update_status()
         chips.queue_draw()
-        refresh(PREVIEW_EDGE, full=True)
 
     def reset_all():
         for key, _n, _c in RANGES:
@@ -642,11 +536,11 @@ def build_dialog(procedure, config, image, drawable, compact=False):
 
     chips.connect('button-press-event', on_chip)
 
-    def refresh(edge=PREVIEW_EDGE, full=False):
+    def refresh(full=False):
         ctx['pending'] = False
         if full:
             ctx['upgrade'] = False
-        # 无预览版：缩略图没有了，但主画布要跟着走（副本层上同步参数）
+        # 主画布要跟着走：副本层上同步参数
         live = ctx['live']
         if live is not None and live.get('layer') is not None:
             try:
@@ -654,21 +548,10 @@ def build_dialog(procedure, config, image, drawable, compact=False):
             except Exception as exc:
                 Gimp.message('cmyk live: %s' % exc)
                 ctx['live'] = None
-        if parea is None:      # 无预览版：连像素都不读
-            return False
-        try:
-            w, h, rgba = preview_rgba(image, drawable, st, edge)
-            ctx['pixbuf'] = _pixbuf(rgba, w, h)
-        except Exception as exc:
-            Gimp.message('selective color preview: %s' % exc)
-            return False
-        parea.queue_draw()
         return False
 
     ctx['refresh'] = refresh
-    if compact:
-        # 只在无预览版开实时：带预览版已有缩略图，再算一遍纯属浪费
-        ctx['live'] = LC.attach(image, drawable, OP, lambda: state_props(st))
+    ctx['live'] = LC.attach(image, drawable, OP, lambda: state_props(st))
     ctx['text'] = lambda: format_state(st)
     ctx['state'] = st
     # 回归用的把手：改一个滑块，看另一边的数值框有没有跟着动
@@ -678,23 +561,11 @@ def build_dialog(procedure, config, image, drawable, compact=False):
     ctx['show_group'] = show_group
 
     show_group()
-    def on_monitor_edge(new_full):
-        if parea is None:
-            return
-        # 对话框被拖到另一块屏：重设画布尺寸并按新尺寸重出全尺寸预览
-        pw, ph = _fit(drawable.get_width(), drawable.get_height(), new_full)
-        parea.set_size_request(pw, ph)
-        GLib.idle_add(lambda: refresh(new_full, full=True))
-
-    if parea is not None:
-        PG.FollowMonitor(dlg, 460, on_monitor_edge)
-        GLib.idle_add(lambda: refresh(PREVIEW_EDGE, full=True))
     return dlg, ctx
 
 
-def show_dialog(procedure, config, image, drawable, compact=False):
-    dlg, ctx = build_dialog(procedure, config, image, drawable,
-                            compact=compact)
+def show_dialog(procedure, config, image, drawable):
+    dlg, ctx = build_dialog(procedure, config, image, drawable)
     dlg.show_all()
     try:
         gi.require_version('GimpUi', '3.0')
@@ -726,16 +597,14 @@ class SelectiveColorPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        # 两个入口：带预览的照旧，另一个同参数但不跑缩略图
-        return NPV.variants(PROC_NAME)
+        return [PROC_NAME]
 
     def do_create_procedure(self, name):
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types('RGB*')
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
-        compact = NPV.is_nopreview(name)
-        procedure.set_menu_label(NPV.label(_('可选颜色（UI）'), compact))
+        procedure.set_menu_label(_('可选颜色（UI）'))
         procedure.set_documentation(
             _('Selective Color: nine ranges, each with its own C/M/Y/K'),
             _('Nine colour ranges (red, yellow, green, cyan, blue, magenta, '
@@ -773,8 +642,7 @@ class SelectiveColorPlugin(Gimp.PlugIn):
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
                 ok, text, st = show_dialog(
-                    procedure, config, image, drawable,
-                    compact=NPV.is_nopreview(procedure.get_name()))
+                    procedure, config, image, drawable)
                 if not ok:
                     return procedure.new_return_values(
                         Gimp.PDBStatusType.CANCEL, None)

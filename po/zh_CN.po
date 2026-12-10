@@ -5731,3 +5731,39 @@ msgstr "HSY 层已建立：%s。S 曲线在「2 · S curve」（红通道）、Y
 #: plugin/_shared/np_variant.py plugin/curves/curves.py
 msgid "No Preview"
 msgstr "无预览"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "Edit as Plug-in..."
+msgstr "以插件界面编辑…"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "Edit as Plug-in"
+msgstr "以插件界面编辑"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "Open"
+msgstr "打开"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "Reopen the SuperMrWang plug-in dialog for the filter on this layer. Double-clicking a filter in the filter list only opens GIMP's generic operator options; this entry finds the operator on the layer and calls the matching plug-in instead."
+msgstr "重新打开这一层上那条滤镜对应的插件对话框。在滤镜列表里双击，只会弹出 GIMP 用算子属性拼出来的通用框；这一项会在图层上认出算子，再把对应的插件叫起来。"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "Reopen the plug-in dialog for a filter already on the layer."
+msgstr "重新打开图层上已有滤镜的插件对话框。"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "This layer has no SuperMrWang filter yet. Run one of the plug-ins first."
+msgstr "这一层上还没有本项目的滤镜。先运行一个插件再回来。"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "This layer has more than one SuperMrWang filter. Pick the one to open:"
+msgstr "这一层上有多条本项目的滤镜，选一条打开："
+
+#: plugin/edit-filter/edit-filter.py
+msgid "%s has no plug-in dialog of its own; use the filter's own options."
+msgstr "%s 没有配套的插件对话框，请直接用滤镜自己的选项。"
+
+#: plugin/edit-filter/edit-filter.py
+msgid "Plug-in %s is not installed."
+msgstr "插件 %s 没有安装。"

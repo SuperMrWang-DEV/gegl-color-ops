@@ -14,7 +14,7 @@ check_photo_filter.py，通道混合器走 check_channel_mixer*.py。这里只�
   · 「自定」不会被误认成某个预设；改一个滑块后必须落回「自定」
   · 图层上是**非破坏**的（像素不动、滤镜在列表里）
   · 蒙版上是直接写像素（没有滤镜栈，靠撤销退回）
-  · 对话框能无头建出来，预览能出图，改参数预览跟着变
+  · 对话框能无头建出来，打开即挂实时副本，改参数副本跟着变
 """
 
 import array
@@ -70,6 +70,9 @@ def load(name, path):
     spec.loader.exec_module(mod)
     return mod
 
+
+sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
+import live_canvas as LC  # noqa: E402
 
 BW = load("bp_bw", os.path.join(ROOT, "plugin", "black-white", "black-white.py"))
 CM = load("bp_cm", os.path.join(ROOT, "plugin", "channel-mixer", "channel-mixer.py"))
@@ -322,44 +325,51 @@ def pump(n=8):
 
 
 def test_dialog():
-    for label, mod, _proc, _op in MODS:
+    """对话框建得出来，而且一打开就在原层上方挂了一条实时副本。"""
+    for label, mod, _proc, op in MODS:
         img, lay = make_image(240, 160)
+        before = pixels(lay, 240, 160)
         dlg, ctx = mod.build_dialog(img, lay, mod.default_state())
         dlg.show_all()
         pump()
         report("%s 对话框能建出来" % label, dlg is not None)
-        pb0 = None
-        try:
-            ctx['refresh'](320, full=True)
-            pump()
-            pb0 = ctx.get('pixbuf')
-        except Exception as exc:
-            report("%s 预览能出图" % label, False, "%s: %s" % (type(exc).__name__, exc))
-            dlg.destroy()
-            continue
-        report("%s 预览能出图" % label, pb0 is not None and pb0.get_width() > 0,
-               "%dx%d" % (pb0.get_width(), pb0.get_height()) if pb0 else "无")
+        live = ctx.get('live')
+        copy = live.get('layer') if live else None
+        report("%s 打开即挂实时副本" % label, copy is not None,
+               "%d 层" % len(img.get_layers()))
+        filt = LC.find_filter(copy, op) if copy is not None else None
+        report("%s 副本挂着 %s" % (label, op), filt is not None)
+        report("%s 原层像素未变" % label, pixels(lay, 240, 160) == before)
+        LC.end(live)
+        ctx['live'] = None
         dlg.destroy()
 
 
 def test_bw_preview_follows():
-    """改一个滑块，预览必须变：预览不能是「第一次算完就不动了」。"""
+    """改一个滑块，副本滤镜的参数必须跟着变（不是建完就不动了）。"""
     img, lay = make_image(200, 140)
     dlg, ctx = BW.build_dialog(img, lay, BW.default_state())
     dlg.show_all()
     pump()
-    ctx['refresh'](320, full=True)
-    pump()
-    pb1 = ctx.get('pixbuf')
-    p1 = pb1.get_pixels() if pb1 else b''
+    live = ctx.get('live')
+    copy = live.get('layer') if live else None
+    report("黑白副本已就位", copy is not None)
+    if copy is None:
+        dlg.destroy()
+        return
+    filt = LC.find_filter(copy, BW.OP)
+    p1 = float(filt.get_config().get_property('red')) if filt else None
     ctx['set_val']('red', 300.0)
-    ctx['refresh'](320, full=True)
+    ctx['refresh']()
     pump()
-    pb2 = ctx.get('pixbuf')
-    p2 = pb2.get_pixels() if pb2 else b''
-    report("黑白预览跟着参数变", bool(p1) and p1 != p2)
+    filt = LC.find_filter(copy, BW.OP)
+    p2 = float(filt.get_config().get_property('red')) if filt else None
+    report("黑白副本参数跟着滑块变", p1 is not None and p2 is not None and p2 != p1,
+           "%s → %s" % (p1, p2))
     report("改滑块后预设变自定", ctx['combo'].get_active_id() == 'custom',
            ctx['combo'].get_active_id() or "")
+    LC.end(live)
+    ctx['live'] = None
     dlg.destroy()
 
 
@@ -373,7 +383,7 @@ def test_mixer_total_warns():
     ctx['scales'][1].set_value(200)
     ctx['scales'][2].set_value(200)
     pump()
-    ctx['refresh'](320, full=True)
+    ctx['refresh']()
     pump()
     report("混合器总计告警路径存在", ctx['state']['mtx']['r'] == [200.0] * 3,
            "%s" % (ctx['state']['mtx']['r'],))

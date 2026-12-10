@@ -7,7 +7,7 @@
 
 验六件事：
   1 过程注册上了，菜单挂在 SuperMrWang/Color
-  2 二十一个值全零 = 预览逐字节等于原图（「什么都没改就不许动像素」）
+  2 二十一个值全零 = 结果逐字节等于原图（「什么都没改就不许动像素」）
   3 红组转色相之后红区变了、中性灰没变（无彩像素不参与色相偏移）
   4 滑块 → 数值框、数值框 → 滑块，两边同步且不会互相打架
   5 状态串往返一致（format → parse → format），非交互模式不会丢值
@@ -59,10 +59,42 @@ class Cfg(object):
         self.vals[n] = v
 
 
+def _fit_local(w, h, edge):
+    if w >= h:
+        return max(1, edge), max(1, int(round(h * edge / float(w))))
+    return max(1, int(round(w * edge / float(h)))), max(1, edge)
+
+
+def bake_rgba(image, drawable, st, edge):
+    """把当前状态烘到副本上再读像素：等价于原来模块里的 preview_rgba。"""
+    import mask_io as MI
+    pw, ph = _fit_local(drawable.get_width(), drawable.get_height(), edge)
+    tmp = None
+    image.undo_disable()
+    try:
+        tmp = drawable.copy()
+        image.insert_layer(tmp, None, 0)
+        if (tmp.get_width(), tmp.get_height()) != (pw, ph):
+            tmp.scale(pw, ph, False)
+        filt = Gimp.DrawableFilter.new(tmp, mod.OP, 'check preview')
+        mod.write_state(filt.get_config(), st)
+        filt.update()
+        tmp.append_filter(filt)
+        try:
+            tmp.merge_filter(filt)
+        except Exception:
+            pass
+        return MI.read_drawable_rgba(tmp, edge, exact=(pw, ph))
+    finally:
+        if tmp is not None:
+            image.remove_layer(tmp)
+        image.undo_enable()
+
+
 def plain_rgba(image, drawable, edge):
     """不挂滤镜、只缩放的同一路径读数：用来对比「全零」是否逐字节相同。"""
     import mask_io as MI
-    pw, ph = mod._fit(drawable.get_width(), drawable.get_height(), edge)
+    pw, ph = _fit_local(drawable.get_width(), drawable.get_height(), edge)
     tmp = drawable.copy()
     image.insert_layer(tmp, None, 0)
     try:
@@ -112,7 +144,7 @@ def main():
     dlg.show_all()
     st = ctx['state']
     ok("初始全零", mod.is_identity(st))
-    w, h, out = mod.preview_rgba(img, layer, st, 300)
+    w, h, out = bake_rgba(img, layer, st, 300)
     w2, h2, plain = plain_rgba(img, layer, 300)
     ok("预览尺寸一致", (w, h) == (w2, h2))
     diff = sum(1 for a, b in zip(bytes(out), bytes(plain)) if a != b)
@@ -120,7 +152,7 @@ def main():
 
     print("\n3 红组转色相：苹果变、灰背景不变")
     st['red']['hue'] = 60.0
-    w, h, red = mod.preview_rgba(img, layer, st, 300)
+    w, h, red = bake_rgba(img, layer, st, 300)
     # 色卡是那张苹果静物：右边是苹果（红），左上是灰背景（中性）
     ax0, ax1 = int(w * 0.70), int(w * 0.93)
     ay0, ay1 = int(h * 0.25), int(h * 0.60)

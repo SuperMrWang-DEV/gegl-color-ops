@@ -534,14 +534,21 @@ if _saved_wa is None:
 else:
     PG._cache["wa"] = _saved_wa
 
-for _name in ("black-white", "channel-mixer", "photo-filter",
-              "cmyk-primary-correction", "curves", "hue-saturation",
-              "clarity-dehaze", "lens-correction", "layer-style", "refine-mask"):
+# 仍然带预览的插件：尺寸必须按屏幕算、跨屏要跟随。
+for _name in ("layer-style", "refine-mask"):
     _src = open(os.path.join(_root, _name, _name + ".py"), encoding="utf-8").read()
     ok("%s 预览按屏幕算（不写死常量）" % _name,
        "import preview_geom as PG" in _src and "PG.edge(" in _src)
     ok("%s 对话框跨屏跟随（FollowMonitor）" % _name,
        "PG.FollowMonitor(dlg" in _src and "set_size_request" in _src)
+
+# 套壳插件只剩「一块画布 / 一栏参数」：不该再引用预览尺寸。
+for _name in ("black-white", "channel-mixer", "photo-filter",
+              "cmyk-primary-correction", "curves", "hue-saturation",
+              "clarity-dehaze", "lens-correction", "levels"):
+    _src = open(os.path.join(_root, _name, _name + ".py"), encoding="utf-8").read()
+    ok("%s 不再有缩略图预览" % _name,
+       "PREVIEW_EDGE" not in _src and "parea" not in _src)
 
 # 跨屏跟随：edge 必须接受显式 workarea；要有按窗口取屏的 API 和 FollowMonitor
 ok("edge 支持显式 workarea（跨屏重算不读缓存）",
@@ -553,9 +560,10 @@ ok("edge(560) 按显式 4K workarea 放大、1920 保持",
    PG.edge(560, area=(3840, 2100)) >= 1000 and
    PG.edge(560, area=(1920, 1032)) == 560)
 _curves_src = open(os.path.join(_root, "curves", "curves.py"), encoding="utf-8").read()
-ok("curves 对话框接了 FollowMonitor", "PG.FollowMonitor(" in _curves_src)
-ok("curves 跨屏回调重设 size_request", "parea.set_size_request(pw, ph)" in _curves_src)
-ok("curves 用 ctx['full'] 做全尺寸目标（不读冻结常量）", "ctx['full']" in _curves_src)
+ok("curves 按窗口所在屏算画布", "PG.monitor_workarea(" in _curves_src)
+ok("curves 监听 configure-event 换屏重算",
+   "configure-event" in _curves_src and "fit_canvas(" in _curves_src)
+ok("curves 画布尺寸走 ctx['gside']（不读冻结常量）", "ctx['gside']" in _curves_src)
 
 print("\n" + "=" * 60)
 if FAIL:

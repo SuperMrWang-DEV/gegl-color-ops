@@ -48,15 +48,15 @@ SUITES = [
     ("check_curves_presets_gimp", "gimp"),
     ("check_curves_live_sync", "gimp"),
     # 无预览变体：同一份对话框的另一个入口，验「没有缩略图」与实时画布不退化
-    ("check_curves_nopreview", "gimp"),
     # 八个「套壳」参数对话框的无预览入口：黑白 / 通道混合 / 照片滤镜 /
     # 可选颜色 / 色相饱和度 / 清晰度去朦胧 / 镜头校正 / 分离色调
-    ("check_nopreview_variants", "gimp"),
     # 这八个的紧凑版不是「只能盲调」：主画布靠原层上方的临时副本实时跟随
     ("check_live_canvas", "gimp"),
     # 色阶套壳对话框：四组 × 五字段、直方图、预设/Auto、双入口
     ("check_levels_dialog", "gimp"),
     ("check_levels_family", "gimp"),
+    # 「以插件界面编辑」入口：要真插件进程才能拿 Gimp.get_pdb()
+    ("check_edit_filter", "python"),
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）
     ("check_denoise_family", "python"),
     ("check_stack_denoise_gimp", "gimp"),
@@ -117,7 +117,6 @@ SUITES = [
     ("check_ring_palette_gimp", "gimp"),
     # 套皮对话框三支（黑白 / 通道混合器 / 照片滤镜）+ 两位前辈
     ("check_ps_adjustments", "gimp"),
-    ("check_split_compare", "gimp"),
     ("check_hue_saturation_ui", "gimp"),
     ("check_cmyk_primary", "gimp"),
     # Tricks 六配方：要真图层、真滤镜栈（混合模式与命名都在合成结果上量）

@@ -12,9 +12,8 @@
   · PS 版式：没有滑块，三个输入框 / 两个输出框 + 直方图 + 渐变条；
   · 灰点三角拖到哪儿 → gamma 算到哪儿（mid_of 与 gamma_from_mid 互逆）；
   · 点直方图任意位置，最近的那个三角被抓走；两个端点三角互相顶住不越过；
-  · 紧凑版没有缩略图、直方图照旧、主画布靠临时副本实时跟随；
+  · 没有缩略图、直方图照旧、主画布靠临时副本实时跟随；
   · 换通道时框与直方图跟着换，改一个通道不影响另一个；
-  · 完整版有缩略图、比紧凑版宽、不插副本；
   · 关窗后图层数、像素、滤镜栈都回到原样。
 
 结束语必须写 `OK  N assertions`：run_plugin_checks 的 COUNT_RE 只认几种格式。
@@ -69,7 +68,7 @@ def repo_root():
     cands += [cwd, os.path.join(cwd, "SuperMrWang"),
               os.path.join(cwd, "..", "SuperMrWang")]
     for c in cands:
-        if os.path.exists(os.path.join(c, "plugin", "_shared", "np_variant.py")):
+        if os.path.exists(os.path.join(c, "plugin", "_shared", "lb_style.py")):
             return os.path.abspath(c)
     raise SystemExit("找不到仓库根目录")
 
@@ -81,7 +80,6 @@ if SHARED not in sys.path:
 
 import live_canvas as LC  # noqa: E402
 import mask_io as MI  # noqa: E402
-import np_variant as NPV  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "lv_levels", os.path.join(ROOT, "plugin", "levels", "levels.py"))
@@ -150,7 +148,7 @@ report("四组：合成 + 三通道", [g for g, _p, _l in LV.GROUPS] ==
        ['comp', 'red', 'green', 'blue'])
 report("五个字段", [f[0] for f in LV.FIELDS] ==
        ['in_low', 'in_gamma', 'in_high', 'out_low', 'out_high'])
-report("过程名带两条入口", NPV.variants(LV.PROC)[1] == LV.PROC + '-nopreview')
+report("过程名只有一条入口", LV.PROC == 'lb-plugin-levels')
 
 st = LV.default_state()
 report("默认 in_high = 255", st['comp']['in_high'] == 255.0)
@@ -204,10 +202,10 @@ report("gamma 夹在 0.1–4.0",
 
 # ---- 3. 紧凑版 --------------------------------------------------------------
 
-print("\n[3] 紧凑版：没有缩略图，但直方图和实时副本都在")
+print("\n[3] 对话框：没有缩略图，但直方图和实时副本都在")
 img, lay = make_image()
 before = pixels(lay)
-dlg, ctx = LV.build_dialog(img, lay, LV.state_from_args(Cfg()), compact=True)
+dlg, ctx = LV.build_dialog(img, lay, LV.state_from_args(Cfg()))
 dlg.show_all()
 pump()
 report("没有预览画布", ctx.get('parea') is None)
@@ -227,7 +225,7 @@ report("副本挂着 lb:levels", filt is not None)
 report("原层没有滤镜", len(lay.get_filters()) == 0)
 report("原层像素未变", pixels(lay) == before)
 w_np = dlg.get_preferred_width()[1]
-report("紧凑版不超过 520 宽", w_np <= 520, w_np)
+report("宽度不超过 520", w_np <= 520, w_np)
 shot_np = grab(dlg.get_window())
 
 ctx['set_val']('in_low', 20)
@@ -316,30 +314,6 @@ report("关掉后像素未变", pixels(lay) == before)
 dlg.destroy()
 pump(2)
 
-# ---- 4. 完整版 --------------------------------------------------------------
-
-print("\n[4] 完整版：缩略图 + 分屏对比，不插副本")
-dlg2, ctx2 = LV.build_dialog(img, lay, LV.state_from_args(Cfg()), compact=False)
-dlg2.show_all()
-pump()
-report("有预览画布", ctx2.get('parea') is not None)
-report("有分屏对比按钮", ctx2.get('cmp') is not None)
-report("完整版不插副本", live_layer(img) is None,
-       "%d 层" % len(img.get_layers()))
-w_full = dlg2.get_preferred_width()[1]
-report("完整版更宽", w_full > w_np, "%d > %d" % (w_full, w_np))
-report("完整版直方图也在", ctx2.get('hist') is not None)
-shot_full = grab(dlg2.get_window())
-LC.end(ctx2.get('live'))
-dlg2.destroy()
-pump(2)
-
-report("两个版本都关干净", len(img.get_layers()) == 1 and pixels(lay) == before,
-       len(img.get_layers()))
-report("关干净后没有滤镜残留", len(lay.get_filters()) == 0,
-       len(lay.get_filters()))
-img.delete()
-
 # ---- 5. 应用路径 ------------------------------------------------------------
 
 print("\n[5] 应用：图层挂滤镜，不改像素")
@@ -365,8 +339,7 @@ print("\n%s  OK  %d assertions" % ("PASS" if not FAIL else "FAIL", PASS))
 out_dir = os.path.join(ROOT, "build", "shots")
 try:
     os.makedirs(out_dir, exist_ok=True)
-    for pb, fname in ((shot_np, "levels-nopreview.png"),
-                      (shot_full, "levels-with-preview.png")):
+    for pb, fname in ((shot_np, "levels-dialog.png"),):
         if pb is not None:
             pb.savev(os.path.join(out_dir, fname), "png", [], [])
             print("  shot  build/shots/%s" % fname, flush=True)
