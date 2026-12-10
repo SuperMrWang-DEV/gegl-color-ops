@@ -6,16 +6,25 @@
  * purpose    全局或按红/黄/绿/青/蓝/品红六个色相区间调整色相、饱和度、明度
  *            Adjust hue, saturation and lightness globally, or inside six hue
  *            ranges (red, yellow, green, cyan, blue, magenta).
- * algorithm  RGB → HSL → 偏移 H/S/L → RGB；六区间各由内/外两对边界围成
- *            梯形权重（内部全量、外侧羽化到 0），重叠处直接相加；无彩像素
- *            跳过，避免灰阶染色
- *            RGB -> HSL, add the H/S/L offsets, back to RGB. Each of the six
- *            ranges is a trapezoid between an inner pair of boundaries (full
- *            strength) and an outer pair (faded to zero); overlaps add up.
- *            Achromatic pixels are skipped so greys are never tinted.
+ * algorithm  与 basic 版同一套像素公式（common/hue-sat.h），只是把单组
+ *            调整换成六组加权叠加：
+ *              ① 明度先进 RGB：c' = c + t(1-c) / c(1+t)，向白 / 黑插值
+ *              ② 转 HSL，色相 h' = h + dh
+ *              ③ 饱和度相对缩放：x>0 走 s/(1-x)，x<0 走 s(1+x)
+ *            六区间各由内 / 外两对边界围成梯形权重（内部全量、外侧羽化
+ *            到 0），重叠处直接相加；权重按**输入**色相判定；无彩像素跳过
+ *            色相与饱和度，避免灰阶染色（明度照常）。
+ *            Same pixel maths as the basic operation (common/hue-sat.h),
+ *            with six weighted bands instead of one set: lightness blends
+ *            toward white/black in RGB, then hue rotates and saturation
+ *            scales relatively in HSL. Each band is a trapezoid between an
+ *            inner pair (full strength) and an outer pair (faded to zero),
+ *            judged by the input hue; overlaps add up. Achromatic pixels
+ *            skip hue and saturation so greys are never tinted.
  * type       GeglOperationPointFilter（逐像素 / per-pixel）
- * reference  GIMP 内置「色相-饱和度」（HSL 空间重写）
- *            GIMP Hue-Saturation dialog, reimplemented in HSL space
+ * reference  PS / 经典图像编辑器的色相-饱和度（明度混白黑、饱和度相对缩放）
+ *            Photoshop's Hue/Saturation: lightness blends toward white/black,
+ *            saturation scales relatively.
  * license    GPL-3.0-or-later，见工程根目录 LICENSE
  *            GPL-3.0-or-later, see LICENSE at the project root
  * ======================================================================== */
@@ -33,12 +42,14 @@ property_double (hue, _("Hue"), 0.0)
    ui_range    (-180.0, 180.0)
 
 property_double (saturation, _("Saturation"), 0.0)
-   description (_("Add to the HSL saturation of every pixel"))
+   description (_("Scale the HSL saturation of every pixel: positive values "
+                  "divide by (1 - x), negative multiply by (1 + x)"))
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
 
 property_double (lightness, _("Lightness"), 0.0)
-   description (_("Add to the HSL lightness of every pixel"))
+   description (_("Blend every pixel toward white (positive) or black "
+                  "(negative), channel by channel"))
    value_range (-1.0, 1.0)
    ui_range    (-1.0, 1.0)
 
@@ -182,87 +193,15 @@ property_double (magenta_out_r, _("Magenta outer right"), 45.0)
 
 #include "gegl-op.h"
 
-/* ---- 辅助函数 / helpers ------------------------------------------------ */
-
-static inline gfloat
-wrap_degrees (gfloat d)
-{
-  d = fmodf (d, 360.0f);
-  if (d < 0.0f)
-    d += 360.0f;
-  return d;
-}
-
-static inline gfloat
-hue_channel (gfloat m1, gfloat m2, gfloat h)
-{
-  if (h < 0.0f)
-    h += 360.0f;
-  else if (h >= 360.0f)
-    h -= 360.0f;
-
-  if (h < 60.0f)
-    return m1 + (m2 - m1) * h / 60.0f;
-  if (h < 180.0f)
-    return m2;
-  if (h < 240.0f)
-    return m1 + (m2 - m1) * (240.0f - h) / 60.0f;
-  return m1;
-}
-
-/* 感知 RGB（假定输入在 [0,1]）→ H∈[0,360)，S/L∈[0,1]
- * perceptual RGB (input assumed in [0,1]) -> H in [0,360), S/L in [0,1] */
-static inline void
-rgb_to_hsl (gfloat r, gfloat g, gfloat b,
-            gfloat *hue, gfloat *sat, gfloat *lig)
-{
-  gfloat max   = MAX (r, MAX (g, b));
-  gfloat min   = MIN (r, MIN (g, b));
-  gfloat delta = max - min;
-  gfloat sum   = max + min;
-  gfloat h = 0.0f, s = 0.0f, l = sum * 0.5f;
-
-  if (delta > 1.0e-6f && sum > 1.0e-6f)
-    {
-      if (l <= 0.5f)
-        s = delta / sum;
-      else
-        s = delta / (2.0f - sum);
-
-      if (max == r)
-        h = (g - b) / delta + (g < b ? 6.0f : 0.0f);
-      else if (max == g)
-        h = (b - r) / delta + 2.0f;
-      else
-        h = (r - g) / delta + 4.0f;
-
-      h *= 60.0f;
-    }
-
-  *hue = wrap_degrees (h);
-  *sat = CLAMP (s, 0.0f, 1.0f);
-  *lig = CLAMP (l, 0.0f, 1.0f);
-}
-
-static inline void
-hsl_to_rgb (gfloat h, gfloat s, gfloat l,
-            gfloat *r, gfloat *g, gfloat *b)
-{
-  if (s <= 1.0e-6f)
-    {
-      *r = *g = *b = l;
-      return;
-    }
-
-  {
-    gfloat m2 = (l <= 0.5f) ? l * (1.0f + s) : l + s - l * s;
-    gfloat m1 = 2.0f * l - m2;
-
-    *r = hue_channel (m1, m2, h + 120.0f);
-    *g = hue_channel (m1, m2, h);
-    *b = hue_channel (m1, m2, h - 120.0f);
-  }
-}
+/* ---- 共用公式 / shared maths ------------------------------------------- */
+/* 明度、饱和度、HSL 往返都在 common/hue-sat.h，与 basic / range-basic 共用
+ * 一份，避免三处公式各改一半。PS 的明度是向白 / 黑插值、饱和度是相对缩放；
+ * 朴素加法（s+ds、l+dl）正是「纯红 +50 变白、-50 变黑」的来源。
+ * Lightness / saturation / HSL live in common/hue-sat.h, shared with the
+ * basic and range-basic operations. PS blends lightness toward white/black
+ * and scales saturation relatively; the naive additive form is exactly what
+ * turned pure red into white at +50 and black at -50. */
+#include "hue-sat.h"
 
 /* 一个色带的权重：内外两对三角围出来的梯形。
  *   |d| <= in            1（完全受影响）
@@ -388,19 +327,22 @@ process (GeglOperation       *operation,
       gfloat r = CLAMP (in_pixel[0], 0.0f, 1.0f);
       gfloat g = CLAMP (in_pixel[1], 0.0f, 1.0f);
       gfloat b = CLAMP (in_pixel[2], 0.0f, 1.0f);
-      gfloat h, s, l;
+      gfloat h0, s0, l0, h, s, l;
       gfloat dh = master_hue;
       gfloat ds = master_sat;
       gfloat dl = master_lig;
 
-      rgb_to_hsl (r, g, b, &h, &s, &l);
+      /* 色带按**输入**色相判定：PS 的「编辑范围」看的是原图色相，不是
+       * 调完之后的值。Band membership is decided by the input hue: PS
+       * picks the range from the original hue, not the shifted one. */
+      hs_rgb_to_hsl (r, g, b, &h0, &s0, &l0, NULL);
 
       if (per_range)
         {
           gfloat w[6];
 
           for (k = 0; k < 6; k++)
-            w[k] = band_weight (h, (gfloat) k * 60.0f,
+            w[k] = band_weight (h0, (gfloat) k * 60.0f,
                                 range_in_l[k], range_in_r[k],
                                 range_out_l[k], range_out_r[k]);
 
@@ -412,19 +354,33 @@ process (GeglOperation       *operation,
             }
         }
 
-      if (s < 1.0e-5f)
+      if (s0 < 1.0e-5f)
         {
-          /* 无彩像素：色相没有意义，保持原来的灰
-           * achromatic pixel: hue is meaningless, keep it grey */
+          /* 无彩像素：色相没有意义，明度照常（灰也能变亮变暗）
+           * achromatic pixel: hue is meaningless; lightness still applies */
           dh = 0.0f;
           ds = 0.0f;
         }
 
-      h = wrap_degrees (h + dh);
-      s = CLAMP (s + ds, 0.0f, 1.0f);
-      l = CLAMP (l + dl, 0.0f, 1.0f);
+      /* ① 明度先进 RGB —— 与 basic 同一个顺序：screen / multiply 中性灰。
+       *    朴素加法在这里会把纯红 +50 推成白、-50 推成黑，PS 不会。
+       * (1) lightness goes into RGB first, same order as the basic op;
+       *     the naive additive form turns pure red white/black. */
+      if (dl != 0.0f)
+        {
+          dl = CLAMP (dl, -1.0f, 1.0f);
+          r = CLAMP (hs_apply_lightness (r, dl), 0.0f, 1.0f);
+          g = CLAMP (hs_apply_lightness (g, dl), 0.0f, 1.0f);
+          b = CLAMP (hs_apply_lightness (b, dl), 0.0f, 1.0f);
+        }
 
-      hsl_to_rgb (h, s, l, &out_pixel[0], &out_pixel[1], &out_pixel[2]);
+      /* ② 转 HSL ③ 色相旋转 ④ 饱和度相对缩放
+       * (2) to HSL, (3) rotate hue, (4) scale saturation relatively */
+      hs_rgb_to_hsl (r, g, b, &h, &s, &l, NULL);
+      h = hs_wrap_degrees (h + dh);
+      s = hs_scale_saturation (s, CLAMP (ds, -1.0f, 1.0f));
+
+      hs_hsl_to_rgb (h, s, l, &out_pixel[0], &out_pixel[1], &out_pixel[2]);
       out_pixel[3] = in_pixel[3];
 
       in_pixel  += 4;

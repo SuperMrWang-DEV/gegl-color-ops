@@ -137,7 +137,7 @@ Python 插件走另一条线，两种取法都行：
 
 | GEGL id | 菜单名 | 完整标题 | 组 | 类型 | 作用 |
 |---|---|---|---|---|---|
-| `lb:hue-saturation` | Hue/Saturation | Hue/Saturation | Color | Point | HSL 色相/饱和度/明度，主控 + 六区间独立调 |
+| `lb:hue-saturation` | Hue/Saturation | Hue/Saturation | Color | Point | HSL 色相/饱和度/明度（明度混白黑、饱和度相对缩放，PS 公式），主控 + 六区间独立调 |
 | `lb:hue-saturation-basic` | Hue/Saturation (Basic) | Hue/Saturation (Basic) | Color | Point | 三滑杆公式：色相旋转、饱和度相对缩放（s/(1−x)）、明度向白/黑混合；逐码对拍参考实现 |
 | `lb:hue-range-basic` | Hue Range (Basic) | Hue/Saturation Range (Basic) | Color | Point | 色系范围：六色系四柄色条（内二柄全选、外二柄线性过渡），范围内按权重缩放应用色相/饱和度/明度；与上一个串联即「主控 + 分色系」 |
 | `lb:hsl-bands` | HSL 8 Bands | HSL 8 Bands | Color | Point | 八段色相（含洋红）各调 H/S/L，RAW 编辑器 风格 |
@@ -1153,6 +1153,12 @@ PS 的「色相 / 饱和度」：全图一套 H/S/L，另外红 / 黄 / 绿 / �
   影响范围——实心内三角是「完全受影响」的起止，半透明外三角是羽化到 0 的边界，左右
   各一对，可以直接拖；
 - 默认边界 15/45，就是原版红组的 345–15 / 315–45。相邻组在中点各拿 0.5，正好接上。
+
+明度与饱和度用的是 PS 的公式，不是朴素加减（`common/hue-sat.h`，与
+`lb:hue-saturation-basic`、`lb:hue-range-basic` 共用一份）：明度逐通道向白 / 黑插值
+（`c + t(1-c)` / `c(1+t)`），饱和度相对缩放（`s/(1-x)` / `s(1+x)`）。直接写
+`s+ds`、`l+dl` 的后果很具体：纯红 +50 明度变成白、−50 变成黑，中等饱和 −50
+直接推成灰——三处都和 PS 对不上。
 
 三个实现要点：
 

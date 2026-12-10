@@ -369,7 +369,7 @@ msgstr ""
 #: ops/component-observe/component-observe.c:72
 #: ops/hue-range-basic/hue-range-basic.c:89
 #: ops/hue-saturation-basic/hue-saturation-basic.c:49
-#: ops/hue-saturation/hue-saturation.c:30
+#: ops/hue-saturation/hue-saturation.c:39
 #: ops/layer-style/layer-style.c:68
 #: plugin/curves/presets/curves-presets/presets_data.py:49
 msgid "Hue"
@@ -381,7 +381,7 @@ msgstr ""
 #: ops/component-observe/component-observe.c:73
 #: ops/hue-range-basic/hue-range-basic.c:95
 #: ops/hue-saturation-basic/hue-saturation-basic.c:55
-#: ops/hue-saturation/hue-saturation.c:35
+#: ops/hue-saturation/hue-saturation.c:44
 #: ops/layer-style/layer-style.c:69
 #: ops/vibrance-hyper/vibrance-hyper.c:34
 msgid "Saturation"
@@ -1925,7 +1925,7 @@ msgstr ""
 #: ops/component-observe/component-observe.c:74
 #: ops/hue-range-basic/hue-range-basic.c:101
 #: ops/hue-saturation-basic/hue-saturation-basic.c:61
-#: ops/hue-saturation/hue-saturation.c:40
+#: ops/hue-saturation/hue-saturation.c:50
 #: plugin/_shared/levels_ui.py:99
 #: plugin/curves/curves.py:724
 msgid "Lightness"
@@ -3212,12 +3212,12 @@ msgstr ""
 msgid "Lightness for the family, in percent: positive blends toward white, negative toward black, channel by channel"
 msgstr ""
 
-#: ops/hue-range-basic/hue-range-basic.c:394
-#: ops/hue-range-basic/hue-range-basic.c:401
+#: ops/hue-range-basic/hue-range-basic.c:297
+#: ops/hue-range-basic/hue-range-basic.c:304
 msgid "Hue/Saturation Range"
 msgstr ""
 
-#: ops/hue-range-basic/hue-range-basic.c:396
+#: ops/hue-range-basic/hue-range-basic.c:299
 msgid "Hue, saturation and lightness inside one hue family with a soft four-handle range; chain after Hue/Saturation (Basic) for the full master + per-family workflow."
 msgstr ""
 
@@ -3233,228 +3233,228 @@ msgstr ""
 msgid "Lightness in percent: positive blends toward white, negative toward black, channel by channel"
 msgstr ""
 
-#: ops/hue-saturation-basic/hue-saturation-basic.c:277
-#: ops/hue-saturation-basic/hue-saturation-basic.c:282
+#: ops/hue-saturation-basic/hue-saturation-basic.c:171
+#: ops/hue-saturation-basic/hue-saturation-basic.c:176
 msgid "Hue/Saturation (Basic)"
 msgstr ""
 
-#: ops/hue-saturation-basic/hue-saturation-basic.c:279
+#: ops/hue-saturation-basic/hue-saturation-basic.c:173
 msgid "Hue rotation, relative saturation scaling and lightness blended toward white/black."
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:31
+#: ops/hue-saturation/hue-saturation.c:40
 msgid "Rotate the hue of every pixel, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:36
-msgid "Add to the HSL saturation of every pixel"
-msgstr ""
-
-#: ops/hue-saturation/hue-saturation.c:41
-msgid "Add to the HSL lightness of every pixel"
-msgstr ""
-
 #: ops/hue-saturation/hue-saturation.c:45
+msgid "Scale the HSL saturation of every pixel: positive values divide by (1 - x), negative multiply by (1 + x)"
+msgstr ""
+
+#: ops/hue-saturation/hue-saturation.c:51
+msgid "Blend every pixel toward white (positive) or black (negative), channel by channel"
+msgstr ""
+
+#: ops/hue-saturation/hue-saturation.c:56
 msgid "Red hue"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:46
+#: ops/hue-saturation/hue-saturation.c:57
 msgid "Hue shift applied to the red range, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:50
+#: ops/hue-saturation/hue-saturation.c:61
 msgid "Red saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:54
+#: ops/hue-saturation/hue-saturation.c:65
 msgid "Red lightness"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:63
+#: ops/hue-saturation/hue-saturation.c:74
 msgid "Red inner left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:65
+#: ops/hue-saturation/hue-saturation.c:76
 msgid "Red inner right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:67
+#: ops/hue-saturation/hue-saturation.c:78
 msgid "Red outer left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:69
+#: ops/hue-saturation/hue-saturation.c:80
 msgid "Red outer right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:72
+#: ops/hue-saturation/hue-saturation.c:83
 msgid "Yellow hue"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:73
+#: ops/hue-saturation/hue-saturation.c:84
 msgid "Hue shift applied to the yellow range, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:77
+#: ops/hue-saturation/hue-saturation.c:88
 msgid "Yellow saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:81
+#: ops/hue-saturation/hue-saturation.c:92
 msgid "Yellow lightness"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:84
+#: ops/hue-saturation/hue-saturation.c:95
 msgid "Yellow inner left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:86
+#: ops/hue-saturation/hue-saturation.c:97
 msgid "Yellow inner right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:88
+#: ops/hue-saturation/hue-saturation.c:99
 msgid "Yellow outer left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:90
+#: ops/hue-saturation/hue-saturation.c:101
 msgid "Yellow outer right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:93
+#: ops/hue-saturation/hue-saturation.c:104
 msgid "Green hue"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:94
+#: ops/hue-saturation/hue-saturation.c:105
 msgid "Hue shift applied to the green range, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:98
+#: ops/hue-saturation/hue-saturation.c:109
 msgid "Green saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:102
+#: ops/hue-saturation/hue-saturation.c:113
 msgid "Green lightness"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:105
+#: ops/hue-saturation/hue-saturation.c:116
 msgid "Green inner left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:107
+#: ops/hue-saturation/hue-saturation.c:118
 msgid "Green inner right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:109
+#: ops/hue-saturation/hue-saturation.c:120
 msgid "Green outer left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:111
+#: ops/hue-saturation/hue-saturation.c:122
 msgid "Green outer right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:114
+#: ops/hue-saturation/hue-saturation.c:125
 msgid "Cyan hue"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:115
+#: ops/hue-saturation/hue-saturation.c:126
 msgid "Hue shift applied to the cyan range, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:119
+#: ops/hue-saturation/hue-saturation.c:130
 msgid "Cyan saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:123
+#: ops/hue-saturation/hue-saturation.c:134
 msgid "Cyan lightness"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:126
+#: ops/hue-saturation/hue-saturation.c:137
 msgid "Cyan inner left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:128
+#: ops/hue-saturation/hue-saturation.c:139
 msgid "Cyan inner right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:130
+#: ops/hue-saturation/hue-saturation.c:141
 msgid "Cyan outer left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:132
+#: ops/hue-saturation/hue-saturation.c:143
 msgid "Cyan outer right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:135
+#: ops/hue-saturation/hue-saturation.c:146
 msgid "Blue hue"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:136
+#: ops/hue-saturation/hue-saturation.c:147
 msgid "Hue shift applied to the blue range, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:140
+#: ops/hue-saturation/hue-saturation.c:151
 msgid "Blue saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:144
+#: ops/hue-saturation/hue-saturation.c:155
 msgid "Blue lightness"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:147
+#: ops/hue-saturation/hue-saturation.c:158
 msgid "Blue inner left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:149
+#: ops/hue-saturation/hue-saturation.c:160
 msgid "Blue inner right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:151
+#: ops/hue-saturation/hue-saturation.c:162
 msgid "Blue outer left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:153
+#: ops/hue-saturation/hue-saturation.c:164
 msgid "Blue outer right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:156
+#: ops/hue-saturation/hue-saturation.c:167
 msgid "Magenta hue"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:157
+#: ops/hue-saturation/hue-saturation.c:168
 msgid "Hue shift applied to the magenta range, in degrees"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:161
+#: ops/hue-saturation/hue-saturation.c:172
 msgid "Magenta saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:165
+#: ops/hue-saturation/hue-saturation.c:176
 msgid "Magenta lightness"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:168
+#: ops/hue-saturation/hue-saturation.c:179
 msgid "Magenta inner left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:170
+#: ops/hue-saturation/hue-saturation.c:181
 msgid "Magenta inner right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:172
+#: ops/hue-saturation/hue-saturation.c:183
 msgid "Magenta outer left"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:174
+#: ops/hue-saturation/hue-saturation.c:185
 msgid "Magenta outer right"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:448
-#: ops/hue-saturation/hue-saturation.c:453
+#: ops/hue-saturation/hue-saturation.c:404
+#: ops/hue-saturation/hue-saturation.c:409
 #: plugin/tricks/tricks.py:164
 #: plugin/tricks/tricks.py:265
 #: plugin/tricks/tricks.py:433
 msgid "Hue/Saturation"
 msgstr ""
 
-#: ops/hue-saturation/hue-saturation.c:450
+#: ops/hue-saturation/hue-saturation.c:406
 msgid "Adjust hue, saturation and lightness in HSL, globally or per hue range (red/yellow/green/cyan/blue/magenta)."
 msgstr ""
 

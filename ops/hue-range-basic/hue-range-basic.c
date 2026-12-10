@@ -135,108 +135,11 @@ channel_defaults (LbHueRangeChannel ch)
   return &defaults[CLAMP (i, 0, (gint) G_N_ELEMENTS (defaults) - 1)];
 }
 
-/* ---- 公式与 lb:hue-saturation-basic 逐字共用 / shared formula -------------- */
-
-static inline gfloat
-wrap_degrees (gfloat d)
-{
-  d = fmodf (d, 360.0f);
-  if (d < 0.0f)
-    d += 360.0f;
-  return d;
-}
-
-static inline gfloat
-hue_channel (gfloat m1, gfloat m2, gfloat h)
-{
-  if (h < 0.0f)
-    h += 360.0f;
-  else if (h >= 360.0f)
-    h -= 360.0f;
-
-  if (h < 60.0f)
-    return m1 + (m2 - m1) * h / 60.0f;
-  if (h < 180.0f)
-    return m2;
-  if (h < 240.0f)
-    return m1 + (m2 - m1) * (240.0f - h) / 60.0f;
-  return m1;
-}
-
-static inline void
-rgb_to_hsl (gfloat r, gfloat g, gfloat b,
-            gfloat *hue, gfloat *sat, gfloat *lig, gfloat *chroma)
-{
-  gfloat max   = MAX (r, MAX (g, b));
-  gfloat min   = MIN (r, MIN (g, b));
-  gfloat delta = max - min;
-  gfloat sum   = max + min;
-  gfloat h = 0.0f, s = 0.0f, l = sum * 0.5f;
-
-  if (delta > 1.0e-6f && sum > 1.0e-6f)
-    {
-      if (l <= 0.5f)
-        s = delta / sum;
-      else
-        s = delta / (2.0f - sum);
-
-      if (max == r)
-        h = (g - b) / delta + (g < b ? 6.0f : 0.0f);
-      else if (max == g)
-        h = (b - r) / delta + 2.0f;
-      else
-        h = (r - g) / delta + 4.0f;
-
-      h *= 60.0f;
-    }
-
-  *hue    = wrap_degrees (h);
-  *sat    = CLAMP (s, 0.0f, 1.0f);
-  *lig    = CLAMP (l, 0.0f, 1.0f);
-  *chroma = delta;
-}
-
-static inline void
-hsl_to_rgb (gfloat h, gfloat s, gfloat l,
-            gfloat *r, gfloat *g, gfloat *b)
-{
-  if (s <= 1.0e-6f)
-    {
-      *r = *g = *b = l;
-      return;
-    }
-
-  {
-    gfloat m2 = (l <= 0.5f) ? l * (1.0f + s) : l + s - l * s;
-    gfloat m1 = 2.0f * l - m2;
-
-    *r = hue_channel (m1, m2, h + 120.0f);
-    *g = hue_channel (m1, m2, h);
-    *b = hue_channel (m1, m2, h - 120.0f);
-  }
-}
-
-static inline gfloat
-apply_lightness (gfloat c, gfloat t)
-{
-  if (t > 0.0f)
-    return c + t * (1.0f - c);
-  if (t < 0.0f)
-    return c * (1.0f + t);
-  return c;
-}
-
-static inline gfloat
-scale_saturation (gfloat s, gfloat x)
-{
-  if (x >= 1.0f)
-    return (s > 0.0f) ? 1.0f : 0.0f;
-  if (x > 0.0f)
-    return MIN (1.0f, s / (1.0f - x));
-  if (x < 0.0f)
-    return MAX (0.0f, s * (1.0f + x));
-  return s;
-}
+/* ---- 共用公式 / shared maths ------------------------------------------- */
+/* 明度、饱和度、HSL 往返都在 common/hue-sat.h，三个色相算子共用一份。
+ * Lightness / saturation / HSL live in common/hue-sat.h, shared by all
+ * three hue operations. */
+#include "hue-sat.h"
 
 /* ---- 范围权重 / range weight ------------------------------------------- */
 
@@ -257,9 +160,9 @@ range_weight (gfloat h,
 
   gfloat i_l = inner_low;
   gfloat i_r = i_l + span;
-  gfloat o_l = i_l - wrap_degrees (i_l - outer_low);
-  gfloat o_r = i_r + wrap_degrees (outer_high - inner_high);
-  gfloat hu  = i_l + wrap_degrees (h - i_l);
+  gfloat o_l = i_l - hs_wrap_degrees (i_l - outer_low);
+  gfloat o_r = i_r + hs_wrap_degrees (outer_high - inner_high);
+  gfloat hu  = i_l + hs_wrap_degrees (h - i_l);
 
   if (hu < o_l || hu > o_r)
     return 0.0f;
@@ -331,7 +234,7 @@ process (GeglOperation       *operation,
 
       /* 权重作用在【原始】色相上：先算 w，再调整。
        * The weight comes from the ORIGINAL hue: compute w first. */
-      rgb_to_hsl (r, g, b, &h, &s, &l, &chroma);
+      hs_rgb_to_hsl (r, g, b, &h, &s, &l, &chroma);
       gfloat w = (chroma > 1.0e-6f)
                  ? range_weight (h, o_l, i_l, i_r, o_r)
                  : 0.0f;
@@ -354,23 +257,23 @@ process (GeglOperation       *operation,
       if (t_light != 0.0f)
         {
           gfloat tw = t_light * w;
-          r = apply_lightness (r, tw);
-          g = apply_lightness (g, tw);
-          b = apply_lightness (b, tw);
+          r = hs_apply_lightness (r, tw);
+          g = hs_apply_lightness (g, tw);
+          b = hs_apply_lightness (b, tw);
         }
 
       /* ② 转 HSL（明度挪过之后的色） */
-      rgb_to_hsl (r, g, b, &h, &s, &l, &chroma);
+      hs_rgb_to_hsl (r, g, b, &h, &s, &l, &chroma);
 
       /* ③ 色相 +hue·w */
       if (hue_add != 0.0f)
-        h = wrap_degrees (h + hue_add * w);
+        h = hs_wrap_degrees (h + hue_add * w);
 
       /* ④ 饱和度相对缩放（x·w） */
       if (sat_x != 0.0f)
-        s = scale_saturation (s, sat_x * w);
+        s = hs_scale_saturation (s, sat_x * w);
 
-      hsl_to_rgb (h, s, l, &out_pixel[0], &out_pixel[1], &out_pixel[2]);
+      hs_hsl_to_rgb (h, s, l, &out_pixel[0], &out_pixel[1], &out_pixel[2]);
       out_pixel[3] = in_pixel[3];
 
       in_pixel  += 4;

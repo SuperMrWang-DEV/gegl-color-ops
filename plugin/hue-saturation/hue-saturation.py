@@ -35,6 +35,13 @@
               停手后再补全尺寸，和曲线、可选颜色两个对话框同一套两级策略。
            4. 回归：tools/check_hue_saturation_ui.py 守着「全零必须逐字节
               等于原图」「三个滑块与数值框双向同步」「切组不丢值」这几条。
+           5. 明度与饱和度走 PS 的公式（common/hue-sat.h，与 basic / range-basic
+              共用一份）：明度逐通道向白 / 黑插值、饱和度相对缩放。朴素加法
+              （s+ds、l+dl）会把纯红 +50 明度推成白、−50 推成黑，中等饱和
+              −50 直接推成灰，三处都和 PS 对不上。
+              Lightness and saturation use Photoshop's formulas, not plain
+              addition: lightness lerps toward white/black per channel, and
+              saturation scales relatively.
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""
@@ -382,6 +389,50 @@ def _hue_rgb(h):
     return _hsl_rgb(h, 0.82, 0.55)
 
 
+def _rgb_hsl(r, g, b):
+    """RGB → HSL，与 ops/hue-saturation 的 rgb_to_hsl 同式。"""
+    mx, mn = max(r, g, b), min(r, g, b)
+    delta, sum_ = mx - mn, mx + mn
+    h = s = 0.0
+    l = sum_ * 0.5
+    if delta > 1e-6 and sum_ > 1e-6:
+        s = delta / sum_ if l <= 0.5 else delta / (2.0 - sum_)
+        if mx == r:
+            h = (g - b) / delta + (6.0 if g < b else 0.0)
+        elif mx == g:
+            h = (b - r) / delta + 2.0
+        else:
+            h = (r - g) / delta + 4.0
+        h *= 60.0
+    return h % 360.0, max(0.0, min(1.0, s)), max(0.0, min(1.0, l))
+
+
+def _ps_apply(rgb, dh, ds, dl):
+    """与 common/hue-sat.h 同一套：明度混白黑 → 色相 → 饱和度相对缩放。
+
+    色带下条必须用这套，否则预览里「变白了」而画布上只是变亮，正好把
+    这次要修的差异又画回去。
+    """
+    r, g, b = rgb
+    if dl != 0.0:
+        t = max(-1.0, min(1.0, dl))
+
+        def mix(c):
+            return c + t * (1.0 - c) if t > 0.0 else c * (1.0 + t)
+
+        r, g, b = mix(r), mix(g), mix(b)
+    h, s, l = _rgb_hsl(r, g, b)
+    h = (h + dh) % 360.0
+    x = max(-1.0, min(1.0, ds))
+    if x >= 1.0:
+        s = 1.0 if s > 0.0 else 0.0
+    elif x > 0.0:
+        s = min(1.0, s / (1.0 - x))
+    elif x < 0.0:
+        s = max(0.0, s * (1.0 + x))
+    return _hsl_rgb(h, s, l)
+
+
 def _band_weight(hue, centre, ed):
     """一个色带的梯形权重，和 hue-saturation.c 的 band_weight() 同一套。
 
@@ -498,7 +549,9 @@ def _chip_hit(x, y):
 def _band_pixel(hue, st):
     """某个角度上，六个区间叠加之后的实际颜色。
 
-    这就是原版下面那条带子：每个色带按自己的边界权重把 H/S/L 偏移叠上去。
+    这就是原版下面那条带子：每个色带按自己的边界权重把 H/S/L 偏移叠上去，
+    再走与算子相同的 PS 公式（明度混白黑、饱和度相对缩放）。用朴素加法
+    画出来会和画布对不上——那正是这次要修的东西。
     """
     dh = st[MASTER]['hue']
     ds = st[MASTER]['saturation'] / 100.0
@@ -514,7 +567,7 @@ def _band_pixel(hue, st):
             ds += wi * st[key]['saturation'] / 100.0
             dl += wi * st[key]['lightness'] / 100.0
 
-    return _hsl_rgb(hue + dh, 0.82 + ds, 0.55 + dl)
+    return _ps_apply(_hue_rgb(hue), dh, ds, dl)
 
 
 def _draw_bar(cr, x, y, w, h, colour_at):
@@ -697,8 +750,8 @@ def build_dialog(procedure, config, image, drawable, compact=False):
         parea.set_valign(Gtk.Align.CENTER)
         left.add(parea)
 
-        note = ST.label(_('色相转色相环、饱和度加减彩度、\n'
-                          '明度加减亮度；中性灰不参与\n'
+        note = ST.label(_('色相转色相环、饱和度按比例缩放、\n'
+                          '明度向白/黑混合；中性灰不参与\n'
                           '色相偏移，不会被染色。'), dim=True)
         note.set_line_wrap(True)
         note.set_max_width_chars(28)

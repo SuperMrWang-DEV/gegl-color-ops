@@ -3754,9 +3754,12 @@ PLUGIN_EN["hue-saturation"] = dict(
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Three sliders</h3></div>
-      <p><b>Hue</b> −180…+180 degrees, rotating around the wheel; <b>saturation</b> and
-         <b>lightness</b> ±100, added to the value already there. Sliders and the numeric
-         field stay in sync both ways; drag the field vertically or type into it.</p>
+      <p><b>Hue</b> −180…+180 degrees, rotating around the wheel; <b>saturation</b>
+         scales relatively (+100 to full, −100 to grey) and <b>lightness</b> blends toward
+         white / black (+100 to white, −100 to black, hue preserved throughout). Those two
+         are Photoshop's formulas, not plain addition — adding to <i>l</i> turns pure red
+         white at +50 and black at −50, which is exactly the mismatch. Sliders and the
+         numeric field stay in sync both ways; drag the field vertically or type into it.</p>
       <p>Near-neutral pixels are skipped for the hue term, so greys never pick up a tint.
          That is a decision inside the operator, not something the dialog hides.</p>
     </div>

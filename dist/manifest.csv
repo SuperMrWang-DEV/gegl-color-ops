@@ -38,9 +38,9 @@ windows-x64,hsv-dual.dll,lb:hsv-dual,HSV Dual Extract,102509,d7ea90b5693d1a77248
 windows-x64,hsy-compose.dll,lb:hsy-compose,HSY Compose,101894,61529b7af6e04b3409977971cf75555b1c1da5f89884c442776d4c6c38c5a53d
 windows-x64,hsy-dual.dll,lb:hsy-dual,HSY Dual Extract,101876,e7c786e4c0e247c46aac61dd7914c63ffef89f6b700c66116561661a6a63fc6d
 windows-x64,hsy-levels.dll,lb:hsy-levels,HSY Levels,135934,f4a2b2585de26a369bee7ee1a6cc88989286588bd56effedb68a71c5cf5c57c8
-windows-x64,hue-range-basic.dll,lb:hue-range-basic,Hue/Saturation Range,112406,a1a45dbb3301240ddc72b275dbe9c0677b8fc1147d91e838aad0ad04745a9ae8
-windows-x64,hue-saturation-basic.dll,lb:hue-saturation-basic,Hue/Saturation (Basic),108050,7b9fcb5f65491b3d04f6a23d1b13b6506d3458ba662d7a428f914c542c78a7d0
-windows-x64,hue-saturation.dll,lb:hue-saturation,Hue/Saturation,118406,4a9d7dac2e63107776ef01a3cbe0dda8fa95e4bf6924bc1b67aff0333a3a5c26
+windows-x64,hue-range-basic.dll,lb:hue-range-basic,Hue/Saturation Range,112406,799446c455cf123770d0f76f75cb3bac9e32fb56fbbe2d98d7b863377a8b3160
+windows-x64,hue-saturation-basic.dll,lb:hue-saturation-basic,Hue/Saturation (Basic),108050,208d35bab840300c464b0f1a443f2b7489e0669052c0ef9cba02065d2e25fa08
+windows-x64,hue-saturation.dll,lb:hue-saturation,Hue/Saturation,118406,ebb64d1abb47e628b1d42d8c5129bc38018130ce17b3578e99f7155e63f8055e
 windows-x64,k-sharpen.dll,lb:k-sharpen,K Channel Sharpen,122843,2b32a0269a47a88314ddfdd8b73c0ba6b668c11539746fc86f38934b99a40d14
 windows-x64,lab-compose.dll,lb:lab-compose,Lab Compose,102527,7f0e372ec694a3154074c90b05050cfbe1f999e92dd258946304970524de703f
 windows-x64,lab-curves.dll,lb:lab-curves,LAB Curves,111278,3d79b321ebf01fb6fb61fa177d77916bbe00d2e9ead2a12db0e990afcd65e12b

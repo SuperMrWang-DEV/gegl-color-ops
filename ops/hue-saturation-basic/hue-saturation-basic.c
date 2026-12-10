@@ -72,117 +72,11 @@ property_double (lightness, _("Lightness"), 0.0)
 
 #include "gegl-op.h"
 
-/* ---- 辅助函数 / helpers ------------------------------------------------ */
-
-static inline gfloat
-wrap_degrees (gfloat d)
-{
-  d = fmodf (d, 360.0f);
-  if (d < 0.0f)
-    d += 360.0f;
-  return d;
-}
-
-/* HSL 的色相分段插值，与 colorsys.hls_to_rgb 同式
- * Hue sector interpolation, same as colorsys.hls_to_rgb. */
-static inline gfloat
-hue_channel (gfloat m1, gfloat m2, gfloat h)
-{
-  if (h < 0.0f)
-    h += 360.0f;
-  else if (h >= 360.0f)
-    h -= 360.0f;
-
-  if (h < 60.0f)
-    return m1 + (m2 - m1) * h / 60.0f;
-  if (h < 180.0f)
-    return m2;
-  if (h < 240.0f)
-    return m1 + (m2 - m1) * (240.0f - h) / 60.0f;
-  return m1;
-}
-
-static inline void
-rgb_to_hsl (gfloat r, gfloat g, gfloat b,
-            gfloat *hue, gfloat *sat, gfloat *lig)
-{
-  gfloat max   = MAX (r, MAX (g, b));
-  gfloat min   = MIN (r, MIN (g, b));
-  gfloat delta = max - min;
-  gfloat sum   = max + min;
-  gfloat h = 0.0f, s = 0.0f, l = sum * 0.5f;
-
-  if (delta > 1.0e-6f && sum > 1.0e-6f)
-    {
-      if (l <= 0.5f)
-        s = delta / sum;
-      else
-        s = delta / (2.0f - sum);
-
-      if (max == r)
-        h = (g - b) / delta + (g < b ? 6.0f : 0.0f);
-      else if (max == g)
-        h = (b - r) / delta + 2.0f;
-      else
-        h = (r - g) / delta + 4.0f;
-
-      h *= 60.0f;
-    }
-
-  *hue = wrap_degrees (h);
-  *sat = CLAMP (s, 0.0f, 1.0f);
-  *lig = CLAMP (l, 0.0f, 1.0f);
-}
-
-static inline void
-hsl_to_rgb (gfloat h, gfloat s, gfloat l,
-            gfloat *r, gfloat *g, gfloat *b)
-{
-  if (s <= 1.0e-6f)
-    {
-      *r = *g = *b = l;
-      return;
-    }
-
-  {
-    gfloat m2 = (l <= 0.5f) ? l * (1.0f + s) : l + s - l * s;
-    gfloat m1 = 2.0f * l - m2;
-
-    *r = hue_channel (m1, m2, h + 120.0f);
-    *g = hue_channel (m1, m2, h);
-    *b = hue_channel (m1, m2, h - 120.0f);
-  }
-}
-
-/* 明度：与中性灰做 screen / multiply。展开后就是向白/黑插值。
- *  t = +1 → 全白，t = -1 → 全黑，两端都落在合法色域内。
- * Lightness: screen / multiply with a neutral grey, i.e. a lerp toward
- * white / black. t = +1 gives white, t = -1 gives black. */
-static inline gfloat
-apply_lightness (gfloat c, gfloat t)
-{
-  if (t > 0.0f)
-    return c + t * (1.0f - c);
-  if (t < 0.0f)
-    return c * (1.0f + t);
-  return c;
-}
-
-/* 饱和度：x>0 走 s/(1-x)（双曲放大），x<0 走 s(1+x)（线性收缩）。
- *  x=+1 在原式里是除零；极限为 +inf 再钳到 1，故取「s>0 即满饱和」。
- * Saturation: s/(1-x) for x>0 (hyperbolic), s(1+x) for x<0 (linear).
- * x=+1 divides by zero in the original; its limit is full saturation. */
-static inline gfloat
-scale_saturation (gfloat s, gfloat x)
-{
-  if (x >= 1.0f)
-    return (s > 0.0f) ? 1.0f : 0.0f;
-  if (x > 0.0f)
-    return MIN (1.0f, s / (1.0f - x));
-  if (x < 0.0f)
-    return MAX (0.0f, s * (1.0f + x));
-  return s;
-}
+/* ---- 共用公式 / shared maths ------------------------------------------- */
+/* 明度、饱和度、HSL 往返都在 common/hue-sat.h，三个色相算子共用一份。
+ * Lightness / saturation / HSL live in common/hue-sat.h, shared by all
+ * three hue operations. */
+#include "hue-sat.h"
 
 /* ---- 算子定义 / operation ---------------------------------------------- */
 
@@ -237,23 +131,23 @@ process (GeglOperation       *operation,
        *     saturation below therefore acts on the shifted S. */
       if (t_light != 0.0f)
         {
-          r = apply_lightness (r, t_light);
-          g = apply_lightness (g, t_light);
-          b = apply_lightness (b, t_light);
+          r = hs_apply_lightness (r, t_light);
+          g = hs_apply_lightness (g, t_light);
+          b = hs_apply_lightness (b, t_light);
         }
 
       /* ② 转 HSL */
-      rgb_to_hsl (r, g, b, &h, &s, &l);
+      hs_rgb_to_hsl (r, g, b, &h, &s, &l, NULL);
 
       /* ③ 色相旋转 */
       if (hue_add != 0.0f)
-        h = wrap_degrees (h + hue_add);
+        h = hs_wrap_degrees (h + hue_add);
 
       /* ④ 饱和度相对缩放 */
       if (sat_x != 0.0f)
-        s = scale_saturation (s, sat_x);
+        s = hs_scale_saturation (s, sat_x);
 
-      hsl_to_rgb (h, s, l, &out_pixel[0], &out_pixel[1], &out_pixel[2]);
+      hs_hsl_to_rgb (h, s, l, &out_pixel[0], &out_pixel[1], &out_pixel[2]);
       out_pixel[3] = in_pixel[3];
 
       in_pixel  += 4;
