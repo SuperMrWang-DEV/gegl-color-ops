@@ -15,8 +15,8 @@
            算子（`lb:` 前缀），换成对应的插件过程再跑一次。参数不用传——插件
            自己会用 find_filter + load_settings 把同一份 config 读回来。
 
- menu      SuperMrWang → Tools → 以插件界面编辑…
-           （图层右键、图像菜单各一份；Search Actions 里搜 "edit filter" 也到）
+ menu      滤镜 / 图层菜单顶层的「以插件界面编辑…」（和 SuperMrWang 组平级，
+           不进它的子菜单；Search Actions 里搜 "edit filter" 也到）
 
  note      一次只处理栈顶那条；栈里有多条时弹一个列表让你选。目标插件没装、
            或者这个算子还没配套对话框时，给一句提示就返回，不改任何像素。
@@ -150,6 +150,18 @@ def selftest():
         "TARGETS 的值都以 lb-plugin- 开头")
     chk(ET.target('lb:levels') == 'lb-plugin-levels', "lb:levels 映射正确")
     chk(ET.target('lb:not-a-real-op') is None, "未知算子返回 None")
+
+    # 菜单位置：跨家族的总入口挂在滤镜 / 图层菜单顶层，不能掉进自己的
+    # SuperMrWang 子菜单里——那样用户得先知道它属于哪个组才能找到
+    pdb = Gimp.get_pdb()
+    main = pdb.lookup_procedure(PROC)
+    paths = list(main.get_menu_paths()) if main else []
+    flat = [p if isinstance(p, str) else str(p) for p in paths]
+    chk(any(p.lstrip('/').endswith('Edit as Plug-in...') and
+            p.count('/') <= 1 for p in flat),
+        "入口在菜单顶层（当前：%s）" % ('、'.join(flat) or '无'))
+    chk(not any('/SuperMrWang/' in p for p in flat),
+        "入口不在 SuperMrWang 子菜单里")
 
     # 覆盖面：凡是有「读回参数」对话框的家族都得在表里，少一个就等于那个
     # 滤镜在列表里点不出自己的界面
@@ -285,8 +297,10 @@ class EditFilterPlugin(Gimp.PlugIn):
                                        Gimp.ProcedureSensitivityMask.DRAWABLES)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         procedure.set_menu_label(_("Edit as Plug-in..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Tools")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Tools")
+        # 跨家族的总入口，不进 SuperMrWang 子菜单：一层的路径在 GIMP 里
+        # 就是 Filters / Layer 菜单下的顶级项，和自己的插件组平级
+        procedure.add_menu_path("<Image>/Edit as Plug-in...")
+        procedure.add_menu_path("<Layers>/Edit as Plug-in...")
         procedure.set_documentation(
             _("Reopen the SuperMrWang plug-in dialog for the filter on this "
               "layer. Double-clicking a filter in the filter list only opens "

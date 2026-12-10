@@ -2067,9 +2067,9 @@ def build_guide(version, stats):
 
   <h2 id="stack">同一图层有多条滤镜时，「以插件界面编辑」认哪一条</h2>
   <p>在滤镜列表里双击一条滤镜，GIMP 打开的是按算子属性自动拼出来的通用框（那个框在 GIMP
-     内部生成，插件接管不了）。<b>以插件界面编辑</b>（<code>SuperMrWang → Tools</code>，图层右键
-     里也有一份）补的就是这一步：它扫这一层的滤镜栈，认出算子是哪个，再把对应的插件对话框拉起来，
-     参数由插件自己读回。</p>
+     内部生成，插件接管不了）。<b>以插件界面编辑</b>（滤镜菜单和图层菜单的顶层，
+     与 SuperMrWang 组平级）补的就是这一步：它扫这一层的滤镜栈，认出算子是哪个，
+     再把对应的插件对话框拉起来，参数由插件自己读回。</p>
   <p>认的是 <b>算子名</b>，不是某一条滤镜对象。所以结果取决于这一层上有几个不同的算子：</p>
   <ul>
     <li><b>不同算子各一条</b>——比如 <code>lb:hsi-levels</code>、<code>lb:hsy-levels</code>、
@@ -2287,10 +2287,10 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <h2 id="stack">Several filters on one layer: which one does "Edit as Plug-in" open</h2>
   <p>Double-clicking a filter in the filter list gives you GIMP's generic options dialog,
      built from the operator's properties. That dialog is assembled inside GIMP and a
-     plug-in cannot replace it. <b>Edit as Plug-in</b> (<code>SuperMrWang → Tools</code>,
-     also in the layer context menu) fills that gap: it walks the layer's filter stack,
-     works out which operator each filter is, and opens the matching plug-in dialog,
-     which reads its own parameters back.</p>
+     plug-in cannot replace it. <b>Edit as Plug-in</b> (top level of the Filters and
+     Layer menus, alongside the SuperMrWang group) fills that gap: it walks the layer's
+     filter stack, works out which operator each filter is, and opens the matching
+     plug-in dialog, which reads its own parameters back.</p>
   <p>The lookup is by <b>operator name</b>, not by filter object, so what you get depends
      on how many different operators the layer carries:</p>
   <ul>
@@ -3214,8 +3214,8 @@ PLUGIN_SPECS = [
          src_dir=os.path.join(ROOT, "plugin", "edit-filter"),
          py="edit-filter.py", menu="Edit as Plug-in",
          shared=["edit_targets.py", "lb_i18n.py"],
-         menus="    SuperMrWang → Tools → 以插件界面编辑…\n"
-               "    图层右键 → SuperMrWang → Tools → 以插件界面编辑…",
+         menus="    滤镜菜单 → 以插件界面编辑…（顶层，与 SuperMrWang 平级）\n"
+               "    图层菜单 → 以插件界面编辑…（同上）",
          desc="以插件界面编辑：图层上已经挂了本项目的滤镜时，双击滤镜列表只会打开"
               "GIMP 的通用算子框（那个框由算子属性表自动生成，插件接管不了）。这一"
               "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来。覆盖色阶"
