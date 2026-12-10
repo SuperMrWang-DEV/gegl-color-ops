@@ -531,6 +531,14 @@ def screen_workarea(dlg=None):
         return None
 
 
+def _target_height(wa, frac=None):
+    """这块屏该给多高：可用区 × frac，再夹一个下限。"""
+    if not wa:
+        return None
+    h = int(round(float(wa[1]) * (FIT_FRACTION if frac is None else frac)))
+    return max(FIT_MIN_H, h)
+
+
 def fit_dialog(dlg, frac=None):
     """把对话框统一成「屏幕可用区高度的 frac 倍」，宽度交给内容。
 
@@ -541,6 +549,10 @@ def fit_dialog(dlg, frac=None):
     宽度写 -1 表示「按内容自然宽度」，不强行拉宽——色阶、可选颜色的右栏
     本来就窄，拉宽只会让滑块变长、数值框离得远。
 
+    只定开局尺寸：要不要允许拖边框、换屏跟不跟随，见 adapt_size()。
+    画布类工具（网格变形、色彩范围这些）故意不调那个，它们的控件是按固定
+    尺寸摆的，拉大只会多出空白。
+
     幂等：贴皮路径会多次经过同一个 dlg，不能每次都改一遍尺寸。
     """
     if getattr(dlg, '_lb_fitted', False):
@@ -550,15 +562,112 @@ def fit_dialog(dlg, frac=None):
     if not wa:
         return None
     try:
-        h = int(round(float(wa[1]) * (FIT_FRACTION if frac is None else frac)))
-        h = max(FIT_MIN_H, h)
+        h = _target_height(wa, frac)
         dlg.set_default_size(-1, h)
         return h
     except Exception:
         return None
 
 
-def _style_action_buttons(dlg):
+def adapt_size(dlg, frac=None):
+    """调色家族的对话框：允许拖边框改大小，换屏时按新屏重算高度。
+
+    和 fit_dialog 分开，是因为 drawable 尺寸固定摆位的画布工具不该放开——
+    菜单里的网格变形、木偶变形、色彩范围那些，拉大窗口只会多出空白。
+    """
+    try:
+        dlg.set_resizable(True)
+    except Exception:
+        pass
+    fit_dialog(dlg, frac)
+    return follow_monitor(dlg, frac)
+
+
+def _follow_step(st, wa, w, h, frac=None):
+    """换屏跟随的决策：要改尺寸就返回 (w, h)，否则 None。
+
+    决策单独抽出来，是因为真窗口管理器没法在回归里模拟——把「换屏、
+    人手改过、自己刚 resize 的那一帧」三种输入喂给它就能验。
+
+    st: {'wa': 上次所在屏的可用区, 'h': 上次认可的高度,
+         'pending': 自己刚 resize 的目标高, 'user': 人手改过}
+    """
+    if st['user']:
+        return None
+    # 我们自己 resize 出来的那一帧：认掉，别当成「人手改过」
+    if st['pending'] is not None:
+        # 窗口有最小尺寸（内容比目标高）时 WM 不会照单给，以实际为准，
+        # 也不算人手改——不然换个更矮的屏就永久停掉跟随了
+        st['pending'] = None
+        st['h'] = h
+        # 继续往下走：这一帧如果落在新屏上，st['wa'] 已经更新过，会直接返回
+    if st['h'] is None:
+        # 第一次真的显示出来：以实际高度为准（内容自然高可能比目标大）
+        st['h'] = h
+        if wa:
+            st['wa'] = wa
+        return None
+    if h != st['h']:
+        # 人手拖过边框，或者窗口管理器改了尺寸 —— 让着人，之后不再动
+        st['user'] = True
+        return None
+    if wa is None or wa == st['wa']:
+        return None
+    st['wa'] = wa
+    target = _target_height(wa, frac)
+    if target is None or target == h:
+        return None
+    st['h'] = target
+    st['pending'] = target
+    return (w, target)
+
+
+def follow_monitor(dlg, frac=None):
+    """拖到另一块屏：按新屏的可用区重设高度，宽度不动。
+
+    高度是像素不是比例——不重算的话，从 1080p 屏拖到 768p 屏，窗口还是
+    516 高，底部按钮就滑到屏幕外了。这里盯 configure-event，只在「换了屏
+    且新屏可用区不一样」时动一次，屏内拖动一律不理。
+
+    三条克制规则，免得跟人手抢：用户拖过边框就不再自动改；自己 resize
+    也会回到 configure-event，用 pending 认一下；新目标跟当前一样就不动。
+
+    曲线有自己的换屏逻辑（它要重算画布，不只改窗口高），调用前把
+    `_lb_follows` 置 True 就能跳过这里。
+    """
+    if getattr(dlg, '_lb_follows', False):
+        return False
+    dlg._lb_follows = True
+    try:
+        import gi
+        gi.require_version('Gtk', '3.0')
+        from gi.repository import GLib
+    except Exception:
+        return False
+
+    st = {'wa': screen_workarea(dlg), 'h': None, 'pending': None, 'user': False}
+
+    def resize(win, w, h):
+        try:
+            win.resize(int(w), int(h))
+        except Exception:
+            pass
+        return False
+
+    def on_configure(win, ev):
+        act = _follow_step(st, screen_workarea(win), ev.width, ev.height, frac)
+        if act is not None:
+            GLib.idle_add(resize, win, act[0], act[1])
+        return False
+
+    try:
+        dlg.connect('configure-event', on_configure)
+        return True
+    except Exception:
+        return False
+
+
+def _style_action_buttons(dlg, adaptive=False):
     """动作区按钮分主次：带 `default` 类的那个实心，其余 ghost。
 
     两个坑：
@@ -568,6 +677,9 @@ def _style_action_buttons(dlg):
 
     顺手把尺寸统一掉：所有自绘对话框都会经过这里，与其在二十个文件里各加
     一行，不如在唯一必经的路上收口。
+
+    adaptive=True 时才放开边框缩放、换屏跟随——调色家族传这个，画布类
+    工具（网格变形、色彩范围）不传，它们的控件按固定尺寸摆位。
     """
     import gi
     gi.require_version('Gtk', '3.0')
@@ -585,7 +697,10 @@ def _style_action_buttons(dlg):
                           else 'lb-ghost')
         except Exception:
             pass
-    fit_dialog(dlg)
+    if adaptive:
+        adapt_size(dlg)
+    else:
+        fit_dialog(dlg)
 
 
 def skin_panel(dlg, panel, pad=12):

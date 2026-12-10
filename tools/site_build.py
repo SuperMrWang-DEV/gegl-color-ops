@@ -2083,6 +2083,17 @@ def build_guide(version, stats):
      色彩空间挂两条曲线本身也不划算——叠两条等于把同一套映射连做两次；要两种效果，换一个
      空间（Lab / LCh / HSV / CMYK 各一条）或复制图层各挂一条，都比同名叠着更可控。</p>
 
+  <h2 id="size">对话框的大小</h2>
+  <p>色阶、曲线、黑白、通道混合器这些对话框的高度统一成<b>当前显示器可用高度的一半</b>
+     （扣掉任务栏），宽度由内容自己撑开。这样从一个家族切到另一个，确定/取消按钮基本
+     停在同一高度，不用每次重新找。</p>
+  <p>这个高度只是<b>开局值</b>：拖边框可以放大，也可以收回到内容需要的最小尺寸；再小就由
+     控件本身挡着，不会把按钮压没。曲线拉大时绘图区跟着长，这一点和其它家族一致。</p>
+  <p>把框拖到另一块屏时，高度会按新屏重算一次（1080p 上是 516，拖到 768p 上变成 364），
+     免得底部按钮出屏。两种情况下不会动：一是在同一块屏内移动；二是你之前自己拖过边框
+     ——手工调过的尺寸以你的为准，程序不再插手。内容本身就比目标高的（黑白、分离色调、
+     清晰度/去朦胧），保留自然高度，不会被压扁。</p>
+
   <h2 id="build">自己编（可选）</h2>
   <p>需要 GIMP 3 自带的 GEGL 开发头文件与 gcc（Windows 上 MSYS2 的 mingw64 工具链即可）：</p>
   <pre><code>git clone {repo}.git
@@ -2308,6 +2319,21 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
      operator options. Worth saying too: stacking two curves of the same colour space is
      not a good deal anyway — it applies the same mapping twice. For two different looks,
      use two spaces (one each in Lab / LCh / HSV / CMYK) or put one on a copied layer.</p>
+
+  <h2 id="size">How big the dialogs are</h2>
+  <p>Levels, curves, black &amp; white, channel mixer and the rest all open at <b>half the
+     usable height of the current monitor</b> (task bar excluded), with the width left to
+     the content. Switching family to family, the OK and Cancel buttons stay roughly at the
+     same height instead of moving around.</p>
+  <p>That is only the <b>starting size</b>: drag the border to make the window bigger, or
+     shrink it back to whatever the controls need — it will not go smaller and squash the
+     buttons. Curves grows its plot area with the window, like the other families.</p>
+  <p>Drag a dialog to the other monitor and its height is recomputed once for that screen
+     (516 on a 1080p screen becomes 364 on a 768p one), so the buttons do not slip below the
+     screen edge. It stays put in two cases: moving within the same monitor, and any window
+     you already resized by hand — once you have set a size, the plug-in leaves it alone.
+     Families whose content is genuinely taller than the target (black &amp; white, split
+     tone, clarity/dehaze) keep their natural height rather than being squeezed.</p>
 
   <h2 id="build">Building from source (optional)</h2>
   <p>You need GIMP 3's GEGL development headers and gcc (MSYS2's mingw64 toolchain is

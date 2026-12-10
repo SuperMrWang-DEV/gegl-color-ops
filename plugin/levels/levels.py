@@ -309,9 +309,8 @@ def build_dialog(image, drawable, st0):
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Apply"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
-    dlg.set_resizable(False)
     dlg.get_style_context().add_class('lb-dialog')
-    ST._style_action_buttons(dlg)
+    ST._style_action_buttons(dlg, adaptive=True)   # 可拖边框，换屏跟随
 
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
     outer.set_border_width(16)

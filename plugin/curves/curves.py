@@ -712,9 +712,11 @@ def build_dialog(procedure, config, image, drawable, space):
     dlg.set_default_response(Gtk.ResponseType.OK)
     # 整块就是一块画布：允许拉大窗口，画布跟着长。
     dlg.set_resizable(True)
+    # 换屏要连画布一起重算，自己管；别让 lb_style 再按窗口高改一遍
+    dlg._lb_follows = True
     # 和别的弹窗同一套皮：.lb-dialog 让按钮/输入框的规则生效
     dlg.get_style_context().add_class('lb-dialog')
-    ST._style_action_buttons(dlg)
+    ST._style_action_buttons(dlg, adaptive=True)   # 已可拉大，换屏交给画布
 
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
     outer.set_border_width(16)
@@ -1085,13 +1087,15 @@ def build_dialog(procedure, config, image, drawable, space):
 
         FollowMonitor 给的是预览长边，不是画布边长，所以这里自己盯
         configure-event，只在「换了显示器」时算一次（屏内拖动不理）。
+        换到更小的屏时画布的 request 会变小，得靠 force_fit 把窗口收回去
+        ——np_resize_to_fit 只放大不缩小。
         """
         wa = PG.monitor_workarea(dlg)
         if wa is None or wa == ctx.get('wa'):
             return False
         ctx['wa'] = wa
         fit_canvas(wa)
-        GLib.idle_add(apply_fit)
+        GLib.idle_add(force_fit)
         return False
 
     ctx['wa'] = PG.monitor_workarea(dlg)

@@ -164,7 +164,7 @@ def build_dialog(procedure, config, image, drawable):
     settings = load_settings(drawable)
 
     dlg = Gtk.Dialog(title=_("清晰度 / 去朦胧"))
-    ST.fit_dialog(dlg)      # 高度统一 = 屏幕可用区的一半，宽度按内容
+    ST.adapt_size(dlg)      # 高度半屏、可拖边框、换屏跟随
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)

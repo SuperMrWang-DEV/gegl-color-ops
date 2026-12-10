@@ -141,8 +141,24 @@ def test_static():
             paths.append(os.path.join(ROOT, "plugin", "_shared", "levels_ui.py"))
         body = "".join(open(p, encoding="utf-8").read() for p in paths)
         ok("%s 用统一对话框高度" % name,
-           "fit_dialog(" in body or "_style_action_buttons(" in body,
-           "要么调 fit_dialog，要么走贴皮路径")
+           ("fit_dialog(" in body or "adapt_size(" in body
+            or "_style_action_buttons(" in body),
+           "要么调 fit_dialog/adapt_size，要么走贴皮路径")
+        # 统一高度只是开局值：还得能拖边框改、换屏跟着重算，否则拖到小屏上
+        # 窗口保持 516 高，底部按钮就出屏了
+        ok("%s 的框可拖边框、换屏跟随" % name,
+           "adaptive=True" in body or "adapt_size(" in body,
+           "调色家族要过 adapt_size")
+
+    # 反过来，画布类工具**不能**放开：它们的控件按固定尺寸摆位，
+    # 拉大窗口只会多出空白，还容易被当成 bug 报上来
+    for name in ('mesh-warp', 'puppet-warp', 'color-scope', 'vanishing-point',
+                 'layer-style'):
+        p = os.path.join(ROOT, "plugin", name, name + ".py")
+        body = open(p, encoding="utf-8").read()
+        ok("%s 不放开窗口缩放" % name,
+           "adapt_size(" not in body and "adaptive=True" not in body,
+           "画布按固定尺寸摆位，拉大只会多出空白")
 
 
 def test_runtime():
@@ -281,7 +297,48 @@ def test_fit():
        "算出 %s，可用区 %s" % (h, wa))
     ok("fit_dialog 宽度交给内容", dlg.get_default_size().width == -1)
     ok("fit_dialog 幂等（贴皮会重复经过）", lb_style.fit_dialog(dlg) is None)
+    ok("小屏目标高度有下限",
+       lb_style._target_height((1280, 200)) == lb_style.FIT_MIN_H)
     dlg.destroy()
+
+    # adapt_size：调色家族走这条，放开缩放并注册换屏跟随
+    dlg = Gtk.Dialog.new()
+    dlg.set_resizable(False)
+    lb_style.adapt_size(dlg)
+    ok("adapt_size 放开窗口缩放", dlg.get_resizable() is True)
+    ok("adapt_size 注册了换屏跟随", getattr(dlg, '_lb_follows', False) is True)
+    ok("adapt_size 只跟随一次", lb_style.follow_monitor(dlg) is False)
+    dlg.destroy()
+
+    # 换屏决策（真窗口管理器在回归里模拟不了，把输入喂给 _follow_step）
+    st = {'wa': (1920, 1032), 'h': 516, 'pending': None, 'user': False}
+    act = lb_style._follow_step(st, (1920, 728), 700, 516)
+    ok("换到矮屏按新屏重算高度", act == (700, 364), "返回 %s" % (act,))
+
+    st = {'wa': (1920, 728), 'h': 364, 'pending': 364, 'user': False}
+    ok("自己 resize 的回帧不判成人手改",
+       lb_style._follow_step(st, (1920, 728), 700, 364) is None
+       and st['user'] is False and st['pending'] is None)
+
+    # 内容比目标高时 WM 不会照单给（黑白 557 > 364），不算人手改，
+    # 否则换个矮屏就永久停掉跟随
+    st = {'wa': (1920, 728), 'h': 364, 'pending': 364, 'user': False}
+    lb_style._follow_step(st, (1920, 728), 700, 557)
+    ok("最小尺寸挡住 resize 不算人手改", st['user'] is False)
+
+    st = {'wa': (1920, 1032), 'h': 516, 'pending': None, 'user': False}
+    lb_style._follow_step(st, (1920, 1032), 700, 600)
+    ok("人手拖过边框后不再自动改",
+       st['user'] is True
+       and lb_style._follow_step(st, (1920, 728), 700, 600) is None)
+
+    st = {'wa': (1920, 1032), 'h': 516, 'pending': None, 'user': False}
+    ok("同屏拖动不动尺寸",
+       lb_style._follow_step(st, (1920, 1032), 700, 516) is None)
+
+    st = {'wa': (1920, 1032), 'h': 516, 'pending': None, 'user': False}
+    ok("换到同分辨率的屏也不动",
+       lb_style._follow_step(st, (1920, 1032), 900, 516) is None)
 
 
 def main():
