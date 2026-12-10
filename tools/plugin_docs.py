@@ -3129,6 +3129,9 @@ BRIEF = {
                "就完事，不弹参数框；另加一条路径 / 矢量图层转位图。",
     "tricks": "六个图层配方：红外、线稿、漂白、柔光、矢量插画、褪色胶片。"
               "每一步都是复制层上的非破坏滤镜，关掉眼睛就复原。",
+    "levels": "PS 版式的色阶：三个输入框压在直方图上、两个输出框压在渐变条上，"
+              "拖三角不改滑块。RGB 之外还铺到 Lab / LCh / HSL / HSB / HSI / HSY / "
+              "CMYK 七个空间，共 16 个入口。",
 }
 
 TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具": "Tools",
@@ -3187,6 +3190,7 @@ TITLE_EN = {
     "channel-mixer": "Channel Mixer (UI)",
     "photo-filter": "Photo Filter (UI)",
     "tricks": "Tricks",
+    "levels": "Levels (UI)",
 }
 
 BRIEF_EN = {
@@ -3294,6 +3298,10 @@ BRIEF_EN = {
               "filter on a duplicated layer.",
     "convert": "Channels, selections, layer masks and paths, all twelve directions as one-click "
                 "menu items with no dialog.",
+    "levels": "The classic Levels layout — three input boxes above the histogram, two output "
+               "boxes above the gradient, triangular handles instead of sliders — built once "
+               "and spread across eight colour spaces: RGB plus Lab, LCh, HSL, HSB, HSI, HSY "
+               "and CMYK, 16 menu entries in all.",
 }
 
 AREA_EN = {"图层转换": "Convert", "Mask": "Mask", "Retouch 修饰": "Retouch",
@@ -3396,6 +3404,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "black-white": "Color",
         "channel-mixer": "Color",
         "photo-filter": "Color",
+        "levels": "Color",
         "tricks": "Tools"}
 
 DEPS = {
@@ -3453,6 +3462,8 @@ DEPS = {
     "black-white": ["lb:rgb-domain-grayscale"],
     "channel-mixer": ["lb:channel-mixer-plus"],
     "photo-filter": ["lb:xyz-multiply"],
+    "levels": ["lb:levels", "lb:lab-levels", "lb:lch-levels", "lb:hsl-levels",
+               "lb:hsb-levels", "lb:hsi-levels", "lb:hsy-levels", "lb:cmyk-levels"],
     "tricks": ["lb:lab-levels", "lb:hue-saturation",
                "lb:color-temperature-tint", "lb:vibrance",
                "gimp:posterize", "gegl:gaussian-blur"],
@@ -4768,6 +4779,126 @@ PAGES.append(dict(
 
   <p class="note">回归 <code>tools/check_split_tone.py</code>（数学层，无需 GIMP）
      与 <code>tools/check_split_tone_gimp.py</code>（GIMP 侧结构 / 恒等 / 生效 / 平衡 / 输出）。</p>""",
+))
+
+PAGES.append(dict(
+    key='levels',
+    slug='levels',
+    title='色阶（Levels，UI）',
+    tag=('调色', 't-color'),
+    count='八个空间 · 16 个入口',
+    area='Color',
+    menu='SuperMrWang → Color/Grade → 色阶（UI）',
+    menus=['SuperMrWang → Color/Grade → 色阶（UI）…',
+           '图层右键 → SuperMrWang → Color/Grade → 色阶（UI）…'],
+    menus_en=['SuperMrWang → Color/Grade → Levels (UI)…',
+              'Layer right-click → SuperMrWang → Color/Grade → Levels (UI)…'],
+    pdb='lb-plugin-levels(image, drawables, preset, comp-in-black … blue-out-white)',
+    lede="""经典 Levels 的那个版式：三个输入框压在直方图上，两个输出框压在渐变条上，
+   拖的是直方图底边的小三角，<b>不是滑块</b>。这里先做 RGB 一份，再按同一个模子铺到
+   Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间：每个分量五个字段，
+   共 <b>16 个菜单项</b>（八支各带一个「无预览」变体）。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>PS 的五段，一段不少</h3><span class="pill">零滑块</span></div>
+      <p>从上到下：<b>Preset</b> 与 <b>Channel</b> 两个下拉；<b>Input Levels</b> 三个框
+         （黑场 / 灰点 / 白场）等宽并排在直方图正上方；<b>直方图</b> 底边三个三角；
+         <b>Output Levels</b> 两个框，左一个右一个、中间留空；最后一条固定黑→白
+         渐变条，两端各一个三角。</p>
+      <p>改值只有两条路：<b>拖三角</b>，或者<b>在框里敲数字</b>。点直方图任意位置，
+         最近的那个三角会跳过来——PS 就是这个行为。对话框里没有任何一根滑块，
+         这是它和「通用套壳」最直观的区别。</p>
+      <p>灰点拖到哪儿，反解成 gamma：设 <code>r = (mid − lo) / (hi − lo)</code>，
+         则 <code>gamma = −ln r / ln 2</code>。往左拖 r 变小、gamma 变大，画面提亮，
+         与 PS 同向。黑场三角会被白场顶住，互钳 1 个单位，不会穿过去。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>为什么一个模子能套八个空间</h3><span class="pill">量程参数化</span></div>
+      <p>八个算子的属性结构完全一样：每个分量都是
+         <code>in_black / in_grey / in_white / out_black / out_white</code> 五个
+         double。差别只在<b>分量个数</b>和<b>量程</b>。</p>
+      <p>所以对话框只写一份（<code>plugin/_shared/levels_ui.py</code>），每支插件只交
+         一张分量表：算子名、菜单名、分量前缀、五个字段的上下限与默认值、渐变条
+         取哪种色。换一个空间不改一行界面代码。</p>
+      <p>RGB 那份是唯一的例外：它有「合成 + 三个单通道」四组，共 20 个属性，
+         走的是同一套版式、自己的属性表。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>八个空间，八套量程</h3><span class="pill">照抄 value_range</span></div>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>入口</th><th>分量</th><th>量程</th><th>输入黑 / 白的上限与下限</th></tr></thead>
+      <tbody>
+        <tr><td><b>色阶</b>（RGB）</td><td>合成 · R · G · B</td><td>0…255</td>
+            <td>整段 0…255</td></tr>
+        <tr><td><b>Lab</b></td><td>L · a · b</td><td>L 0…100；a / b −128…127</td>
+            <td>L 输入黑 ≤ 95、输入白 ≥ 5；a / b 输入黑 ≤ 120、输入白 ≥ −120</td></tr>
+        <tr><td><b>LCh</b></td><td>L · C · H</td><td>0…100 / 0…132 / 0…360</td>
+            <td>整段</td></tr>
+        <tr><td><b>HSL · HSB · HSI · HSY</b></td><td>H · 第二分量 · 第三分量</td>
+            <td>H 0…360；其余 0…100</td><td>整段</td></tr>
+        <tr><td><b>CMYK</b></td><td>C · M · Y · K</td><td>0…100</td><td>整段</td></tr>
+      </tbody>
+    </table></div>
+    <p>这张表不是排版偏好，是<b>算子本身的规定</b>。GEGL 对超出
+       <code>value_range</code> 的属性不是钳位，而是<b>整条丢弃、悄悄回默认值</b>：
+       界面上看着改到了 100，画面上一点没动。所以回归直接从 pspec 读
+       <code>minimum</code> / <code>maximum</code> / <code>default_value</code>
+       逐个对拍，而不是信插件里写的常数。</p>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>直方图从哪来</h3><span class="pill">babl 目标格式</span></div>
+      <p>五个空间能直接要：<code>CIE Lab alpha float</code>、
+         <code>CIE LCH(ab) alpha float</code>、<code>HSLA float</code>、
+         <code>HSVA float</code>、<code>CMYK float</code>。读一遍图层、按目标格式
+         取 float 分量，就是那个空间的真实分布。</p>
+      <p><b>不从 RGB 自己转</b>：Lab 的 D50 白点、CMYK 的分色口径都在 babl 里，
+         自己算一遍必然和算子对不上，直方图会指着一个算子根本不在的位置。</p>
+      <p>HSI / HSY 在 babl 里没有格式，只能自己算：按
+         <code>common/color-levels.h</code> 的公式——HSI 用余弦定义的色相，
+         HSY 用六扇区 + Rec.601 亮度。同一份头文件、同一组常数，所以和算子一致。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>柱子按分量上色</h3><span class="pill">逐柱填充</span></div>
+      <p>色相分量画成彩虹：每根柱子按自己所在的色相取色，一眼看出分布落在哪个
+         色区；Lab 的 a 是绿→品红、b 是蓝→黄；CMYK 是白→墨。灰阶分量保持单色。</p>
+      <p>这里踩过一个 cairo 的坑：把 256 根柱子的路径攒起来、最后统一
+         <code>fill()</code> 一次，只会用<b>最后一个</b> source——整片刷成同一个颜色。
+         必须逐柱 <code>set_source</code> + <code>fill</code>。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>无预览版：主画布实时</h3><span class="pill">临时副本</span></div>
+      <p>带预览的版本左边是 440px 缩略图，可切「左原图 / 右效果」分屏。无预览版把
+         缩略图整块去掉，对话框收窄一半，但<b>不是盲调</b>：打开时在原图层上方插一条
+         临时副本、挂同名滤镜，拖三角时只改副本的参数，主画布逐帧跟着变。</p>
+      <p>关窗或取消直接 <code>remove_layer</code> 删副本，原层的像素与滤镜栈一个字节
+         都不动。用副本而不是给原层挂滤镜，是因为 GIMP 3.2 没有
+         <code>remove_filter</code>——挂了就摘不掉，取消也就谈不上零改动。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>三个坑</h3></div>
+      <p><b>① 属性名的大小写照抄 C 源码。</b>GEGL 属性在 GObject 层是连字符形式，
+         但前缀大小写会原样保留：Lab 是 <code>L-in-black</code>（大写 L），
+         LCh 是 <code>l-in-black</code>。抄混了就是整条滤镜参数全对不上。</p>
+      <p><b>② 量程超一点就整条丢弃。</b>见上表：不是钳位，是回默认值。</p>
+      <p><b>③ CMYK 是四通道、不是 RGB+alpha。</b>按「最后一列是 alpha」截断，
+         会把 K 板整条丢掉，直方图上黑版永远是空的。</p>
+    </div>
+  </div>
+
+  <p class="note">图层上是<b>非破坏滤镜</b>，参数随时可改、眼睛图标随时可关；重开对话框
+     会复用已有滤镜，不会叠第二条（连应用两次等于把结果再映射一遍，和对话框里看到的
+     完全是两回事）。蒙版与通道没有滤镜栈，这两类目标是直接写像素、靠撤销退回。
+     回归：<code>check_levels_dialog.py</code> 67 条（RGB 那支：版式、手柄、gamma 互逆、
+     端点互顶、预设只改当前通道、Auto 端点、副本实时、应用不叠条）、
+     <code>check_levels_family.py</code> 179 条（七支：属性名与算子对拍、量程与默认值、
+     直方图 256 桶非空、换分量、关窗干净、14 个入口）。</p>""",
 ))
 
 

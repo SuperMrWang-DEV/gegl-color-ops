@@ -102,7 +102,9 @@ echo "    SuperMrWang → Layer      图层样式（投影/内阴影/外发光/�
                              对话框底部「Style code」可复制/粘贴整份样式到别的图层）"
 echo "    SuperMrWang → Color/Hue  色相 / 饱和度（全图 + 六个色环区间，一排色块选组 + 三个滑块 + 会变的色相环）"
 echo "    SuperMrWang → Color/Look 清晰度 / 去朦胧（中频对比 + 暗通道去雾，一个算子两个滑块）"
-echo "    SuperMrWang → Color/Grade 分离色调（暗部/亮部两个色轮 + 平衡/过渡，非破坏滤镜）"
+echo "    SuperMrWang → Color/Grade 色阶（直方图 + 通道切换 + 输入黑白灰 / 输出黑白，预设与 Auto，非破坏滤镜）
+                             分量色阶（Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七支，同一套 PS 版式）
+                             分离色调（暗部/亮部两个色轮 + 平衡/过渡，非破坏滤镜）"
 echo "                             可选颜色（九组色域各记一套 C/M/Y/K，3×3 选色带 + 四个滑块）"
 echo "    SuperMrWang → Distort    镜头校正（畸变 k1/k2 + 暗角 + 横向色差，一次重采样，四角自动兜住）
                               Displace（按位移图重采样）/ 木偶变形（放钉子拖动，MLS 网格变形）

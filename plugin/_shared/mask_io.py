@@ -248,6 +248,43 @@ def read_drawable_rgba(drawable, long_edge, exact=None):
     return tw, th, data
 
 
+def read_drawable_format(drawable, fmt, long_edge, exact=None):
+    """按调用方指定的 babl 格式读一块缩略像素。
+
+    和 read_drawable_rgba 同一条路（临时副本 + gimp-layer-scale），只把
+    "R'G'B'A u8" 换成 fmt：色阶直方图要在 Lab / LCh / HSL / CMYK 各自的分量
+    上分桶，拿 RGB 回来自己转的话，白点、gamma 口径都会和算子对不上。
+
+    返回 (w, h, bytes)；通道数 = len(data) // (w*h)，由 babl 决定。
+    """
+    w, h = drawable.get_width(), drawable.get_height()
+    long_edge = max(32, int(long_edge))
+
+    def _grab(layer, tw, th):
+        rect = Gegl.Rectangle.new(0, 0, tw, th)
+        raw = layer.get_buffer().get(rect, 1.0, fmt, Gegl.AbyssPolicy.NONE)
+        return bytes(bytearray(raw))
+
+    if exact and tuple(exact) != (w, h):
+        tw, th = int(exact[0]), int(exact[1])
+    elif max(w, h) <= long_edge:
+        return w, h, _grab(drawable, w, h)
+    else:
+        tw, th = fit_size(w, h, long_edge)
+
+    image = drawable.get_image()
+    tmp = drawable.copy()
+    tmp.set_name("lb-refine-thumb")
+    image.insert_layer(tmp, None, image.get_item_position(drawable))
+    try:
+        _pdb('gimp-layer-scale', layer=tmp, new_width=tw, new_height=th,
+             local_origin=False)
+        data = _grab(tmp, tw, th)
+    finally:
+        image.remove_layer(tmp)
+    return tw, th, data
+
+
 def read_below_rgba(image, drawable, tw, th):
     """图层**下面**所有可见内容的合成，缩到 tw×th（「On layers」预览用）。
 

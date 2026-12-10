@@ -4290,3 +4290,128 @@ Blending 0..100        softness of the split; 50 feels like Lightroom</code></pr
     </div>
   </div>
 """)
+
+PLUGIN_EN["levels"] = dict(
+    lede="""The classic Levels layout: three input boxes sitting on top of the histogram,
+   two output boxes on top of the gradient strip, and the thing you drag is the small
+   triangle along the histogram's bottom edge — <b>not a slider</b>. Built once for RGB,
+   then spread across seven more colour spaces (Lab, LCh, HSL, HSB, HSI, HSY, CMYK):
+   five fields per component, <b>16 menu entries</b> in all, each with a no-preview twin.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Five bands, all of them</h3><span class="pill">zero sliders</span></div>
+      <p>Top to bottom: the <b>Preset</b> and <b>Channel</b> dropdowns; <b>Input Levels</b>,
+         three equal-width boxes (black / grey / white) directly above the histogram; the
+         <b>histogram</b> with three triangles along its bottom edge; <b>Output Levels</b>,
+         two boxes, one left one right with a gap between; and a fixed black-to-white
+         gradient strip with a triangle at each end.</p>
+      <p>Values change two ways only: <b>drag a triangle</b>, or <b>type into a box</b>.
+         Click anywhere on the histogram and the nearest triangle jumps there — that is
+         exactly what Photoshop does. There is no slider anywhere in the dialog, and that
+         is the most visible difference from a generic shell.</p>
+      <p>The grey point's position solves for gamma: with
+         <code>r = (mid − lo) / (hi − lo)</code>, then <code>gamma = −ln r / ln 2</code>.
+         Dragging left shrinks r, raises gamma and brightens the picture — same direction as
+         Photoshop. The black triangle is held one unit short of the white one and cannot
+         cross it.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Why one layout covers eight spaces</h3><span class="pill">ranges as data</span></div>
+      <p>All eight operators share the same shape: every component has
+         <code>in_black / in_grey / in_white / out_black / out_white</code> as five doubles.
+         Only two things differ — <b>how many components</b> and <b>their ranges</b>.</p>
+      <p>So the dialog is written once (<code>plugin/_shared/levels_ui.py</code>) and each
+         plug-in hands over a component table: operator name, menu label, property prefix,
+         the bounds and defaults of the five fields, and which colour ramp the gradient
+         strip should use. Switching space changes no UI code at all.</p>
+      <p>RGB is the one exception: it has four groups (composite plus three channels), 20
+         properties, on the same layout with its own property table.</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Eight spaces, eight sets of ranges</h3><span class="pill">copied from value_range</span></div>
+    <div class="table-wrap"><table class="op-table">
+      <thead><tr><th>Entry</th><th>Components</th><th>Range</th><th>Input black / white bounds</th></tr></thead>
+      <tbody>
+        <tr><td><b>Levels</b> (RGB)</td><td>composite · R · G · B</td><td>0…255</td>
+            <td>the full 0…255</td></tr>
+        <tr><td><b>Lab</b></td><td>L · a · b</td><td>L 0…100; a / b −128…127</td>
+            <td>L: input black ≤ 95, input white ≥ 5; a / b: input black ≤ 120, input white ≥ −120</td></tr>
+        <tr><td><b>LCh</b></td><td>L · C · H</td><td>0…100 / 0…132 / 0…360</td>
+            <td>full span</td></tr>
+        <tr><td><b>HSL · HSB · HSI · HSY</b></td><td>H · second · third</td>
+            <td>H 0…360; the others 0…100</td><td>full span</td></tr>
+        <tr><td><b>CMYK</b></td><td>C · M · Y · K</td><td>0…100</td><td>full span</td></tr>
+      </tbody>
+    </table></div>
+    <p>That table is not a layout preference, it is <b>what the operators declare</b>. GEGL
+       does not clamp a property that leaves its <code>value_range</code> — it
+       <b>discards the whole filter and quietly falls back to defaults</b>. The dialog shows
+       100, the picture does not move. That is why the regression reads
+       <code>minimum</code> / <code>maximum</code> / <code>default_value</code> straight off
+       the pspec and compares, instead of trusting constants written in the plug-in.</p>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Where the histogram comes from</h3><span class="pill">babl target formats</span></div>
+      <p>Five of them can be asked for directly: <code>CIE Lab alpha float</code>,
+         <code>CIE LCH(ab) alpha float</code>, <code>HSLA float</code>,
+         <code>HSVA float</code>, <code>CMYK float</code>. Read the layer once in that format
+         and the float components are the real distribution in that space.</p>
+      <p><b>Not converted from RGB by hand</b>: Lab's D50 white point and CMYK's separation
+         live inside babl, so a hand-rolled conversion would disagree with the operator and
+         the histogram would point at a place the operator never goes.</p>
+      <p>HSI and HSY have no babl format and must be computed: the formulas in
+         <code>common/color-levels.h</code> — a cosine hue for HSI, six sectors plus Rec.601
+         luma for HSY. Same header, same constants, so it matches the operator.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Bars take the component's colour</h3><span class="pill">one fill per bar</span></div>
+      <p>A hue component draws as a rainbow: each bar takes the colour of the hue it sits at,
+         so the spread is readable at a glance. Lab's a runs green-to-magenta, b runs
+         blue-to-yellow, CMYK runs white-to-ink. Grey components stay monochrome.</p>
+      <p>One cairo trap was hit here: collecting all 256 bar paths and calling
+         <code>fill()</code> once uses only the <b>last</b> source, painting the whole block
+         one colour. Each bar needs its own <code>set_source</code> and
+         <code>fill</code>.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The no-preview build is still live</h3><span class="pill">temp copy</span></div>
+      <p>The preview build keeps a 440px thumbnail on the left with a left-original /
+         right-result split. The no-preview build drops that panel and halves the width, but
+         it is <b>not blind editing</b>: on open it inserts a temporary copy above the layer
+         with the same filter attached, and dragging a triangle rewrites only that copy's
+         parameters, so the main canvas follows every frame.</p>
+      <p>Closing or cancelling calls <code>remove_layer</code> on the copy; the original's
+         pixels and filter stack are untouched. A copy rather than a filter on the original,
+         because GIMP 3.2 has no <code>remove_filter</code> — once attached it cannot be
+         taken off, and then cancel could not be a no-op.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Three traps</h3></div>
+      <p><b>① Property-name case follows the C source.</b> GEGL properties are hyphenated at
+         the GObject level, but the prefix keeps its case: Lab is <code>L-in-black</code>
+         (capital L), LCh is <code>l-in-black</code>. Mix them up and every parameter name in
+         the filter fails to match.</p>
+      <p><b>② A range overrun discards the whole filter.</b> See the table above: not a
+         clamp, a silent reset to defaults.</p>
+      <p><b>③ CMYK is four channels, not RGB plus alpha.</b> Truncating the last column as
+         alpha throws away the K plate entirely, and the black histogram stays empty.</p>
+    </div>
+  </div>
+
+  <p class="note">On a layer this is a <b>non-destructive filter</b>: parameters stay editable
+     and the eye icon toggles it. Reopening the dialog reuses the existing filter rather than
+     appending a second one (applying twice maps the result through the same curve again, which
+     looks nothing like what the dialog showed). Masks and channels have no filter stack, so
+     those two targets are written into pixels and undone with the undo history. Regressions:
+     <code>check_levels_dialog.py</code> 67 assertions for the RGB build (layout, handles,
+     gamma round-trip, handles blocking each other, presets touching only the current channel,
+     Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
+     179 for the seven component builds (property names against the operators, ranges and
+     defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries).</p>""")

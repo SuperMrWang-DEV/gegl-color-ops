@@ -54,6 +54,9 @@ SUITES = [
     ("check_nopreview_variants", "gimp"),
     # 这八个的紧凑版不是「只能盲调」：主画布靠原层上方的临时副本实时跟随
     ("check_live_canvas", "gimp"),
+    # 色阶套壳对话框：四组 × 五字段、直方图、预设/Auto、双入口
+    ("check_levels_dialog", "gimp"),
+    ("check_levels_family", "gimp"),
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）
     ("check_denoise_family", "python"),
     ("check_stack_denoise_gimp", "gimp"),

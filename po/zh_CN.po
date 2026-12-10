@@ -660,6 +660,124 @@ msgstr "C 输出上限"
 msgid "Chroma output white."
 msgstr "色度输出白场"
 
+#: plugin/levels/levels.py
+msgid "Input Levels"
+msgstr "输入色阶"
+
+#: plugin/levels/levels.py
+msgid "Output Levels"
+msgstr "输出色阶"
+
+# ---- 分量色阶家族（_shared/levels_ui.py + plugin/levels-*）-----------------
+
+#: plugin/levels-lab/levels-lab.py
+msgid "Lab Levels"
+msgstr "Lab 色阶"
+
+#: plugin/levels-lab/levels-lab.py
+msgid "Lab Levels (UI)..."
+msgstr "Lab 色阶（UI）…"
+
+#: plugin/levels-lch/levels-lch.py
+msgid "LCh Levels"
+msgstr "LCh 色阶"
+
+#: plugin/levels-lch/levels-lch.py
+msgid "LCh Levels (UI)..."
+msgstr "LCh 色阶（UI）…"
+
+#: plugin/levels-hsl/levels-hsl.py
+msgid "HSL Levels"
+msgstr "HSL 色阶"
+
+#: plugin/levels-hsl/levels-hsl.py
+msgid "HSL Levels (UI)..."
+msgstr "HSL 色阶（UI）…"
+
+#: plugin/levels-hsb/levels-hsb.py
+msgid "HSB Levels"
+msgstr "HSB 色阶"
+
+#: plugin/levels-hsb/levels-hsb.py
+msgid "HSB Levels (UI)..."
+msgstr "HSB 色阶（UI）…"
+
+#: plugin/levels-hsi/levels-hsi.py
+msgid "HSI Levels"
+msgstr "HSI 色阶"
+
+#: plugin/levels-hsi/levels-hsi.py
+msgid "HSI Levels (UI)..."
+msgstr "HSI 色阶（UI）…"
+
+#: plugin/levels-hsy/levels-hsy.py
+msgid "HSY Levels"
+msgstr "HSY 色阶"
+
+#: plugin/levels-hsy/levels-hsy.py
+msgid "HSY Levels (UI)..."
+msgstr "HSY 色阶（UI）…"
+
+#: plugin/levels-cmyk/levels-cmyk.py
+msgid "CMYK Levels"
+msgstr "CMYK 色阶"
+
+#: plugin/levels-cmyk/levels-cmyk.py
+msgid "CMYK Levels (UI)..."
+msgstr "CMYK 色阶（UI）…"
+
+#: plugin/levels-lab/levels-lab.py
+msgid "Lightness L"
+msgstr "明度 L"
+
+#: plugin/levels-lab/levels-lab.py
+msgid "a (green–magenta)"
+msgstr "a（绿—品红）"
+
+#: plugin/levels-lab/levels-lab.py
+msgid "b (blue–yellow)"
+msgstr "b（蓝—黄）"
+
+#: plugin/levels-lch/levels-lch.py
+msgid "Chroma C"
+msgstr "色度 C"
+
+#: plugin/levels-lch/levels-lch.py
+msgid "Hue H"
+msgstr "色相 H"
+
+#: plugin/levels-hsl/levels-hsl.py
+msgid "Saturation S"
+msgstr "饱和度 S"
+
+#: plugin/levels-hsb/levels-hsb.py
+msgid "Brightness B"
+msgstr "明度 B"
+
+#: plugin/levels-hsi/levels-hsi.py
+msgid "Intensity I"
+msgstr "强度 I"
+
+#: plugin/levels-hsy/levels-hsy.py
+msgid "Luma Y"
+msgstr "亮度 Y"
+
+#: plugin/levels-cmyk/levels-cmyk.py
+msgid "Cyan C"
+msgstr "青 C"
+
+#: plugin/levels-cmyk/levels-cmyk.py
+msgid "Magenta M"
+msgstr "品红 M"
+
+#: plugin/levels-cmyk/levels-cmyk.py
+msgid "Yellow Y"
+msgstr "黄 Y"
+
+#: plugin/levels-cmyk/levels-cmyk.py
+msgid "Black K"
+msgstr "黑 K"
+
 #: ops/levels/levels.c:38
 msgid "Input black"
 msgstr "输入黑场"
@@ -3810,6 +3928,10 @@ msgstr "滑块范围 −200…300，与 PS 的百分比同刻度。预设只是�
 #: plugin/black-white/black-white.py
 msgid "Preset"
 msgstr "预设"
+
+#: plugin/levels/levels.py
+msgid "Channel"
+msgstr "通道"
 
 #: plugin/black-white/black-white.py
 msgid "Colors"

@@ -2425,6 +2425,20 @@ def spec_files(sp):
     return [sp["py"]] + list(sp.get("files") or [])
 
 
+def spec_paths(sp):
+    """(绝对路径, 包内文件名) 对。
+
+    色阶那支一个包要装八个 .py（RGB 一份 + 七个分量空间），它们分住在
+    plugin/levels-xxx/ 各自的目录里，单靠 src_dir 拼不出来——所以规格里
+    用 extra 列「仓库相对路径 + 包内文件名」。不带 extra 的插件走原来那条路，
+    一个字节都不变。
+    """
+    out = [(os.path.join(sp["src_dir"], f), f) for f in spec_files(sp)]
+    for rel, arc in (sp.get("extra") or []):
+        out.append((os.path.join(ROOT, rel), arc))
+    return out
+
+
 PLUGIN_SPECS = [
         dict(key="selection", ops=[],
              name="gegl-color-ops-plugin-layer-to-selection.zip",
@@ -3120,6 +3134,39 @@ PLUGIN_SPECS = [
              "lb-plugin-tricks-orton(image, drawable, radius, glow)\n"
              "lb-plugin-tricks-poster(image, drawable, levels, smooth, punch)\n"
              "lb-plugin-tricks-faded(image, drawable, lift, fade, desat, warm)"),
+    dict(key="levels",
+         ops=["levels", "lab-levels", "lch-levels", "hsl-levels",
+              "hsb-levels", "hsi-levels", "hsy-levels", "cmyk-levels"],
+         name="gegl-color-ops-plugin-levels.zip",
+         src_dir=os.path.join(ROOT, "plugin", "levels"),
+         py="levels.py", menu="Levels (UI)",
+         # 一个包装八支：RGB 一份 + 七个色彩空间，各自住在自己的目录里。
+         # 漏一个 extra，用户解压出来点 Lab 色阶就是「找不到过程」。
+         extra=[("plugin/levels-lab/levels-lab.py", "levels-lab.py"),
+                ("plugin/levels-lch/levels-lch.py", "levels-lch.py"),
+                ("plugin/levels-hsl/levels-hsl.py", "levels-hsl.py"),
+                ("plugin/levels-hsb/levels-hsb.py", "levels-hsb.py"),
+                ("plugin/levels-hsi/levels-hsi.py", "levels-hsi.py"),
+                ("plugin/levels-hsy/levels-hsy.py", "levels-hsy.py"),
+                ("plugin/levels-cmyk/levels-cmyk.py", "levels-cmyk.py")],
+         shared=["levels_ui.py", "lb_style.py", "np_variant.py",
+                 "op_preview.py", "preview_geom.py", "live_canvas.py",
+                 "mask_io.py"],
+         menus="    SuperMrWang → Color/Grade → 色阶（UI）…\n"
+               "    SuperMrWang → Color/Grade → Lab / LCh / HSL / HSB / HSI / HSY / "
+               "CMYK 色阶（UI）…\n"
+               "    图层右键 → SuperMrWang → Color/Grade → 同上全部\n"
+               "    每一支都带一个「— 无预览」变体，共 16 个入口",
+         desc="色阶（Levels）：经典版式——三个输入框压在直方图上、两个输出框压在"
+              "渐变条上，拖的是直方图底边的三角，不是滑块。RGB 之外还铺到 Lab / "
+              "LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间，每个分量都有输入黑 / "
+              "灰 / 白与输出黑 / 白。直方图按目标色彩空间取像素，柱子按分量上色。"
+              "图层上是非破坏滤镜；带预览版有 440px 缩略图，无预览版靠临时副本让"
+              "主画布实时跟着变。",
+         pdb="lb-plugin-levels(image, drawables, preset, comp-in-black … blue-out-white)\n"
+             "lb-plugin-levels-lab(image, drawables, preset, L-in-black … b-out-white)\n"
+             "lb-plugin-levels-lch / -hsl / -hsb / -hsi / -hsy / -cmyk：同 Lab 的形状，\n"
+             "    分量前缀依次是 l/c/h、h/s/l、h/s/b、h/s/i、h/s/y、c/m/y/k"),
 ]
 
 
@@ -3195,6 +3242,15 @@ def build_plugin_zips(out_dir):
                         if lin_so else "")
             mac_hint = ("，macOS 用 modules-macos-arm64 里的 .dylib"
                         if mac_dylib else "")
+            # 色阶那支一个包八份 .py：不点名，用户只会拷 levels.py 进去，
+            # 然后点 Lab 色阶得到「找不到过程」。
+            py_more = ""
+            if sp.get("extra"):
+                _names = [sp["py"]] + [arc for _rel, arc in sp["extra"]]
+                py_more = ("\n     这个包里是 %d 个 .py，**全部**拷进去——它们共用 "
+                           "_shared\\levels_ui.py：\n%s\n"
+                           % (len(_names),
+                              "\n".join("       " + n for n in _names)))
             readme = """gegl-color-ops · {py}（GIMP 3 Python 插件）
 =====================================================
 
@@ -3206,7 +3262,7 @@ def build_plugin_zips(out_dir):
         Windows:  %APPDATA%\\GIMP\\3.x\\plug-ins\\
         Linux:    ~/.config/GIMP/3.x/plug-ins/
         macOS:    ~/Library/Application Support/GIMP/3.x/plug-ins/
-
+{py_more}
   2) modules-windows-x64 里的 .dll{lin_hint}{mac_hint}
      →  GEGL 的模块目录（注意不是上面那个）
         Windows:  %LOCALAPPDATA%\\gegl-0.4\\plug-ins
@@ -3244,6 +3300,7 @@ def build_plugin_zips(out_dir):
 GPL-3.0-or-later
 """.format(py=sp["py"], desc=sp["desc"], menus=sp["menus"], pdb=sp["pdb"],
            repo=REPO, listing="\n".join(listing), extra=extra,
+           py_more=py_more,
            stem=os.path.splitext(sp["py"])[0],
            shared_list="\n".join("    _shared/" + f
                                  for f in ["lb_i18n.py", "lb_dialog.py"] +
@@ -3300,8 +3357,8 @@ GPL-3.0-or-later
 """
         path = os.path.join(out_dir, sp["name"])
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-            for _f in spec_files(sp):
-                _zip_add_file(z, os.path.join(sp["src_dir"], _f), _f)
+            for _src, _arc in spec_paths(sp):
+                _zip_add_file(z, _src, _arc)
             # 这几支插件除了 lb_i18n，还要 retouch_prep / ai_client 这些共享模块；
             # 不一起打进去，用户解压出来点菜单只会得到一个 ImportError
             # lb_dialog.py 是每个插件都要的（参数对话框），不管它有没有别的依赖；
@@ -3341,6 +3398,9 @@ def build_plugin_bundle(out_dir):
     modules-* 目录不同。macOS 那份要等 dist/macos-arm64/ 里有 .dylib 才出——
     那目录由另一台 Apple Silicon 机器推 dist/mac 分支，没合进来就整个跳过。"""
     need = sorted({m for sp in PLUGIN_SPECS for m in (sp.get("ops") or [])})
+    # 色阶一个包装八份 .py，所以「插件数」和「.py 文件数」不再相等：
+    # 下载页说「N 个插件」（按包算），安装说明里说「N 个 .py」（按文件算）。
+    py_files = sum(len(spec_paths(sp)) for sp in PLUGIN_SPECS)
     ext_of = {"windows-x64": "dll", "linux-x64": "so", "macos-arm64": "dylib"}
     src_of = {plat: os.path.join(ROOT, "dist", plat) for plat in ext_of}
     mods_of = {
@@ -3384,8 +3444,8 @@ def build_plugin_bundle(out_dir):
         readme = """gegl-color-ops · Python 插件整包（{plat}）
 =================================================
 
-{py_n} 个 GIMP 3 Python 插件，加上它们内部依赖的 {mod_n} 个算子模块，
-一次装齐，不用一个一个下。
+{py_n} 个 Python 插件文件（{pk_n} 个插件包，色阶那包一次带八支），
+加上它们内部依赖的 {mod_n} 个算子模块，一次装齐，不用一个一个下。
 
 两条路、两个目录——少放一边，插件会报「找不到过程」：
 
@@ -3421,7 +3481,7 @@ AI 局部重绘还要一个在跑的 ComfyUI。没装的话：
 源码与算法说明：{repo}
 
 GPL-3.0-or-later
-""".format(plat=plat, py_n=len(PLUGIN_SPECS), mod_n=len(mods),
+""".format(plat=plat, py_n=py_files, pk_n=len(PLUGIN_SPECS), mod_n=len(mods),
            gimp_dir=gimp_dir, gegl_dir=gegl_dir, miss_note=miss_note,
            listing="\n".join("    %-28s %s" % (sp["py"], sp["menu"])
                              for sp in PLUGIN_SPECS),
@@ -3430,9 +3490,8 @@ GPL-3.0-or-later
         path = os.path.join(out_dir, name)
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
             for sp in PLUGIN_SPECS:
-                for _f in spec_files(sp):
-                    _zip_add_file(z, os.path.join(sp["src_dir"], _f),
-                                  "plugins/" + _f)
+                for _src, _arc in spec_paths(sp):
+                    _zip_add_file(z, _src, "plugins/" + _arc)
             for f in mods:
                 _zip_add_file(z, os.path.join(src_of[plat], f),
                               "modules-%s/%s" % (plat, f))
@@ -3451,6 +3510,7 @@ GPL-3.0-or-later
         out[plat] = {"name": name, "sha": _sha256_file(path),
                      "mb": round(os.path.getsize(path) / (1024 * 1024), 1),
                      "mods": len(mods), "py": len(PLUGIN_SPECS),
+                     "py_files": py_files,
                      "absent": miss}
     return out
 
@@ -4452,7 +4512,7 @@ def main():
         print("           docs/download/%s（GIMP 3 Python 插件）" % d["name"])
     for plat, d in (stats.get("plugin_bundle") or {}).items():
         print("           docs/download/%s（插件整包 %d 个 .py + %d 个模块）"
-              % (d["name"], d["py"], d["mods"]))
+              % (d["name"], d["py_files"], d["mods"]))
 
     # 构建后自检：站内相对链接必须都能落到文件上。缺图这类死链在浏览器里
     # 只是不显示，肉眼极容易漏过，所以构建时就报出来。

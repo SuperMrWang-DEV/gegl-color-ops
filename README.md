@@ -74,15 +74,23 @@ gegl-color-ops/
 ├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
+├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块）
+├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
+├── plugin/levels-lch/        # Python 插件：LCh 色阶（L / C / H）
+├── plugin/levels-hsl/        # Python 插件：HSL 色阶（H / S / L）
+├── plugin/levels-hsb/        # Python 插件：HSB 色阶（H / S / B）
+├── plugin/levels-hsi/        # Python 插件：HSI 色阶（H / S / I）
+├── plugin/levels-hsy/        # Python 插件：HSY 色阶（H / S / Y）
+├── plugin/levels-cmyk/       # Python 插件：CMYK 色阶（C / M / Y / K 四块印版）
 ├── plugin/filter-graph/      # Python 插件：滤镜栈图（常驻面板，把当前图层的非破坏滤镜画成一条链）
 ├── dist/                 # 编好的模块，给不想编译的人直接下载（windows-x64 / linux-x64）
 ├── tools/                # 测试图生成、逐算子冒烟、对照表、文件头重排、注释双语化
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 五十四个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 五十七个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  五十四个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  五十七个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
