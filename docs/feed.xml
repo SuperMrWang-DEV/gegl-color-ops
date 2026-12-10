@@ -47,6 +47,16 @@
     <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
+    <title>插件 · 色阶（Levels，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/levels.html"/>
+    <id>tag:github.com,2026:plugin-levels</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>经典 Levels 的那个版式：三个输入框压在直方图上，两个输出框压在渐变条上，
+   拖的是直方图底边的小三角，不是滑块。这里先做 RGB 一份，再按同一个模子铺到
+   Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七个色彩空间：每个分量五个字段，
+   共 16 个菜单项（八支各带一个「无预览」变体）。</summary>
+  </entry>
+  <entry>
     <title>插件 · 分离色调</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/split-tone.html"/>
     <id>tag:github.com,2026:plugin-split-tone</id>
