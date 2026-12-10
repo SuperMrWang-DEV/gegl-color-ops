@@ -2065,6 +2065,24 @@ def build_guide(version, stats):
   <p>绝大多数算子是 <b>Point</b> 或 <b>Filter</b> 类型，GIMP 会把它们当非破坏性 fx
      挂在图层上——参数随时能改，原像素不动。双输入算子（应用图像 / 计算）目前只能合并应用。</p>
 
+  <h2 id="stack">同一图层有多条滤镜时，「以插件界面编辑」认哪一条</h2>
+  <p>在滤镜列表里双击一条滤镜，GIMP 打开的是按算子属性自动拼出来的通用框（那个框在 GIMP
+     内部生成，插件接管不了）。<b>以插件界面编辑</b>（<code>SuperMrWang → Tools</code>，图层右键
+     里也有一份）补的就是这一步：它扫这一层的滤镜栈，认出算子是哪个，再把对应的插件对话框拉起来，
+     参数由插件自己读回。</p>
+  <p>认的是 <b>算子名</b>，不是某一条滤镜对象。所以结果取决于这一层上有几个不同的算子：</p>
+  <ul>
+    <li><b>不同算子各一条</b>——比如 <code>lb:hsi-levels</code>、<code>lb:hsy-levels</code>、
+        <code>lb:lab-levels</code> 各挂一条：算子名互不相同，一条对一条。列表里点哪个，
+        读的就是哪条的参数，改也改在那条上，互不干扰。</li>
+    <li><b>同一个算子两条</b>——比如两条 <code>lb:lab-curves</code>：列表里两行的滤镜名
+        与算子名完全一样，点哪行都落到<b>滤镜列表里靠上的那条</b>（后加的在上面）。
+        下面那条从我们的对话框<b>够不到</b>，但它的参数不会被破坏，只是改不了。</li>
+  </ul>
+  <p>要改同名里靠下那条，就在滤镜列表里双击它，用 GIMP 的通用算子框改。顺带一句：同一个
+     色彩空间挂两条曲线本身也不划算——叠两条等于把同一套映射连做两次；要两种效果，换一个
+     空间（Lab / LCh / HSV / CMYK 各一条）或复制图层各挂一条，都比同名叠着更可控。</p>
+
   <h2 id="build">自己编（可选）</h2>
   <p>需要 GIMP 3 自带的 GEGL 开发头文件与 gcc（Windows 上 MSYS2 的 mingw64 工具链即可）：</p>
   <pre><code>git clone {repo}.git
@@ -2265,6 +2283,31 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
      the layer as a non-destructive fx — parameters stay editable and the pixels are not
      touched. The two-input operators (Apply Image and Calculations) can only be applied
      destructively for now.</p>
+
+  <h2 id="stack">Several filters on one layer: which one does "Edit as Plug-in" open</h2>
+  <p>Double-clicking a filter in the filter list gives you GIMP's generic options dialog,
+     built from the operator's properties. That dialog is assembled inside GIMP and a
+     plug-in cannot replace it. <b>Edit as Plug-in</b> (<code>SuperMrWang → Tools</code>,
+     also in the layer context menu) fills that gap: it walks the layer's filter stack,
+     works out which operator each filter is, and opens the matching plug-in dialog,
+     which reads its own parameters back.</p>
+  <p>The lookup is by <b>operator name</b>, not by filter object, so what you get depends
+     on how many different operators the layer carries:</p>
+  <ul>
+    <li><b>One filter per operator</b> — say <code>lb:hsi-levels</code>,
+        <code>lb:hsy-levels</code> and <code>lb:lab-levels</code>: three distinct names,
+        one to one. Whichever row you pick, that filter's settings are read and written,
+        and the others stay untouched.</li>
+    <li><b>Two filters of the same operator</b> — say two <code>lb:lab-curves</code>:
+        both rows show the same filter name and the same operator name, and either choice
+        lands on <b>whichever sits higher in the filter list</b> (the newer one). The
+        lower one cannot be reached from our dialog; its settings are not damaged, just
+        uneditable from there.</li>
+  </ul>
+  <p>To edit the lower one, double-click it in the filter list and use GIMP's own
+     operator options. Worth saying too: stacking two curves of the same colour space is
+     not a good deal anyway — it applies the same mapping twice. For two different looks,
+     use two spaces (one each in Lab / LCh / HSV / CMYK) or put one on a copied layer.</p>
 
   <h2 id="build">Building from source (optional)</h2>
   <p>You need GIMP 3's GEGL development headers and gcc (MSYS2's mingw64 toolchain is
