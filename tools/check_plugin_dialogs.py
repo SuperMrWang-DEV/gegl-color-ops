@@ -353,6 +353,27 @@ def test_fit():
     ok("换到同分辨率的屏也不动",
        lb_style._follow_step(st, (1920, 1032), 900, 516) is None)
 
+    # 自定义高度策略：直方图面板在半屏之上还要加分栏带的高度。传了
+    # height_fn 就以它为准，frac 忽略；旧调用不传则行为完全不变。
+    hf = lambda wa: int(wa[1] * 0.5) + 104
+    ok("height_fn 覆盖默认半屏算法",
+       lb_style._target_height((1920, 1032), height_fn=hf) == 620)
+    ok("不传 height_fn 时仍是半屏",
+       lb_style._target_height((1920, 1032)) == 516)
+    st = {'wa': (1920, 1032), 'h': 620, 'pending': None, 'user': False}
+    act = lb_style._follow_step(st, (1920, 728), 700, 620, height_fn=hf)
+    ok("换屏跟随也走自定义高度", act == (700, 468), "返回 %s" % (act,))
+
+    # 自己人 resize 登记：切空间时主动加高，不能被误判成人手拖边框
+    dlg = Gtk.Dialog.new()
+    lb_style.follow_monitor(dlg)
+    ok("follow_monitor 暴露登记接口", lb_style.note_own_resize(dlg, 725) is True)
+    st = dlg._lb_follow_st
+    ok("登记的高度进 pending", st['pending'] == 725 and st['h'] == 725)
+    lb_style._follow_step(st, st['wa'], 734, 725)
+    ok("登记的回帧不判人手改", st['user'] is False and st['pending'] is None)
+    dlg.destroy()
+
 
 def main():
     test_helper()

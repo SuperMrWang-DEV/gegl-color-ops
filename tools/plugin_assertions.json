@@ -1,6 +1,6 @@
 {
   "note": "由 tools/run_plugin_checks.py 生成，勿手改。站点构建读 total。",
-  "generated": "2026-12-11 12:56:22",
+  "generated": "2026-12-11 13:59:42",
   "suites": {
     "check_ai_inpaint": 437,
     "check_comfy_launcher": 54,
@@ -34,7 +34,7 @@
     "check_color_scope": 532,
     "check_super_palette": 831,
     "check_ring_palette": 1294,
-    "check_plugin_dialogs": 398,
+    "check_plugin_dialogs": 404,
     "check_retouch": 76,
     "check_channel_smooth": 40,
     "check_channel_smooth_gimp": 12,
@@ -52,7 +52,7 @@
     "check_split_tone_gimp": 28,
     "check_observe": 91,
     "check_hist_space": 176,
-    "check_histogram_scope_gimp": 164,
+    "check_histogram_scope_gimp": 171,
     "check_luminosity_mask": 51,
     "check_cutout_gimp": 39,
     "check_select_subject_gimp": 62,
@@ -79,5 +79,5 @@
     "check_cmyk_primary": 26,
     "check_tricks": 43
   },
-  "total": 7989
+  "total": 8002
 }

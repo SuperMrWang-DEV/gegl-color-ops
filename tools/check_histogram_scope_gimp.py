@@ -115,6 +115,21 @@ hsl = SNAP['hsl']
 ck(0.0 <= hsl['stats']['l']['mean'] <= 100.0, 'HSL L mean is in 0…100')
 ck(0.0 <= hsl['stats']['s']['mean'] <= 100.0, 'HSL S mean is in 0…100')
 
+# 底部说明的色相抑制提示必须跟表格里 mean 显示「—」用同一判据。此前
+# _hue_mean_hidden 查 stats['mean'] is None，但环形均值始终是数值，抑制
+# 是在显示层按合向量长度 r 做的，导致表格显示「—」而说明没提。
+for key in ('hsv', 'hsl'):
+    sp = HS.space(key)
+    snap = SNAP[key]
+    hidden = SCOPE._hue_mean_hidden(snap, sp)
+    shown_dash = any(
+        SCOPE._fmt_mean(snap['stats'][c[0]], SCOPE._space_span(sp)) is None
+        for c in sp['comps'])
+    ck(hidden == shown_dash,
+       '%s: footer hue note matches the table dash' % key)
+ck(SCOPE._hue_mean_hidden(lab, HS.space('lab')) is False,
+   'Lab never gets the circular-hue note')
+
 # ---- 取色：纯红那一桶必须是红的 ---------------------------------------------
 idx = HS.bin_indices(SNAP['rgb']['comps']['r'], 0.0, 255.0, 250)
 ck(len(idx) > 0, 'high-R bin has pixels')
@@ -136,21 +151,33 @@ ck(dlg is not None, 'dialog builds')
 ck(ctx['snap'] is not None and ctx['snap']['key'] == 'lab',
    'dialog samples Lab on open')
 
-# 统计表列宽随面板宽度分配：此前写死到 x=342，右侧 300+ px 全空着，
-# 六列挤在左半边。现在要铺开但留一块给「hue mean omitted」的说明。
+# 统计表列宽随面板宽度铺满整行：此前写死到 x=342，右侧 300+ px 全空着。
+# 色相说明已经挪到底部取色条第二行，表格不再给它留 260px。
 for probe_w in (680, 734, 1024):
     cs = SCOPE._stats_cols(probe_w)
     ck(len(cs) == 6, 'stats columns at width %d' % probe_w)
     ck(abs(cs[0][1] - SCOPE.STATS_PAD_L) < 1e-6,
        'stats columns keep the left pad at width %d' % probe_w)
-    ck(cs[-1][2] <= probe_w - SCOPE.STATS_NOTE_W + 1,
-       'stats columns leave room for the note at width %d' % probe_w)
+    ck(abs(cs[-1][2] - (probe_w - SCOPE.STATS_PAD_R)) < 1e-4,
+       'stats columns fill to the right pad at width %d' % probe_w)
     ck(all(cs[i][2] <= cs[i + 1][1] for i in range(5)),
        'stats columns do not overlap at width %d' % probe_w)
-    ck(cs[-1][2] - cs[0][1] > 300.0,
-       'stats table spreads past the old fixed 342px at width %d' % probe_w)
+    ck(cs[-1][2] - cs[0][1] > 600.0,
+       'stats table spreads across the panel at width %d' % probe_w)
 ck(SCOPE.EXTRA_H > 0, 'panel asks for more than the shared half-screen height')
 ck(SCOPE.STATS_ROW_H > 15, 'stats rows are roomier than the old 15px')
+
+# 窗口高度按分量数走：三分量（九个空间里的八个）一个高度，CMYK 四分量
+# 多一带曲线 + 一行统计，必须更高，否则第四行被挤掉。
+h3 = SCOPE.wanted_height(516, 3)
+h4 = SCOPE.wanted_height(516, 4)
+ck(h3 == 516 + SCOPE.EXTRA_H, 'three components: base + extra only')
+ck(h4 - h3 == SCOPE.SPLIT_BAND_H + SCOPE.STATS_ROW_H,
+   'CMYK adds one band plus one stats row')
+ck(SCOPE.wanted_height(364, 3) - SCOPE.wanted_height(516, 3) == -152,
+   'height_fn follows the half-screen base across monitors')
+ck(SCOPE.PICK_H >= SCOPE.PICK_ROW2_Y + 9,
+   'pick strip tall enough for the second text line')
 
 
 def walk(widget, out):

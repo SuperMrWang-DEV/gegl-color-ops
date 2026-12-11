@@ -531,15 +531,24 @@ def screen_workarea(dlg=None):
         return None
 
 
-def _target_height(wa, frac=None):
-    """这块屏该给多高：可用区 × frac，再夹一个下限。"""
+def _target_height(wa, frac=None, height_fn=None):
+    """这块屏该给多高：默认可用区 × frac 再夹下限。
+
+    height_fn(wa) 可选，给高度策略特殊的面板用（直方图面板要在半屏之上
+    加分栏带的高度、CMYK 再多一带）。传了就以它为准，frac 忽略。
+    """
     if not wa:
         return None
+    if height_fn is not None:
+        try:
+            return int(height_fn(wa))
+        except Exception:
+            pass
     h = int(round(float(wa[1]) * (FIT_FRACTION if frac is None else frac)))
     return max(FIT_MIN_H, h)
 
 
-def fit_dialog(dlg, frac=None):
+def fit_dialog(dlg, frac=None, height_fn=None):
     """把对话框统一成「屏幕可用区高度的 frac 倍」，宽度交给内容。
 
     为什么按屏幕而不是按内容：每个家族的控件行数不一样（色阶两条通道行、
@@ -562,7 +571,7 @@ def fit_dialog(dlg, frac=None):
     if not wa:
         return None
     try:
-        h = _target_height(wa, frac)
+        h = _target_height(wa, frac, height_fn)
         dlg.set_default_size(-1, h)
         return h
     except Exception:
@@ -588,7 +597,7 @@ def adapt_size(dlg, frac=None, resizable=False):
     return follow_monitor(dlg, frac)
 
 
-def _follow_step(st, wa, w, h, frac=None):
+def _follow_step(st, wa, w, h, frac=None, height_fn=None):
     """换屏跟随的决策：要改尺寸就返回 (w, h)，否则 None。
 
     决策单独抽出来，是因为真窗口管理器没法在回归里模拟——把「换屏、
@@ -619,7 +628,7 @@ def _follow_step(st, wa, w, h, frac=None):
     if wa is None or wa == st['wa']:
         return None
     st['wa'] = wa
-    target = _target_height(wa, frac)
+    target = _target_height(wa, frac, height_fn)
     if target is None or target == h:
         return None
     st['h'] = target
@@ -627,7 +636,7 @@ def _follow_step(st, wa, w, h, frac=None):
     return (w, target)
 
 
-def follow_monitor(dlg, frac=None):
+def follow_monitor(dlg, frac=None, height_fn=None):
     """拖到另一块屏：按新屏的可用区重设高度，宽度不动。
 
     高度是像素不是比例——不重算的话，从 1080p 屏拖到 768p 屏，窗口还是
@@ -651,6 +660,7 @@ def follow_monitor(dlg, frac=None):
         return False
 
     st = {'wa': screen_workarea(dlg), 'h': None, 'pending': None, 'user': False}
+    dlg._lb_follow_st = st
 
     def resize(win, w, h):
         try:
@@ -660,7 +670,8 @@ def follow_monitor(dlg, frac=None):
         return False
 
     def on_configure(win, ev):
-        act = _follow_step(st, screen_workarea(win), ev.width, ev.height, frac)
+        act = _follow_step(st, screen_workarea(win), ev.width, ev.height,
+                           frac, height_fn)
         if act is not None:
             GLib.idle_add(resize, win, act[0], act[1])
         return False
@@ -670,6 +681,20 @@ def follow_monitor(dlg, frac=None):
         return True
     except Exception:
         return False
+
+
+def note_own_resize(dlg, h):
+    """登记一次「自己人改的高度」：外部主动 resize 前调，别让跟随误判成人手拖。
+
+    直方图面板切空间时 CMYK 要多一带高度，要主动 resize；不登记的话
+    follow_monitor 会把那帧 configure-event 当成用户拖边框，永久停掉换屏跟随。
+    """
+    st = getattr(dlg, '_lb_follow_st', None)
+    if st is None:
+        return False
+    st['pending'] = int(h)
+    st['h'] = int(h)
+    return True
 
 
 def _style_action_buttons(dlg, adaptive=False):

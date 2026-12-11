@@ -66,9 +66,12 @@ PROC = 'lb-plugin-histogram-scope'
 SAMPLE_EDGE = 512          # 采样缩略的长边：26 万像素，够稳又不卡
 MIN_W = 680
 HIST_MIN_H = 230
-PICK_H = 34
-# 只给本面板加高，其他调色框仍严格半屏（见 lb_style.FIT_FRACTION）
-EXTRA_H = 60
+PICK_H = 50                    # 两行：取色/提示 + 空间说明
+# 分栏每带的目标高度。半屏（516）装不下三带 ×86 + 画布 pad，所以比别的
+# 调色框多留一截；CMYK 四带再多一带的高度和多一行的统计，在 wanted_height 里加。
+EXTRA_H = 104
+SPLIT_BAND_H = 86
+PAD_T, PAD_B = 6.0, 18.0
 
 RESP_INSERT = 1
 
@@ -90,6 +93,25 @@ def fmt_num(v, span):
     if span >= 1.0:
         return '%.3f' % v
     return '%.4f' % v
+
+
+def _show_clipped(cr, text, max_w):
+    """在当前 pen 位置画文字，超出 max_w 就截断加省略号。
+
+    cairo 没有 Gtk.Label 的 ellipsize，底部说明又必须待在单行（第二行只有
+    9px 高，换行会盖住取色条）。按字符逐个量，第一次超宽就退一格加「…」。
+    """
+    if cr.text_extents(text).width <= max_w:
+        cr.show_text(text)
+        return
+    ell = '\u2026'
+    ell_w = cr.text_extents(ell).width
+    out = ''
+    for ch in text:
+        if cr.text_extents(out + ch).width + ell_w > max_w:
+            break
+        out += ch
+    cr.show_text(out + ell)
 
 
 def _thumb3(raw, w, h):
@@ -320,13 +342,49 @@ def _pick_bin(x, W):
     return max(0, min(HS.BINS - 1, b))
 
 
+PICK_ROW2_Y = 39
+PICK_ROW1_H = 30           # 第一行（色块+读数）占用的高度，第二行从这往下
+
+
+def _hue_mean_hidden(snap, sp):
+    """色相均值是否被抑制。判据必须跟 _fmt_mean 一致：stats 里的 mean
+    始终是数值（环形合向量算出来的），抑制是在显示层按合向量长度 r 做的。"""
+    for c in sp['comps']:
+        s = snap['stats'].get(c[0]) or {}
+        if s.get('circular') and (s.get('r') or 0.0) < MEAN_R_MIN:
+            return True
+    return False
+
+
 def draw_pick(cr, W, H, ctx):
-    """底部取色条：每个分量一个色块 + 该桶的读数 + 占比。"""
+    """底部两行：第一行取色（色块 + 读数 + 占比），第二行空间说明。
+
+    空间说明原来是一个独立 Gtk.Label，跟取色条之间还有 6px 间距，且它
+    自然宽会把窗口撑到 1000+。并进同一个 DrawingArea 后省掉一整行，高度
+    还给直方图；「hue mean omitted」也放这里，表格右侧不用再留 260px。
+    """
     cr.set_source_rgb(*BG)
     cr.rectangle(0, 0, W, H)
     cr.fill()
 
     snap = ctx.get('snap')
+    sp = HS.space(snap['key']) if snap else None
+
+    # 第二行：空间说明。色相均值被抑制时补一句，免得读者以为算不出来。
+    if sp is not None:
+        note_y = PICK_ROW2_Y
+        cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
+                            cairo.FONT_WEIGHT_NORMAL)
+        cr.set_font_size(9)
+        cr.set_source_rgba(*INK, 0.58)
+        # 色相均值被抑制时改用短句，不拼接：HSV/HSL 的空间说明本身就快占满
+        # 一行，再拼一句会被右边缘截断。抑制是更重要的信息，优先显示它。
+        note = (_("hue mean omitted: pixels spread around the circle; "
+                  "SD still tells how far they are spread")
+                if _hue_mean_hidden(snap, sp) else _(sp['note']))
+        cr.move_to(8, note_y)
+        _show_clipped(cr, note, W - 16)
+
     b = ctx.get('lock')
     if b is None:
         b = ctx.get('bin')
@@ -335,11 +393,10 @@ def draw_pick(cr, W, H, ctx):
         cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
                             cairo.FONT_WEIGHT_NORMAL)
         cr.set_font_size(10)
-        cr.move_to(8, H / 2.0 + 4)
+        cr.move_to(8, 21)
         cr.show_text(_("Hover the histogram to read the colour of a bin."))
         return
 
-    sp = HS.space(snap['key'])
 
     # 鼠标每动一格都要重算「这一桶里是哪些像素」，26 万次比较 × 分量数。
     # 桶号没变就直接用上一次的结果——移动时绝大多数帧都在同一个桶里。
@@ -396,11 +453,21 @@ def draw_pick(cr, W, H, ctx):
 STATS_ROW_H = 19
 STATS_TOP = 28
 STATS_PAD_L = 10
-# 右侧留一块给「hue mean omitted」的说明。表格原本固定到 x=342，窗口
-# 680…1024 里右边全空着，六列挤在左半边；现在按实际宽度铺开，只留这一块。
-STATS_NOTE_W = 260
+STATS_PAD_R = 10
+# 六列铺满整行。色相均值的说明不再占右侧 260px（只有 HSV/HSL 用得上，
+# 其余七个空间那块全空着），挪到底部取色条的第二行跟空间说明并排。
 STATS_COL_WEIGHTS = (0.62, 1.18, 1.18, 1.00, 0.92, 1.00)
 STATS_TITLES = ('', 'mean', 'med', 'SD', '5%', '95%')
+
+
+def wanted_height(base, n_comp):
+    """本面板的目标高度：半屏基准 + 分栏额外高 + 多出来的分量。
+
+    别的调色框严格半屏；这里分栏要够三/四条带画曲线，所以多留 EXTRA_H。
+    CMYK 四分量比三分量多一带曲线和一行统计，再补一份。
+    """
+    extra_bands = max(0, int(n_comp) - 3)
+    return int(base) + EXTRA_H + extra_bands * (SPLIT_BAND_H + STATS_ROW_H)
 
 
 def _stats_cols(W):
@@ -413,7 +480,7 @@ def _stats_cols(W):
     左边留 10px：从 x=0 起画的话，字形左侧的 bearing 会落到 clip 外面，
     R/G/B 只剩右半边（真机截图上「G」看着像个残缺的 C）。
     """
-    usable = max(320.0, float(W) - STATS_PAD_L - STATS_NOTE_W)
+    usable = max(320.0, float(W) - STATS_PAD_L - STATS_PAD_R)
     total = sum(STATS_COL_WEIGHTS)
     out = []
     x = float(STATS_PAD_L)
@@ -477,15 +544,12 @@ def draw_stats(cr, W, H, ctx):
 
     y = STATS_TOP
     span = _space_span(sp)
-    hidden_mean = False
     for c in sp['comps']:
         name, label, lo, hi, _col = c
         s = snap['stats'].get(name)
         if not s:
             continue
         mean_txt = _fmt_mean(s, span)
-        if mean_txt is None:
-            hidden_mean = True
         vals = [_(label),
                 mean_txt, _fmt_opt(s['median'], span),
                 _fmt_opt(s['std'], span), _fmt_opt(s['p05'], span),
@@ -503,18 +567,8 @@ def draw_stats(cr, W, H, ctx):
             cr.show_text(v)
         y += STATS_ROW_H
 
-    # 表格右侧留的那块地方放「—」的解释，否则读者只看到色相均值空着、
-    # SD 有数，会以为是算不出来。跟着窗口宽度走，别写死 x。
-    if hidden_mean and W > 520:
-        cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
-                            cairo.FONT_WEIGHT_NORMAL)
-        cr.set_font_size(9)
-        cr.set_source_rgba(*INK, 0.50)
-        cr.move_to(W - STATS_NOTE_W + 12, STATS_TOP + 9)
-        cr.show_text(_("hue mean omitted: pixels spread around the circle"))
-        cr.set_source_rgba(*INK, 0.46)
-        cr.move_to(W - STATS_NOTE_W + 12, STATS_TOP + 26)
-        cr.show_text(_("SD still tells how far they are spread"))
+    # 「—」的解释挪到底部取色条第二行（draw_pick）。表格六列现在铺满整行，
+    # 右侧没有空位了；而那块地方七个空间原本都空着，为它留 260px 不值。
 
 # ---- 对话框 -----------------------------------------------------------------
 
@@ -569,16 +623,6 @@ def build_dialog(image, drawable, key='lab'):
     pick.set_hexpand(True)
     body.add(pick)
 
-    # 空间说明放最下面：放顶栏会把下拉挤到左边、还要跟着窗口宽度反复换行。
-    note = Gtk.Label.new('')
-    note.set_xalign(0.0)
-    note.set_line_wrap(True)
-    note.set_lines(2)
-    note.set_ellipsize(3)                  # Pango.EllipsizeMode.END
-    note.set_max_width_chars(70)           # 不设的话自然宽会把窗口撑到 1000+
-    note.get_style_context().add_class('dim-label')
-    body.add(note)
-
     ctx = {'snap': None, 'key': key, 'mode': 'overlay',
            'bin': None, 'lock': None, 'band': 0, 'pick_cache': None,
            'insert': None, 'redraw': None, 'inserted': 0}
@@ -591,7 +635,6 @@ def build_dialog(image, drawable, key='lab'):
             Gimp.message('histogram-scope: %s' % exc)
         ctx['pick_cache'] = None
         sp = HS.space(ctx['key'])
-        note.set_text(_(sp['note']))
         # 统计区的高度跟着分量数走（CMYK 四行、其余三行），不然 CMYK 会被
         # 裁掉一行，或者三行的空间留一条空白。
         stats_area.set_size_request(
@@ -605,6 +648,11 @@ def build_dialog(image, drawable, key='lab'):
         ctx['bin'] = None
         ctx['lock'] = None
         resample()
+        # CMYK 四分量比其余多一带曲线 + 一行统计，切过去要加高，否则第四
+        # 行统计和第四条带被挤掉。refit 是纯函数算目标高 + 只改高度的回调，
+        # 由 build_dialog 注入（要用 dlg 和屏幕可用区）。
+        if ctx.get('refit'):
+            ctx['refit'](len(HS.space(ctx['key'])['comps']))
 
     def on_mode(_w):
         ctx['mode'] = combo_mode.get_active_id() or 'overlay'
@@ -699,20 +747,40 @@ def build_dialog(image, drawable, key='lab'):
     ctx['insert'] = insert
 
     dlg.set_resizable(True)
+
+    # 本面板高度策略：半屏基准 + EXTRA_H（分栏三带）+ 多出来的分量。传给
+    # fit_dialog / follow_monitor，换屏时也按这个算，不会掉回纯半屏。
+    n0 = len(HS.space(key)['comps'])
+    def height_fn(wa, _n=[n0]):
+        return wanted_height(ST._target_height(wa), _n[0])
+
     # fit_dialog 必须在 skin_dialog 之前：贴皮里的 _style_action_buttons
     # 也会调一次，而它是幂等的（第二次返回 None）。放在后面就永远拿不到
     # 高度，set_default_size 那行不会执行，面板一直被内容顶着。
-    h = ST.fit_dialog(dlg)
+    h = ST.fit_dialog(dlg, height_fn=height_fn)
     ST.skin_dialog(dlg, body)
-    # 统一宽度：fit_dialog 给的是「宽度交给内容」，但九个空间的统计行长度
+    # 宽度自己定：fit_dialog 给的是 -1（内容自然宽），九个空间的统计行长度
     # 和说明文字差得远，按内容算出来 584…1024 都有，切空间时窗口会跳。
-    # 这里只借它的高度，宽度自己定。
-    #
-    # 比其他调色框高 EXTRA_H：分栏时 gh/n 是每带的高度，半屏高度下三条带
-    # 各只有 55px，扣掉通道名和量程标注就剩 29px 画曲线。统计表行高也从
-    # 15 放到 19，两边都要空间，所以在统一半屏之上再多留一点。
     if h:
-        dlg.set_default_size(MIN_W, h + EXTRA_H)
+        dlg.set_default_size(MIN_W, h)
+
+    # 注册换屏跟随，用本面板的高度策略（fit_dialog 只定开局，不装跟随）。
+    ST.follow_monitor(dlg, height_fn=height_fn)
+
+    # 切空间时 CMYK 四分量要加高。refit 只改高度（宽度锁 MIN_W），改前先
+    # note_own_resize 登记，免得被 follow_monitor 当成用户拖边框。
+    def refit(n_comp):
+        _n[0] = n_comp
+        wa = ST.screen_workarea(dlg)
+        target = height_fn(wa)
+        if target is None:
+            return
+        ST.note_own_resize(dlg, target)
+        try:
+            dlg.resize(MIN_W, int(target))
+        except Exception:
+            pass
+    ctx['refit'] = refit
     resample()
     return dlg, ctx
 

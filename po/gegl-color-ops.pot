@@ -296,7 +296,7 @@ msgstr ""
 #: ops/calculations/calculations.c:40
 #: ops/layer-style/layer-style.c:57
 #: plugin/highpass-sharpen/highpass-sharpen.py:147
-#: plugin/histogram-scope/histogram-scope.py:490
+#: plugin/histogram-scope/histogram-scope.py:600
 msgid "Overlay"
 msgstr ""
 
@@ -1946,8 +1946,8 @@ msgid "the classic editor's Colorize: keep the HSL lightness of each pixel, repl
 msgstr ""
 
 #: ops/component-observe/component-observe.c:64
-#: plugin/histogram-scope/histogram-scope.py:481
-#: plugin/histogram-scope/histogram-scope.py:709
+#: plugin/histogram-scope/histogram-scope.py:591
+#: plugin/histogram-scope/histogram-scope.py:842
 msgid "Space"
 msgstr ""
 
@@ -6071,7 +6071,7 @@ msgid "Stop"
 msgstr ""
 
 #: plugin/ai-inpaint/ai-inpaint.py:981
-#: plugin/histogram-scope/histogram-scope.py:495
+#: plugin/histogram-scope/histogram-scope.py:605
 msgid "Refresh"
 msgstr ""
 
@@ -6372,7 +6372,7 @@ msgstr ""
 #: plugin/color-scope/color-scope.py:815
 #: plugin/curves/curves.py:1226
 #: plugin/cutout/cutout.py:646
-#: plugin/histogram-scope/histogram-scope.py:721
+#: plugin/histogram-scope/histogram-scope.py:854
 #: plugin/layer-style/layer-style.py:1053
 #: plugin/layer-to-channel/layer-to-channel.py:297
 #: plugin/layer-to-selection/layer-to-selection.py:301
@@ -7733,7 +7733,7 @@ msgid "The lb:color-mask-select operation (the pixel engine behind Color Range) 
 msgstr ""
 
 #: plugin/color-range/color-range.py:186
-#: plugin/histogram-scope/histogram-scope.py:726
+#: plugin/histogram-scope/histogram-scope.py:859
 #: plugin/tricks/tricks.py:138
 msgid "A layer group has no pixels of its own; pick a raster layer."
 msgstr ""
@@ -8771,47 +8771,51 @@ msgstr ""
 msgid "Puts the sharpening layer into a pass-through group."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:245
+#: plugin/histogram-scope/histogram-scope.py:269
 msgid "Nothing sampled yet."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:337
+#: plugin/histogram-scope/histogram-scope.py:382
+msgid "hue mean omitted: pixels spread around the circle; SD still tells how far they are spread"
+msgstr ""
+
+#: plugin/histogram-scope/histogram-scope.py:397
 msgid "Hover the histogram to read the colour of a bin."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:466
+#: plugin/histogram-scope/histogram-scope.py:577
 msgid "Histogram Scope"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:467
+#: plugin/histogram-scope/histogram-scope.py:578
 msgid "Insert as layer"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:468
+#: plugin/histogram-scope/histogram-scope.py:579
 msgid "Close"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:488
+#: plugin/histogram-scope/histogram-scope.py:598
 msgid "Layout"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:491
+#: plugin/histogram-scope/histogram-scope.py:601
 msgid "Split"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:626
+#: plugin/histogram-scope/histogram-scope.py:730
 msgid "Histogram · %s"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:697
+#: plugin/histogram-scope/histogram-scope.py:830
 msgid "Histogram Scope..."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:710
+#: plugin/histogram-scope/histogram-scope.py:843
 msgid "Which space to sample when there is no dialog: rgb, hsv, hsl, hsi, hsy, lab, lch, xyz or cmyk."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:747
+#: plugin/histogram-scope/histogram-scope.py:883
 msgid "Histogram (%s): %s"
 msgstr ""
 

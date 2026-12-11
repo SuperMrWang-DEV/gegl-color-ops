@@ -4451,12 +4451,20 @@ PAGES.append(dict(
        一刀。</p>
     <p>均值还有第二道闸：合向量长度低于 0.35 时它也显示「—」。一张橙色为主、掺了蓝色
        的照片，两个峰互相抵消，合向量只剩残差，报出来的角度可能指到画面里根本不存在的
-       品红。这时表格右侧会写明「hue mean omitted」，SD 仍然照常给出，用来说明像素摊得
+       品红。这时底部说明行会写明「hue mean omitted」，SD 仍然照常给出，用来说明像素摊得
        有多开。</p>
   </div>
 
+  <div class="dl">
+    <div class="dl-head"><h3>面板布局</h3><span class="pill">自适应</span></div>
+    <p>统计表六列按窗口宽度铺满整行，不再留一块只有色相用得上的空位；空间说明和
+       取色提示合成底部两行，省下来的高度还给直方图。分栏时每带约 86px，通道名和
+       量程标注之外还有空间画曲线。窗口高度跟分量数走：CMYK 四分量比其余八个空间
+       多一带曲线和一行统计，会相应加高；拖到另一块屏也按那块屏的高度重算。</p>
+  </div>
+
   <p class="note">回归 <code>tools/check_hist_space.py</code> 145 条（纯 Python）/
-     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 164 条：
+     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 171 条：
      九空间的量纲、分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸
      都逐项核对。</p>""",
 ))

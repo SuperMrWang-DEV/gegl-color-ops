@@ -5841,3 +5841,7 @@ msgstr "三刺激值，D50 白点：纯白读出来是 0.9642 / 1.0 / 0.8249，�
 #: plugin/histogram-scope/histogram-scope.py
 msgid "Four plates, no alpha. The split comes from the CMYK profile configured in GIMP, so the shape changes with that profile."
 msgstr "四个版，没有 alpha。分色来自 GIMP 里配置的 CMYK profile，换一个 profile 形状就会变。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "hue mean omitted: pixels spread around the circle; SD still tells how far they are spread"
+msgstr "色相均值已省略：像素绕整圈分布；SD 仍表示分散程度。"
