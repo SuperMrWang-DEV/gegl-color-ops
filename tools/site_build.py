@@ -3593,9 +3593,17 @@ GPL-3.0-or-later
                               "modules-%s/%s" % (plat, f))
             _zip_add_i18n(z, "plugins/")
             # 插件要 import 的共享模块：整包里也必须有，否则「装了整包、点菜单
-            # 报 ImportError」——AI 磨皮这三支就靠 retouch_prep / ai_client
-            for shared_py in sorted({"lb_dialog.py"} | {f for sp in PLUGIN_SPECS
-                                     for f in (sp.get("shared") or [])}):
+            # 报 ImportError」——AI 磨皮这三支就靠 retouch_prep / ai_client。
+            # 和单插件包同一套：手写 shared ∪ shared_imports_of 扫源码。只信
+            # 手写清单会漏——histogram-scope 的 hist_edit 就没写进规格，2026-
+            # 12-11 发出去的整包点 Edit 会 ImportError。扫源码就不会再漏。
+            _bundle_shared = {"lb_dialog.py"}
+            for sp in PLUGIN_SPECS:
+                _bundle_shared.update(f for f in (sp.get("shared") or []))
+                for _mod in shared_imports_of(os.path.join(sp["src_dir"],
+                                                           sp["py"])):
+                    _bundle_shared.add(_mod + ".py")
+            for shared_py in sorted(_bundle_shared):
                 _zip_add_file(z, os.path.join(ROOT, "plugin", "_shared", shared_py),
                               "plugins/_shared/" + shared_py)
             # AI 重绘那支要 ComfyUI；安装器放在 plugins/ai-setup/，
@@ -3708,8 +3716,13 @@ GPL-3.0-or-later
         for sp in PLUGIN_SPECS:
             for f in spec_files(sp):
                 _zip_add_file(z, os.path.join(sp["src_dir"], f), "plugins/" + f)
-        for shared_py in sorted({"lb_dialog.py"} | {f for sp in PLUGIN_SPECS
-                                 for f in (sp.get("shared") or [])}):
+        # 与整包/单插件包同一套：手写 shared ∪ 扫源码，新模块不会漏
+        _all_shared = {"lb_dialog.py"}
+        for sp in PLUGIN_SPECS:
+            _all_shared.update(f for f in (sp.get("shared") or []))
+            for _mod in shared_imports_of(os.path.join(sp["src_dir"], sp["py"])):
+                _all_shared.add(_mod + ".py")
+        for shared_py in sorted(_all_shared):
             _zip_add_file(z, os.path.join(ROOT, "plugin", "_shared", shared_py),
                           "plugins/_shared/" + shared_py)
         _zip_add_i18n(z, "plugins/")
