@@ -65,8 +65,10 @@ _ = I18N._
 PROC = 'lb-plugin-histogram-scope'
 SAMPLE_EDGE = 512          # 采样缩略的长边：26 万像素，够稳又不卡
 MIN_W = 680
-HIST_MIN_H = 200
+HIST_MIN_H = 230
 PICK_H = 34
+# 只给本面板加高，其他调色框仍严格半屏（见 lb_style.FIT_FRACTION）
+EXTRA_H = 60
 
 RESP_INSERT = 1
 
@@ -391,19 +393,35 @@ def draw_pick(cr, W, H, ctx):
 
 # ---- 统计表 -----------------------------------------------------------------
 
-STATS_ROW_H = 15
-STATS_TOP = 24
-# (标题, 左边界, 右边界)。标题左对齐到 x0，数值右对齐到 x1。
-# 不用 Label + 空格对齐：Pango 会把连续空格折成一个，%-8s 补出来的列就塌了；
-# 换成 U+00A0 之后又会在 monospace span 里丢掉中间的数字（都实测过）。
-# cairo 画就没有这些规则，坐标是多少就是多少。
-#
-# 左边留 10px：从 x=0 起画的话，字形左侧的 bearing 会落到 clip 外面，
-# R/G/B 只剩右半边（真机截图上「G」看着像个残缺的 C）。右侧同样留边，
-# 免得 95% 那一列贴到窗口边上。
-STATS_PAD = 10
-STATS_COLS = [('', 10, 38), ('mean', 50, 102), ('med', 114, 166),
-              ('SD', 178, 220), ('5%', 232, 278), ('95%', 290, 342)]
+STATS_ROW_H = 19
+STATS_TOP = 28
+STATS_PAD_L = 10
+# 右侧留一块给「hue mean omitted」的说明。表格原本固定到 x=342，窗口
+# 680…1024 里右边全空着，六列挤在左半边；现在按实际宽度铺开，只留这一块。
+STATS_NOTE_W = 260
+STATS_COL_WEIGHTS = (0.62, 1.18, 1.18, 1.00, 0.92, 1.00)
+STATS_TITLES = ('', 'mean', 'med', 'SD', '5%', '95%')
+
+
+def _stats_cols(W):
+    """按面板实际宽度分配列宽，返回 (标题, 左边界, 右边界) 列表。
+
+    不用 Label + 空格对齐：Pango 会把连续空格折成一个，%-8s 补出来的列就塌了；
+    换成 U+00A0 之后又会在 monospace span 里丢掉中间的数字（都实测过）。
+    cairo 画就没有这些规则，坐标是多少就是多少。
+
+    左边留 10px：从 x=0 起画的话，字形左侧的 bearing 会落到 clip 外面，
+    R/G/B 只剩右半边（真机截图上「G」看着像个残缺的 C）。
+    """
+    usable = max(320.0, float(W) - STATS_PAD_L - STATS_NOTE_W)
+    total = sum(STATS_COL_WEIGHTS)
+    out = []
+    x = float(STATS_PAD_L)
+    for title, weight in zip(STATS_TITLES, STATS_COL_WEIGHTS):
+        x1 = x + usable * weight / total
+        out.append((title, x, x1))
+        x = x1
+    return out
 
 # 合向量长度低于这个值就不报色相均值。r 是「像素在环上有多集中」：r=1 是
 # 全同一个色相，r=0 是摊满整圈。0.35 大约对应 SD 83°——超过这个角度，
@@ -447,13 +465,14 @@ def draw_stats(cr, W, H, ctx):
     sp = HS.space(snap['key'])
     cr.select_font_face('Monospace', cairo.FONT_SLANT_NORMAL,
                         cairo.FONT_WEIGHT_NORMAL)
-    cr.set_font_size(9)
+    cr.set_font_size(10)
 
-    for title, x0, _x1 in STATS_COLS:
+    cols = _stats_cols(W)
+    for title, x0, _x1 in cols:
         if not title:
             continue
         cr.set_source_rgba(*INK, 0.50)
-        cr.move_to(x0, 11)
+        cr.move_to(x0, STATS_TOP - 13)
         cr.show_text(title)
 
     y = STATS_TOP
@@ -471,7 +490,7 @@ def draw_stats(cr, W, H, ctx):
                 mean_txt, _fmt_opt(s['median'], span),
                 _fmt_opt(s['std'], span), _fmt_opt(s['p05'], span),
                 _fmt_opt(s['p95'], span)]
-        for (title, x0, x1), v in zip(STATS_COLS, vals):
+        for (title, x0, x1), v in zip(cols, vals):
             if not v:
                 continue
             if title:
@@ -484,17 +503,17 @@ def draw_stats(cr, W, H, ctx):
             cr.show_text(v)
         y += STATS_ROW_H
 
-    # 表格右侧本来就是空的（最右一列到 342，窗口 680+）。借这块地方解释
-    # 「—」，否则读者只看到色相均值空着、SD 有数，会以为是算不出来。
-    if hidden_mean:
+    # 表格右侧留的那块地方放「—」的解释，否则读者只看到色相均值空着、
+    # SD 有数，会以为是算不出来。跟着窗口宽度走，别写死 x。
+    if hidden_mean and W > 520:
         cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
                             cairo.FONT_WEIGHT_NORMAL)
         cr.set_font_size(9)
         cr.set_source_rgba(*INK, 0.50)
-        cr.move_to(360, STATS_TOP + 9)
+        cr.move_to(W - STATS_NOTE_W + 12, STATS_TOP + 9)
         cr.show_text(_("hue mean omitted: pixels spread around the circle"))
         cr.set_source_rgba(*INK, 0.46)
-        cr.move_to(360, STATS_TOP + 24)
+        cr.move_to(W - STATS_NOTE_W + 12, STATS_TOP + 26)
         cr.show_text(_("SD still tells how far they are spread"))
 
 # ---- 对话框 -----------------------------------------------------------------
@@ -680,13 +699,20 @@ def build_dialog(image, drawable, key='lab'):
     ctx['insert'] = insert
 
     dlg.set_resizable(True)
+    # fit_dialog 必须在 skin_dialog 之前：贴皮里的 _style_action_buttons
+    # 也会调一次，而它是幂等的（第二次返回 None）。放在后面就永远拿不到
+    # 高度，set_default_size 那行不会执行，面板一直被内容顶着。
+    h = ST.fit_dialog(dlg)
     ST.skin_dialog(dlg, body)
     # 统一宽度：fit_dialog 给的是「宽度交给内容」，但九个空间的统计行长度
     # 和说明文字差得远，按内容算出来 584…1024 都有，切空间时窗口会跳。
     # 这里只借它的高度，宽度自己定。
-    h = ST.fit_dialog(dlg)
+    #
+    # 比其他调色框高 EXTRA_H：分栏时 gh/n 是每带的高度，半屏高度下三条带
+    # 各只有 55px，扣掉通道名和量程标注就剩 29px 画曲线。统计表行高也从
+    # 15 放到 19，两边都要空间，所以在统一半屏之上再多留一点。
     if h:
-        dlg.set_default_size(MIN_W, h)
+        dlg.set_default_size(MIN_W, h + EXTRA_H)
     resample()
     return dlg, ctx
 

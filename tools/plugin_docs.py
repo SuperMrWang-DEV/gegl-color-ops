@@ -4456,7 +4456,7 @@ PAGES.append(dict(
   </div>
 
   <p class="note">回归 <code>tools/check_hist_space.py</code> 145 条（纯 Python）/
-     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 147 条：
+     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 164 条：
      九空间的量纲、分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸
      都逐项核对。</p>""",
 ))

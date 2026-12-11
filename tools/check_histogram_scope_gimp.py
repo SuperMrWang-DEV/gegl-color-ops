@@ -136,6 +136,23 @@ ck(dlg is not None, 'dialog builds')
 ck(ctx['snap'] is not None and ctx['snap']['key'] == 'lab',
    'dialog samples Lab on open')
 
+# 统计表列宽随面板宽度分配：此前写死到 x=342，右侧 300+ px 全空着，
+# 六列挤在左半边。现在要铺开但留一块给「hue mean omitted」的说明。
+for probe_w in (680, 734, 1024):
+    cs = SCOPE._stats_cols(probe_w)
+    ck(len(cs) == 6, 'stats columns at width %d' % probe_w)
+    ck(abs(cs[0][1] - SCOPE.STATS_PAD_L) < 1e-6,
+       'stats columns keep the left pad at width %d' % probe_w)
+    ck(cs[-1][2] <= probe_w - SCOPE.STATS_NOTE_W + 1,
+       'stats columns leave room for the note at width %d' % probe_w)
+    ck(all(cs[i][2] <= cs[i + 1][1] for i in range(5)),
+       'stats columns do not overlap at width %d' % probe_w)
+    ck(cs[-1][2] - cs[0][1] > 300.0,
+       'stats table spreads past the old fixed 342px at width %d' % probe_w)
+ck(SCOPE.EXTRA_H > 0, 'panel asks for more than the shared half-screen height')
+ck(SCOPE.STATS_ROW_H > 15, 'stats rows are roomier than the old 15px')
+
+
 def walk(widget, out):
     if isinstance(widget, Gtk.ComboBoxText):
         out.append(widget)
