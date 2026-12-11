@@ -319,6 +319,22 @@ def check_circular():
     ck(abs(same['mean'] - 90.0) < 1e-3, 'identical hues average to themselves')
     ck(same['std'] < 1e-3, 'identical hues have zero spread')
 
+    # 合向量长度要一并返回，面板靠它决定「均值该不该显示」。
+    ck(abs(same['r'] - 1.0) < 1e-6, 'identical hues give r = 1')
+    ck(opp['r'] < 1e-6, 'opposite hues give r = 0')
+    ck(lin.get('r') is None, 'linear stats carry no r')
+
+    # 摊满整圈：合向量长度接近 0，均值方向是残差、不是主色。
+    # 这是真实照片上踩到的——橙色为主掺一点蓝，报出了 324° 品红。
+    ring = [float(d) for d in range(0, 360, 10)]
+    spread = HS.stats(ring, 0.0, 360.0, circular=True)
+    ck(spread['r'] < 0.05, 'a full ring has r near zero')
+
+    # 两峰各占三成、中间零星：r 低于面板阈值，均值应被抑制
+    multi = ([20.0] * 30) + ([220.0] * 30) + ([60.0, 140.0, 300.0])
+    mm = HS.stats(multi, 0.0, 360.0, circular=True)
+    ck(mm['r'] < 0.35, 'two dominant peaks leave r below the mean cutoff')
+
 
 # ---- 入口 -------------------------------------------------------------------
 

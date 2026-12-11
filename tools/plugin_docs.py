@@ -4449,11 +4449,16 @@ PAGES.append(dict(
        在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
        是反色。直方图本身仍然把环摊成一条线，所以红色处必然断开，这是环摊成线躲不掉的
        一刀。</p>
+    <p>均值还有第二道闸：合向量长度低于 0.35 时它也显示「—」。一张橙色为主、掺了蓝色
+       的照片，两个峰互相抵消，合向量只剩残差，报出来的角度可能指到画面里根本不存在的
+       品红。这时表格右侧会写明「hue mean omitted」，SD 仍然照常给出，用来说明像素摊得
+       有多开。</p>
   </div>
 
-  <p class="note">回归 <code>tools/check_hist_space.py</code> 140 条（纯 Python）/
-     171 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 147 条：
-     九空间的量纲、分桶、越界丢弃、取色、环形统计、插入图层尺寸都逐项核对。</p>""",
+  <p class="note">回归 <code>tools/check_hist_space.py</code> 145 条（纯 Python）/
+     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 147 条：
+     九空间的量纲、分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸
+     都逐项核对。</p>""",
 ))
 
 PAGES.append(dict(

@@ -379,6 +379,11 @@ def stats(vals, lo, hi, circular=False):
     180°——正好是反色。环形均值取单位向量的合向量方向，标准差用合向量
     长度换算（sqrt(-2 ln R)）。中位数和分位数在环上没有定义，返回 None，
     让调用方显示「—」而不是编一个数字。
+
+    合向量长度 r 一并返回：r 接近 0 说明像素摊在整圈上（多峰互相抵消），
+    这时「平均方向」是几个矢量残差的产物，不是画面里真有的颜色。调用方
+    该据此把 mean 也显示成「—」，否则一张橙色为主、掺了蓝色的照片会报出
+    324°（品红），比不给数字更误导。
     """
     if _np is not None:
         v = _np.asarray(vals, dtype=_np.float32)
@@ -387,7 +392,7 @@ def stats(vals, lo, hi, circular=False):
             return {'n': 0, 'mean': 0.0, 'median': None if circular else 0.0,
                     'std': 0.0, 'p05': None if circular else 0.0,
                     'p95': None if circular else 0.0, 'out': 0.0,
-                    'circular': bool(circular)}
+                    'circular': bool(circular), 'r': 0.0}
         out = float(_np.count_nonzero((v < lo) | (v > hi))) / float(n)
         if circular:
             rad = _np.radians(v)
@@ -398,7 +403,8 @@ def stats(vals, lo, hi, circular=False):
             std = (math.degrees(math.sqrt(max(0.0, -2.0 * math.log(r))))
                    if r > 1e-9 else 0.0)
             return {'n': int(n), 'mean': mean, 'median': None, 'std': std,
-                    'p05': None, 'p95': None, 'out': out, 'circular': True}
+                    'p05': None, 'p95': None, 'out': out, 'circular': True,
+                    'r': r}
         return {
             'n': int(n),
             'mean': float(v.mean()),
@@ -408,6 +414,7 @@ def stats(vals, lo, hi, circular=False):
             'p95': float(_np.percentile(v, 95.0)),
             'out': out,
             'circular': False,
+            'r': None,
         }
 
     sv = sorted(float(x) for x in vals)
@@ -416,7 +423,7 @@ def stats(vals, lo, hi, circular=False):
         return {'n': 0, 'mean': 0.0, 'median': None if circular else 0.0,
                 'std': 0.0, 'p05': None if circular else 0.0,
                 'p95': None if circular else 0.0, 'out': 0.0,
-                'circular': bool(circular)}
+                'circular': bool(circular), 'r': 0.0}
     mean = sum(sv) / n
     var = sum((x - mean) ** 2 for x in sv) / n
     out = sum(1 for x in sv if x < lo or x > hi) / float(n)
@@ -429,7 +436,8 @@ def stats(vals, lo, hi, circular=False):
         cs = (math.degrees(math.sqrt(max(0.0, -2.0 * math.log(r))))
               if r > 1e-9 else 0.0)
         return {'n': n, 'mean': cm, 'median': None, 'std': cs,
-                'p05': None, 'p95': None, 'out': out, 'circular': True}
+                'p05': None, 'p95': None, 'out': out, 'circular': True,
+                'r': r}
 
     def pct(f):
         # 和 numpy.percentile 一样做线性插值：直接取最近索引的话，

@@ -329,7 +329,7 @@ def draw_pick(cr, W, H, ctx):
     if b is None:
         b = ctx.get('bin')
     if not snap or b is None:
-        cr.set_source_rgba(*INK, 0.38)
+        cr.set_source_rgba(*INK, 0.58)
         cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
                             cairo.FONT_WEIGHT_NORMAL)
         cr.set_font_size(10)
@@ -397,8 +397,19 @@ STATS_TOP = 24
 # 不用 Label + 空格对齐：Pango 会把连续空格折成一个，%-8s 补出来的列就塌了；
 # 换成 U+00A0 之后又会在 monospace span 里丢掉中间的数字（都实测过）。
 # cairo 画就没有这些规则，坐标是多少就是多少。
-STATS_COLS = [('', 0, 28), ('mean', 40, 92), ('med', 104, 156),
-              ('SD', 168, 210), ('5%', 222, 268), ('95%', 280, 332)]
+#
+# 左边留 10px：从 x=0 起画的话，字形左侧的 bearing 会落到 clip 外面，
+# R/G/B 只剩右半边（真机截图上「G」看着像个残缺的 C）。右侧同样留边，
+# 免得 95% 那一列贴到窗口边上。
+STATS_PAD = 10
+STATS_COLS = [('', 10, 38), ('mean', 50, 102), ('med', 114, 166),
+              ('SD', 178, 220), ('5%', 232, 278), ('95%', 290, 342)]
+
+# 合向量长度低于这个值就不报色相均值。r 是「像素在环上有多集中」：r=1 是
+# 全同一个色相，r=0 是摊满整圈。0.35 大约对应 SD 83°——超过这个角度，
+# 「平均方向」已经是几个峰的残差，报出来会指到一个画面里根本不存在的颜色
+# （实测：一张橙色为主、掺了蓝色的照片报出 324° 品红）。
+MEAN_R_MIN = 0.35
 
 
 def _space_span(sp):
@@ -413,6 +424,17 @@ def _space_span(sp):
 def _fmt_opt(v, span):
     """None 显示成「—」。色相的中位数/分位数在环上没有定义，不能编一个数。"""
     return '\u2014' if v is None else fmt_num(v, span)
+
+
+def _fmt_mean(s, span):
+    """色相均值：分布太散时同样显示「—」。
+
+    环形均值只在有主方向时才有意义。多峰互相抵消后 atan2 仍会给出一个
+    角度，但它描述的是残差不是画面，所以按合向量长度截断。
+    """
+    if s.get('circular') and (s.get('r') or 0.0) < MEAN_R_MIN:
+        return None
+    return _fmt_opt(s['mean'], span)
 
 
 def draw_stats(cr, W, H, ctx):
@@ -430,19 +452,23 @@ def draw_stats(cr, W, H, ctx):
     for title, x0, _x1 in STATS_COLS:
         if not title:
             continue
-        cr.set_source_rgba(*INK, 0.34)
+        cr.set_source_rgba(*INK, 0.50)
         cr.move_to(x0, 11)
         cr.show_text(title)
 
     y = STATS_TOP
     span = _space_span(sp)
+    hidden_mean = False
     for c in sp['comps']:
         name, label, lo, hi, _col = c
         s = snap['stats'].get(name)
         if not s:
             continue
+        mean_txt = _fmt_mean(s, span)
+        if mean_txt is None:
+            hidden_mean = True
         vals = [_(label),
-                _fmt_opt(s['mean'], span), _fmt_opt(s['median'], span),
+                mean_txt, _fmt_opt(s['median'], span),
                 _fmt_opt(s['std'], span), _fmt_opt(s['p05'], span),
                 _fmt_opt(s['p95'], span)]
         for (title, x0, x1), v in zip(STATS_COLS, vals):
@@ -454,10 +480,22 @@ def draw_stats(cr, W, H, ctx):
                 cr.set_source_rgba(*INK, 0.88)
             else:
                 cr.move_to(x0, y)
-                cr.set_source_rgba(*INK, 0.62)
+                cr.set_source_rgba(*INK, 0.80)
             cr.show_text(v)
         y += STATS_ROW_H
 
+    # 表格右侧本来就是空的（最右一列到 342，窗口 680+）。借这块地方解释
+    # 「—」，否则读者只看到色相均值空着、SD 有数，会以为是算不出来。
+    if hidden_mean:
+        cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
+                            cairo.FONT_WEIGHT_NORMAL)
+        cr.set_font_size(9)
+        cr.set_source_rgba(*INK, 0.50)
+        cr.move_to(360, STATS_TOP + 9)
+        cr.show_text(_("hue mean omitted: pixels spread around the circle"))
+        cr.set_source_rgba(*INK, 0.46)
+        cr.move_to(360, STATS_TOP + 24)
+        cr.show_text(_("SD still tells how far they are spread"))
 
 # ---- 对话框 -----------------------------------------------------------------
 
