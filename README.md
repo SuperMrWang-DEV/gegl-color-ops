@@ -629,10 +629,18 @@ alpha 都有回滚。与算子版本的区别是**一次性应用**——想随�
    180°——正好是反色。直方图本身仍把环摊成一条线，所以红色处必然断开。
 4. **CMYK 走 ICC**。四个版没有 alpha，分色由 GIMP 里配置的 CMYK profile 决定，
    换一个 profile 同一张图的直方图形状就会变。
+5. **从观察直接到编辑（ACR 式）**。勾上 Edit，直方图底部浮出黑／灰／白三角，拖它们
+   就改当前空间的色阶，主画布实时跟随、松手落成一条可编辑活滤镜（能被「以插件界面
+   编辑」重新打开）。跟随当前空间：Lab 页挂 `lb:lab-levels`、HSV 页挂 `lb:hsb-levels`，
+   XYZ 没有算子所以只读。映射层 `plugin/_shared/hist_edit.py` 把九个空间的分量翻译成
+   算子的属性名和 `value_range`：RGB 用 `in_low/in_high` + 通道前缀、Lab 的 L 是大写、
+   a\*/b\* 输入黑白场收在 ±120、LCh 的 C\* 只到 132——写错一个，GEGL 会整条丢弃参数、
+   画面纹丝不动。
 
-回归：`tools/check_hist_space.py` 140 条（纯 Python）/ 171 条（带 numpy，含两路
-对拍）+ `tools/check_histogram_scope_gimp.py` 147 条（真 GIMP，九空间采样、取色、
-环形统计、插入图层尺寸）。
+回归：`tools/check_hist_space.py` 145 条（纯 Python）/ 176 条（带 numpy，含两路
+对拍）+ `tools/check_hist_edit.py` 681 条（编辑映射，纯 Python）+
+`tools/check_histogram_scope_gimp.py` 192 条（真 GIMP，九空间采样、取色、环形统计、
+插入图层尺寸、拖手柄改色阶并落成可编辑滤镜、XYZ 只读）。
 
 ### Python 插件：plugin/color-scope（色彩空间示波器）
 

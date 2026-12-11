@@ -5845,3 +5845,23 @@ msgstr "四个版，没有 alpha。分色来自 GIMP 里配置的 CMYK profile�
 #: plugin/histogram-scope/histogram-scope.py
 msgid "hue mean omitted: pixels spread around the circle; SD still tells how far they are spread"
 msgstr "色相均值已省略：像素绕整圈分布；SD 仍表示分散程度。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Edit"
+msgstr "编辑"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "— read only —"
+msgstr "— 只读 —"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "XYZ has no Levels operator — this space is read-only."
+msgstr "XYZ 没有对应的色阶算子，这个空间只能观察。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Drag the black / grey / white triangles below the histogram to adjust the current space. XYZ has no Levels operator."
+msgstr "拖直方图下方的黑／灰／白三角即可调整当前空间。XYZ 没有对应的色阶算子。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Reset this space's levels to identity."
+msgstr "把这个空间的色阶复位到原始状态。"

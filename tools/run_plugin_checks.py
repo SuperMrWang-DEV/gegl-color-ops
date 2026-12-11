@@ -95,6 +95,8 @@ SUITES = [
     ("check_observe", "gimp"),
     # 直方图观察：九空间量纲 / 分桶 / 取色 / 环形统计；数学部分纯 Python 可跑
     ("check_hist_space", "python"),
+    # 直方图直接编辑：八空间属性名/量程照抄算子、手柄换算、回读，纯 Python
+    ("check_hist_edit", "python"),
     ("check_histogram_scope_gimp", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),

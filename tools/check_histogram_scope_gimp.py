@@ -43,6 +43,7 @@ def load(path, name):
 
 
 HS = load(os.path.join(REPO, "plugin", "_shared", "hist_space.py"), "hist_space")
+HE = load(os.path.join(REPO, "plugin", "_shared", "hist_edit.py"), "hist_edit")
 SCOPE = load(os.path.join(REPO, "plugin", "histogram-scope",
                           "histogram-scope.py"), "histogram_scope")
 
@@ -214,6 +215,95 @@ raw = buf.get(Gegl.Rectangle.new(0, 0, new.get_width(), new.get_height()),
               1.0, "R'G'B'A u8", Gegl.AbyssPolicy.NONE)
 px = bytes(bytearray(raw))
 ck(max(px[0::4]) > 30, 'inserted layer has visible content')
+
+# ---- 编辑模式：直方图直接控制图层 -------------------------------------------
+# 对话框建在 lay 上（当前 lab），编辑回调都挂在 ctx 上。逐条验：
+# 控件在、编辑开关能装载状态、拖手柄改 state、落定成真滤镜且能被回读、
+# XYZ 只读、量程钳制、Auto/Reset 不越界。
+ck('reload_edit_state' in ctx and 'commit_edit' in ctx and 'drag_handle' in ctx,
+   'dialog exposes edit callbacks for regression')
+
+# 编辑回调重采样时用的 drawable 是 lay；手动开编辑（不依赖真正 toggle 事件）
+ctx['edit']['on'] = True
+ctx['reload_edit_state']()
+ck(ctx['edit']['key'] == 'lab', 'edit state keyed to current space')
+ck(ctx['edit']['comp'] == 'l', 'default edit component is L* for Lab')
+ck(ctx['edit']['state'] is None or ctx['edit']['key'] == 'lab',
+   'edit state aligned with current space')
+
+# 拖 L 黑场到横轴 30%：state 里的 L_in_black 应跟着变，且落在算子 range 0..95
+ed = ctx['edit']
+st = (ed['states']['lab'])
+lb = HE.comp_of('lab', 'l')
+target = HE.value_at(lb, 0.30 * 680.0, 680.0)   # 用固定宽度，不依赖真实分配
+ctx['edit']['state'] = st
+ctx['drag_handle']('in_black', 0.30 * 680.0, 680.0)
+ck(0.0 <= st['l']['in_black'] <= 95.0,
+   'dragged L black point clamped to operator range 0..95')
+ck(st['l']['in_black'] > 0.0, 'dragged L black point actually moved')
+# 灰点/白场未动
+ck(abs(st['l']['gamma'] - 1.0) < 1e-6, 'dragging black leaves gamma alone')
+ck(abs(st['l']['in_white'] - 100.0) < 1e-6,
+   'dragging black leaves white point alone')
+
+# 落定：真的在 lay 上挂出 lb:lab-levels 活滤镜，且参数被回读一致
+lay_before = len(lay.get_filters())
+ctx['commit_edit']()
+filt = HE.find_filter(lay, 'lb:lab-levels')
+ck(filt is not None, 'commit attaches a live lb:lab-levels filter')
+cfg = filt.get_config()
+got = float(cfg.get_property('L_in_black'))
+ck(abs(got - st['l']['in_black']) < 1e-3,
+   'committed filter carries the dragged L_in_black')
+ck(float(cfg.get_property('L_gamma')) > 0.0, 'committed filter has valid gamma')
+# 二次落定就地改同一条，不叠第二条——两条色阶叠着算会把画面弄脏
+ctx['commit_edit']()
+same = HE.find_filter(lay, 'lb:lab-levels')
+ck(same is not None and len(lay.get_filters()) == lay_before + 1,
+   'second commit reuses the same filter, never appends a second one')
+# 能被「以插件界面编辑」找到：edit_targets 表里有这个算子
+import edit_targets as ET
+ck(ET.target('lb:lab-levels') == 'lb-plugin-levels-lab',
+   'committed filter is editable through the plug-in UI')
+
+
+# XYZ 只读：映射层没有算子；把 key 切过去不应产生 state
+ck(HE.editable('xyz') is False and HE.op_of('xyz') is None,
+   'XYZ has no editable operator')
+ctx['key'] = 'xyz'
+xyz_filters_before = len(lay.get_filters())
+ctx['reload_edit_state']()
+ck(ctx['edit']['comp'] is None, 'XYZ leaves no editable component')
+ctx['commit_edit']()
+ck(len(lay.get_filters()) == xyz_filters_before,
+   'XYZ commit is a no-op on the filter stack')
+ctx['key'] = 'lab'
+
+# 切空间时提交必须落到旧 key：重新拖一次 lab 制造未提交改动，假装 key 已
+# 切到 hsv，再显式提交 lab。只能更新 lab 的滤镜，不能给还没调过的 hsb
+# 挂一条默认滤镜。
+ctx['edit']['state'] = st
+ctx['drag_handle']('in_black', 0.40 * 680.0, 680.0)   # dirty <- lab
+hsb_before = HE.find_filter(lay, 'lb:hsb-levels')
+ctx['key'] = 'hsv'
+ctx['commit_edit']('lab')          # 显式指定旧空间
+hsb_after = HE.find_filter(lay, 'lb:hsb-levels')
+ck((hsb_before is None) == (hsb_after is None),
+   'commit_edit(old_key) never writes a filter to the untouched space')
+ck(('lab' not in ctx['edit'].get('dirty', set())),
+   'commit_edit clears the dirty flag for the committed space')
+ctx['key'] = 'lab'
+
+# 映射层对拍：props_of 产出的属性名/值和 GIMP 配置对象能对上
+props = HE.props_of('lab', st)
+ck('L_in_black' in props and 'a_in_white' in props and 'b_gamma' in props,
+   'props_of names Lab properties with uppercase L_')
+ck(all(k in [p.name for p in cfg.props] or cfg.find_property(k) is not None
+       for k in props), 'every generated property exists on the real filter')
+
+# 关窗前撤掉实时副本：show_dialog 用 LC.end，这里只验接口在（不真开 GUI 循环）
+ck(SCOPE.LC is not None and hasattr(SCOPE.LC, 'end'),
+   'dialog can tear down the live preview layer on close')
 
 dlg.destroy()
 img.delete()

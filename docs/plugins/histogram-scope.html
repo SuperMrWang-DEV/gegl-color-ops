@@ -118,6 +118,19 @@
   </div>
 
   <div class="dl" id="zh-sec-4">
+    <div class="dl-head"><h3>拖直方图直接改图层</h3><span class="pill">ACR 式编辑</span></div>
+    <p>勾上 <b>Edit</b>，直方图底部浮出黑／灰／白三个三角，拖它们就是改当前空间的
+       黑白场和 gamma，主画布实时跟随；松手落成一条可编辑的色阶滤镜，之后用
+       「以插件界面编辑」还能回到对应的色阶对话框接着改。跟随当前空间：Lab 页改
+       <code>lb:lab-levels</code>、HSV 页改 <code>lb:hsb-levels</code>，Channel 下拉
+       选要调哪个分量。XYZ 没有色阶算子，那一页只读。</p>
+    <p>手柄画在直方图的量纲上（跟柱子对齐），写进滤镜前按算子的
+       <code>value_range</code> 钳位——RGB 的属性是 <code>in_low/in_high</code> 带
+       通道前缀、Lab 的 L 是大写、a*/b* 输入黑白场收在 ±120、LCh 的 C* 只到
+       132。这些不一样的地方写错一个，GEGL 会把整条参数丢弃、画面纹丝不动。</p>
+  </div>
+
+  <div class="dl" id="zh-sec-5">
     <div class="dl-head"><h3>色相是环，不是线</h3><span class="pill">环形统计</span></div>
     <p>色相通道的 mean / SD 走环形统计（单位向量合向量的方向与长度），中位数和分位数
        在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
@@ -129,7 +142,7 @@
        有多开。</p>
   </div>
 
-  <div class="dl" id="zh-sec-5">
+  <div class="dl" id="zh-sec-6">
     <div class="dl-head"><h3>面板布局</h3><span class="pill">自适应</span></div>
     <p>统计表六列按窗口宽度铺满整行，不再留一块只有色相用得上的空位；空间说明和
        取色提示合成底部两行，省下来的高度还给直方图。分栏时每带约 86px，通道名和
@@ -138,9 +151,10 @@
   </div>
 
   <p class="note">回归 <code>tools/check_hist_space.py</code> 145 条（纯 Python）/
-     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 171 条：
-     九空间的量纲、分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸
-     都逐项核对。</p>
+     176 条（带 numpy，含两路对拍）、<code>check_hist_edit.py</code> 681 条（编辑映射，
+     纯 Python）+ <code>check_histogram_scope_gimp.py</code> 192 条：九空间的量纲、
+     分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸，以及直方图
+     拖手柄改色阶、落定成可编辑滤镜、XYZ 只读都逐项核对。</p>
 
 <section class="download" id="zh-download">
   <h2>下载这一个</h2>
@@ -148,7 +162,7 @@
     <div class="dl-head"><h3>直方图观察…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-histogram-scope.zip">下载 直方图观察…</a>
-    <p class="muted small">118.1 KB · 校验：<code>SHA256 9f52b8a383a7167b746d99fdfd1df0b5…</code></p>
+    <p class="muted small">130.3 KB · 校验：<code>SHA256 0b218aba19b0b3427b31466de25a242a…</code></p>
   </div>
 </section>
 
@@ -161,7 +175,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">同一个 256 桶，上限差三个数量级</a></li><li><a href="#zh-sec-2">取色联动</a></li><li><a href="#zh-sec-3">叠加 / 分栏</a></li><li><a href="#zh-sec-4">色相是环，不是线</a></li><li><a href="#zh-sec-5">面板布局</a></li>
+<li><a href="#zh-sec-1">同一个 256 桶，上限差三个数量级</a></li><li><a href="#zh-sec-2">取色联动</a></li><li><a href="#zh-sec-3">叠加 / 分栏</a></li><li><a href="#zh-sec-4">拖直方图直接改图层</a></li><li><a href="#zh-sec-5">色相是环，不是线</a></li><li><a href="#zh-sec-6">面板布局</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -236,6 +250,19 @@
   </div>
 
   <div class="dl" id="en-sec-4">
+    <div class="dl-head"><h3>拖直方图直接改图层</h3><span class="pill">ACR 式编辑</span></div>
+    <p>勾上 <b>Edit</b>，直方图底部浮出黑／灰／白三个三角，拖它们就是改当前空间的
+       黑白场和 gamma，主画布实时跟随；松手落成一条可编辑的色阶滤镜，之后用
+       「以插件界面编辑」还能回到对应的色阶对话框接着改。跟随当前空间：Lab 页改
+       <code>lb:lab-levels</code>、HSV 页改 <code>lb:hsb-levels</code>，Channel 下拉
+       选要调哪个分量。XYZ 没有色阶算子，那一页只读。</p>
+    <p>手柄画在直方图的量纲上（跟柱子对齐），写进滤镜前按算子的
+       <code>value_range</code> 钳位——RGB 的属性是 <code>in_low/in_high</code> 带
+       通道前缀、Lab 的 L 是大写、a*/b* 输入黑白场收在 ±120、LCh 的 C* 只到
+       132。这些不一样的地方写错一个，GEGL 会把整条参数丢弃、画面纹丝不动。</p>
+  </div>
+
+  <div class="dl" id="en-sec-5">
     <div class="dl-head"><h3>色相是环，不是线</h3><span class="pill">环形统计</span></div>
     <p>色相通道的 mean / SD 走环形统计（单位向量合向量的方向与长度），中位数和分位数
        在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
@@ -247,7 +274,7 @@
        有多开。</p>
   </div>
 
-  <div class="dl" id="en-sec-5">
+  <div class="dl" id="en-sec-6">
     <div class="dl-head"><h3>面板布局</h3><span class="pill">自适应</span></div>
     <p>统计表六列按窗口宽度铺满整行，不再留一块只有色相用得上的空位；空间说明和
        取色提示合成底部两行，省下来的高度还给直方图。分栏时每带约 86px，通道名和
@@ -256,9 +283,10 @@
   </div>
 
   <p class="note">回归 <code>tools/check_hist_space.py</code> 145 条（纯 Python）/
-     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 171 条：
-     九空间的量纲、分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸
-     都逐项核对。</p>
+     176 条（带 numpy，含两路对拍）、<code>check_hist_edit.py</code> 681 条（编辑映射，
+     纯 Python）+ <code>check_histogram_scope_gimp.py</code> 192 条：九空间的量纲、
+     分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸，以及直方图
+     拖手柄改色阶、落定成可编辑滤镜、XYZ 只读都逐项核对。</p>
 
 <section class="download" id="en-download">
   <h2>Download this one</h2>
@@ -266,7 +294,7 @@
     <div class="dl-head"><h3>Histogram Scope</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-histogram-scope.zip">Download Histogram Scope</a>
-    <p class="muted small">118.1 KB · checksum: <code>SHA256 9f52b8a383a7167b746d99fdfd1df0b5…</code></p>
+    <p class="muted small">130.3 KB · checksum: <code>SHA256 0b218aba19b0b3427b31466de25a242a…</code></p>
   </div>
 </section>
 
@@ -280,7 +308,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">同一个 256 桶，上限差三个数量级</a></li><li><a href="#en-sec-2">取色联动</a></li><li><a href="#en-sec-3">叠加 / 分栏</a></li><li><a href="#en-sec-4">色相是环，不是线</a></li><li><a href="#en-sec-5">面板布局</a></li>
+<li><a href="#en-sec-1">同一个 256 桶，上限差三个数量级</a></li><li><a href="#en-sec-2">取色联动</a></li><li><a href="#en-sec-3">叠加 / 分栏</a></li><li><a href="#en-sec-4">拖直方图直接改图层</a></li><li><a href="#en-sec-5">色相是环，不是线</a></li><li><a href="#en-sec-6">面板布局</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -301,7 +329,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">51f91f12</span>
+    <span class="muted">492b8436</span>
   </div>
 </footer>
 <script>

@@ -20,6 +20,14 @@
            分量各给一个色块和占比：Lab 的 L*=54 那一桶平均是什么颜色、占了
            多少像素，直接读得出来。点一下锁住，再点取消。
 
+ 直接编辑（ACR 式）
+           勾上「Edit」进入编辑模式：直方图底部浮出黑/灰/白三个三角，拖它们
+           就是在改当前空间的黑白场和 gamma，主画布实时跟随（live_canvas），
+           松手落成一条可编辑的 DrawableFilter——之后用「以插件界面编辑」还能
+           回到各自的色阶对话框接着改。跟随当前空间：Lab 页改 lb:lab-levels，
+           HSV 页改 lb:hsb-levels；XYZ 没有色阶算子，那一页只读。
+           八个空间的属性名/量程/回读全在 _shared/hist_edit.py，纯 Python 回归。
+
  显示模式
            叠加：所有分量画在同一片区域，共享纵轴（能比相对大小）
            分栏：每个分量一条横带，各自归一化（能看清各自形状）
@@ -59,6 +67,8 @@ import lb_style as ST                    # noqa: E402
 import lb_i18n as I18N                   # noqa: E402
 import mask_io as MI                     # noqa: E402
 import hist_space as HS                  # noqa: E402
+import live_canvas as LC                 # noqa: E402
+import hist_edit as HE                   # noqa: E402
 
 _ = I18N._
 
@@ -77,6 +87,12 @@ RESP_INSERT = 1
 
 BG = (0.100, 0.105, 0.115)
 INK = (0.92, 0.94, 0.96)
+
+# 编辑模式的三个三角手柄：黑 / 灰 / 白，画在直方图底部一小条里。
+HANDLE_H = 22.0            # 手柄区高度（贴着直方图底边）
+HANDLE_HIT = 12.0          # 命中半径（px），比手柄本身宽一点好抓
+# 编辑状态栏（分量选择 + 提示）占的高度；开编辑时直方图画布会缩这一截。
+EDIT_BAR_H = 34
 
 
 # ---- 数值格式 ---------------------------------------------------------------
@@ -252,6 +268,82 @@ def _band(cr, x0, y0, w, h, snap, comp, ctx, shared_peak, active,
             cr.fill()
 
 
+def _tri_handle(cr, x, base, fill, edge, hot):
+    """直方图底部的三角手柄（尖朝上）。黑/白是实心，灰是中灰虚线对应的点。"""
+    hw, hh = (7.0 if hot else 6.0), (12.0 if hot else 10.0)
+    x = max(hw, min(base[0] - hw, x))
+    cr.move_to(x - hw, base[1])
+    cr.line_to(x + hw, base[1])
+    cr.line_to(x, base[1] - hh)
+    cr.close_path()
+    cr.set_source_rgb(*fill)
+    cr.fill_preserve()
+    cr.set_source_rgba(*edge, 1.0 if hot else 0.9)
+    cr.set_line_width(1.0)
+    cr.stroke()
+
+
+def draw_handles(cr, W, H, ctx):
+    """编辑模式：在直方图底部画当前分量的黑/灰/白三三角。
+
+    手柄位置按 hist_space 的横轴（lo…hi）算，跟柱子对齐；写回滤镜前由
+    hist_edit 按算子的 value_range 钳位（Lab 的 95/120、LCh 的 132 等）。
+    XYZ 没有算子：只读，画一行提示而不是手柄。
+    """
+    ed = ctx.get('edit') or {}
+    if not ed.get('on'):
+        return
+    key = ctx.get('key')
+    base = H - PAD_B - HANDLE_H + 2.0
+
+    if not HE.editable(key):
+        cr.set_source_rgba(*INK, 0.55)
+        cr.select_font_face('Sans', cairo.FONT_SLANT_NORMAL,
+                            cairo.FONT_WEIGHT_NORMAL)
+        cr.set_font_size(10)
+        cr.move_to(8, base + 2)
+        _show_clipped(cr, _("XYZ has no Levels operator — this space is "
+                            "read-only."), W - 16)
+        return
+
+    comp = HE.comp_of(key, ed.get('comp'))
+    st = (ed.get('state') or {}).get(ed.get('comp'))
+    if comp is None or st is None:
+        return
+
+    lo, hi = comp['lo'], comp['hi']
+    span = float(hi - lo) or 1.0
+
+    def x_of(v):
+        return max(0.0, min(1.0, (float(v) - lo) / span)) * W
+
+    ib, iw, gm = st['in_black'], st['in_white'], st['gamma']
+    mid = HE.mid_of(ib, iw, gm)
+    hot = ed.get('hot')
+
+    # 三条竖线：黑（实线）/ 灰（虚线）/ 白（实线），和色阶对话框一个语言
+    for val, col, dash in ((ib, (0.95, 0.95, 0.95), False),
+                           (mid, (0.68, 0.68, 0.72), True),
+                           (iw, (0.95, 0.95, 0.95), False)):
+        x = x_of(val)
+        cr.set_source_rgba(*col, 0.55 if dash else 0.8)
+        cr.set_line_width(1.0)
+        if dash:
+            cr.set_dash([3, 3])
+        cr.move_to(x + 0.5, base - HANDLE_H + 4)
+        cr.line_to(x + 0.5, base)
+        cr.stroke()
+        cr.set_dash([])
+
+    anchor = (W, base)
+    _tri_handle(cr, x_of(ib), anchor, (0.06, 0.06, 0.07),
+                (0.95, 0.95, 0.95), hot == 'in_black')
+    _tri_handle(cr, x_of(mid), anchor, (0.55, 0.55, 0.57),
+                (0.20, 0.20, 0.22), hot == 'gamma')
+    _tri_handle(cr, x_of(iw), anchor, (0.96, 0.96, 0.96),
+                (0.10, 0.10, 0.12), hot == 'in_white')
+
+
 def draw_view(cr, W, H, ctx):
     """整块面板的画法。屏幕上的 draw 回调和「插入为图层」共用这一个函数，
     所以插进去的图和看到的一定一致。"""
@@ -272,7 +364,10 @@ def draw_view(cr, W, H, ctx):
     sp = HS.space(snap['key'])
     comps = sp['comps']
     pad_t, pad_b = 6.0, 18.0
-    gh = max(20.0, H - pad_t - pad_b)
+    # 编辑模式给底部手柄区让出 HANDLE_H，柱子不会被三角压住。
+    reserve = HANDLE_H if ((ctx.get('edit') or {}).get('on')
+                           and HE.editable(ctx.get('key'))) else 0.0
+    gh = max(20.0, H - pad_t - pad_b - reserve)
 
     if ctx['mode'] == 'split':
         n = len(comps)
@@ -329,6 +424,9 @@ def draw_view(cr, W, H, ctx):
         ext = cr.text_extents(txt)
         cr.move_to(W - ext.width - 5, H - 5)
         cr.show_text(txt)
+
+    # 编辑手柄压在直方图最底部（在横轴文字下面、外框上面）
+    draw_handles(cr, W, H, ctx)
 
     # 外框
     cr.set_source_rgba(1, 1, 1, 0.14)
@@ -602,8 +700,24 @@ def build_dialog(image, drawable, key='lab'):
     combo_mode.set_active_id('overlay')
     top.add(combo_mode)
 
+    # 编辑模式：勾上才让底部三角出现并改图层。默认只读，免得用户观察时
+    # 误碰直方图就改了图。
+    chk_edit = Gtk.CheckButton.new_with_label(_("Edit"))
+    chk_edit.set_tooltip_text(
+        _("Drag the black / grey / white triangles below the histogram to "
+          "adjust the current space. XYZ has no Levels operator."))
+    top.add(chk_edit)
+
+    # 当前编辑的分量。随空间切换重建条目（Lab 是 L*/a*/b*，RGB 是 R/G/B…）。
+    top.add(Gtk.Label.new(_("Channel")))
+    combo_ch = Gtk.ComboBoxText.new()
+    top.add(combo_ch)
+
     btn_refresh = Gtk.Button.new_with_label(_("Refresh"))
     top.pack_end(btn_refresh, False, False, 0)
+    btn_reset = Gtk.Button.new_with_label(_("Reset"))
+    btn_reset.set_tooltip_text(_("Reset this space's levels to identity."))
+    top.pack_end(btn_reset, False, False, 0)
 
     hist = Gtk.DrawingArea.new()
     hist.set_size_request(MIN_W, HIST_MIN_H)
@@ -625,7 +739,11 @@ def build_dialog(image, drawable, key='lab'):
 
     ctx = {'snap': None, 'key': key, 'mode': 'overlay',
            'bin': None, 'lock': None, 'band': 0, 'pick_cache': None,
-           'insert': None, 'redraw': None, 'inserted': 0}
+           'insert': None, 'redraw': None, 'inserted': 0,
+           # 编辑模式：on / comp / state / drag / hot 由下面各回调维护
+           'edit': {'on': False, 'comp': None, 'state': None,
+                    'drag': None, 'hot': None, 'live': None},
+           'edits': {}}   # key -> state，切空间时保留各自调过的值
 
     def resample():
         try:
@@ -643,11 +761,63 @@ def build_dialog(image, drawable, key='lab'):
         pick.queue_draw()
         stats_area.queue_draw()
 
+    def reload_edit_state():
+        """按当前空间装载可编辑状态：图层上已有该算子就回读，否则用默认。
+
+        每个空间一份状态字典，切来切去不会丢——RGB 调过的黑白场切到 Lab
+        再切回来还在。这里只处理映射层，真正的滤镜在松手时才写。
+        """
+        ed = ctx['edit']
+        key = ctx['key']
+        ed['key'] = key
+        if not HE.editable(key):
+            ed['comp'] = None
+            return
+        states = ed.setdefault('states', {})
+        if key not in states:
+            loaded = None
+            cfg = None
+            filt = HE.find_filter(drawable, HE.op_of(key))
+            if filt is not None:
+                cfg = filt.get_config()
+            try:
+                loaded = HE.state_from_config(key, cfg)
+            except Exception:
+                loaded = None
+            states[key] = loaded or HE.default_state(key)
+        comps = HE.space(key)['comps']
+        want = ed.get('comp')
+        if want not in [c['name'] for c in comps]:
+            want = comps[0]['name']
+        ed['comp'] = want
+
+    def rebuild_channel():
+        """Channel 下拉跟随当前空间的编辑分量。XYZ 清空。"""
+        sync = {'busy': False}
+        combo_ch.remove_all()
+        ed = ctx['edit']
+        if not HE.editable(ctx['key']):
+            combo_ch.append('', _('— read only —'))
+            combo_ch.set_active(0)
+            return
+        for c in HE.space(ctx['key'])['comps']:
+            combo_ch.append(c['name'], _(c['label']))
+        combo_ch.set_active_id(ed.get('comp'))
+
     def on_space(_w):
+        old_key = ctx['key']
+        # 编辑开着时：先在旧 key 下把可能未提交的拖动落定——必须在改
+        # ctx['key'] 之前，否则会把默认色阶写到刚切过去的空间上。
+        if ctx['edit'].get('on'):
+            commit_edit(old_key)
         ctx['key'] = combo_space.get_active_id() or 'lab'
         ctx['bin'] = None
         ctx['lock'] = None
         resample()
+        if ctx['edit'].get('on'):
+            reload_edit_state()
+            rebuild_channel()
+            restart_live()
         # CMYK 四分量比其余多一带曲线 + 一行统计，切过去要加高，否则第四
         # 行统计和第四条带被挤掉。refit 是纯函数算目标高 + 只改高度的回调，
         # 由 build_dialog 注入（要用 dlg 和屏幕可用区）。
@@ -663,12 +833,161 @@ def build_dialog(image, drawable, key='lab'):
             return 0
         n = len(HS.space(ctx['snap']['key'])['comps'])
         pad_t, pad_b = 6.0, 18.0
-        gh = max(20.0, ah - pad_t - pad_b)
+        reserve = HANDLE_H if ((ctx.get('edit') or {}).get('on')
+                               and HE.editable(ctx.get('key'))) else 0.0
+        gh = max(20.0, ah - pad_t - pad_b - reserve)
         return max(0, min(n - 1, int((y - pad_t) / max(1.0, gh / n))))
+
+    # ---- 编辑模式：手柄命中 / 拖动 / 实时预览 / 落定 ------------------------
+
+    def handle_at(x, aw, ah):
+        """x 落在哪个手柄上；返回逻辑字段名或 None。"""
+        ed = ctx['edit']
+        if not ed.get('on') or not HE.editable(ctx['key']):
+            return None
+        comp = HE.comp_of(ctx['key'], ed.get('comp'))
+        st = (ed.get('state') or {})
+        if comp is None or ed.get('comp') not in st:
+            return None
+        cur = st[ed['comp']]
+        mid = HE.mid_of(cur['in_black'], cur['in_white'], cur['gamma'])
+        pts = (('in_black', cur['in_black']),
+               ('gamma', mid),
+               ('in_white', cur['in_white']))
+        best, bd = None, 1e9
+        for k, v in pts:
+            px = HE.x_of(comp, v, aw)
+            d = abs(px - x)
+            if d < bd:
+                best, bd = k, d
+        return best if bd <= HANDLE_HIT else None
+
+    def edit_state():
+        ed = ctx['edit']
+        return (ed.get('states') or {}).get(ctx['key'])
+
+    def preview_live():
+        """把当前 state 同步到主画布的临时副本，拖动时逐帧跟随。"""
+        ed = ctx['edit']
+        live = ed.get('live')
+        if live is not None and ed.get('state') is not None:
+            try:
+                LC.sync(live, HE.props_of(ctx['key'], ed['state']))
+            except Exception as exc:
+                Gimp.message('histogram edit live: %s' % exc)
+                ed['live'] = None
+
+    def restart_live():
+        """（重新）挂临时副本。切空间/开关编辑都会走这里。"""
+        ed = ctx['edit']
+        LC.end(ed.get('live'))
+        ed['live'] = None
+        if not ed.get('on') or not HE.editable(ctx['key']):
+            return
+        st = edit_state()
+        if st is None:
+            return
+        ed['state'] = st
+        try:
+            ed['live'] = LC.attach(
+                image, drawable, HE.op_of(ctx['key']),
+                lambda: HE.props_of(ctx['key'], ed['state']))
+        except Exception as exc:
+            Gimp.message('histogram edit attach: %s' % exc)
+            ed['live'] = None
+
+    def commit_edit(key=None):
+        """松手落定：把 state 写成图层上一条可编辑的活滤镜。
+
+        key 缺省是当前空间；切空间时要传**旧** key——那时 ctx['key'] 已经
+        指向新空间了，不传就会把默认色阶写到刚切过去、还没调过的空间上。
+
+        只提交真正拖过的空间（dirty 集合）：勾上 Edit 只是看一眼、没动手柄
+        就切走或关窗，不该凭空挂一条恒等滤镜到图层上。
+        """
+        ed = ctx['edit']
+        key = key or ctx['key']
+        dirty = ed.setdefault('dirty', set())
+        if not ed.get('on') or key not in dirty or not HE.editable(key):
+            return
+        st = (ed.get('states') or {}).get(key)
+        if st is None:
+            return
+        try:
+            HE.apply_state(image, drawable, key, st)
+        except Exception as exc:
+            Gimp.message('histogram edit apply: %s' % exc)
+        dirty.discard(key)
+        ctx['edited'] = True
+
+    def drag_handle(field, x, aw):
+        ed = ctx['edit']
+        comp = HE.comp_of(ctx['key'], ed.get('comp'))
+        st = edit_state()
+        if comp is None or st is None:
+            return
+        cur = st[ed['comp']]
+        target = HE.value_at(comp, x, aw)
+        HE.set_input(comp, cur, field, target)
+        ed['state'] = st
+        ed.setdefault('dirty', set()).add(ctx['key'])
+        preview_live()
+        hist.queue_draw()
+
+    def on_edit_toggle(_w):
+        ed = ctx['edit']
+        turning_on = chk_edit.get_active()
+        if turning_on:
+            reload_edit_state()
+            if not HE.editable(ctx['key']):
+                # XYZ：让用户看见提示，但不挂副本（没有算子可挂）
+                ed['state'] = None
+            rebuild_channel()
+        else:
+            # 关掉编辑：把最后一次拖动落定，再撤掉临时副本露出真实图层
+            commit_edit()
+        ed['on'] = turning_on
+        ed['drag'] = None
+        ed['hot'] = None
+        restart_live()
+        hist.queue_draw()
+
+    def on_channel(_w):
+        ed = ctx['edit']
+        if not ed.get('on') or not HE.editable(ctx['key']):
+            return
+        ed['comp'] = combo_ch.get_active_id() or HE.space(ctx['key'])['comps'][0]['name']
+        ed['drag'] = None
+        ed['hot'] = None
+        # 换分量不改变已挂的滤镜（同一算子五个分量都在一条滤镜上），只换
+        # 手柄指向谁，所以不必重建 live 副本。
+        hist.queue_draw()
+
+    def on_reset(_b):
+        ed = ctx['edit']
+        if not ed.get('on') or not HE.editable(ctx['key']):
+            return
+        key = ctx['key']
+        ctx['edit'].setdefault('states', {})[key] = HE.default_state(key)
+        ed['state'] = edit_state()
+        ed['drag'] = None
+        ed['hot'] = None
+        preview_live()
+        commit_edit()
+        hist.queue_draw()
 
     def on_motion(w, ev):
         aw = w.get_allocated_width()
         ah = w.get_allocated_height()
+        ed = ctx['edit']
+        if ed.get('on') and ed.get('drag'):
+            drag_handle(ed['drag'], ev.x, aw)
+            return True
+        if ed.get('on') and HE.editable(ctx['key']) and not ed.get('drag'):
+            hot = handle_at(ev.x, aw, ah)
+            if hot != ed.get('hot'):
+                ed['hot'] = hot
+                w.queue_draw()
         ctx['bin'] = _pick_bin(ev.x, aw)
         ctx['band'] = band_at(ev.y, ah)
         w.queue_draw()
@@ -677,29 +996,58 @@ def build_dialog(image, drawable, key='lab'):
 
     def on_leave(w):
         ctx['bin'] = None
+        ed = ctx['edit']
+        if ed.get('hot'):
+            ed['hot'] = None
         w.queue_draw()
         pick.queue_draw()
         return False
 
     def on_press(w, ev):
         aw = w.get_allocated_width()
+        ah = w.get_allocated_height()
+        ed = ctx['edit']
+        if ed.get('on') and HE.editable(ctx['key']):
+            hit = handle_at(ev.x, aw, ah)
+            if hit is not None:
+                ed['drag'] = hit
+                ed['hot'] = hit
+                drag_handle(hit, ev.x, aw)
+                return True
+            # 编辑模式点在手柄区以外：不锁色（免得调色时把取色锁乱），
+            # 交给拖动逻辑；点柱子区仍可锁色。
+            if ev.y >= ah - PAD_B - HANDLE_H:
+                return True
         b = _pick_bin(ev.x, aw)
         ctx['lock'] = None if ctx['lock'] == b else b
         ctx['bin'] = b
-        ctx['band'] = band_at(ev.y, w.get_allocated_height())
+        ctx['band'] = band_at(ev.y, ah)
         w.queue_draw()
         pick.queue_draw()
         return True
 
+    def on_release(w, ev):
+        ed = ctx['edit']
+        if ed.get('drag'):
+            ed['drag'] = None
+            commit_edit()
+            w.queue_draw()
+            return True
+        return False
+
     combo_space.connect('changed', on_space)
     combo_mode.connect('changed', on_mode)
+    chk_edit.connect('toggled', on_edit_toggle)
+    combo_ch.connect('changed', on_channel)
     btn_refresh.connect('clicked', lambda _w: resample())
+    btn_reset.connect('clicked', on_reset)
     hist.connect('draw', lambda w, cr: draw_view(
         cr, w.get_allocated_width(), w.get_allocated_height(), ctx) or False)
     hist.connect('size-allocate', lambda *_a: hist.queue_draw())
     hist.connect('motion-notify-event', on_motion)
     hist.connect('leave-notify-event', on_leave)
     hist.connect('button-press-event', on_press)
+    hist.connect('button-release-event', on_release)
     pick.connect('draw', lambda w, cr: draw_pick(
         cr, w.get_allocated_width(), w.get_allocated_height(), ctx) or False)
     pick.connect('size-allocate', lambda *_a: pick.queue_draw())
@@ -743,6 +1091,15 @@ def build_dialog(image, drawable, key='lab'):
         hist.queue_draw()
         pick.queue_draw()
 
+    # 暴露给 GIMP 回归：直接走闭包里的重采样/提交/装载，避免测试自己重写一遍逻辑
+    ctx['reload_edit_state'] = reload_edit_state
+    ctx['commit_edit'] = commit_edit
+    ctx['drag_handle'] = drag_handle
+    ctx['handle_at'] = handle_at
+    ctx['on_edit_toggle'] = on_edit_toggle
+    ctx['rebuild_channel'] = rebuild_channel
+    ctx['chk_edit'] = chk_edit
+    ctx['combo_ch'] = combo_ch
     ctx['redraw'] = redraw
     ctx['insert'] = insert
 
@@ -808,6 +1165,16 @@ def show_dialog(image, drawable, key='lab'):
                 continue
             break
     finally:
+        # 关窗时先把当前停留空间的编辑落定，再撤掉临时副本：切走的空间在
+        # on_space 里已经提交过，但最后停留的这一页还没有，漏掉就丢了。
+        ed = ctx.get('edit') or {}
+        try:
+            if ed.get('on') and ctx.get('commit_edit'):
+                ctx['commit_edit']()
+        except Exception as exc:
+            Gimp.message('histogram edit final commit: %s' % exc)
+        LC.end(ed.get('live'))
+        ed['live'] = None
         dlg.destroy()
     return ctx
 
@@ -829,8 +1196,8 @@ class HistogramScopePlugin(Gimp.PlugIn):
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
         procedure.set_menu_label(_("Histogram Scope..."))
         procedure.set_documentation(
-            "Read the distribution of a picture in nine colour spaces, and "
-            "see what colour a histogram bin actually is",
+            "Read a picture's distribution in nine colour spaces, inspect a "
+            "bin's colour, and drag histogram handles to edit Levels",
             "一张图，九个空间：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、CMYK。"
             "Lab、LCh、XYZ、HSL、HSV、CMYK 走 babl 的目标格式读缩略像素，白点、"
             "ICC、gamma 口径和滤镜同一条路；HSI / HSY 没有 babl 格式，用和色阶"
@@ -866,9 +1233,10 @@ class HistogramScopePlugin(Gimp.PlugIn):
         try:
             if run_mode == Gimp.RunMode.INTERACTIVE:
                 ctx = show_dialog(image, drawable, key)
-                # 观察面板本身不改图。一次都没「插入为图层」就等于什么都没做，
-                # 返回 CANCEL，免得在撤销栈里留一条空记录；插过才算 SUCCESS。
-                status = (Gimp.PDBStatusType.SUCCESS if ctx.get('inserted')
+                # 插过图层或直接编辑过（拖过手柄）都算 SUCCESS；纯观察什么
+                # 都没做就返回 CANCEL，免得在撤销栈里留一条空记录。
+                changed = ctx.get('inserted') or ctx.get('edited')
+                status = (Gimp.PDBStatusType.SUCCESS if changed
                           else Gimp.PDBStatusType.CANCEL)
                 return procedure.new_return_values(status, GLib.Error())
 

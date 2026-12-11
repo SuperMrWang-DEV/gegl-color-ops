@@ -3085,7 +3085,7 @@ BRIEF = {
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
-    "histogram-scope": "九个色彩空间同一张图：RGB / HSV / HSL / HSI / HSY / Lab / LCh / XYZ / CMYK 切换着看分布，鼠标停在桶上直接读出那批像素的平均色。",
+    "histogram-scope": "九个色彩空间同一张图切着看分布、读桶里的颜色；勾上编辑，拖直方图下方的黑白灰三角就能直接改图层的色阶，落在同一条可再编辑的滤镜上（XYZ 只读）。",
     "luminosity": "按亮度切七刀：亮部/暗部各 3 档 + 中间调，双击通道即变选区。",
     "ai-inpaint": "框一块地方、写一句提示词，交给本机 ComfyUI 重画，结果当新图层贴回原位。",
     "ai-expand": "把画布往外扩一圈，让 AI 把新长出来的地方画满，原图一个像素都不动。",
@@ -3236,8 +3236,10 @@ BRIEF_EN = {
     "observe": "Six inspection layers, one menu item each: black & white, steep "
                "curves, wave curves, saturation, threshold, posterize.",
     "histogram-scope": "One picture, nine colour spaces: RGB, HSV, HSL, HSI, HSY, "
-                       "Lab, LCh, XYZ and CMYK. Hover a histogram bin to read the "
-                       "average colour of the pixels inside it.",
+                       "Lab, LCh, XYZ and CMYK. Hover a bin to read the pixels' "
+                       "average colour; switch on Edit and drag the black/grey/"
+                       "white handles to edit Levels on the layer — committed to "
+                       "one re-editable filter (XYZ is read-only).",
     "luminosity": "Seven channels cut by luminance: three lights, three darks and "
                   "midtones — double-click one to load it as a selection.",
     "cutout": "Two routes: AI (RMBG) keeps hair and fur, the local one "
@@ -4444,6 +4446,19 @@ PAGES.append(dict(
   </div>
 
   <div class="dl primary-dl">
+    <div class="dl-head"><h3>拖直方图直接改图层</h3><span class="pill">ACR 式编辑</span></div>
+    <p>勾上 <b>Edit</b>，直方图底部浮出黑／灰／白三个三角，拖它们就是改当前空间的
+       黑白场和 gamma，主画布实时跟随；松手落成一条可编辑的色阶滤镜，之后用
+       「以插件界面编辑」还能回到对应的色阶对话框接着改。跟随当前空间：Lab 页改
+       <code>lb:lab-levels</code>、HSV 页改 <code>lb:hsb-levels</code>，Channel 下拉
+       选要调哪个分量。XYZ 没有色阶算子，那一页只读。</p>
+    <p>手柄画在直方图的量纲上（跟柱子对齐），写进滤镜前按算子的
+       <code>value_range</code> 钳位——RGB 的属性是 <code>in_low/in_high</code> 带
+       通道前缀、Lab 的 L 是大写、a*/b* 输入黑白场收在 ±120、LCh 的 C* 只到
+       132。这些不一样的地方写错一个，GEGL 会把整条参数丢弃、画面纹丝不动。</p>
+  </div>
+
+  <div class="dl primary-dl">
     <div class="dl-head"><h3>色相是环，不是线</h3><span class="pill">环形统计</span></div>
     <p>色相通道的 mean / SD 走环形统计（单位向量合向量的方向与长度），中位数和分位数
        在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
@@ -4464,9 +4479,10 @@ PAGES.append(dict(
   </div>
 
   <p class="note">回归 <code>tools/check_hist_space.py</code> 145 条（纯 Python）/
-     176 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 171 条：
-     九空间的量纲、分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸
-     都逐项核对。</p>""",
+     176 条（带 numpy，含两路对拍）、<code>check_hist_edit.py</code> 681 条（编辑映射，
+     纯 Python）+ <code>check_histogram_scope_gimp.py</code> 192 条：九空间的量纲、
+     分桶、越界丢弃、取色、环形统计（含合向量长度截断）、插入图层尺寸，以及直方图
+     拖手柄改色阶、落定成可编辑滤镜、XYZ 只读都逐项核对。</p>""",
 ))
 
 PAGES.append(dict(
