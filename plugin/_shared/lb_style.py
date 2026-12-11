@@ -569,14 +569,19 @@ def fit_dialog(dlg, frac=None):
         return None
 
 
-def adapt_size(dlg, frac=None):
-    """调色家族的对话框：允许拖边框改大小，换屏时按新屏重算高度。
+def adapt_size(dlg, frac=None, resizable=False):
+    """调色家族的对话框：统一开局高度，换屏时按新屏重算。
 
-    和 fit_dialog 分开，是因为 drawable 尺寸固定摆位的画布工具不该放开——
-    菜单里的网格变形、木偶变形、色彩范围那些，拉大窗口只会多出空白。
+    边框默认锁住。拉大色阶、可选颜色这种纯参数框，控件宽度不会跟着变，
+    只会在下面多出一片空白——试过放开，看起来像没画完。曲线是例外，它
+    整块是一张画布，拉大真的有用，所以那边自己 set_resizable(True) 并
+    自己管换屏（`_lb_follows`），不走这里。
+
+    画布类工具（网格变形、木偶变形、色彩范围）连这里都不进：它们的控件
+    按固定尺寸摆位，尺寸不需要跟屏幕走。
     """
     try:
-        dlg.set_resizable(True)
+        dlg.set_resizable(bool(resizable))
     except Exception:
         pass
     fit_dialog(dlg, frac)
@@ -678,8 +683,9 @@ def _style_action_buttons(dlg, adaptive=False):
     顺手把尺寸统一掉：所有自绘对话框都会经过这里，与其在二十个文件里各加
     一行，不如在唯一必经的路上收口。
 
-    adaptive=True 时才放开边框缩放、换屏跟随——调色家族传这个，画布类
-    工具（网格变形、色彩范围）不传，它们的控件按固定尺寸摆位。
+    adaptive=True 时只多两件事：换屏按新屏重算高度、边框锁住（纯参数框
+    拉大只会多出空白）。曲线不在这一档——它自己 set_resizable(True)、
+    自己盯显示器，因为它的尺寸由画布决定。
     """
     import gi
     gi.require_version('Gtk', '3.0')

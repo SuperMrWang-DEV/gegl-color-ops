@@ -93,6 +93,9 @@ SUITES = [
     ("check_split_tone", "python"),
     ("check_split_tone_gimp", "gimp"),
     ("check_observe", "gimp"),
+    # 直方图观察：九空间量纲 / 分桶 / 取色 / 环形统计；数学部分纯 Python 可跑
+    ("check_hist_space", "python"),
+    ("check_histogram_scope_gimp", "gimp"),
     ("check_luminosity_mask", "gimp"),
     ("check_cutout_gimp", "gimp"),
     ("check_select_subject_gimp", "gimp"),

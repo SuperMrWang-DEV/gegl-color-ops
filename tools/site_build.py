@@ -2700,6 +2700,20 @@ PLUGIN_SPECS = [
              desc="观察层：六种一键建好的观察副本（黑白、陡峭曲线、波浪曲线、饱和度、"
                   "阈值、海报化）。用图层滤镜实现，参数随时能改、删掉图层就干净，原图不动。",
              pdb="lb-plugin-observe-* 六个过程，全部零参数"),
+        dict(key="histogram-scope", ops=[],
+             name="gegl-color-ops-plugin-histogram-scope.zip",
+             src_dir=os.path.join(ROOT, "plugin", "histogram-scope"),
+             py="histogram-scope.py",
+             menu="直方图观察 (Histogram Scope)",
+             menus="    SuperMrWang → Observe → 直方图观察…\n"
+                   "    图层右键 → SuperMrWang → Observe → 同上",
+             desc="直方图观察：同一张图切到九个色彩空间看分布——RGB、HSV、HSL、HSI、"
+                  "HSY、Lab、LCh、XYZ、CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* "
+                  "轴上可能是分开的；HSL 里明度全堆在 50% 附近，换到 HSV 就散开了。"
+                  "鼠标停在某一桶上，底部直接给出那批像素的平均色和占比。叠加模式"
+                  "共享纵轴比大小，分栏模式各自归一化看形状；色相走环形统计，中位数"
+                  "和分位数在环上没有定义所以显示「—」。",
+             pdb="lb-plugin-histogram-scope(image, drawable, space)"),
         dict(key="color-scope", ops=[],
              name="gegl-color-ops-plugin-color-scope.zip",
              src_dir=os.path.join(ROOT, "plugin", "color-scope"),

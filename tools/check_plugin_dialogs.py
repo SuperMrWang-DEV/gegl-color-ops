@@ -145,10 +145,17 @@ def test_static():
             or "_style_action_buttons(" in body),
            "要么调 fit_dialog/adapt_size，要么走贴皮路径")
         # 统一高度只是开局值：还得能拖边框改、换屏跟着重算，否则拖到小屏上
-        # 窗口保持 516 高，底部按钮就出屏了
-        ok("%s 的框可拖边框、换屏跟随" % name,
-           "adaptive=True" in body or "adapt_size(" in body,
-           "调色家族要过 adapt_size")
+        # 窗口保持 516 高，底部按钮就出屏了。
+        # 曲线是例外：它整块是一张画布，换屏要重算画布尺寸，所以自己
+        # set_resizable(True) 并接管 _lb_follows，不走 adapt_size。
+        if name == 'curves':
+            ok("%s 的框可拖边框、自己管换屏" % name,
+               "set_resizable(True)" in body and "_lb_follows" in body,
+               "曲线要能拖边框，且自己接管换屏")
+        else:
+            ok("%s 的框可拖边框、换屏跟随" % name,
+               "adaptive=True" in body or "adapt_size(" in body,
+               "调色家族要过 adapt_size")
 
     # 反过来，画布类工具**不能**放开：它们的控件按固定尺寸摆位，
     # 拉大窗口只会多出空白，还容易被当成 bug 报上来
@@ -301,13 +308,19 @@ def test_fit():
        lb_style._target_height((1280, 200)) == lb_style.FIT_MIN_H)
     dlg.destroy()
 
-    # adapt_size：调色家族走这条，放开缩放并注册换屏跟随
+    # adapt_size：调色家族走这条，默认锁边框（拉大纯参数框只会多出空白），
+    # 需要放开的（曲线这类）显式传 resizable=True；换屏跟随都要注册。
     dlg = Gtk.Dialog.new()
-    dlg.set_resizable(False)
+    dlg.set_resizable(True)
     lb_style.adapt_size(dlg)
-    ok("adapt_size 放开窗口缩放", dlg.get_resizable() is True)
+    ok("adapt_size 默认锁边框", dlg.get_resizable() is False)
     ok("adapt_size 注册了换屏跟随", getattr(dlg, '_lb_follows', False) is True)
     ok("adapt_size 只跟随一次", lb_style.follow_monitor(dlg) is False)
+    dlg.destroy()
+
+    dlg = Gtk.Dialog.new()
+    lb_style.adapt_size(dlg, resizable=True)
+    ok("adapt_size 可以放开缩放", dlg.get_resizable() is True)
     dlg.destroy()
 
     # 换屏决策（真窗口管理器在回归里模拟不了，把输入喂给 _follow_step）

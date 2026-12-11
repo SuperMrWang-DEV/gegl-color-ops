@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="直方图观察（Histogram Scope） · Python 插件 · gegl-color-ops" data-title-en="直方图观察（Histogram Scope） · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直方图观察（Histogram Scope） · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近" data-desc-zh="同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近" data-desc-en="同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近">
+<meta property="og:title" content="直方图观察（Histogram Scope） · Python 插件 · gegl-color-ops" data-title-zh="直方图观察（Histogram Scope） · Python 插件 · gegl-color-ops" data-title-en="直方图观察（Histogram Scope） · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近" data-desc-zh="同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近" data-desc-en="同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近">
+<link rel="stylesheet" href="../assets/style.css?v=4730c96de3">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Observe</p>
+  <h1>直方图观察（Histogram Scope）</h1>
+  <div class="meta">
+    <code>plugin/histogram-scope</code>
+    <span class="tag t-noise">观察</span>
+    <span>Observe</span>
+  </div>
+  <p class="lede">同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近，换到 HSV 就散开了。这些差别靠原图看不出来，靠一条直方图也看不出来。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Observe → 直方图观察…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-histogram-scope(image, drawable, space)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>同一个 256 桶，上限差三个数量级</h3><span class="pill">量纲</span></div>
+      <p>这是这个面板存在的理由。RGB 是 0…255，Lab 的 L* 是 0…100、a*/b* 是 ±128，
+         HSL 的 S 是 0…100，XYZ 的纯白只有 <code>0.8249</code>。统一按 0…1 分桶，Lab 的
+         a*/b* 会挤成中间一根柱子；统一按 0…255，XYZ 的高光端会突然归零。</p>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>空间</th><th>取数</th><th>量纲</th></tr></thead>
+        <tbody>
+          <tr><td>RGB</td><td><code>R'G'B'A u8</code></td><td>0…255，sRGB 编码值</td></tr>
+          <tr><td>HSV / HSL</td><td><code>HSVA</code> / <code>HSLA float</code></td>
+              <td>babl 给 0…1，乘 (360, 100, 100)</td></tr>
+          <tr><td>HSI / HSY</td><td>无 babl 格式，照 <code>color-levels.h</code> 算</td>
+              <td>H 0…360、S/I/Y 0…100</td></tr>
+          <tr><td>Lab</td><td><code>CIE Lab alpha float</code></td>
+              <td>L* 0…100，a*/b* ±128（D50）</td></tr>
+          <tr><td>LCh</td><td><code>CIE LCH(ab) alpha float</code></td>
+              <td>L* 0…100，C* 0…133，h 0…360</td></tr>
+          <tr><td>XYZ</td><td><code>CIE XYZ alpha float</code></td>
+              <td>白点是 <b>0.9642 / 1 / 0.8249</b>，不是 1 / 1 / 1</td></tr>
+          <tr><td>CMYK</td><td><code>CMYK float</code></td>
+              <td>四个版、无 alpha；分色随 GIMP 里的 ICC 配置变</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>取色联动</h3></div>
+      <p>鼠标停在直方图的某一桶上，底部就给出这一桶里像素的平均色和占比。Lab 的
+         L*=54 那一桶平均是什么颜色、占了多少像素，直接读得出来。点一下锁住，再点取消。</p>
+      <p>前提是 RGB 缩略和目标空间的分量来自<b>同一次</b>缩放：分两次读即使尺寸相同，
+         重采样也不保证逐像素一致，桶里的像素索引就会和颜色对不上。</p>
+    </div>
+  </div>
+
+  <div class="dl" id="zh-sec-3">
+    <div class="dl-head"><h3>叠加 / 分栏</h3><span class="pill">两种看法</span></div>
+    <p><b>叠加</b>把几个分量画在同一片区域、共享纵轴，能比相对大小；<b>分栏</b>每个分量
+       一条横带、各自归一化，能看清各自形状。两种需求本来就冲突，所以做成开关。
+       叠加模式的横轴标 0%…100% 而不是具体量纲——三个分量量程不同，标一个会把另外
+       两个也说成那个量程；分栏模式每带各自标自己的量程。</p>
+  </div>
+
+  <div class="dl" id="zh-sec-4">
+    <div class="dl-head"><h3>色相是环，不是线</h3><span class="pill">环形统计</span></div>
+    <p>色相通道的 mean / SD 走环形统计（单位向量合向量的方向与长度），中位数和分位数
+       在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
+       是反色。直方图本身仍然把环摊成一条线，所以红色处必然断开，这是环摊成线躲不掉的
+       一刀。</p>
+  </div>
+
+  <p class="note">回归 <code>tools/check_hist_space.py</code> 140 条（纯 Python）/
+     171 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 147 条：
+     九空间的量纲、分桶、越界丢弃、取色、环形统计、插入图层尺寸都逐项核对。</p>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>直方图观察…</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-histogram-scope.zip">下载 直方图观察…</a>
+    <p class="muted small">115.1 KB · 校验：<code>SHA256 957765a80c24ce80d9c1bda731422676…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">同一个 256 桶，上限差三个数量级</a></li><li><a href="#zh-sec-2">取色联动</a></li><li><a href="#zh-sec-3">叠加 / 分栏</a></li><li><a href="#zh-sec-4">色相是环，不是线</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="color-scope.html"><span>上一篇</span>色彩空间示波器（Color Scope）</a><a class="next" href="filter-graph.html"><span>下一篇</span>滤镜栈图（Filter Stack Graph）</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Observe</p>
+  <h1>Histogram Scope</h1>
+  <div class="meta">
+    <code>plugin/histogram-scope</code>
+    <span class="tag t-noise">Inspect</span>
+    <span>Observe</span>
+  </div>
+  <p class="lede">同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近，换到 HSV 就散开了。这些差别靠原图看不出来，靠一条直方图也看不出来。</p>
+</section>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Observe → Histogram Scope…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-histogram-scope(image, drawable, space)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>同一个 256 桶，上限差三个数量级</h3><span class="pill">量纲</span></div>
+      <p>这是这个面板存在的理由。RGB 是 0…255，Lab 的 L* 是 0…100、a*/b* 是 ±128，
+         HSL 的 S 是 0…100，XYZ 的纯白只有 <code>0.8249</code>。统一按 0…1 分桶，Lab 的
+         a*/b* 会挤成中间一根柱子；统一按 0…255，XYZ 的高光端会突然归零。</p>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>空间</th><th>取数</th><th>量纲</th></tr></thead>
+        <tbody>
+          <tr><td>RGB</td><td><code>R'G'B'A u8</code></td><td>0…255，sRGB 编码值</td></tr>
+          <tr><td>HSV / HSL</td><td><code>HSVA</code> / <code>HSLA float</code></td>
+              <td>babl 给 0…1，乘 (360, 100, 100)</td></tr>
+          <tr><td>HSI / HSY</td><td>无 babl 格式，照 <code>color-levels.h</code> 算</td>
+              <td>H 0…360、S/I/Y 0…100</td></tr>
+          <tr><td>Lab</td><td><code>CIE Lab alpha float</code></td>
+              <td>L* 0…100，a*/b* ±128（D50）</td></tr>
+          <tr><td>LCh</td><td><code>CIE LCH(ab) alpha float</code></td>
+              <td>L* 0…100，C* 0…133，h 0…360</td></tr>
+          <tr><td>XYZ</td><td><code>CIE XYZ alpha float</code></td>
+              <td>白点是 <b>0.9642 / 1 / 0.8249</b>，不是 1 / 1 / 1</td></tr>
+          <tr><td>CMYK</td><td><code>CMYK float</code></td>
+              <td>四个版、无 alpha；分色随 GIMP 里的 ICC 配置变</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>取色联动</h3></div>
+      <p>鼠标停在直方图的某一桶上，底部就给出这一桶里像素的平均色和占比。Lab 的
+         L*=54 那一桶平均是什么颜色、占了多少像素，直接读得出来。点一下锁住，再点取消。</p>
+      <p>前提是 RGB 缩略和目标空间的分量来自<b>同一次</b>缩放：分两次读即使尺寸相同，
+         重采样也不保证逐像素一致，桶里的像素索引就会和颜色对不上。</p>
+    </div>
+  </div>
+
+  <div class="dl" id="en-sec-3">
+    <div class="dl-head"><h3>叠加 / 分栏</h3><span class="pill">两种看法</span></div>
+    <p><b>叠加</b>把几个分量画在同一片区域、共享纵轴，能比相对大小；<b>分栏</b>每个分量
+       一条横带、各自归一化，能看清各自形状。两种需求本来就冲突，所以做成开关。
+       叠加模式的横轴标 0%…100% 而不是具体量纲——三个分量量程不同，标一个会把另外
+       两个也说成那个量程；分栏模式每带各自标自己的量程。</p>
+  </div>
+
+  <div class="dl" id="en-sec-4">
+    <div class="dl-head"><h3>色相是环，不是线</h3><span class="pill">环形统计</span></div>
+    <p>色相通道的 mean / SD 走环形统计（单位向量合向量的方向与长度），中位数和分位数
+       在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
+       是反色。直方图本身仍然把环摊成一条线，所以红色处必然断开，这是环摊成线躲不掉的
+       一刀。</p>
+  </div>
+
+  <p class="note">回归 <code>tools/check_hist_space.py</code> 140 条（纯 Python）/
+     171 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 147 条：
+     九空间的量纲、分桶、越界丢弃、取色、环形统计、插入图层尺寸都逐项核对。</p>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Histogram Scope</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-histogram-scope.zip">Download Histogram Scope</a>
+    <p class="muted small">115.1 KB · checksum: <code>SHA256 957765a80c24ce80d9c1bda731422676…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">同一个 256 桶，上限差三个数量级</a></li><li><a href="#en-sec-2">取色联动</a></li><li><a href="#en-sec-3">叠加 / 分栏</a></li><li><a href="#en-sec-4">色相是环，不是线</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="color-scope.html"><span>Previous</span>Color Scope (Lab cloud)</a><a class="next" href="filter-graph.html"><span>Next</span>Filter Stack Graph</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">d1af5fe8</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

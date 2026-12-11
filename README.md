@@ -59,6 +59,7 @@ gegl-color-ops/
 ├── plugin/highpass-sharpen/  # Python 插件：高反差保留锐化（高通+叠加，只锐边缘，蒙版保护皮肤）
 ├── plugin/split-tone/        # Python 插件：分离色调（暗部/亮部两色轮 + 平衡/过渡，非破坏滤镜）
 ├── plugin/observe/           # Python 插件：观察层六种（黑白 / 陡峭 / 波浪 / 饱和 / 阈值 / 海报化）
+├── plugin/histogram-scope/   # Python 插件：九个色彩空间的直方图 + 取色联动
 ├── plugin/color-scope/       # Python 插件：色彩空间示波器（像素 → Lab 点云，可拖拽旋转 + 聚类命名）
 ├── plugin/super-palette/     # Python 插件：超级色板（常驻面板，选一个基色铺出整套同色系，点一下换前景色）
 ├── plugin/ring-palette/      # Python 插件：环形色板（色相环取色，一整套同气质颜色摆回环上，拖动旋转换色系）
@@ -604,6 +605,34 @@ alpha 都有回滚。与算子版本的区别是**一次性应用**——想随�
 插在原层正上方、原层像素逐位不变、每个滤镜挂得上、六种效果的方向对——去色后三通道
 相等、陡峭曲线暗部更暗亮部更亮、波浪出现反向台阶、阈值只有两种值且暗图也切得开、
 海报化每通道不超过 4 级）。
+
+### Python 插件：plugin/histogram-scope（直方图观察）
+
+同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、CMYK。
+菜单：`SuperMrWang → Observe → 直方图观察…`。
+
+为什么需要它：RGB 里挤成一团的两块颜色，到 Lab 的 a\* 轴上可能是分开的；HSL 里
+明度全堆在 50% 附近，换到 HSV 就散开了。这些差别靠原图看不出来，靠一条直方图也
+看不出来，得能当场换空间。
+
+几处不显然的地方：
+
+1. **同一个 256 桶，九个空间的上限差三个数量级**。RGB 是 0…255，Lab 的 L\* 是
+   0…100、a\*/b\* 是 ±128，HSL 的 S 是 0…100，XYZ 的纯白只有 0.8249（D50 白点，
+   不是 1）。统一按 0…1 分桶，Lab 的 a\*/b\* 会挤成中间一根柱子；统一按 0…255，
+   XYZ 的高光端会突然归零。每个分量必须带自己的量纲。
+2. **取色联动要求 RGB 和分量来自同一次缩放**。分两次读即使尺寸相同，重采样也不
+   保证逐像素一致，桶里的像素索引就会和颜色对不上。所以 `mask_io.read_drawable_formats`
+   一次复制、一次缩放、按多个 babl 格式读。
+3. **色相是环，不是线**。mean / SD 走环形统计（单位向量合向量的方向与长度），
+   中位数和分位数在环上没有定义、显示「—」。线性统计会把 350° 和 10° 平均成
+   180°——正好是反色。直方图本身仍把环摊成一条线，所以红色处必然断开。
+4. **CMYK 走 ICC**。四个版没有 alpha，分色由 GIMP 里配置的 CMYK profile 决定，
+   换一个 profile 同一张图的直方图形状就会变。
+
+回归：`tools/check_hist_space.py` 140 条（纯 Python）/ 171 条（带 numpy，含两路
+对拍）+ `tools/check_histogram_scope_gimp.py` 147 条（真 GIMP，九空间采样、取色、
+环形统计、插入图层尺寸）。
 
 ### Python 插件：plugin/color-scope（色彩空间示波器）
 

@@ -124,6 +124,9 @@ echo "    滤镜 / 图层菜单顶层      以插件界面编辑（与 SuperMrWa
                               清晰度去朦胧 / 可选颜色 / 曲线五支 / 镜头校正 /
                               照片滤镜 / 分离色调 / 网格变形 / 木偶变形，共 23 个算子）"
 echo "    SuperMrWang → Retouch/Classic  高低频 / 双曲线 / 中性灰 / 蓝通道 / 智能 / 表面磨皮 / 质感还原 / 三频分离 / 高反差锐化（本地算法）"
+echo "    SuperMrWang → Observe    观察层（黑白 / 陡峭曲线 / 波浪曲线 / 饱和度 / 阈值 / 海报化，零参数点了就建）
+                             直方图观察（九个色彩空间切着看分布 + 取色联动，可插入为图层）
+                             色彩空间示波器（Lab 点云 + sRGB 色域 + 聚类占比）"
 echo "    SuperMrWang → Retouch/AI       同三样，走 ComfyUI 预修（结构 + 预修一起给）"
 echo "    SuperMrWang → Blend      一键换天（泛洪认天空 + 边缘去污 + 影调匹配 + 前景重打光）"
 echo "    图层右键 → SuperMrWang → Convert / Mask / Retouch   与上面同样的分组，只留单层能用的"

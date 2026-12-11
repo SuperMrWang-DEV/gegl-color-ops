@@ -285,6 +285,45 @@ def read_drawable_format(drawable, fmt, long_edge, exact=None):
     return tw, th, data
 
 
+def read_drawable_formats(drawable, fmts, long_edge):
+    """一次复制、一次缩放，按多个 babl 格式读同一块缩略像素。
+
+    直方图要同时拿 RGB（取色联动）和目标空间（分桶）。连调两次
+    read_drawable_format 会复制两次、缩放两次——不仅慢一倍，两次重采样的
+    结果还不保证逐像素一致，桶里的像素索引就会和 RGB 对不上，取色会取到
+    隔壁的颜色。所以这里必须共用同一份缩略。
+
+    返回 ({fmt: bytes}, w, h)；通道数由 babl 决定，用 len(data)//(w*h) 反推。
+    """
+    w, h = drawable.get_width(), drawable.get_height()
+    long_edge = max(32, int(long_edge))
+    fmts = list(fmts)
+
+    def _grab(layer, tw, th):
+        rect = Gegl.Rectangle.new(0, 0, tw, th)
+        out = {}
+        for f in fmts:
+            raw = layer.get_buffer().get(rect, 1.0, f, Gegl.AbyssPolicy.NONE)
+            out[f] = bytes(bytearray(raw))
+        return out
+
+    if max(w, h) <= long_edge:
+        return _grab(drawable, w, h), w, h
+
+    tw, th = fit_size(w, h, long_edge)
+    image = drawable.get_image()
+    tmp = drawable.copy()
+    tmp.set_name("lb-hist-thumb")
+    image.insert_layer(tmp, None, image.get_item_position(drawable))
+    try:
+        _pdb('gimp-layer-scale', layer=tmp, new_width=tw, new_height=th,
+             local_origin=False)
+        data = _grab(tmp, tw, th)
+    finally:
+        image.remove_layer(tmp)
+    return data, tw, th
+
+
 def read_below_rgba(image, drawable, tw, th):
     """图层**下面**所有可见内容的合成，缩到 tw×th（「On layers」预览用）。
 

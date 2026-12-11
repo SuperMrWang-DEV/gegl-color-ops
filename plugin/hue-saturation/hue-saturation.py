@@ -655,7 +655,7 @@ def build_dialog(procedure, config, image, drawable):
     dlg.add_button(_('_Apply'), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
     dlg.get_style_context().add_class('lb-dialog')
-    ST._style_action_buttons(dlg, adaptive=True)   # 可拖边框，换屏跟随
+    ST._style_action_buttons(dlg, adaptive=True)   # 换屏跟随，边框锁住
 
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
     outer.set_border_width(16)

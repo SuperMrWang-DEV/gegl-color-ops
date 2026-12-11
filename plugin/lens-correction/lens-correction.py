@@ -156,7 +156,7 @@ def build_dialog(procedure, config, image, drawable):
     settings = load_settings(drawable)
 
     dlg = Gtk.Dialog(title=_("镜头校正"))
-    ST.adapt_size(dlg)      # 高度半屏、可拖边框、换屏跟随
+    ST.adapt_size(dlg)      # 高度半屏、换屏跟随；边框锁住
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)

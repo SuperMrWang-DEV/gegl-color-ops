@@ -115,6 +115,15 @@
        画虚线。面板跟着你选的图层走，也可以把整条链复制成文本。</summary>
   </entry>
   <entry>
+    <title>插件 · 直方图观察（Histogram Scope）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/histogram-scope.html"/>
+    <id>tag:github.com,2026:plugin-histogram-scope</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近，换到 HSV 就散开了。这些差别靠原图看不出来，靠一条直方图也看不出来。</summary>
+  </entry>
+  <entry>
     <title>插件 · 色彩空间示波器（Color Scope）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/color-scope.html"/>
     <id>tag:github.com,2026:plugin-color-scope</id>

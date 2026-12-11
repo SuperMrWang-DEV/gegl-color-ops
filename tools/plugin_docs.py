@@ -3085,6 +3085,7 @@ BRIEF = {
     "dodge": "提亮 / 压暗两条曲线压在黑蒙版下：涂到哪里动哪里。",
     "grey": "一层 50% 灰、柔光下恒等；白笔提亮、黑笔压暗、灰盖回去。",
     "observe": "六种观察层各一个菜单项：黑白、陡峭曲线、波浪曲线、饱和度、阈值、海报化。",
+    "histogram-scope": "九个色彩空间同一张图：RGB / HSV / HSL / HSI / HSY / Lab / LCh / XYZ / CMYK 切换着看分布，鼠标停在桶上直接读出那批像素的平均色。",
     "luminosity": "按亮度切七刀：亮部/暗部各 3 档 + 中间调，双击通道即变选区。",
     "ai-inpaint": "框一块地方、写一句提示词，交给本机 ComfyUI 重画，结果当新图层贴回原位。",
     "ai-expand": "把画布往外扩一圈，让 AI 把新长出来的地方画满，原图一个像素都不动。",
@@ -3164,6 +3165,7 @@ TITLE_EN = {
     "dodge": "Dodge & Burn",
     "grey": "Neutral Grey",
     "observe": "Inspection Layers",
+    "histogram-scope": "Histogram Scope",
     "filter-graph": "Filter Stack Graph",
     "color-scope": "Color Scope (Lab cloud)",
     "cutout": "Cut Out / Remove Background",
@@ -3233,6 +3235,9 @@ BRIEF_EN = {
             "black darkens, grey paints it back.",
     "observe": "Six inspection layers, one menu item each: black & white, steep "
                "curves, wave curves, saturation, threshold, posterize.",
+    "histogram-scope": "One picture, nine colour spaces: RGB, HSV, HSL, HSI, HSY, "
+                       "Lab, LCh, XYZ and CMYK. Hover a histogram bin to read the "
+                       "average colour of the pixels inside it.",
     "luminosity": "Seven channels cut by luminance: three lights, three darks and "
                   "midtones — double-click one to load it as a selection.",
     "cutout": "Two routes: AI (RMBG) keeps hair and fur, the local one "
@@ -3401,6 +3406,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "filter-graph": "Tools",
         "export-lut": "Tools",
         "observe": "Observe", "color-scope": "Observe",
+        "histogram-scope": "Observe",
         "black-white": "Color",
         "channel-mixer": "Color",
         "photo-filter": "Color",
@@ -4379,6 +4385,75 @@ PAGES.append(dict(
   <p class="note">回归 <code>tools/check_color_scope.py</code> 532 条 +
      <code>check_color_scope_gimp.py</code> 7 条：Lab 转换、色域包络、聚类占比与
      PDB 出图都逐项核对。</p>""",
+))
+
+PAGES.append(dict(
+    key='histogram-scope',
+    slug='histogram-scope',
+    title='直方图观察（Histogram Scope）',
+    tag=('观察', 't-noise'),
+    count='九个色彩空间',
+    area='Observe',
+    menu='SuperMrWang → Observe → 直方图观察…',
+    menus=['SuperMrWang → Observe → 直方图观察…'],
+    menus_en=['SuperMrWang → Observe → Histogram Scope…'],
+    pdb='lb-plugin-histogram-scope(image, drawable, space)',
+    lede="""同一张图切到九个色彩空间看分布：RGB、HSV、HSL、HSI、HSY、Lab、LCh、XYZ、
+       CMYK。RGB 里挤成一团的两块颜色，到 Lab 的 a* 轴上可能是分开的；HSL 里明度全堆在
+       50% 附近，换到 HSV 就散开了。这些差别靠原图看不出来，靠一条直方图也看不出来。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>同一个 256 桶，上限差三个数量级</h3><span class="pill">量纲</span></div>
+      <p>这是这个面板存在的理由。RGB 是 0…255，Lab 的 L* 是 0…100、a*/b* 是 ±128，
+         HSL 的 S 是 0…100，XYZ 的纯白只有 <code>0.8249</code>。统一按 0…1 分桶，Lab 的
+         a*/b* 会挤成中间一根柱子；统一按 0…255，XYZ 的高光端会突然归零。</p>
+      <div class="table-wrap"><table class="op-table">
+        <thead><tr><th>空间</th><th>取数</th><th>量纲</th></tr></thead>
+        <tbody>
+          <tr><td>RGB</td><td><code>R'G'B'A u8</code></td><td>0…255，sRGB 编码值</td></tr>
+          <tr><td>HSV / HSL</td><td><code>HSVA</code> / <code>HSLA float</code></td>
+              <td>babl 给 0…1，乘 (360, 100, 100)</td></tr>
+          <tr><td>HSI / HSY</td><td>无 babl 格式，照 <code>color-levels.h</code> 算</td>
+              <td>H 0…360、S/I/Y 0…100</td></tr>
+          <tr><td>Lab</td><td><code>CIE Lab alpha float</code></td>
+              <td>L* 0…100，a*/b* ±128（D50）</td></tr>
+          <tr><td>LCh</td><td><code>CIE LCH(ab) alpha float</code></td>
+              <td>L* 0…100，C* 0…133，h 0…360</td></tr>
+          <tr><td>XYZ</td><td><code>CIE XYZ alpha float</code></td>
+              <td>白点是 <b>0.9642 / 1 / 0.8249</b>，不是 1 / 1 / 1</td></tr>
+          <tr><td>CMYK</td><td><code>CMYK float</code></td>
+              <td>四个版、无 alpha；分色随 GIMP 里的 ICC 配置变</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>取色联动</h3></div>
+      <p>鼠标停在直方图的某一桶上，底部就给出这一桶里像素的平均色和占比。Lab 的
+         L*=54 那一桶平均是什么颜色、占了多少像素，直接读得出来。点一下锁住，再点取消。</p>
+      <p>前提是 RGB 缩略和目标空间的分量来自<b>同一次</b>缩放：分两次读即使尺寸相同，
+         重采样也不保证逐像素一致，桶里的像素索引就会和颜色对不上。</p>
+    </div>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>叠加 / 分栏</h3><span class="pill">两种看法</span></div>
+    <p><b>叠加</b>把几个分量画在同一片区域、共享纵轴，能比相对大小；<b>分栏</b>每个分量
+       一条横带、各自归一化，能看清各自形状。两种需求本来就冲突，所以做成开关。
+       叠加模式的横轴标 0%…100% 而不是具体量纲——三个分量量程不同，标一个会把另外
+       两个也说成那个量程；分栏模式每带各自标自己的量程。</p>
+  </div>
+
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>色相是环，不是线</h3><span class="pill">环形统计</span></div>
+    <p>色相通道的 mean / SD 走环形统计（单位向量合向量的方向与长度），中位数和分位数
+       在环上没有定义，显示「—」。用线性统计的话，350° 和 10° 会被平均成 180°——正好
+       是反色。直方图本身仍然把环摊成一条线，所以红色处必然断开，这是环摊成线躲不掉的
+       一刀。</p>
+  </div>
+
+  <p class="note">回归 <code>tools/check_hist_space.py</code> 140 条（纯 Python）/
+     171 条（带 numpy，含两路对拍）+ <code>check_histogram_scope_gimp.py</code> 147 条：
+     九空间的量纲、分桶、越界丢弃、取色、环形统计、插入图层尺寸都逐项核对。</p>""",
 ))
 
 PAGES.append(dict(

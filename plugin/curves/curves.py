@@ -115,7 +115,8 @@ def _is_preset_sep(model, it, _data=None):
 
 LIVE_LAYER_NAME = '__curves_live_canvas__'   # 临时预览层，退出对话框一定删掉
 GRAPH_NP = 480         # 画布的下限（小屏 / 拿不到显示器时用这个）
-NP_CANVAS_MIN = 300    # 屏幕实在太矮时的硬底线：放得下比画布大更重要
+NP_CANVAS_MIN = 220    # 画布下限：220 见方再小抓点就挤了；
+                       # 450 会把这一个家族顶到 649 高，比别家高出一截
 NP_CANVAS_MAX = 1000   # 再大就只是空放大：1000 px 里曲线和抓点已经够用
 NP_MARGIN_W = 24       # 左右留给窗口边框/阴影
 GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会被框裁掉半个圆
@@ -266,16 +267,18 @@ def np_canvas_side(dlg, garea, side, area=None):
     target_h = int(round(float(wa[1]) * ST.FIT_FRACTION))
     for _ in range(2):
         garea.set_size_request(side, side)
-        nat = dlg.get_preferred_size()[1]
+        mn, nat = dlg.get_preferred_size()
         chrome_w = max(0, nat.width - side)
         # 画布以外的固定部分（预设行 / 通道行 / 数值框 / 底栏）实测在 200~240
         # 之间。窗口还没 map 时 get_preferred_size 只算到一半，量出来可能只有
         # 40 多——照着算会把画布放得过大，整个框比别的家族高出一截。给个下限
         # 兜住，宁可画布小一点。
-        chrome_h = max(0, nat.height - side, 200)
+        # 用**最小**高度：屏幕矮的时候窗口能不能压到目标，卡的是 min 不是 nat
+        chrome_h = max(0, mn.height - side, 200)
         room = min(wa[0] - chrome_w - NP_MARGIN_W,
                    target_h - chrome_h)
         want = int(min(NP_CANVAS_MAX, room))
+        print("DBG side=%s nat=%s chrome_h=%s room=%s" % (side, nat.height, chrome_h, room))
         if want < GRAPH_NP:
             # 屏幕矮（1366×768 这类）：宁可画布小一点也别把按钮顶到屏外
             want = int(max(NP_CANVAS_MIN, want))
@@ -716,7 +719,9 @@ def build_dialog(procedure, config, image, drawable, space):
     dlg._lb_follows = True
     # 和别的弹窗同一套皮：.lb-dialog 让按钮/输入框的规则生效
     dlg.get_style_context().add_class('lb-dialog')
-    ST._style_action_buttons(dlg, adaptive=True)   # 已可拉大，换屏交给画布
+    # 只有这一个家族传不了 adaptive：它可拉大是画布在用（见上面注释），
+    # 尺寸统一和换屏都由本函数自己接线，lb_style 只负责给它开局高度
+    ST._style_action_buttons(dlg)
 
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
     outer.set_border_width(16)
@@ -793,7 +798,7 @@ def build_dialog(procedure, config, image, drawable, space):
     # 固定部分给个初值，map 之后 on_first_map 再精确算一遍。
     _wa = PG.monitor_workarea(None) or PG.workarea()
     gside = max(NP_CANVAS_MIN,
-                min(GRAPH_NP, int(round(float(_wa[1]) * ST.FIT_FRACTION)) - 220))
+                min(GRAPH_NP, int(round(float(_wa[1]) * ST.FIT_FRACTION)) - 330))
     garea.set_size_request(gside, gside)
     garea.set_can_focus(True)
     # size_request 当下限用，画布随窗口一起长：geom() 取分配区里最大的
@@ -831,7 +836,15 @@ def build_dialog(procedure, config, image, drawable, space):
         _("No thumbnail — the canvas itself is the preview"))
     hint = _label(hint_text, dim=True, cls='lb-hint')
     hint.set_hexpand(True)
-    hint.set_line_wrap(True)
+    # 不换行：带 wrap 的 Label 最小高度按「极窄宽度下折几行」算，实测 156 px
+    # （自然高度才 26），把整个对话框的最低高度顶到 642，画布怎么算都压不下来。
+    # 两行文本在 56 字符里排得下，外层真不够时用省略号收尾。
+    hint.set_line_wrap(False)
+    try:
+        from gi.repository import Pango
+        hint.set_ellipsize(Pango.EllipsizeMode.END)
+    except Exception:
+        pass
     hint.set_max_width_chars(56)
     hint.set_valign(Gtk.Align.CENTER)
     bottom.add(hint)

@@ -5763,3 +5763,81 @@ msgstr "%s 还不能回到插件界面：它的对话框没法把这条滤镜的
 #: plugin/edit-filter/edit-filter.py
 msgid "Plug-in %s is not installed."
 msgstr "插件 %s 没有安装。"
+
+# ---- histogram-scope（直方图观察） ------------------------------------------
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Histogram Scope"
+msgstr "直方图观察"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Histogram Scope..."
+msgstr "直方图观察…"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Layout"
+msgstr "布局"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Split"
+msgstr "分栏"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Close"
+msgstr "关闭"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Insert as layer"
+msgstr "插入为图层"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Nothing sampled yet."
+msgstr "还没有采样。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Hover the histogram to read the colour of a bin."
+msgstr "把鼠标停在直方图上，读出这一桶的颜色。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Histogram · %s"
+msgstr "直方图 · %s"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Which space to sample when there is no dialog: rgb, hsv, hsl, hsi, hsy, lab, lch, xyz or cmyk."
+msgstr "非交互时采哪个空间：rgb、hsv、hsl、hsi、hsy、lab、lch、xyz 或 cmyk。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "sRGB encoded values, the same reading as the Levels dialog."
+msgstr "sRGB 编码值，和色阶对话框同一条口径。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Value is the brightest channel, so a saturated colour and its grey twin sit at different heights. Hue wraps: red tears at both ends because a circle cannot be laid out on a line."
+msgstr "明度取最亮的通道，所以一个饱和色和它的灰色同伙高度不同。色相是环：红色在两端断开——环摊成线躲不掉这一刀。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Lightness is (max+min)/2, so pure red, green and blue all sit at 50%. This is the space the Color blend mode reads."
+msgstr "明度是 (max+min)/2，所以纯红、纯绿、纯蓝都落在 50%。Color 混合模式读的就是这个空间。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Cosine hue and intensity = mean(R,G,B). Computed here from RGB; babl has no HSI format."
+msgstr "余弦色相，强度 = (R+G+B)/3。babl 没有 HSI 格式，这里从 RGB 算。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Six-sector hue and Rec.601 luma (0.30/0.59/0.11). Computed here from RGB."
+msgstr "六扇区色相，亮度走 Rec.601（0.30/0.59/0.11）。这里从 RGB 算。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "CIE Lab with a D50 white point (babl's PCS). a* and b* pivot about 0, so the histogram is centred, not left-aligned."
+msgstr "CIE Lab，D50 白点（babl 的 PCS）。a*/b* 以 0 为中心，所以直方图是居中的，不是靠左对齐。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "The same Lab data in polar form: chroma is a distance from neutral, so C* always starts at 0. Hue wraps like HSV."
+msgstr "同一份 Lab 数据的极坐标形式：彩度是离中性的距离，所以 C* 一定从 0 开始。色相和 HSV 一样是环。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Tristimulus values, D50 white: pure white reads 0.9642 / 1.0 / 0.8249, not 1 / 1 / 1. Y is luminance."
+msgstr "三刺激值，D50 白点：纯白读出来是 0.9642 / 1.0 / 0.8249，不是 1 / 1 / 1。Y 是亮度。"
+
+#: plugin/histogram-scope/histogram-scope.py
+msgid "Four plates, no alpha. The split comes from the CMYK profile configured in GIMP, so the shape changes with that profile."
+msgstr "四个版，没有 alpha。分色来自 GIMP 里配置的 CMYK profile，换一个 profile 形状就会变。"
