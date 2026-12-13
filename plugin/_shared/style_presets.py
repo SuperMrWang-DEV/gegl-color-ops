@@ -129,8 +129,34 @@ PRESETS = (
          "angle": 19, "distance": 14, "size": 18, "invert": False,
          "mode": "overlay"},
       "gradient-overlay": {
-         "enabled": True, "opacity": 60, "style": "linear",
-         "angle": 90, "scale": 100, "reverse": False}}),
+          "enabled": True, "opacity": 60, "style": "linear",
+          "angle": 90, "scale": 100, "reverse": False}}),
+
+    ("web-button", "classic", "Web button",
+     "Glossy raised button — gradient sheen, inner bevel, rim and a soft drop shadow.",
+     {"color-overlay": {
+         "enabled": True, "color": (0.16, 0.42, 0.72),
+         "opacity": 100, "mode": "normal"},
+      "gradient-overlay": {
+          "enabled": True, "opacity": 55, "style": "linear",
+          "angle": 90, "scale": 100, "reverse": False, "mode": "softlight"},
+      "bevel": {
+          "enabled": True, "style": "inner", "method": "smooth",
+          "depth": 100, "direction": "up", "size": 5, "soften": 1,
+          "highlight_color": (1, 1, 1), "highlight_opacity": 90,
+          "shadow_color": (0, 0, 0), "shadow_opacity": 45},
+      "inner-shadow": {
+          "enabled": True, "color": (0.05, 0.18, 0.38), "opacity": 40,
+          "angle": 90, "use_global": False, "distance": 2,
+          "choke": 0, "size": 3},
+      "stroke": {
+          "enabled": True, "size": 1.5, "position": "inside",
+          "fill": "color", "color": (0.07, 0.2, 0.4), "opacity": 100,
+          "mode": "normal"},
+      "drop-shadow": {
+          "enabled": True, "color": (0, 0, 0), "opacity": 40,
+          "angle": 90, "use_global": False, "distance": 3,
+          "spread": 0, "size": 5, "contour": "linear"}}),
 
     # ---- Effects（PS 没有，Beaver 出彩）-----------------------------------
     ("glass", "effect", "Glass",

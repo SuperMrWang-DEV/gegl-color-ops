@@ -102,10 +102,10 @@ window.addEventListener("DOMContentLoaded", function () {
          │  描边                     │
          └──────────────────────────┘</code></pre>
 <p>勾一个效果、拖几根滑杆，画面立刻跟着动；关掉滤镜整块消失；存成 XCF 再打开，滑杆还在原来的位置。这就是 PS 的「智能滤镜」，也就是 GIMP 3 里唯一的非破坏编辑方式。</p>
-<blockquote><p>仓库里还有一份<strong>破坏性</strong>的 Python 版：<code>plugin/layer-style</code>（菜单是 <code>SuperMrWang → Layer → 图层样式…</code>）。它把十个效果算完、造出一组可编辑图层给你，代价是原像素被换成了图层组，参数不会再回来。两版功能面一样，要「随时能改参数」用这一条，要「拿到能单独编辑的效果图层」用那一条。</p></blockquote>
+<blockquote><p>UI 在 <code>plugin/layer-style</code>（菜单 <code>SuperMrWang → Layer → 图层样式…</code>）。它<strong>只对应这一条算子</strong>：对话框里改参数就是写这条滤镜的属性，预览和最终结果是同一个算子算的、逐像素一致；确认后把这条活滤镜挂到图层上，重开对话框读回同一条滤镜继续编辑。另带 15 个预设、颜色/渐变/图案等资产注入。</p></blockquote>
 <h2 id="为什么非得是-gegl-算子">为什么非得是 GEGL 算子</h2>
 <p>GIMP 3 的非破坏链路只认 GEGL 算子：<code>Gimp.DrawableFilter.new(drawable, op, name)</code> 把<strong>算子名</strong>挂到 drawable 的滤镜栈上，参数读写的是算子的属性，改完 <code>filter.update()</code> 重算一遍。滤镜栈随 XCF 存盘、随撤销回退。</p>
-<p>Python 插件做不到这件事——它只能读像素、算、写像素。哪怕自己造十个图层，那也已经是一份烤好的结果（这就是 <code>plugin/layer-style</code> 的做法）。所以「非破坏」不是实现风格的选择题，而是「C / GEGL」还是「Python / 像素」的分水岭。</p>
+<p>插件的 UI 用 Python 写，但<strong>渲染只走这一个 C 算子</strong>——参数经 <code>style_gegl_map</code> 映射成算子属性，预览经 <code>style_gegl_render</code> 直接调算子同步出图。这样既保住了 Python 做界面的灵活（预设库、控件、取色联动），又让非破坏编辑和数据流只有一份实现。</p>
 <h2 id="参数">参数</h2>
 <p>所有效果的勾选框在第一层，缩进两格的参数属于上面那个效果。角度/高度跟随全局光时，<code>angle</code>、<code>altitude</code> 被 <code>global-angle</code> / <code>global-altitude</code> 覆盖（PS 同）。</p>
 <p><strong>没勾的效果整组不显示</strong>：十个效果 74 个参数，全平铺是一个没法用的长条。所以每个参数都挂了 <code>ui_meta ("visible", "&lt;效果&gt;-on")</code>（GUM 语法，GIMP 3 的通用参数面板会跟着勾选框实时显隐），斜面的「描边大小」还要再多一个条件 <code>bevel-on &amp; bevel-style {stroke}</code>。角度/高度不清掉、只是<strong>变灰</strong>： <code>ui_meta ("sensitive", "&lt;效果&gt;-on &amp; ! &lt;效果&gt;-global")</code> —— 勾了「使用全局光」它就没意义了，但把滑杆藏起来会让人以为参数丢了。</p>
@@ -258,7 +258,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">e1d012dd</span>
+    <span class="muted">c31cb9b7</span>
   </div>
 </footer>
 <script>

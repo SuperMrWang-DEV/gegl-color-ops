@@ -28,9 +28,18 @@ FMT_U8 = "R'G'B'A u8"
 
 
 def _coerce(node, key, val):
-    """按 pspec 类型落 GEGL 属性；颜色字符串原样交给 Gegl.Color。"""
+    """按 pspec 类型落 GEGL 属性。
+
+    颜色：style_to_props 给的是 '#RRGGBB' 字符串，但裸 Gegl.Node 的
+    set_property 收不了 gchararray→GeglColor（静默忽略、退回算子默认色，
+    设蓝色却渲染成红色）。必须先转成 Gegl.Color 对象再设。Gimp 的
+    DrawableFilter config 能解析字符串，所以只有这条裸 GEGL 预览路径要转。
+    """
     try:
-        node.set_property(key, val)
+        if isinstance(val, str) and val.startswith("#"):
+            node.set_property(key, Gegl.Color.new(val))
+        else:
+            node.set_property(key, val)
     except Exception:
         pass
 

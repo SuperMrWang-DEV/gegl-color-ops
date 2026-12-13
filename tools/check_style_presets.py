@@ -112,6 +112,25 @@ for k in ("chamfer-bevel", "pillow-emboss", "long-shadow", "neon",
           "glass", "metal", "engraved"):
     ok("Beaver 精品有对应预设 %s" % k, k in keys)
 
+# ---- Web 按钮预设 -----------------------------------------------------------
+print("\n[Web 按钮预设]")
+ok("web-button 在 classic 组",
+   SP.preset_info("web-button") is not None and
+   SP.preset_info("web-button")[0] == "classic")
+wb = SP.preset_style("web-button")
+wb_on = LS.enabled_effects(wb)
+for eff in ("color-overlay", "gradient-overlay", "bevel",
+            "inner-shadow", "stroke", "drop-shadow"):
+    ok("web-button 开了 %s" % eff, eff in wb_on, wb_on)
+ok("web-button 斜面高光朝上",
+   wb["effects"]["bevel"]["style"] == "inner" and
+   wb["effects"]["bevel"]["direction"] == "up")
+ok("web-button 有垂直渐变光泽",
+   wb["effects"]["gradient-overlay"]["angle"] == 90 and
+   wb["effects"]["gradient-overlay"]["mode"] == "softlight")
+ok("web-button 描边在内侧",
+   wb["effects"]["stroke"]["position"] == "inside")
+
 # ---- 用户样式本地存储 -------------------------------------------------------
 print("\n[用户样式存储]")
 tmp = tempfile.mkdtemp(prefix="ls-presets-")

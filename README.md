@@ -198,7 +198,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:wavelet-denoise` | Wavelet Denoise | Wavelet Denoise | Noise | Area | à trous 平稳小波（B3 样条，不下采样所以平移不变）：细节层用 NeighShrink 按 3×3 邻域能量收缩——硬边九宫格都大所以保住，噪声能量低所以归零。σ 用中位数绝对偏差估，512 桶直方图 O(n) |
 | `lb:nlm-denoise` | Non-local Means Denoise | Non-local Means Denoise | Noise | Area | 非局部均值（Buades 2005）：搜索窗里找相似块加权平均，块距离只走 L 省三分之二算力，exp 走 256 项查表 + 提前终止。保重复纹理（砖墙/草地/头发），慢是设计的一部分 |
 | `lb:dust-scratches` | Dust & Scratches | Dust & Scratches | Noise | Area | PS「蒙尘与划痕」等价：取阈值内邻居的中值，中心自己不入集合，所以孤立灰尘被抹掉而真实边缘不动 |
-| `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）全在一个算子里，挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。`plugin/layer-style` 的 UI 只对应这一条算子（预览/结果同一实现），还带 14 个预设 |
+| `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）全在一个算子里，挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。`plugin/layer-style` 的 UI 只对应这一条算子（预览/结果同一实现），还带 15 个预设 |
 | `lb:dither` | Dither | Dither | Pixel | Filter | 误差扩散抖动：Floyd–Steinberg / Atkinson / Sierra Lite / Burkes / Stucki / Jarvis，外加 Bayer 4×4 / 8×8、白噪声与纯阈值。2–16 级，灰阶 / 双色 / 彩色三种输出；误差在 sRGB 编码值上扩散，开 `linear` 会变成物理正确但发闷的版本 |
 | `lb:equations` | Equations | Equations | Pixel | Filter | 给每个像素写公式：四个通道各一条表达式，可引用 r/g/b/a、坐标 x/y、尺寸 w/h、归一化 u/v，31 个函数（sin…fbm）。编译成 RPN 栈指令，逐像素一次数组遍历。Affinity 独有的滤镜，PS 与 GIMP 都没有等价物 |
 | `lb:procedural-texture` | Procedural Texture | Procedural Texture | Pixel | Filter | 用公式长纹理：同一个引擎，但忽略输入像素，四通道全从坐标算。noise / cell / fbm / turb 四种噪声，scale 定「多少像素一个单位」，seed 换一张纹理而不是平移。Affinity 的 Procedural Texture |
@@ -1614,8 +1614,8 @@ PS 的「图层 → 图层样式」整套搬过来：**投影、内阴影、外�
 预览实时跟着动——**UI 只对应 `lb:layer-style` 这一个 GEGL 算子**：对话框里每改一个
 参数就同步用同一个 C 算子算一帧预览，确认后把这条活滤镜挂到图层上，预览和结果逐像素
 一致。没有后台线程、没有分级降采样（C 算子本身够快，也彻底没了拖动卡顿）。
-对话框顶部一条**预设样式库**：14 个精选样式按 PS Styles 面板分三组
-（基础 / 经典 / 特效，含玻璃、长投影、霓虹、金属、雕刻——从 LinuxBeaver 一百多个
+对话框顶部一条**预设样式库**：15 个精选样式按 PS Styles 面板分三组
+（基础 / 经典 / 特效，含玻璃、长投影、霓虹、金属、雕刻、网页按钮——从 LinuxBeaver 一百多个
 样式里挑出的精品），点一下套用；自己的搭配点 `Save…` 存到本地，下次从 `My styles`
 读回。
 
