@@ -1393,10 +1393,13 @@ def render(rgba, w, h, style, assets=None, progress=None, preblend=True):
         acc = composite_one(acc, src, "normal", 1.0)
     for name in above:
         emit(name)
+    # acc 已经是「below + 内容 + above」的完整合成，和 preview() 的结果逐
+    # 像素相等（见 render 的 preblend 路径）。缓存下来让 preview() 直接返回，
+    # 省掉一次全尺寸 composite —— 这是拖动预览里最大的一块重复开销。
     return {"layers": layers, "notes": notes, "alpha": alpha,
             "size": (w, h), "seconds": time.time() - t0,
             "preblended": preblend,
-            "source": src}
+            "source": src, "composite": acc if preblend else None}
 
 
 def render_bytes(rgba, w, h, style, assets=None, progress=None):
@@ -1410,8 +1413,16 @@ def render_bytes(rgba, w, h, style, assets=None, progress=None):
 
 
 def preview(plan, w, h, background=(0.0, 0.0, 0.0, 0.0)):
-    """把计划合成成一张 RGBA（预览用：内容 + 全部效果）。"""
+    """把计划合成成一张 RGBA（预览用：内容 + 全部效果）。
+
+    render() 的 preblend 路径已经把最终合成算进 plan["composite"]，透明
+    背景时直接返回它（逐像素等价），省掉一遍全尺寸 composite。非 preblend
+    或指定了非透明底色才走下面的完整合成。
+    """
     _need_numpy()
+    cached = plan.get("composite")
+    if cached is not None and background == (0.0, 0.0, 0.0, 0.0):
+        return cached
     src = plan["source"]
     below = [dict(rgba=l["rgba"], mode=l["mode"], opacity=l["opacity"])
              for l in plan["layers"] if l["role"] == "below"]

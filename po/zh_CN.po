@@ -5925,3 +5925,15 @@ msgstr "粘贴并载入"
 #: plugin/layer-style/layer-style.py
 msgid "Load this code"
 msgstr "载入这段代码"
+
+#: plugin/layer-style/layer-style.py
+msgid "quick preview"
+msgstr "快速预览"
+
+#: plugin/layer-style/layer-style.py
+msgid "preview %s"
+msgstr "预览 %s"
+
+#: plugin/layer-style/layer-style.py
+msgid "%d effect(s) on · %s (full size %s)"
+msgstr "已开 %d 个效果 · %s（原图 %s）"

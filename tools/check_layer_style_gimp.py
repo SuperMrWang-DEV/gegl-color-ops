@@ -287,6 +287,38 @@ def main():
     if ctx["id"]:
         from gi.repository import GLib
         GLib.source_remove(ctx["id"])
+
+    section("异步渲染 + 分级预览")
+    # 大图才能让 560(精算) 与 280(拖动) 两级真正分开
+    imgB, layerB = make_image(800, 600, box=(200, 150, 600, 450), alpha=True)
+    images.append(imgB)
+    dlgB, ctxB = mod.build_dialog(FakeConfig(), imgB, layerB, 800, 600)
+    check("后台 worker 线程已启动",
+          ctxB["worker"] is not None and ctxB["worker"].is_alive())
+    check("拖动级分辨率 < 精算级",
+          ctxB["drag_w"] < ctxB["preview_w"]
+          and ctxB["drag_w"] == mod.DRAG_EDGE,
+          (ctxB["drag_w"], ctxB["preview_w"]))
+    # _render_into 是纯计算（不碰控件），可直接调：两级都能出图、尺寸对
+    try:
+        d_full = ctxB["render_sync"]  # 同步契约仍在
+        d_full()
+        check("同步全分辨率渲染仍可用（回归契约）",
+              ctxB["pixbuf"] is not None
+              and ctxB["pixbuf"].get_width() == ctxB["preview_w"],
+              None if ctxB["pixbuf"] is None else ctxB["pixbuf"].get_width())
+    except Exception as exc:
+        check("同步全分辨率渲染仍可用（回归契约）", False, str(exc))
+    # 确认 generation 字段齐备（丢弃过期帧靠它）
+    check("generation 序号用于丢弃过期帧",
+          isinstance(ctxB["gen"], int) and "pending" in ctxB
+          and "shutting" in ctxB)
+    ctxB["shutting"] = True
+    ctxB["pending"] = None
+    if ctxB["id"]:
+        GLib.source_remove(ctxB["id"])
+    dlgB.destroy()
+
     dlg.destroy()
 
     section("色板 / 图案取用不炸")

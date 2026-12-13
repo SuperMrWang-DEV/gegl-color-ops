@@ -6398,7 +6398,7 @@ msgstr ""
 #: plugin/curves/curves.py:1226
 #: plugin/cutout/cutout.py:646
 #: plugin/histogram-scope/histogram-scope.py:1221
-#: plugin/layer-style/layer-style.py:1153
+#: plugin/layer-style/layer-style.py:1243
 #: plugin/layer-to-channel/layer-to-channel.py:297
 #: plugin/layer-to-selection/layer-to-selection.py:301
 #: plugin/mesh-warp/mesh-warp.py:974
@@ -7770,8 +7770,8 @@ msgstr ""
 
 #: plugin/color-range/color-range.py:228
 #: plugin/edit-filter/edit-filter.py:63
-#: plugin/layer-style/layer-style.py:455
-#: plugin/layer-style/layer-style.py:731
+#: plugin/layer-style/layer-style.py:458
+#: plugin/layer-style/layer-style.py:742
 msgid "Cancel"
 msgstr ""
 
@@ -8861,170 +8861,178 @@ msgstr ""
 msgid "Histogram (%s): %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:323
+#: plugin/layer-style/layer-style.py:326
 #: plugin/mesh-warp/mesh-warp.py:198
 #: plugin/puppet-warp/puppet-warp.py:228
 #: plugin/vanishing-point/vanishing-point.py:160
 msgid "Read the layer at the wrong size: %d×%d, expected %d×%d"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:330
+#: plugin/layer-style/layer-style.py:333
 msgid "No effect is turned on — tick at least one on the left before applying."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:452
+#: plugin/layer-style/layer-style.py:455
 msgid "Layer Style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:456
+#: plugin/layer-style/layer-style.py:459
 msgid "Apply"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:470
+#: plugin/layer-style/layer-style.py:473
 msgid "Style:"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:473
+#: plugin/layer-style/layer-style.py:476
 msgid "— %s —"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:480
+#: plugin/layer-style/layer-style.py:482
 msgid "Apply preset"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:483
+#: plugin/layer-style/layer-style.py:485
 msgid "My styles…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:488
+#: plugin/layer-style/layer-style.py:490
 msgid "Save…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:502
+#: plugin/layer-style/layer-style.py:504
 msgid "Effects"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:544
+#: plugin/layer-style/layer-style.py:555
 msgid "Style code — copy this style to another layer"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:552
+#: plugin/layer-style/layer-style.py:563
 msgid "Copy code"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:553
+#: plugin/layer-style/layer-style.py:564
 msgid "Paste and load"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:554
+#: plugin/layer-style/layer-style.py:565
 msgid "Load this code"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:557
+#: plugin/layer-style/layer-style.py:568
 msgid "Sizes are document pixels — pasting onto a different-sized layer keeps them as they are."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:601
+#: plugin/layer-style/layer-style.py:612
 msgid "Edited — press “Load this code” to use these values."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:632
+#: plugin/layer-style/layer-style.py:643
 msgid "That is not a style code: %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:638
+#: plugin/layer-style/layer-style.py:649
 msgid "Loaded — %d effect(s) on."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:657
+#: plugin/layer-style/layer-style.py:668
 msgid "Copied %d characters. Open the other layer's dialog, paste into this box and press “Load this code”."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:664
+#: plugin/layer-style/layer-style.py:675
 msgid "The clipboard refused (%s); the code is selected — press Ctrl+C."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:673
+#: plugin/layer-style/layer-style.py:684
 msgid "Could not read the clipboard: %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:676
+#: plugin/layer-style/layer-style.py:687
 msgid "The clipboard is empty."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:711
+#: plugin/layer-style/layer-style.py:722
 msgid "Applied “%s” — %d effect(s) on."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:730
+#: plugin/layer-style/layer-style.py:741
 msgid "Save style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:732
+#: plugin/layer-style/layer-style.py:743
 msgid "Save"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:735
+#: plugin/layer-style/layer-style.py:746
 msgid "My style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:747
+#: plugin/layer-style/layer-style.py:758
 msgid "Saved to %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:786
-msgid "%d effect(s) on · preview %s (full size %s)"
+#: plugin/layer-style/layer-style.py:808
+msgid "quick preview"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:851
-#: plugin/layer-style/layer-style.py:888
+#: plugin/layer-style/layer-style.py:808
+msgid "preview %s"
+msgstr ""
+
+#: plugin/layer-style/layer-style.py:810
+msgid "%d effect(s) on · %s (full size %s)"
+msgstr ""
+
+#: plugin/layer-style/layer-style.py:933
+#: plugin/layer-style/layer-style.py:970
 msgid "Blend Options"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1080
+#: plugin/layer-style/layer-style.py:1167
 msgid "This build of GIMP has no GTK — nothing to click on. (%s). Pass the style through the style argument instead (a JSON string)."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1100
+#: plugin/layer-style/layer-style.py:1190
 #: plugin/mesh-warp/mesh-warp.py:124
 #: plugin/puppet-warp/puppet-warp.py:121
 #: plugin/vanishing-point/vanishing-point.py:118
 msgid "Nothing is selected. Pick a pixel layer first."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1102
+#: plugin/layer-style/layer-style.py:1192
 msgid "That is not a layer. Select a pixel layer."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1104
+#: plugin/layer-style/layer-style.py:1194
 msgid "That is a layer group. Pick a single layer inside it — a group has no pixels to draw a style from."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1108
+#: plugin/layer-style/layer-style.py:1198
 msgid "The layer is %d×%d — too small for a style."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1125
+#: plugin/layer-style/layer-style.py:1215
 msgid "Layer Style…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1127
+#: plugin/layer-style/layer-style.py:1217
 msgid "Drop shadow, glows, bevel, satin, overlays and stroke — as a group of editable layers, with live preview"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1129
+#: plugin/layer-style/layer-style.py:1219
 msgid "Photoshop's layer styles: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. Each one has its own blend mode, colour, angle, distance, size and contour. The result is a layer group holding the original layer plus one layer per effect, so nothing is baked into the pixels."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1138
+#: plugin/layer-style/layer-style.py:1228
 msgid "Style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1139
+#: plugin/layer-style/layer-style.py:1229
 msgid "The whole style as a JSON string. The dialog's \"Style code\" box holds exactly this string — copy it from one layer and paste it into another layer's box (or pass it here from a script) to get the same style. Leave empty to use whatever style that layer was last given (it is stored in the XCF), or the defaults with the drop shadow on for a fresh layer."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1172
+#: plugin/layer-style/layer-style.py:1262
 msgid "Layer style: %d layer(s) in \"%s\" · %s · %.1f s"
 msgstr ""
 

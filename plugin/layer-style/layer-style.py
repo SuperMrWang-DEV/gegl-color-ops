@@ -38,6 +38,7 @@
 import os as _os
 import sys as _sys
 import time
+import threading
 
 import gi
 gi.require_version('Gimp', '3.0')
@@ -64,8 +65,10 @@ import mask_io as MI                    # noqa: E402
 
 PROC = 'lb-plugin-layer-style'
 GROUP_SUFFIX = " (layer style)"
-# 预览长边。560 时 420×320 的图一次 render 约 60~100 ms，拖滑杆跟得上手。
+# 预览长边。停手后按这个尺寸精算；拖动时用 DRAG_EDGE 快速反馈。
 PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
+DRAG_EDGE = 280              # 拖动中：面积 1/4，render 快 ~4 倍，跟手
+DRAG_DELAY_MS = 150          # 停手多久后升级到全分辨率精算
 
 
 # ---- 从 GIMP 取渐变 / 图案 -------------------------------------------------
@@ -531,10 +534,19 @@ def build_dialog(config, image, drawable, w, h):
     rscroll.add(stack)
     right.pack_start(rscroll, True, True, 0)
 
+    # 拖动中用低分辨率像素（面积 1/4），停手后换回全分辨率精算。两份都从
+    # drawable 读一次（GIMP 的 layer-scale 是毫秒级），存着反复用。
+    dw, dh, drag_rgba = MI.read_drawable_rgba(drawable, DRAG_EDGE)
+    dk = float(w) / max(dw, 1)
+
     ctx = {"style": style, "k": k, "assets": {}, "pixbuf": None,
            "id": 0, "page": "blend", "preview_w": pw, "preview_h": ph,
            "preview_rgba": prgba, "controls": {}, "drawable": drawable,
-           "quiet": False}
+           "quiet": False,
+           # 分级预览 + 后台渲染
+           "drag_w": dw, "drag_h": dh, "drag_rgba": drag_rgba, "drag_k": dk,
+           "gen": 0, "shutting": False, "worker": None, "pending": None,
+           "render_sync": None, "upgrade": 0}
 
     # ---- 样式代码：复制到另一个图层 / 从代码粘回来 ------------------------
     # GIMP 里样式不是图层的一个属性，PS 那种「右键 → 拷贝图层样式」没有对应
@@ -774,30 +786,99 @@ def build_dialog(config, image, drawable, w, h):
             for key in list(missing):
                 ctx["assets"].setdefault(key, got.get(key))
 
+    def _render_into(level):
+        """用指定分辨率算一帧。level='full' 或 'drag'。
+
+        只读 ctx 的快照参数，不碰任何 GTK 控件 —— 因此能在 worker 线程里跑。
+        资产在提交前已由主线程备好（collect_assets 会调 PDB）。返回
+        (pixbuf_bytes, w, h, note_text) 或抛异常。
+        """
+        if level == "drag":
+            rw, rh, rrgba, rk = ctx["drag_w"], ctx["drag_h"], \
+                ctx["drag_rgba"], ctx["drag_k"]
+        else:
+            rw, rh, rrgba = (ctx["preview_w"], ctx["preview_h"],
+                             ctx["preview_rgba"])
+            rk = float(w) / max(rw, 1)
+        scaled = LS.scale_style(ctx["style"], rk)
+        plan = LS.render(rrgba, rw, rh, scaled, ctx["assets"])
+        out = LS.preview(plan, rw, rh)
+        data = LS.to_bytes(out)
+        st = LS.style_stats(ctx["style"])
+        label = _("quick preview") if level == "drag" else _("preview %s") \
+            % _fmt_size(rw, rh)
+        txt = _("%d effect(s) on · %s (full size %s)") % (
+            st["enabled"], label, _fmt_size(w, h))
+        return data, rw, rh, txt
+
     def render():
+        """同步渲染一帧全分辨率并刷控件。回归脚本调 ctx["render"]() 靠的是
+        这个同步契约（调完立刻读 ctx["pixbuf"]），所以必须留在主线程、跑完
+        再返回。UI 拖动走 _submit() 的异步路径，不调这个。"""
         try:
             need_assets()
-            scaled = LS.scale_style(ctx["style"], k)
-            plan = LS.render(prgba, pw, ph, scaled, ctx["assets"])
-            out = LS.preview(plan, pw, ph)
-            ctx["pixbuf"] = _pixbuf(LS.to_bytes(out), pw, ph)
-            st = LS.style_stats(ctx["style"])
-            note.set_text(_("%d effect(s) on · preview %s (full size %s)")
-                          % (st["enabled"], _fmt_size(pw, ph),
-                             _fmt_size(w, h)))
+            data, rw, rh, txt = _render_into("full")
+            ctx["pixbuf"] = _pixbuf(data, rw, rh)
+            note.set_text(txt)
         except Exception as exc:
             ctx["pixbuf"] = None
             note.set_text("layer-style: %s" % exc)
         area.queue_draw()
 
-    def schedule(delay=90):
+    # ---- 后台渲染：拖动不卡 UI -------------------------------------------
+    # 主线程只负责「提交参数快照」和「收结果刷控件」；重活 _render_into 在
+    # 单个 worker 线程里跑。generation 递增保证旧结果回来时被丢弃 —— 用户拖
+    # 过 10 个位置只显示最后那一帧，不会排队补画中间的 9 帧。
+    def _apply_result(gen, result):
+        if ctx["shutting"] or gen != ctx["gen"]:
+            return False
+        if isinstance(result, Exception):
+            ctx["pixbuf"] = None
+            note.set_text("layer-style: %s" % result)
+        else:
+            data, rw, rh, txt = result
+            ctx["pixbuf"] = _pixbuf(data, rw, rh)
+            note.set_text(txt)
+        area.queue_draw()
+        return False
+
+    def _worker():
+        while not ctx["shutting"]:
+            item = ctx["pending"]
+            if item is None:
+                time.sleep(0.008)
+                continue
+            gen, level = item
+            ctx["pending"] = None
+            try:
+                res = _render_into(level)
+            except Exception as exc:
+                res = exc
+            GLib.idle_add(_apply_result, gen, res)
+
+    def _submit(level):
+        # 资产收集碰 GIMP PDB，必须在主线程、提交前做完。
+        need_assets()
+        ctx["gen"] += 1
+        ctx["pending"] = (ctx["gen"], level)
+
+    def _start_worker():
+        if ctx["worker"] is None:
+            t = threading.Thread(target=_worker, daemon=True,
+                                 name="layer-style-preview")
+            ctx["worker"] = t
+            t.start()
+
+    def schedule(delay=DRAG_DELAY_MS):
+        """拖动中：立刻提交低分辨率帧；停手 delay 后升级到全分辨率。"""
+        _submit("drag")
         if ctx["id"]:
             GLib.source_remove(ctx["id"])
         ctx["id"] = GLib.timeout_add(delay, _tick)
 
     def _tick():
         ctx["id"] = 0
-        render()
+        _submit("full")
         return False
 
     def changed():
@@ -805,6 +886,8 @@ def build_dialog(config, image, drawable, w, h):
         # 代码框跟着参数走；用户手动改过就先别覆盖（他可能正要粘出去）
         if not cflag["edited"]:
             set_code(code_text())
+
+    ctx["render_sync"] = render
 
     # ---- 控件生成
     def add_page(name, specs, values, title):
@@ -964,13 +1047,18 @@ def build_dialog(config, image, drawable, w, h):
     def on_monitor_edge(new_full):
         # 换屏后按新尺寸重读像素。render 里的 pw/ph/prgba 是闭包变量，
         # 必须用 nonlocal 改，否则预览画布变了、像素还是旧尺寸。
-        nonlocal pw, ph, prgba
+        nonlocal pw, ph, prgba, dw, dh, drag_rgba, dk
         nw, nh, nrgba = MI.read_drawable_rgba(drawable, new_full)
         pw, ph, prgba = nw, nh, nrgba
+        dw, dh, drag_rgba = MI.read_drawable_rgba(drawable, DRAG_EDGE)
+        dk = float(w) / max(dw, 1)
+        ctx.update(preview_w=pw, preview_h=ph, preview_rgba=prgba,
+                   drag_w=dw, drag_h=dh, drag_rgba=drag_rgba, drag_k=dk)
         area.set_size_request(pw, ph)
         GLib.idle_add(render)
 
     PG.FollowMonitor(dlg, 560, on_monitor_edge)
+    _start_worker()
     return dlg, ctx
 
 
@@ -1084,6 +1172,9 @@ def show_dialog(procedure, config, image, drawable, w, h):
     resp = dlg.run()
     if ctx["id"]:
         GLib.source_remove(ctx["id"])
+    # 关窗后后台线程必须停：否则它还会 idle_add 回来碰已销毁的控件。
+    ctx["shutting"] = True
+    ctx["pending"] = None
     if resp != Gtk.ResponseType.OK:
         dlg.destroy()
         return False
