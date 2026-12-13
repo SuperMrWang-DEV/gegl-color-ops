@@ -159,6 +159,38 @@ def main():
     check("原图层像素还是没变", np.array_equal(before, pixels(lay)[2]))
     check("滤镜仍然只有 1 条（没有越改越多）", len(lay.get_filters()) == 1)
 
+    section("补齐属性：混合模式/噪声/挖空/渐变/对齐")
+    for prop, val in (("shadow-mode", "screen"), ("shadow-noise", 30.0),
+                      ("shadow-knockout", "deep"), ("glow-method", "precise"),
+                      ("glow-gradient", True), ("glow-noise", 20.0),
+                      ("ishadow-mode", "overlay"), ("iglow-mode", "softlight"),
+                      ("iglow-gradient", True), ("grad-align", False),
+                      ("pattern-align", False), ("stroke-fill", "gradient"),
+                      ("stroke-gradient-style", "radial"),
+                      ("stroke-gradient-angle", 45.0)):
+        try:
+            cfg.set_property(prop, val)
+            got = cfg.get_property(prop)
+            ok = (abs(got - val) < 1e-6) if isinstance(val, float) else (got == val)
+            check("%s 可写可读" % prop, ok, got)
+        except Exception as exc:
+            check("%s 可写可读" % prop, False, str(exc))
+    f.update()
+    check("新属性落进去后滤镜仍只有 1 条", len(lay.get_filters()) == 1)
+    check("新属性没烤进原像素", np.array_equal(before, pixels(lay)[2]))
+    # 恢复默认，让下面「关掉/再打开」的可逆性对比有个干净基准
+    for prop, val in (("shadow-mode", "multiply"), ("shadow-noise", 0.0),
+                      ("shadow-knockout", "shallow"), ("glow-method", "softer"),
+                      ("glow-gradient", False), ("glow-noise", 0.0),
+                      ("ishadow-mode", "multiply"), ("iglow-mode", "screen"),
+                      ("iglow-gradient", False), ("grad-align", True),
+                      ("pattern-align", True), ("stroke-fill", "color"),
+                      ("stroke-gradient-style", "linear"),
+                      ("stroke-gradient-angle", 90.0)):
+        cfg.set_property(prop, val)
+    cfg.set_property("shadow-distance", 20.0)
+    f.update()
+
     section("关掉 / 再打开：完全可逆")
     f.set_visible(False)
     check("visible 关掉后回读为 False", f.get_visible() is False)

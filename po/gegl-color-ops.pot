@@ -391,6 +391,7 @@ msgstr ""
 #: ops/apply-image/apply-image.c:62
 #: ops/calculations/calculations.c:55
 #: ops/layer-style/layer-style.c:70
+#: ops/layer-style/layer-style.c:158
 #: plugin/photo-filter/photo-filter.py:244
 msgid "Color"
 msgstr ""
@@ -3643,283 +3644,328 @@ msgstr ""
 msgid "Independent levels adjustment for L,a,b channel, adjust tone and color separately"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:158
+#: ops/layer-style/layer-style.c:179
 msgid "Global light angle"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:159
+#: ops/layer-style/layer-style.c:180
 msgid "Photoshop's global light. Effects with Use global light ticked follow it; 120° means the light comes from the upper left, so a drop shadow falls to the lower right"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:165
+#: ops/layer-style/layer-style.c:186
 msgid "Global light altitude"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:166
+#: ops/layer-style/layer-style.c:187
 msgid "Height of the light above the surface, used by the bevel"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:171
+#: ops/layer-style/layer-style.c:192
 msgid "Drop shadow"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:172
-#: ops/layer-style/layer-style.c:336
+#: ops/layer-style/layer-style.c:193
+#: ops/layer-style/layer-style.c:402
 msgid "  Shadow colour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:174
-#: ops/layer-style/layer-style.c:209
-#: ops/layer-style/layer-style.c:235
-#: ops/layer-style/layer-style.c:266
-#: ops/layer-style/layer-style.c:361
-#: ops/layer-style/layer-style.c:387
-#: ops/layer-style/layer-style.c:414
-#: ops/layer-style/layer-style.c:435
-#: ops/layer-style/layer-style.c:454
+#: ops/layer-style/layer-style.c:195
+#: ops/layer-style/layer-style.c:240
+#: ops/layer-style/layer-style.c:280
+#: ops/layer-style/layer-style.c:318
+#: ops/layer-style/layer-style.c:427
+#: ops/layer-style/layer-style.c:453
+#: ops/layer-style/layer-style.c:480
+#: ops/layer-style/layer-style.c:503
+#: ops/layer-style/layer-style.c:524
 msgid "  Opacity"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:178
-#: ops/layer-style/layer-style.c:239
-#: ops/layer-style/layer-style.c:312
-#: ops/layer-style/layer-style.c:365
-#: ops/layer-style/layer-style.c:404
+#: ops/layer-style/layer-style.c:199
+#: ops/layer-style/layer-style.c:284
+#: ops/layer-style/layer-style.c:378
+#: ops/layer-style/layer-style.c:431
+#: ops/layer-style/layer-style.c:470
 msgid "  Angle"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:183
-#: ops/layer-style/layer-style.c:244
-#: ops/layer-style/layer-style.c:317
+#: ops/layer-style/layer-style.c:204
+#: ops/layer-style/layer-style.c:289
+#: ops/layer-style/layer-style.c:383
 msgid "  Use global light"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:185
-#: ops/layer-style/layer-style.c:246
-#: ops/layer-style/layer-style.c:369
+#: ops/layer-style/layer-style.c:206
+#: ops/layer-style/layer-style.c:291
+#: ops/layer-style/layer-style.c:435
 msgid "  Distance"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:186
+#: ops/layer-style/layer-style.c:207
 msgid "How far the shadow is offset, in pixels"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:190
-#: ops/layer-style/layer-style.c:217
+#: ops/layer-style/layer-style.c:211
+#: ops/layer-style/layer-style.c:248
 msgid "  Spread"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:191
+#: ops/layer-style/layer-style.c:212
 msgid "Tightens the shadow after the blur: 0 is a soft edge, 100 is a hard one. Photoshop applies spread after the blur for the same reason — before it, the blur just softens it again"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:197
-#: ops/layer-style/layer-style.c:213
-#: ops/layer-style/layer-style.c:254
-#: ops/layer-style/layer-style.c:277
-#: ops/layer-style/layer-style.c:304
-#: ops/layer-style/layer-style.c:373
-#: ops/layer-style/layer-style.c:445
+#: ops/layer-style/layer-style.c:218
+#: ops/layer-style/layer-style.c:244
+#: ops/layer-style/layer-style.c:299
+#: ops/layer-style/layer-style.c:329
+#: ops/layer-style/layer-style.c:370
+#: ops/layer-style/layer-style.c:439
+#: ops/layer-style/layer-style.c:515
 msgid "  Size"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:201
-#: ops/layer-style/layer-style.c:227
+#: ops/layer-style/layer-style.c:222
 #: ops/layer-style/layer-style.c:258
-#: ops/layer-style/layer-style.c:285
+#: ops/layer-style/layer-style.c:303
+#: ops/layer-style/layer-style.c:337
 msgid "  Contour"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:206
-msgid "Outer glow"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:207
-msgid "  Glow colour"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:221
-#: ops/layer-style/layer-style.c:281
-msgid "  Range"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:222
-msgid "How much of the glow's alpha survives: a low range boosts the glow, 100 keeps it as it is"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:232
-msgid "Inner shadow"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:233
-msgid "  Inner shadow colour"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:250
-#: ops/layer-style/layer-style.c:273
-msgid "  Choke"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:263
-msgid "Inner glow"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:264
-msgid "  Inner glow colour"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:270
-msgid "  Source"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:290
-msgid "Bevel and emboss"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:291
-#: ops/layer-style/layer-style.c:401
-msgid "  Style"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:294
-msgid "  Technique"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:297
-msgid "  Depth"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:301
-msgid "  Direction"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:308
-msgid "  Soften"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:319
-msgid "  Altitude"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:324
-msgid "  Highlight mode"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:327
-msgid "  Highlight colour"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:329
-msgid "  Highlight opacity"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:333
-msgid "  Shadow mode"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:338
-msgid "  Shadow opacity"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:342
-msgid "  Stroke size (stroke emboss)"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:346
-msgid "  Texture"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:349
-msgid "  Texture depth"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:353
-msgid "  Texture scale"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:358
-msgid "Satin"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:359
-msgid "  Satin colour"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:377
-msgid "  Invert"
-msgstr ""
-
-#: ops/layer-style/layer-style.c:379
-#: ops/layer-style/layer-style.c:391
-#: ops/layer-style/layer-style.c:418
-#: ops/layer-style/layer-style.c:439
-#: ops/layer-style/layer-style.c:458
+#: ops/layer-style/layer-style.c:225
+#: ops/layer-style/layer-style.c:261
+#: ops/layer-style/layer-style.c:306
+#: ops/layer-style/layer-style.c:340
+#: ops/layer-style/layer-style.c:445
+#: ops/layer-style/layer-style.c:457
+#: ops/layer-style/layer-style.c:484
+#: ops/layer-style/layer-style.c:507
+#: ops/layer-style/layer-style.c:528
 msgid "  Blend mode"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:384
-msgid "Colour overlay"
+#: ops/layer-style/layer-style.c:228
+#: ops/layer-style/layer-style.c:271
+#: ops/layer-style/layer-style.c:309
+#: ops/layer-style/layer-style.c:350
+msgid "  Noise"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:232
+msgid "  Knockout"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:237
+msgid "Outer glow"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:238
+msgid "  Glow colour"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:252
+#: ops/layer-style/layer-style.c:333
+msgid "  Range"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:253
+msgid "How much of the glow's alpha survives: a low range boosts the glow, 100 keeps it as it is"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:264
+#: ops/layer-style/layer-style.c:343
+#: ops/layer-style/layer-style.c:360
+msgid "  Technique"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:267
+#: ops/layer-style/layer-style.c:346
+msgid "  Gradient fill"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:269
+#: ops/layer-style/layer-style.c:348
+#: ops/layer-style/layer-style.c:534
+msgid "  Gradient end"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:277
+msgid "Inner shadow"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:278
+msgid "  Inner shadow colour"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:295
+#: ops/layer-style/layer-style.c:325
+msgid "  Choke"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:315
+msgid "Inner glow"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:316
+msgid "  Inner glow colour"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:322
+msgid "  Source"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:356
+msgid "Bevel and emboss"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:357
+#: ops/layer-style/layer-style.c:467
+msgid "  Style"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:363
+msgid "  Depth"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:367
+msgid "  Direction"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:374
+msgid "  Soften"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:385
-#: ops/layer-style/layer-style.c:452
-msgid "  Colour"
+msgid "  Altitude"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:396
-msgid "Gradient overlay"
+#: ops/layer-style/layer-style.c:390
+msgid "  Highlight mode"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:397
-msgid "  From"
+#: ops/layer-style/layer-style.c:393
+msgid "  Highlight colour"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:395
+msgid "  Highlight opacity"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:399
-msgid "  To"
+msgid "  Shadow mode"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:404
+msgid "  Shadow opacity"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:408
-#: ops/layer-style/layer-style.c:431
-msgid "  Scale"
+msgid "  Stroke size (stroke emboss)"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:412
-msgid "  Reverse"
+msgid "  Texture"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:423
-msgid "Pattern overlay"
+#: ops/layer-style/layer-style.c:415
+msgid "  Texture depth"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:419
+msgid "  Texture scale"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:424
+msgid "Satin"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:425
+msgid "  Satin colour"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:443
+msgid "  Invert"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:450
+msgid "Colour overlay"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:451
+#: ops/layer-style/layer-style.c:522
+msgid "  Colour"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:462
+msgid "Gradient overlay"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:463
+msgid "  From"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:465
+msgid "  To"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:474
+#: ops/layer-style/layer-style.c:499
+msgid "  Scale"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:478
+msgid "  Reverse"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:487
+#: ops/layer-style/layer-style.c:510
+msgid "  Align with layer"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:491
+msgid "Pattern overlay"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:492
 msgid "  Pattern"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:427
+#: ops/layer-style/layer-style.c:495
 msgid "  Colour 1"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:429
+#: ops/layer-style/layer-style.c:497
 msgid "  Colour 2"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:444
+#: ops/layer-style/layer-style.c:514
 msgid "Stroke"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:449
+#: ops/layer-style/layer-style.c:519
 msgid "  Position"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:1807
+#: ops/layer-style/layer-style.c:531
+msgid "  Fill"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:536
+msgid "  Gradient style"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:539
+msgid "  Gradient angle"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:2037
 msgid "Layer Style (live)"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:1808
+#: ops/layer-style/layer-style.c:2038
 msgid "Photoshop's layer styles as a live filter: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. The style lives on the filter, so nothing is baked into the pixels and every slider can be reopened later."
 msgstr ""
 
-#: ops/layer-style/layer-style.c:1816
+#: ops/layer-style/layer-style.c:2046
 msgid "Layer Style (live)…"
 msgstr ""
 
@@ -4056,21 +4102,22 @@ msgid "Down"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:114
+#: ops/layer-style/layer-style.c:151
 msgid "None"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:115
-#: ops/layer-style/layer-style.c:149
+#: ops/layer-style/layer-style.c:170
 msgid "Dots"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:116
-#: ops/layer-style/layer-style.c:150
+#: ops/layer-style/layer-style.c:171
 msgid "Stripes"
 msgstr ""
 
 #: ops/layer-style/layer-style.c:117
-#: ops/layer-style/layer-style.c:152
+#: ops/layer-style/layer-style.c:173
 #: plugin/mesh-warp/mesh-warp.py:327
 #: plugin/vanishing-point/vanishing-point.py:345
 msgid "Grid"
@@ -4113,17 +4160,41 @@ msgstr ""
 msgid "Edge"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:151
+#: ops/layer-style/layer-style.c:145
+msgid "Softer"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:146
+msgid "Precise"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:152
+msgid "Shallow"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:153
+msgid "Deep"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:159
+msgid "Gradient"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:160
+msgid "Pattern"
+msgstr ""
+
+#: ops/layer-style/layer-style.c:172
 #: plugin/bg-eraser/bg-eraser.py:258
 #: plugin/refine-mask/refine-mask.py:413
 msgid "Checker"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:153
+#: ops/layer-style/layer-style.c:174
 msgid "Diagonal stripes"
 msgstr ""
 
-#: ops/layer-style/layer-style.c:154
+#: ops/layer-style/layer-style.c:175
 msgid "Rings"
 msgstr ""
 
@@ -6398,7 +6469,7 @@ msgstr ""
 #: plugin/curves/curves.py:1226
 #: plugin/cutout/cutout.py:646
 #: plugin/histogram-scope/histogram-scope.py:1221
-#: plugin/layer-style/layer-style.py:1243
+#: plugin/layer-style/layer-style.py:1179
 #: plugin/layer-to-channel/layer-to-channel.py:297
 #: plugin/layer-to-selection/layer-to-selection.py:301
 #: plugin/mesh-warp/mesh-warp.py:974
@@ -7770,8 +7841,8 @@ msgstr ""
 
 #: plugin/color-range/color-range.py:228
 #: plugin/edit-filter/edit-filter.py:63
-#: plugin/layer-style/layer-style.py:458
-#: plugin/layer-style/layer-style.py:742
+#: plugin/layer-style/layer-style.py:464
+#: plugin/layer-style/layer-style.py:741
 msgid "Cancel"
 msgstr ""
 
@@ -8861,179 +8932,169 @@ msgstr ""
 msgid "Histogram (%s): %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:326
-#: plugin/mesh-warp/mesh-warp.py:198
-#: plugin/puppet-warp/puppet-warp.py:228
-#: plugin/vanishing-point/vanishing-point.py:160
-msgid "Read the layer at the wrong size: %d×%d, expected %d×%d"
-msgstr ""
-
-#: plugin/layer-style/layer-style.py:333
+#: plugin/layer-style/layer-style.py:371
+#: plugin/layer-style/layer-style.py:377
 msgid "No effect is turned on — tick at least one on the left before applying."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:455
+#: plugin/layer-style/layer-style.py:388
+msgid "Layer style"
+msgstr ""
+
+#: plugin/layer-style/layer-style.py:461
 msgid "Layer Style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:459
+#: plugin/layer-style/layer-style.py:465
 msgid "Apply"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:473
+#: plugin/layer-style/layer-style.py:479
 msgid "Style:"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:476
+#: plugin/layer-style/layer-style.py:482
 msgid "— %s —"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:482
+#: plugin/layer-style/layer-style.py:488
 msgid "Apply preset"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:485
+#: plugin/layer-style/layer-style.py:491
 msgid "My styles…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:490
+#: plugin/layer-style/layer-style.py:496
 msgid "Save…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:504
+#: plugin/layer-style/layer-style.py:510
 msgid "Effects"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:555
+#: plugin/layer-style/layer-style.py:554
 msgid "Style code — copy this style to another layer"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:563
+#: plugin/layer-style/layer-style.py:562
 msgid "Copy code"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:564
+#: plugin/layer-style/layer-style.py:563
 msgid "Paste and load"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:565
+#: plugin/layer-style/layer-style.py:564
 msgid "Load this code"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:568
+#: plugin/layer-style/layer-style.py:567
 msgid "Sizes are document pixels — pasting onto a different-sized layer keeps them as they are."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:612
+#: plugin/layer-style/layer-style.py:611
 msgid "Edited — press “Load this code” to use these values."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:643
+#: plugin/layer-style/layer-style.py:642
 msgid "That is not a style code: %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:649
+#: plugin/layer-style/layer-style.py:648
 msgid "Loaded — %d effect(s) on."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:668
+#: plugin/layer-style/layer-style.py:667
 msgid "Copied %d characters. Open the other layer's dialog, paste into this box and press “Load this code”."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:675
+#: plugin/layer-style/layer-style.py:674
 msgid "The clipboard refused (%s); the code is selected — press Ctrl+C."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:684
+#: plugin/layer-style/layer-style.py:683
 msgid "Could not read the clipboard: %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:687
+#: plugin/layer-style/layer-style.py:686
 msgid "The clipboard is empty."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:722
+#: plugin/layer-style/layer-style.py:721
 msgid "Applied “%s” — %d effect(s) on."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:741
+#: plugin/layer-style/layer-style.py:740
 msgid "Save style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:743
+#: plugin/layer-style/layer-style.py:742
 msgid "Save"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:746
+#: plugin/layer-style/layer-style.py:745
 msgid "My style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:758
+#: plugin/layer-style/layer-style.py:757
 msgid "Saved to %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:808
-msgid "quick preview"
+#: plugin/layer-style/layer-style.py:815
+msgid "%d effect(s) on · preview %s (full size %s)"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:808
-msgid "preview %s"
-msgstr ""
-
-#: plugin/layer-style/layer-style.py:810
-msgid "%d effect(s) on · %s (full size %s)"
-msgstr ""
-
-#: plugin/layer-style/layer-style.py:933
-#: plugin/layer-style/layer-style.py:970
+#: plugin/layer-style/layer-style.py:875
+#: plugin/layer-style/layer-style.py:912
 msgid "Blend Options"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1167
+#: plugin/layer-style/layer-style.py:1105
 msgid "This build of GIMP has no GTK — nothing to click on. (%s). Pass the style through the style argument instead (a JSON string)."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1190
+#: plugin/layer-style/layer-style.py:1125
 #: plugin/mesh-warp/mesh-warp.py:124
 #: plugin/puppet-warp/puppet-warp.py:121
 #: plugin/vanishing-point/vanishing-point.py:118
 msgid "Nothing is selected. Pick a pixel layer first."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1192
+#: plugin/layer-style/layer-style.py:1127
 msgid "That is not a layer. Select a pixel layer."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1194
+#: plugin/layer-style/layer-style.py:1129
 msgid "That is a layer group. Pick a single layer inside it — a group has no pixels to draw a style from."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1198
+#: plugin/layer-style/layer-style.py:1133
 msgid "The layer is %d×%d — too small for a style."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1215
+#: plugin/layer-style/layer-style.py:1150
 msgid "Layer Style…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1217
-msgid "Drop shadow, glows, bevel, satin, overlays and stroke — as a group of editable layers, with live preview"
+#: plugin/layer-style/layer-style.py:1152
+msgid "Drop shadow, glows, bevel, satin, overlays and stroke — one live filter, re-editable, with live preview"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1219
-msgid "Photoshop's layer styles: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. Each one has its own blend mode, colour, angle, distance, size and contour. The result is a layer group holding the original layer plus one layer per effect, so nothing is baked into the pixels."
+#: plugin/layer-style/layer-style.py:1154
+msgid "Photoshop's layer styles: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. Each one has its own blend mode, colour, angle, distance, size and contour. The result is a single non-destructive gegl:lb-layer-style filter on the layer: reopen the dialog to re-edit the same filter, nothing is baked into the pixels."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1228
+#: plugin/layer-style/layer-style.py:1164
 msgid "Style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1229
+#: plugin/layer-style/layer-style.py:1165
 msgid "The whole style as a JSON string. The dialog's \"Style code\" box holds exactly this string — copy it from one layer and paste it into another layer's box (or pass it here from a script) to get the same style. Leave empty to use whatever style that layer was last given (it is stored in the XCF), or the defaults with the drop shadow on for a fresh layer."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1262
-msgid "Layer style: %d layer(s) in \"%s\" · %s · %.1f s"
+#: plugin/layer-style/layer-style.py:1232
+msgid "Layer style: %d effect(s) on one live filter · %s · %.1f s"
 msgstr ""
 
 #: plugin/layer-to-channel/layer-to-channel.py:167
@@ -9509,6 +9570,12 @@ msgstr ""
 
 #: plugin/mesh-warp/mesh-warp.py:193
 msgid "The deformation came out empty — the grid points cancel each other out."
+msgstr ""
+
+#: plugin/mesh-warp/mesh-warp.py:198
+#: plugin/puppet-warp/puppet-warp.py:228
+#: plugin/vanishing-point/vanishing-point.py:160
+msgid "Read the layer at the wrong size: %d×%d, expected %d×%d"
 msgstr ""
 
 #: plugin/mesh-warp/mesh-warp.py:202

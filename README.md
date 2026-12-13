@@ -198,7 +198,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:wavelet-denoise` | Wavelet Denoise | Wavelet Denoise | Noise | Area | à trous 平稳小波（B3 样条，不下采样所以平移不变）：细节层用 NeighShrink 按 3×3 邻域能量收缩——硬边九宫格都大所以保住，噪声能量低所以归零。σ 用中位数绝对偏差估，512 桶直方图 O(n) |
 | `lb:nlm-denoise` | Non-local Means Denoise | Non-local Means Denoise | Noise | Area | 非局部均值（Buades 2005）：搜索窗里找相似块加权平均，块距离只走 L 省三分之二算力，exp 走 256 项查表 + 提前终止。保重复纹理（砖墙/草地/头发），慢是设计的一部分 |
 | `lb:dust-scratches` | Dust & Scratches | Dust & Scratches | Noise | Area | PS「蒙尘与划痕」等价：取阈值内邻居的中值，中心自己不入集合，所以孤立灰尘被抹掉而真实边缘不动 |
-| `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式的**非破坏**版：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。破坏性的 Python 版见 `plugin/layer-style` |
+| `lb:layer-style` | Layer Style (live) | Layer Style (live) | Layer | Area | PS 图层样式：十个效果（投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕 / 光泽 / 三种叠加 / 描边）全在一个算子里，挂在图层滤镜栈上——改滑杆实时重算，参数随 XCF 存盘、重开还能改，原像素一个字节不动。`plugin/layer-style` 的 UI 只对应这一条算子（预览/结果同一实现），还带 14 个预设 |
 | `lb:dither` | Dither | Dither | Pixel | Filter | 误差扩散抖动：Floyd–Steinberg / Atkinson / Sierra Lite / Burkes / Stucki / Jarvis，外加 Bayer 4×4 / 8×8、白噪声与纯阈值。2–16 级，灰阶 / 双色 / 彩色三种输出；误差在 sRGB 编码值上扩散，开 `linear` 会变成物理正确但发闷的版本 |
 | `lb:equations` | Equations | Equations | Pixel | Filter | 给每个像素写公式：四个通道各一条表达式，可引用 r/g/b/a、坐标 x/y、尺寸 w/h、归一化 u/v，31 个函数（sin…fbm）。编译成 RPN 栈指令，逐像素一次数组遍历。Affinity 独有的滤镜，PS 与 GIMP 都没有等价物 |
 | `lb:procedural-texture` | Procedural Texture | Procedural Texture | Pixel | Filter | 用公式长纹理：同一个引擎，但忽略输入像素，四通道全从坐标算。noise / cell / fbm / turb 四种噪声，scale 定「多少像素一个单位」，seed 换一张纹理而不是平移。Affinity 的 Procedural Texture |
@@ -1611,19 +1611,18 @@ PS 的「滤镜 → 消失点」在这里是：**拖一个四边形标出画面�
 PS 的「图层 → 图层样式」整套搬过来：**投影、内阴影、外发光、内发光、斜面和浮雕
 （五种样式 × 三种技法，另带五种程序化纹理）、光泽、颜色/渐变/图案叠加、描边
 （外/内/居中）**。菜单：`SuperMrWang → Layer → 图层样式…`。左边勾效果、右边调参数，
-预览实时跟着动——**拖动滑块时不卡界面**：拖动中用半分辨率（长边 280）在后台线程
-快速出图，停手 150 ms 后自动升级到全分辨率精算；过期的中间帧会被丢弃，只显示最后
-那一帧。渲染内核也做了等价优化（normal 合成走原地除法/裁剪、盒式模糊省一次整块拷贝、
-内效果共享 `1−alpha`），六效果拖动帧约 134 ms、全分辨率约 557 ms，逐像素结果不变。
+预览实时跟着动——**UI 只对应 `lb:layer-style` 这一个 GEGL 算子**：对话框里每改一个
+参数就同步用同一个 C 算子算一帧预览，确认后把这条活滤镜挂到图层上，预览和结果逐像素
+一致。没有后台线程、没有分级降采样（C 算子本身够快，也彻底没了拖动卡顿）。
 对话框顶部一条**预设样式库**：14 个精选样式按 PS Styles 面板分三组
 （基础 / 经典 / 特效，含玻璃、长投影、霓虹、金属、雕刻——从 LinuxBeaver 一百多个
 样式里挑出的精品），点一下套用；自己的搭配点 `Save…` 存到本地，下次从 `My styles`
 读回。
 
-结果不是烤好的像素，而是**一组真图层**：新建 `原图层名 (layer style)` 组，原图层
-被收进组里居中——投影和外发光在它**下面**，内阴影/内发光/描边/三种叠加/斜面在它
-**上面**。这就是 PS 的层序，于是半透明的原图层会透出阴影、内阴影只压内缘，不用额外
-裁蒙版。改参数重跑会整体换掉组里的旧效果层，原图层不动。
+结果不是烤好的像素，也不是一组图层，而是**图层滤镜栈上的一条 `lb:layer-style`
+活滤镜**：十个效果全在这一条里，原图层像素一个字节不动。重开对话框会读回这条滤镜的
+属性（不是默认值），改完只更新这一条，不会越挂越多。想要完全独立的图层（每个效果
+一层、可再手动改），仍可用 `Layer Style (live)` 算子的「合并滤镜」路径。
 
 **复制样式到别的图层**：PS 是「右键 → 拷贝图层样式」，GIMP 没有「样式挂在图层上」
 这个宿主概念，所以换成一份代码——对话框底部展开 `Style code`，里面是当前样式的
@@ -1631,9 +1630,10 @@ JSON（换行缩进、纯 ASCII），`Copy code` 带走，到另一个图层的�
 `Paste and load`（或贴进框里点 `Load this code`）。参数面板、勾选框、预览一起跟着
 变。这份字符串正好就是 PDB 的 `style` 参数，脚本回放不用第二套格式。
 
-应用之后这份 JSON 还会写成图层与组的**寄生数据**（parasite，跟着 XCF 存、跟着撤销
-回退）——所以再点同一个图层，看到的是上次那一套参数，而不是默认值。少了这一步，
-「复制样式」复制到的永远是默认样式，功能等于没有。
+应用之后这份 JSON 还会写成图层的**寄生数据**（parasite，跟着 XCF 存、跟着撤销
+回退）——跨图层复制样式靠它。而「重开编辑」走的是更直接的一条：读回图层上那条
+`lb:layer-style` 滤镜的属性（`style_gegl_map.props_to_style`），看到的就是上次那一套，
+不是默认值。两条路并存：滤镜属性是编辑真相源，parasite 只服务跨图层复制。
 
 四个非踩不可的：
 

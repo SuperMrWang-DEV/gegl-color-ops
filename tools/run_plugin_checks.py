@@ -43,6 +43,7 @@ SUITES = [
     ("check_mesh_warp", "python"),
     ("check_layer_style", "python"),
     ("check_style_presets", "python"),
+    ("check_style_gegl_map", "python"),
     ("check_perspective", "python"),
     ("check_curves", "python"),
     ("check_curves_presets", "python"),

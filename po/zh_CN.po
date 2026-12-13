@@ -5935,5 +5935,21 @@ msgid "preview %s"
 msgstr "预览 %s"
 
 #: plugin/layer-style/layer-style.py
-msgid "%d effect(s) on · %s (full size %s)"
-msgstr "已开 %d 个效果 · %s（原图 %s）"
+msgid "%d effect(s) on · preview %s (full size %s)"
+msgstr "已开 %d 个效果 · 预览 %s（原图 %s）"
+
+#: plugin/layer-style/layer-style.py
+msgid "Layer style: %d effect(s) on one live filter · %s · %.1f s"
+msgstr "图层样式：一条活滤镜上 %d 个效果 · %s · %.1f 秒"
+
+#: plugin/layer-style/layer-style.py
+msgid "Layer style"
+msgstr "图层样式"
+
+#: plugin/layer-style/layer-style.py
+msgid "Drop shadow, glows, bevel, satin, overlays and stroke — one live filter, re-editable, with live preview"
+msgstr "投影、发光、斜面、光泽、叠加和描边——一条活滤镜，可重新编辑，带实时预览"
+
+#: plugin/layer-style/layer-style.py
+msgid "Photoshop's layer styles: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. Each one has its own blend mode, colour, angle, distance, size and contour. The result is a single non-destructive gegl:lb-layer-style filter on the layer: reopen the dialog to re-edit the same filter, nothing is baked into the pixels."
+msgstr "Photoshop 式图层样式：投影、内阴影、外发光、内发光、斜面浮雕（五种）、光泽、颜色／渐变／图案叠加和描边。每个效果都有自己的混合模式、颜色、角度、距离、大小和等高线。结果是在图层上挂一条非破坏的 gegl:lb-layer-style 活滤镜：重开对话框即可编辑同一条滤镜，不会把效果烤进像素。"

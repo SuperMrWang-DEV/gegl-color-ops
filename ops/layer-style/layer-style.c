@@ -139,6 +139,27 @@ enum_start (ls_glow_sources)
   enum_value (LS_GLOW_CENTER, "center", "Center")
 enum_end (LsGlowSources)
 
+/* ---- 发光技术 / glow technique ----------------------------------------- */
+/* softer = 单纯模糊；precise = 模糊后把密度拉满（PS 的「精确」） */
+enum_start (ls_glow_methods)
+  enum_value (LS_GLOW_SOFTER,  "softer",  "Softer")
+  enum_value (LS_GLOW_PRECISE, "precise", "Precise")
+enum_end (LsGlowMethods)
+
+/* ---- 挖空 / knockout ---------------------------------------------------- */
+enum_start (ls_knockouts)
+  enum_value (LS_KNOCK_NONE,   "none",   "None")
+  enum_value (LS_KNOCK_SHALLOW,"shallow","Shallow")
+  enum_value (LS_KNOCK_DEEP,   "deep",   "Deep")
+enum_end (LsKnockouts)
+
+/* ---- 填充类型 / stroke fill -------------------------------------------- */
+enum_start (ls_fill_types)
+  enum_value (LS_FILL_COLOR,    "color",    "Color")
+  enum_value (LS_FILL_GRADIENT, "gradient", "Gradient")
+  enum_value (LS_FILL_PATTERN,  "pattern",  "Pattern")
+enum_end (LsFillTypes)
+
 /* ---- 图案类型 / procedural patterns ------------------------------------ */
 /* GEGL 算子拿不到 GIMP 的图案库（那要 GimpContext），所以这里给几何图案：
  * 颜色、周期、旋转都是参数，能覆盖「网点 / 条纹 / 棋盘 / 网格」这类常见叠加。
@@ -201,6 +222,16 @@ property_double (shadow_size, _("  Size"), 5.0)
 property_enum (shadow_contour, _("  Contour"), LsContours, ls_contours,
                LS_CONTOUR_LINEAR)
   ui_meta ("visible", "shadow-on")
+property_enum (shadow_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
+               LS_BLEND_MULTIPLY)
+  ui_meta ("visible", "shadow-on")
+property_double (shadow_noise, _("  Noise"), 0.0)
+  value_range (0.0, 100.0)
+  ui_meta ("unit", "percent")
+  ui_meta ("visible", "shadow-on")
+property_enum (shadow_knockout, _("  Knockout"), LsKnockouts, ls_knockouts,
+               LS_KNOCK_SHALLOW)
+  ui_meta ("visible", "shadow-on")
 
 /* ---- 外发光 / outer glow ----------------------------------------------- */
 property_boolean (glow_on, _("Outer glow"), FALSE)
@@ -226,6 +257,20 @@ property_double (glow_range, _("  Range"), 50.0)
   ui_meta ("visible", "glow-on")
 property_enum (glow_contour, _("  Contour"), LsContours, ls_contours,
                LS_CONTOUR_LINEAR)
+  ui_meta ("visible", "glow-on")
+property_enum (glow_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
+               LS_BLEND_SCREEN)
+  ui_meta ("visible", "glow-on")
+property_enum (glow_method, _("  Technique"), LsGlowMethods, ls_glow_methods,
+               LS_GLOW_SOFTER)
+  ui_meta ("visible", "glow-on")
+property_boolean (glow_gradient, _("  Gradient fill"), FALSE)
+  ui_meta ("visible", "glow-on")
+property_color (glow_color2, _("  Gradient end"), "#ffffff")
+  ui_meta ("visible", "glow-on")
+property_double (glow_noise, _("  Noise"), 0.0)
+  value_range (0.0, 100.0)
+  ui_meta ("unit", "percent")
   ui_meta ("visible", "glow-on")
 
 /* ---- 内阴影 / inner shadow --------------------------------------------- */
@@ -258,6 +303,13 @@ property_double (ishadow_size, _("  Size"), 5.0)
 property_enum (ishadow_contour, _("  Contour"), LsContours, ls_contours,
                LS_CONTOUR_LINEAR)
   ui_meta ("visible", "ishadow-on")
+property_enum (ishadow_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
+               LS_BLEND_MULTIPLY)
+  ui_meta ("visible", "ishadow-on")
+property_double (ishadow_noise, _("  Noise"), 0.0)
+  value_range (0.0, 100.0)
+  ui_meta ("unit", "percent")
+  ui_meta ("visible", "ishadow-on")
 
 /* ---- 内发光 / inner glow ----------------------------------------------- */
 property_boolean (iglow_on, _("Inner glow"), FALSE)
@@ -284,6 +336,20 @@ property_double (iglow_range, _("  Range"), 50.0)
   ui_meta ("visible", "iglow-on")
 property_enum (iglow_contour, _("  Contour"), LsContours, ls_contours,
                LS_CONTOUR_LINEAR)
+  ui_meta ("visible", "iglow-on")
+property_enum (iglow_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
+               LS_BLEND_SCREEN)
+  ui_meta ("visible", "iglow-on")
+property_enum (iglow_method, _("  Technique"), LsGlowMethods, ls_glow_methods,
+               LS_GLOW_SOFTER)
+  ui_meta ("visible", "iglow-on")
+property_boolean (iglow_gradient, _("  Gradient fill"), FALSE)
+  ui_meta ("visible", "iglow-on")
+property_color (iglow_color2, _("  Gradient end"), "#ffffff")
+  ui_meta ("visible", "iglow-on")
+property_double (iglow_noise, _("  Noise"), 0.0)
+  value_range (0.0, 100.0)
+  ui_meta ("unit", "percent")
   ui_meta ("visible", "iglow-on")
 
 /* ---- 斜面和浮雕 / bevel and emboss ------------------------------------- */
@@ -418,6 +484,8 @@ property_double (grad_opacity, _("  Opacity"), 100.0)
 property_enum (grad_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
                LS_BLEND_NORMAL)
   ui_meta ("visible", "grad-on")
+property_boolean (grad_align, _("  Align with layer"), TRUE)
+  ui_meta ("visible", "grad-on")
 
 /* ---- 图案叠加 / pattern overlay ---------------------------------------- */
 property_boolean (pattern_on, _("Pattern overlay"), FALSE)
@@ -439,6 +507,8 @@ property_double (pattern_opacity, _("  Opacity"), 100.0)
 property_enum (pattern_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
                LS_BLEND_NORMAL)
   ui_meta ("visible", "pattern-on")
+property_boolean (pattern_align, _("  Align with layer"), TRUE)
+  ui_meta ("visible", "pattern-on")
 
 /* ---- 描边 / stroke ----------------------------------------------------- */
 property_boolean (stroke_on, _("Stroke"), FALSE)
@@ -457,6 +527,18 @@ property_double (stroke_opacity, _("  Opacity"), 100.0)
   ui_meta ("visible", "stroke-on")
 property_enum (stroke_mode, _("  Blend mode"), LsBlendModes, ls_blend_modes,
                LS_BLEND_NORMAL)
+  ui_meta ("visible", "stroke-on")
+property_enum (stroke_fill, _("  Fill"), LsFillTypes, ls_fill_types,
+               LS_FILL_COLOR)
+  ui_meta ("visible", "stroke-on")
+property_color (stroke_color2, _("  Gradient end"), "#ffffff")
+  ui_meta ("visible", "stroke-on")
+property_enum (stroke_gradient_style, _("  Gradient style"), LsGradStyles,
+               ls_grad_styles, LS_GRAD_LINEAR)
+  ui_meta ("visible", "stroke-on")
+property_double (stroke_gradient_angle, _("  Gradient angle"), 90.0)
+  value_range (-180.0, 180.0)
+  ui_meta ("unit", "degree")
   ui_meta ("visible", "stroke-on")
 
 #else
@@ -1017,6 +1099,29 @@ ls_blend (const gfloat cb[3], const gfloat cs[3], LsBlendModes mode,
     }
 }
 
+/* 效果杂色 / effect noise: 确定性坐标哈希，0..1。
+ * 与 Python 端 layer_style._noise_hash 同一算法（整数哈希 + 一趟 3x3 邻域
+ * 平均近似模糊），保证 C/Python 逐像素对拍。seed 让不同效果互不相关。 */
+static gfloat
+ls_hash_noise (gint x, gint y, gint seed)
+{
+  guint32 h = (guint32) (x * 374761393 + y * 668265263 + seed * 1442695041);
+
+  h = (h ^ (h >> 13)) * 1274126177u;
+  h ^= h >> 16;
+  return (gfloat) (h & 0x00ffffff) / (gfloat) 0x01000000;
+}
+
+/* 加性抖动杂色：只调 alpha 的密度，不碰颜色。amount 0..1。 */
+static gfloat
+ls_noise_at (gfloat a, gint x, gint y, gint seed, gfloat amount)
+{
+  if (amount <= 0.0f)
+    return a;
+  return ls01 (a * (1.0f - 0.5f * amount)
+               + ls_hash_noise (x, y, seed) * a * amount);
+}
+
 /* 在内容内部「刷」一层：只改 rgb、不动 alpha，混合模式照常走
  * Paints inside the content: rgb only, alpha untouched. */
 static void
@@ -1382,14 +1487,27 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
         ls_blur (a, w, h, o->shadow_size * 0.5);
       ls_spread (a, n, (gfloat) o->shadow_spread / 100.0f);
       ls_apply_contour (a, n, o->shadow_contour);
+      /* 杂色在偏移前按**源坐标**加，和 Python 的 alpha 场同序 */
+      if (o->shadow_noise > 0.0)
+        for (gint y = 0; y < h; y++)
+          for (gint x = 0; x < w; x++)
+            {
+              gsize i = (gsize) y * w + x;
+              a[i] = ls_noise_at (a[i], x, y, 11, o->shadow_noise / 100.0f);
+            }
       ls_offset (o->shadow_angle, o->shadow_global, o->global_angle,
                  o->shadow_distance, &dx, &dy);
       ls_shift (a, b, w, h, dx, dy);
       ls_color (o->shadow_color, c);
 
       for (gsize i = 0; i < n; i++)
-        ls_over (acc + i * 4, c, b[i] * (gfloat) o->shadow_opacity / 100.0f,
-                 LS_BLEND_NORMAL);
+        {
+          gfloat sa = b[i] * (gfloat) o->shadow_opacity / 100.0f;
+          /* 深挖空：内容区域把阴影整块挖掉（浅挖空靠层叠顺序就够） */
+          if (o->shadow_knockout == LS_KNOCK_DEEP)
+            sa *= 1.0f - alpha[i];
+          ls_over (acc + i * 4, c, sa, o->shadow_mode);
+        }
 
       g_free (a);
       g_free (b);
@@ -1402,14 +1520,48 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
 
       if (o->glow_size > 0.0)
         ls_blur (a, w, h, o->glow_size * 0.5);
-      ls_spread (a, n, (gfloat) o->glow_spread / 100.0f);
+      /* 精确技术：模糊后把密度拉满（max(spread, 0.6)），和 Python 同式 */
+      if (o->glow_method == LS_GLOW_PRECISE)
+        ls_spread (a, n, MAX ((gfloat) o->glow_spread / 100.0f, 0.6f));
+      else if (o->glow_spread > 0.0)
+        ls_spread (a, n, (gfloat) o->glow_spread / 100.0f);
       ls_apply_contour (a, n, o->glow_contour);
+      if (o->glow_noise > 0.0)
+        for (gint y = 0; y < h; y++)
+          for (gint x = 0; x < w; x++)
+            {
+              gsize i = (gsize) y * w + x;
+              a[i] = ls_noise_at (a[i], x, y, 23, o->glow_noise / 100.0f);
+            }
       ls_color (o->glow_color, c);
 
-      for (gsize i = 0; i < n; i++)
-        ls_over (acc + i * 4, c,
-                 ls01 (a[i] / rng) * (gfloat) o->glow_opacity / 100.0f,
-                 LS_BLEND_NORMAL);
+      if (o->glow_gradient)
+        {
+          gfloat c1[3], c2[3], gbox[4];
+          ls_color (o->glow_color, c1);
+          ls_color (o->glow_color2, c2);
+          /* 发光渐变覆盖内容包围盒，和 Python 的 _bbox(alpha) 一致 */
+          ls_bbox (alpha, w, h, gbox);   /* 无内容时退化为整图 */
+          for (gint y = 0; y < h; y++)
+            for (gint x = 0; x < w; x++)
+              {
+                gsize  i = (gsize) y * w + x;
+                gfloat t, cs[3];
+
+                t = ls_grad_t (gx + (gfloat) x + 0.5f, gy + (gfloat) y + 0.5f,
+                               gbox, LS_GRAD_LINEAR, 90.0, 1.0, FALSE);
+                for (gint k = 0; k < 3; k++)
+                  cs[k] = ls_mix (c1[k], c2[k], t);
+                ls_over (acc + i * 4, cs,
+                         ls01 (a[i] / rng) * (gfloat) o->glow_opacity / 100.0f,
+                         o->glow_mode);
+              }
+        }
+      else
+        for (gsize i = 0; i < n; i++)
+          ls_over (acc + i * 4, c,
+                   ls01 (a[i] / rng) * (gfloat) o->glow_opacity / 100.0f,
+                   o->glow_mode);
 
       g_free (a);
     }
@@ -1433,6 +1585,13 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
         ls_blur (a, w, h, o->ishadow_size * 0.5);
       ls_spread (a, n, (gfloat) o->ishadow_choke / 100.0f);
       ls_apply_contour (a, n, o->ishadow_contour);
+      if (o->ishadow_noise > 0.0)
+        for (gint y = 0; y < h; y++)
+          for (gint x = 0; x < w; x++)
+            {
+              gsize i = (gsize) y * w + x;
+              a[i] = ls_noise_at (a[i], x, y, 31, o->ishadow_noise / 100.0f);
+            }
       /* 偏移方向和投影一样（右下）：反相的场往右下挪，左上那段「外面的 1」
        * 才会跑进左上内缘 —— 内阴影才落在左上 */
       ls_offset (o->ishadow_angle, o->ishadow_global, o->global_angle,
@@ -1444,7 +1603,7 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
         ls_paint (acc + i * 4, c,
                   ls01 (b[i] * alpha[i]
                         * (gfloat) o->ishadow_opacity / 100.0f),
-                  LS_BLEND_MULTIPLY);
+                  o->ishadow_mode);
 
       g_free (a);
       g_free (b);
@@ -1460,18 +1619,50 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
       if (o->iglow_size > 0.0)
         ls_blur (a, w, h, o->iglow_size * 0.5);
       ls_spread (a, n, (gfloat) o->iglow_choke / 100.0f);
+      if (o->iglow_method == LS_GLOW_PRECISE)
+        ls_spread (a, n, 0.5f);
       ls_apply_contour (a, n, o->iglow_contour);
+      if (o->iglow_noise > 0.0)
+        for (gint y = 0; y < h; y++)
+          for (gint x = 0; x < w; x++)
+            {
+              gsize i = (gsize) y * w + x;
+              a[i] = ls_noise_at (a[i], x, y, 43, o->iglow_noise / 100.0f);
+            }
 
       ls_color (o->iglow_color, c);
 
-      for (gsize i = 0; i < n; i++)
+      if (o->iglow_gradient)
         {
-          gfloat v = o->iglow_source == LS_GLOW_EDGE ? a[i] : 1.0f - a[i];
+          gfloat c1[3], c2[3], gbox[4];
+          ls_color (o->iglow_color, c1);
+          ls_color (o->iglow_color2, c2);
+          ls_bbox (alpha, w, h, gbox);   /* 无内容时退化为整图 */
+          for (gint y = 0; y < h; y++)
+            for (gint x = 0; x < w; x++)
+              {
+                gsize  i = (gsize) y * w + x;
+                gfloat v = o->iglow_source == LS_GLOW_EDGE ? a[i] : 1.0f - a[i];
+                gfloat t, cs[3];
 
-          v = ls01 (v / rng) * alpha[i]
-              * (gfloat) o->iglow_opacity / 100.0f;
-          ls_paint (acc + i * 4, c, v, LS_BLEND_SCREEN);
+                v = ls01 (v / rng) * alpha[i]
+                    * (gfloat) o->iglow_opacity / 100.0f;
+                t = ls_grad_t (gx + (gfloat) x + 0.5f, gy + (gfloat) y + 0.5f,
+                               gbox, LS_GRAD_LINEAR, 90.0, 1.0, FALSE);
+                for (gint k = 0; k < 3; k++)
+                  cs[k] = ls_mix (c1[k], c2[k], t);
+                ls_paint (acc + i * 4, cs, v, o->iglow_mode);
+              }
         }
+      else
+        for (gsize i = 0; i < n; i++)
+          {
+            gfloat v = o->iglow_source == LS_GLOW_EDGE ? a[i] : 1.0f - a[i];
+
+            v = ls01 (v / rng) * alpha[i]
+                * (gfloat) o->iglow_opacity / 100.0f;
+            ls_paint (acc + i * 4, c, v, o->iglow_mode);
+          }
 
       g_free (a);
     }
@@ -1488,10 +1679,17 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
 
   if (o->grad_on)
     {
-      gfloat c1[3], c2[3];
+      gfloat c1[3], c2[3], gbox[4];
+      const gfloat *use_box = box;
 
       ls_color (o->grad_color1, c1);
       ls_color (o->grad_color2, c2);
+      /* 与图层对齐 = 用内容包围盒；否则用整张画布（Python: box=None） */
+      if (o->grad_align)
+        {
+          ls_bbox (alpha, w, h, gbox);
+          use_box = gbox;
+        }
 
       for (gint y = 0; y < h; y++)
         for (gint x = 0; x < w; x++)
@@ -1502,8 +1700,8 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
             if (alpha[i] <= 0.0005f)
               continue;
 
-            t = ls_grad_t (gx + (gfloat) x + 0.5f, gy + (gfloat) y + 0.5f, box,
-                           o->grad_style, o->grad_angle,
+            t = ls_grad_t (gx + (gfloat) x + 0.5f, gy + (gfloat) y + 0.5f,
+                           use_box, o->grad_style, o->grad_angle,
                            o->grad_scale / 100.0, o->grad_reverse);
             for (gint k = 0; k < 3; k++)
               cs[k] = ls_mix (c1[k], c2[k], t);
@@ -1516,10 +1714,16 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
 
   if (o->pattern_on)
     {
-      gfloat c1[3], c2[3];
+      gfloat c1[3], c2[3], pbox[4];
+      const gfloat *use_box = box;
 
       ls_color (o->pattern_color1, c1);
       ls_color (o->pattern_color2, c2);
+      if (o->pattern_align)
+        {
+          ls_bbox (alpha, w, h, pbox);
+          use_box = pbox;
+        }
 
       for (gint y = 0; y < h; y++)
         for (gint x = 0; x < w; x++)
@@ -1530,8 +1734,8 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
             if (alpha[i] <= 0.0005f)
               continue;
 
-            ls_pattern (o->pattern_kind, (gint) (gx + x), (gint) (gy + y), box,
-                        o->pattern_scale / 100.0, c1, c2, cs);
+            ls_pattern (o->pattern_kind, (gint) (gx + x), (gint) (gy + y),
+                        use_box, o->pattern_scale / 100.0, c1, c2, cs);
             ls_paint (acc + i * 4, cs,
                       alpha[i] * (gfloat) o->pattern_opacity / 100.0f,
                       o->pattern_mode);
@@ -1669,10 +1873,36 @@ ls_render (GeglProperties *o, const gfloat *src, gint w, gint h,
 
       ls_color (o->stroke_color, c);
 
-      for (gsize i = 0; i < n; i++)
-        ls_over (acc + i * 4, c,
-                 band[i] * (gfloat) o->stroke_opacity / 100.0f,
-                 o->stroke_mode);
+      if (o->stroke_fill == LS_FILL_GRADIENT)
+        {
+          gfloat c1[3], c2[3], sbox[4];
+          const gfloat *use_box = box;
+
+          ls_color (o->stroke_color, c1);
+          ls_color (o->stroke_color2, c2);
+          ls_bbox (alpha, w, h, sbox);
+          use_box = sbox;
+          for (gint y = 0; y < h; y++)
+            for (gint x = 0; x < w; x++)
+              {
+                gsize  i = (gsize) y * w + x;
+                gfloat t, cs[3];
+
+                t = ls_grad_t (gx + (gfloat) x + 0.5f, gy + (gfloat) y + 0.5f,
+                               use_box, o->stroke_gradient_style,
+                               o->stroke_gradient_angle, 1.0, FALSE);
+                for (gint k = 0; k < 3; k++)
+                  cs[k] = ls_mix (c1[k], c2[k], t);
+                ls_over (acc + i * 4, cs,
+                         band[i] * (gfloat) o->stroke_opacity / 100.0f,
+                         o->stroke_mode);
+              }
+        }
+      else
+        for (gsize i = 0; i < n; i++)
+          ls_over (acc + i * 4, c,
+                   band[i] * (gfloat) o->stroke_opacity / 100.0f,
+                   o->stroke_mode);
 
       g_free (sd);
       g_free (band);

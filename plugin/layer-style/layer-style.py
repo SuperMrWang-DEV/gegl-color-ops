@@ -38,7 +38,6 @@
 import os as _os
 import sys as _sys
 import time
-import threading
 
 import gi
 gi.require_version('Gimp', '3.0')
@@ -62,13 +61,14 @@ except Exception:                  # helper 不在：保持可用，只是不翻
 import layer_style as LS                # noqa: E402
 import style_presets as SPS             # noqa: E402  预设库
 import mask_io as MI                    # noqa: E402
+import style_gegl_map as GMAP            # noqa: E402  style dict ↔ 算子属性
+import style_gegl_render as GR           # noqa: E402  lb:layer-style 同步预览
 
 PROC = 'lb-plugin-layer-style'
+OP = 'lb:layer-style'                 # 唯一的算子：UI 只对应它
 GROUP_SUFFIX = " (layer style)"
-# 预览长边。停手后按这个尺寸精算；拖动时用 DRAG_EDGE 快速反馈。
+# 预览长边。现在走 C 算子同步渲染，一帧就够，不再分级/异步。
 PREVIEW_EDGE = PG.edge(560)   # 4K 屏约 1163，1920 屏保持 560
-DRAG_EDGE = 280              # 拖动中：面积 1/4，render 快 ~4 倍，跟手
-DRAG_DELAY_MS = 150          # 停手多久后升级到全分辨率精算
 
 
 # ---- 从 GIMP 取渐变 / 图案 -------------------------------------------------
@@ -315,77 +315,84 @@ def recover_style(drawable):
     return None
 
 
+def _put_prop(cfg, key, val):
+    """按 pspec 类型落 GEGL 属性。颜色字符串 → Gegl.Color。"""
+    spec = None
+    try:
+        spec = cfg.find_property(key)
+    except Exception:
+        pass
+    if spec is None:
+        try:
+            cfg.set_property(key, val)
+        except Exception:
+            pass
+        return
+    vt = spec.value_type
+    try:
+        if vt == GObject.TYPE_STRING:
+            cfg.set_property(key, str(val))
+        elif vt == GObject.TYPE_BOOLEAN:
+            cfg.set_property(key, bool(val))
+        elif vt == GObject.TYPE_FLOAT or vt == GObject.TYPE_DOUBLE:
+            cfg.set_property(key, float(val))
+        elif vt == GObject.TYPE_INT or vt == GObject.TYPE_INT64:
+            cfg.set_property(key, int(round(float(val))))
+        else:
+            # Gegl.Color / 枚举：字符串原样交出去，GEGL 自己解析
+            cfg.set_property(key, val)
+    except Exception:
+        try:
+            cfg.set_property(key, val)
+        except Exception:
+            pass
+
+
+def find_style_filter(drawable):
+    """图层上有没有 lb:layer-style 这条滤镜；没有返回 None。"""
+    try:
+        for filt in drawable.get_filters():
+            if filt.get_operation_name() == OP:
+                return filt
+    except Exception:
+        pass
+    return None
+
+
 def apply_style(image, drawable, style, assets=None):
-    """渲染样式并写成图层组。返回 info 字典。"""
-    if not LS.have_numpy():
-        LS._need_numpy()
+    """把样式挂成图层上的一条 lb:layer-style 活滤镜（非破坏、可重编辑）。
+
+    不再生成图层组：一个滤镜就是全部效果，改参数只更新这一条滤镜。
+    重跑（同一图层再次应用）复用已有滤镜，只写属性，不会越挂越多。
+    """
     w, h = drawable.get_width(), drawable.get_height()
     t0 = time.time()
-    _pw, _ph, rgba = MI.read_drawable_rgba(drawable, max(w, h))
-    if (_pw, _ph) != (w, h):
-        raise RuntimeError(_("Read the layer at the wrong size: %d×%d, "
-                             "expected %d×%d") % (_pw, _ph, w, h))
-    if assets is None:
-        assets = collect_assets(image)
-    plan = LS.render_bytes(rgba, w, h, style, assets,
-                           progress=Gimp.progress_pulse)
-    if not plan["layers"]:
+    if not LS.enabled_effects(style):
         raise RuntimeError(_("No effect is turned on — tick at least one on "
                              "the left before applying."))
-
-    offset = layer_offsets(drawable)
+    if assets is None:
+        assets = collect_assets(image)
+    props = GMAP.style_to_props(style, assets)
+    if not any(bool(v) for k, v in props.items() if k.endswith("_on")):
+        raise RuntimeError(_("No effect is turned on — tick at least one on "
+                             "the left before applying."))
 
     try:
         image.undo_group_start()
     except Exception:
         pass
     try:
-        group = _find_style_group(drawable)
-        if group is not None:
-            # 重跑：组里除原图层以外全删掉（旧效果层带着旧参数，
-            # 留着的话用户永远调不干净）
-            for child in list(group.get_children()):
-                if child is not drawable:
-                    image.remove_layer(child)
-        else:
-            parent = drawable.get_parent()
-            try:
-                pos = image.get_item_position(drawable)
-            except Exception:
-                pos = 0
-            group = Gimp.GroupLayer.new(
-                image, (drawable.get_name() or "") + GROUP_SUFFIX)
-            image.insert_layer(group, parent, pos)
-            image.reorder_item(drawable, group, 0)
-
-        below = [l for l in plan["layers"] if l["role"] == "below"]
-        above = [l for l in plan["layers"] if l["role"] == "above"]
-        made = []
-        # 位置参数是「从组顶数」。below 逐个插到原图层**正下方**，
-        # above 插到原图层**正上方**：后插的在上面，正好等于渲染顺序。
-        for lyr in below:
-            node = Gimp.Layer.new(image, lyr["name"], w, h,
-                                  Gimp.ImageType.RGBA_IMAGE, 100.0,
-                                  Gimp.LayerMode.NORMAL)
-            at = image.get_item_position(drawable) + 1
-            image.insert_layer(node, group, at)
-            _write_layer(image, node, w, h, lyr["bytes"], offset,
-                         lyr["mode"], lyr["opacity"])
-            made.append(node)
-        for lyr in above:
-            node = Gimp.Layer.new(image, lyr["name"], w, h,
-                                  Gimp.ImageType.RGBA_IMAGE, 100.0,
-                                  Gimp.LayerMode.NORMAL)
-            # 插到组顶：后插的在上面，正好等于渲染顺序（内阴影先、斜面最后）
-            image.insert_layer(node, group, 0)
-            _write_layer(image, node, w, h, lyr["bytes"], offset,
-                         lyr["mode"], lyr["opacity"])
-            made.append(node)
-
-        # 样式存到组和原图层上（跟着 XCF 走）：再点这个图层就是上次那一套，
-        # 「复制样式到别的图层」也才有东西可复制。放在 undo 组里，
-        # 于是「撤销」会连样式一起退回去，不会留下对不上的参数。
-        remember_style(group, style)
+        filt = find_style_filter(drawable)
+        fresh = filt is None
+        if fresh:
+            filt = Gimp.DrawableFilter.new(drawable, OP, _("Layer style"))
+        cfg = filt.get_config()
+        for key, val in props.items():
+            _put_prop(cfg, key, val)
+        filt.update()
+        if fresh:
+            drawable.append_filter(filt)
+        # 样式代码仍挂 parasite：跨图层复制 / XCF 存档都靠它
         remember_style(drawable, style)
     finally:
         try:
@@ -393,11 +400,10 @@ def apply_style(image, drawable, style, assets=None):
         except Exception:
             pass
 
-    info = LS.summary(plan)
-    info.update({"seconds": time.time() - t0, "size": (w, h),
-                 "group": group,
-                 "effects": [n for n in LS.enabled_effects(style)]})
-    return info
+    return {"seconds": time.time() - t0, "size": (w, h),
+            "filter": filt, "op": OP, "fresh": fresh,
+            "effects": [n for n in LS.enabled_effects(style)],
+            "props": len(props)}
 
 
 # ---- 对话框 ----------------------------------------------------------------
@@ -534,19 +540,12 @@ def build_dialog(config, image, drawable, w, h):
     rscroll.add(stack)
     right.pack_start(rscroll, True, True, 0)
 
-    # 拖动中用低分辨率像素（面积 1/4），停手后换回全分辨率精算。两份都从
-    # drawable 读一次（GIMP 的 layer-scale 是毫秒级），存着反复用。
-    dw, dh, drag_rgba = MI.read_drawable_rgba(drawable, DRAG_EDGE)
-    dk = float(w) / max(dw, 1)
-
+    # 单滤镜架构：预览走 lb:layer-style 算子同步渲染，和最终挂到图层上的
+    # 滤镜是同一个实现，逐像素一致。不再有分级/异步/缩放到文档像素那套。
     ctx = {"style": style, "k": k, "assets": {}, "pixbuf": None,
            "id": 0, "page": "blend", "preview_w": pw, "preview_h": ph,
            "preview_rgba": prgba, "controls": {}, "drawable": drawable,
-           "quiet": False,
-           # 分级预览 + 后台渲染
-           "drag_w": dw, "drag_h": dh, "drag_rgba": drag_rgba, "drag_k": dk,
-           "gen": 0, "shutting": False, "worker": None, "pending": None,
-           "render_sync": None, "upgrade": 0}
+           "quiet": False, "render_sync": None}
 
     # ---- 样式代码：复制到另一个图层 / 从代码粘回来 ------------------------
     # GIMP 里样式不是图层的一个属性，PS 那种「右键 → 拷贝图层样式」没有对应
@@ -786,100 +785,43 @@ def build_dialog(config, image, drawable, w, h):
             for key in list(missing):
                 ctx["assets"].setdefault(key, got.get(key))
 
-    def _render_into(level):
-        """用指定分辨率算一帧。level='full' 或 'drag'。
-
-        只读 ctx 的快照参数，不碰任何 GTK 控件 —— 因此能在 worker 线程里跑。
-        资产在提交前已由主线程备好（collect_assets 会调 PDB）。返回
-        (pixbuf_bytes, w, h, note_text) 或抛异常。
-        """
-        if level == "drag":
-            rw, rh, rrgba, rk = ctx["drag_w"], ctx["drag_h"], \
-                ctx["drag_rgba"], ctx["drag_k"]
-        else:
-            rw, rh, rrgba = (ctx["preview_w"], ctx["preview_h"],
-                             ctx["preview_rgba"])
-            rk = float(w) / max(rw, 1)
-        scaled = LS.scale_style(ctx["style"], rk)
-        plan = LS.render(rrgba, rw, rh, scaled, ctx["assets"])
-        out = LS.preview(plan, rw, rh)
-        data = LS.to_bytes(out)
-        st = LS.style_stats(ctx["style"])
-        label = _("quick preview") if level == "drag" else _("preview %s") \
-            % _fmt_size(rw, rh)
-        txt = _("%d effect(s) on · %s (full size %s)") % (
-            st["enabled"], label, _fmt_size(w, h))
-        return data, rw, rh, txt
+    def _props():
+        """当前 style → 算子属性字典（渐变色标从 assets 注入）。"""
+        return GMAP.style_to_props(ctx["style"], ctx["assets"])
 
     def render():
-        """同步渲染一帧全分辨率并刷控件。回归脚本调 ctx["render"]() 靠的是
-        这个同步契约（调完立刻读 ctx["pixbuf"]），所以必须留在主线程、跑完
-        再返回。UI 拖动走 _submit() 的异步路径，不调这个。"""
+        """同步用 lb:layer-style 算子算一帧预览并刷控件。
+
+        回归脚本调 ctx["render"]() 靠同步契约（调完立刻读 ctx["pixbuf"]），
+        所以必须在主线程跑完再返回。C 算子本身够快，不需要 worker/分级。
+        """
         try:
             need_assets()
-            data, rw, rh, txt = _render_into("full")
+            import numpy as np
+            rw, rh = ctx["preview_w"], ctx["preview_h"]
+            src = np.frombuffer(ctx["preview_rgba"], dtype=np.uint8,
+                                count=rw * rh * 4).reshape(rh, rw, 4)
+            src = src.astype(np.float32) / np.float32(255.0)
+            # 算子按文档像素给的距离/大小缩放要乘 k（预览是缩略图）
+            props = dict(_props())
+            for key in list(props):
+                if key.endswith(("_distance", "_size", "_choke", "_spread")) \
+                        and isinstance(props[key], (int, float)):
+                    props[key] = float(props[key]) * ctx["k"]
+            out = GR.render_float(src, rw, rh, props)
+            data = LS.to_bytes(out)
             ctx["pixbuf"] = _pixbuf(data, rw, rh)
-            note.set_text(txt)
+            st = LS.style_stats(ctx["style"])
+            note.set_text(_("%d effect(s) on · preview %s (full size %s)") % (
+                st["enabled"], _fmt_size(rw, rh), _fmt_size(w, h)))
         except Exception as exc:
             ctx["pixbuf"] = None
             note.set_text("layer-style: %s" % exc)
         area.queue_draw()
 
-    # ---- 后台渲染：拖动不卡 UI -------------------------------------------
-    # 主线程只负责「提交参数快照」和「收结果刷控件」；重活 _render_into 在
-    # 单个 worker 线程里跑。generation 递增保证旧结果回来时被丢弃 —— 用户拖
-    # 过 10 个位置只显示最后那一帧，不会排队补画中间的 9 帧。
-    def _apply_result(gen, result):
-        if ctx["shutting"] or gen != ctx["gen"]:
-            return False
-        if isinstance(result, Exception):
-            ctx["pixbuf"] = None
-            note.set_text("layer-style: %s" % result)
-        else:
-            data, rw, rh, txt = result
-            ctx["pixbuf"] = _pixbuf(data, rw, rh)
-            note.set_text(txt)
-        area.queue_draw()
-        return False
-
-    def _worker():
-        while not ctx["shutting"]:
-            item = ctx["pending"]
-            if item is None:
-                time.sleep(0.008)
-                continue
-            gen, level = item
-            ctx["pending"] = None
-            try:
-                res = _render_into(level)
-            except Exception as exc:
-                res = exc
-            GLib.idle_add(_apply_result, gen, res)
-
-    def _submit(level):
-        # 资产收集碰 GIMP PDB，必须在主线程、提交前做完。
-        need_assets()
-        ctx["gen"] += 1
-        ctx["pending"] = (ctx["gen"], level)
-
-    def _start_worker():
-        if ctx["worker"] is None:
-            t = threading.Thread(target=_worker, daemon=True,
-                                 name="layer-style-preview")
-            ctx["worker"] = t
-            t.start()
-
-    def schedule(delay=DRAG_DELAY_MS):
-        """拖动中：立刻提交低分辨率帧；停手 delay 后升级到全分辨率。"""
-        _submit("drag")
-        if ctx["id"]:
-            GLib.source_remove(ctx["id"])
-        ctx["id"] = GLib.timeout_add(delay, _tick)
-
-    def _tick():
-        ctx["id"] = 0
-        _submit("full")
-        return False
+    def schedule(_delay=None):
+        """参数变了就同步重画一帧（保留 schedule 名以兼容原有回调）。"""
+        render()
 
     def changed():
         schedule()
@@ -1047,18 +989,14 @@ def build_dialog(config, image, drawable, w, h):
     def on_monitor_edge(new_full):
         # 换屏后按新尺寸重读像素。render 里的 pw/ph/prgba 是闭包变量，
         # 必须用 nonlocal 改，否则预览画布变了、像素还是旧尺寸。
-        nonlocal pw, ph, prgba, dw, dh, drag_rgba, dk
+        nonlocal pw, ph, prgba
         nw, nh, nrgba = MI.read_drawable_rgba(drawable, new_full)
         pw, ph, prgba = nw, nh, nrgba
-        dw, dh, drag_rgba = MI.read_drawable_rgba(drawable, DRAG_EDGE)
-        dk = float(w) / max(dw, 1)
-        ctx.update(preview_w=pw, preview_h=ph, preview_rgba=prgba,
-                   drag_w=dw, drag_h=dh, drag_rgba=drag_rgba, drag_k=dk)
+        ctx.update(preview_w=pw, preview_h=ph, preview_rgba=prgba)
         area.set_size_request(pw, ph)
         GLib.idle_add(render)
 
     PG.FollowMonitor(dlg, 560, on_monitor_edge)
-    _start_worker()
     return dlg, ctx
 
 
@@ -1172,9 +1110,6 @@ def show_dialog(procedure, config, image, drawable, w, h):
     resp = dlg.run()
     if ctx["id"]:
         GLib.source_remove(ctx["id"])
-    # 关窗后后台线程必须停：否则它还会 idle_add 回来碰已销毁的控件。
-    ctx["shutting"] = True
-    ctx["pending"] = None
     if resp != Gtk.ResponseType.OK:
         dlg.destroy()
         return False
@@ -1214,14 +1149,15 @@ class LayerStylePlugin(Gimp.PlugIn):
         procedure.set_sensitivity_mask(Gimp.ProcedureSensitivityMask.DRAWABLE)
         procedure.set_menu_label(_("Layer Style…"))
         procedure.set_documentation(
-            _("Drop shadow, glows, bevel, satin, overlays and stroke — as a "
-              "group of editable layers, with live preview"),
+            _("Drop shadow, glows, bevel, satin, overlays and stroke — one "
+              "live filter, re-editable, with live preview"),
             _("Photoshop's layer styles: drop shadow, inner shadow, outer and "
               "inner glow, bevel and emboss (five styles), satin, colour / "
               "gradient / pattern overlay and stroke. Each one has its own "
               "blend mode, colour, angle, distance, size and contour. The "
-              "result is a layer group holding the original layer plus one "
-              "layer per effect, so nothing is baked into the pixels."),
+              "result is a single non-destructive gegl:lb-layer-style filter "
+              "on the layer: reopen the dialog to re-edit the same filter, "
+              "nothing is baked into the pixels."),
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         procedure.add_string_argument(
@@ -1244,11 +1180,45 @@ class LayerStylePlugin(Gimp.PlugIn):
         drawable = drawables[0]
         try:
             check_drawable(drawable)
-            # 没有显式给样式 → 读回这个图层上次用的那一套（存在寄生数据里）。
-            # 少了这一步，「复制样式到别的图层」打开对话框只会看到默认值，
-            # 复制的永远不是原来那份 —— 功能表面上有，实际没用。
+            # 没有显式给样式 → 读回这个图层上次用的那一套。优先从活滤镜的
+            # 属性读（重开编辑走同一条滤镜）；没有滤镜再退回 parasite JSON。
             if not (config.get_property('style') or "").strip():
-                found = recover_style(drawable)
+                found = None
+                filt = find_style_filter(drawable)
+                if filt is not None:
+                    try:
+                        cfg = filt.get_config()
+                        snapshot = {}
+                        for eff, pref in GMAP.EFFECT_PREFIX.items():
+                            for suf in ("on", "color", "opacity", "angle",
+                                        "distance", "size", "spread", "contour",
+                                        "choke", "range", "source", "method",
+                                        "gradient", "noise", "knockout", "mode",
+                                        "align", "style", "depth", "direction",
+                                        "soften", "altitude", "invert", "scale",
+                                        "reverse", "position", "fill", "kind",
+                                        "texture", "texture_depth",
+                                        "texture_scale", "highlight_mode",
+                                        "highlight_color", "highlight_opacity",
+                                        "shadow_mode", "shadow_color",
+                                        "shadow_opacity", "stroke_size",
+                                        "gradient_style", "gradient_angle",
+                                        "color1", "color2"):
+                                name = pref + "_" + suf
+                                try:
+                                    snapshot[name] = cfg.get_property(name)
+                                except Exception:
+                                    pass
+                        for name in ("global_angle", "global_altitude"):
+                            try:
+                                snapshot[name] = cfg.get_property(name)
+                            except Exception:
+                                pass
+                        found = GMAP.props_to_style(snapshot)
+                    except Exception:
+                        found = None
+                if found is None:
+                    found = recover_style(drawable)
                 if found is not None:
                     config.set_property('style', LS.format_style(found))
             if run_mode == Gimp.RunMode.INTERACTIVE:
@@ -1259,8 +1229,8 @@ class LayerStylePlugin(Gimp.PlugIn):
                         Gimp.PDBStatusType.CANCEL, None)
             style = LS.parse_style(config.get_property('style') or "")
             info = apply_style(image, drawable, style)
-            Gimp.message(_("Layer style: %d layer(s) in \"%s\" · %s · %.1f s")
-                         % (info["layers"], info["group"].get_name(),
+            Gimp.message(_("Layer style: %d effect(s) on one live filter · %s · %.1f s")
+                         % (len(info["effects"]),
                             _fmt_size(info["size"][0], info["size"][1]),
                             info["seconds"]))
             return procedure.new_return_values(
