@@ -549,10 +549,15 @@ def _box(a, r, axis):
     # 走 3 px，斜面高光也会窄 3 px（和 C 版对拍时一眼看到的就是这个）。
     pad = ((r, r + 1),) + ((0, 0),) * (m.ndim - 1)
     p = np.pad(m, pad, mode="edge")
-    cs = np.cumsum(p, axis=0, dtype=np.float32)
-    cs = np.concatenate([np.zeros_like(cs[:1]), cs], axis=0)
     span = 2 * r + 1
-    return np.moveaxis((cs[span:span + n] - cs[0:n]) / span, 0, axis)
+    # 预分配 (n+span) 行：第 0 行置零，cumsum 写进 [1:]，省掉原实现末尾
+    # np.concatenate([zeros, cs]) 的整块拷贝。差分索引不变 → 逐位等价。
+    total = p.shape[0] + 1
+    cs = np.empty((total,) + p.shape[1:], dtype=np.float32)
+    cs[0] = 0.0
+    np.cumsum(p, axis=0, dtype=np.float32, out=cs[1:])
+    out = (cs[span:span + n] - cs[0:n]) / span
+    return np.moveaxis(out, 0, axis)
 
 
 def _gauss_radii(sigma, boxes=3):
@@ -816,10 +821,11 @@ def _set_sat(c, s):
 def blend_rgb(cb, cs, mode):
     """PS 的混合模式函数 B(cb, cs)，逐通道，数组友好。"""
     _need_numpy()
-    cb = np.clip(cb, 0.0, 1.0).astype(np.float32)
-    cs = np.clip(cs, 0.0, 1.0).astype(np.float32)
+    # normal 原样返回 cs；先返回，省掉下面两次全尺寸 clip+astype（纯浪费）
     if mode in (None, "", "normal"):
         return cs
+    cb = np.clip(cb, 0.0, 1.0).astype(np.float32)
+    cs = np.clip(cs, 0.0, 1.0).astype(np.float32)
     if mode == "darken":
         return np.minimum(cb, cs)
     if mode == "lighten":
@@ -900,14 +906,20 @@ def composite_one(dst, src, mode="normal", opacity=1.0):
     da = dst[..., 3:4]
     cb = dst[..., :3]
     cs = src[..., :3]
-    blended = blend_rgb(cb, cs, mode)
+    blended = cs if mode in (None, "", "normal") else blend_rgb(cb, cs, mode)
     out_a = sa + da * (1.0 - sa)
     out_c = (sa * (1.0 - da) * cs + sa * da * blended
              + (1.0 - sa) * da * cb)
     safe = np.maximum(out_a, 1e-6)
-    rgb = np.where(out_a > 1e-6, out_c / safe, cb)
-    out = np.concatenate([rgb, out_a], axis=-1).astype(np.float32)
-    return np.clip(out, 0.0, 1.0)
+    # 原地除法 + 原地 clip，省掉 np.where 与 concatenate/astype 两次全尺寸
+    # 拷贝；运算顺序与逐像素结果和原实现完全一致（不丢量化边界）。
+    # dst/src 可能广播（如 (1,1,4) 底 + (h,w,4) 源），输出取广播后的形状
+    bshape = np.broadcast_shapes(dst.shape, src.shape)
+    out = np.empty(bshape, dtype=np.float32)
+    np.divide(out_c, safe, out=out[..., :3])
+    np.copyto(out[..., :3], cb, where=(out_a <= 1e-6))
+    out[..., 3:4] = out_a
+    return np.clip(out, 0.0, 1.0, out=out)
 
 
 def preblend_layer(acc, src, mode):
@@ -1071,7 +1083,9 @@ def effect_outer_glow(alpha, eff, st, w, h, assets):
 
 
 def effect_inner_shadow(alpha, eff, st, w, h, assets):
-    inv = 1.0 - alpha
+    inv = assets.get("_inv_alpha")
+    if inv is None:
+        inv = 1.0 - alpha
     a = gaussian(inv, float(eff.get("size", 0)) * 0.5) \
         if eff.get("size", 0) else inv
     if eff.get("choke", 0):
@@ -1086,7 +1100,9 @@ def effect_inner_shadow(alpha, eff, st, w, h, assets):
 
 
 def effect_inner_glow(alpha, eff, st, w, h, assets):
-    inv = 1.0 - alpha
+    inv = assets.get("_inv_alpha")
+    if inv is None:
+        inv = 1.0 - alpha
     if eff.get("size", 0):
         # 源=边缘时是「从边界向内衰减」，源=居中时是「从中心向外衰减」，
         # 同一个模糊场，取补即可
@@ -1223,7 +1239,9 @@ def effect_bevel(alpha, eff, st, w, h, assets):
 
 
 def effect_satin(alpha, eff, st, w, h, assets):
-    inv = 1.0 - alpha
+    inv = assets.get("_inv_alpha")
+    if inv is None:
+        inv = 1.0 - alpha
     size = float(eff.get("size", 14.0))
     dx, dy = _offset(eff, {**{"global_angle": DEFAULT_GLOBAL_ANGLE},
                            **eff, "use_global": False})
@@ -1333,7 +1351,8 @@ def render(rgba, w, h, style, assets=None, progress=None, preblend=True):
     _need_numpy()
     import time
     t0 = time.time()
-    assets = assets or {}
+    # 浅拷贝：注入的 _inv_alpha 只在本轮 render 内用，不污染调用方的 assets
+    assets = dict(assets or {})
     st = style
 
     # 也接受已经是 (h,w,4) float 的数组：预览/测试里不必先转成字节再转回来
@@ -1343,6 +1362,8 @@ def render(rgba, w, h, style, assets=None, progress=None, preblend=True):
         src = to_float(rgba, w, h)
     alpha = src[..., 3].copy()
     alpha = blend_if_alpha(alpha, src[..., :3], st.get("blend") or {})
+    # 内阴影 / 内发光 / 光泽都要 1-alpha，预计算一次共享（省两次全尺寸分配）
+    assets["_inv_alpha"] = 1.0 - alpha
 
     layers = []
     notes = []

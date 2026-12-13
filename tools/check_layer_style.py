@@ -695,6 +695,46 @@ ok("条纹沿 x 周期变化、y 方向恒定",
    np.allclose(tf_s[:, 0], tf_s[:, 32], atol=1e-5) and
    float(tf_s[0].max() - tf_s[0].min()) > 0.4)
 
+# ---- 渲染性能路径的等价性（原地除法 / inv_alpha 共享 / 广播） ----------
+# composite_one 原地优化后：normal 必须与逐像素 W3C over 完全一致
+_d = np.array([[0.2, 0.8]], np.float32).reshape(1, 2, 1)
+_d = np.repeat(_d, 3, axis=2); _d = np.concatenate(
+    [_d, np.array([[0.6, 0.3]], np.float32).reshape(1, 2, 1)], axis=2)
+_s = np.array([[0.9, 0.1]], np.float32).reshape(1, 2, 1)
+_s = np.repeat(_s, 3, axis=2); _s = np.concatenate(
+    [_s, np.array([[0.5, 0.7]], np.float32).reshape(1, 2, 1)], axis=2)
+_c = LS.composite_one(_d, _s, "normal", 1.0)
+for _y in range(2):
+    for _c3 in range(3):
+        sa, da = float(_s[0, _y, 3]), float(_d[0, _y, 3])
+        oa = sa + da * (1 - sa)
+        exp = (sa * float(_s[0, _y, _c3]) +
+               (1 - sa) * da * float(_d[0, _y, _c3])) / oa
+        ok("normal 合成逐像素等价 y%d ch%d" % (_y, _c3),
+           near(float(_c[0, _y, _c3]), exp, 1e-6))
+# 广播：(1,1,4) 底 + (h,w,4) 源不炸、结果铺满
+_tr = np.zeros((1, 1, 4), np.float32)
+_bc = LS.composite_one(_tr, np.full((5, 6, 4), 0.7, np.float32), "normal")
+ok("合成广播 (1,1,4)+(h,w,4)", _bc.shape == (5, 6, 4) and
+   near(float(_bc[..., 0].mean()), 0.7, 1e-5), _bc.shape)
+# inv_alpha 共享：喂与不喂 assets，内阴影结果必须逐像素相等
+_a = np.array([[0.0, 0.3, 0.9], [1.0, 0.5, 0.1]], np.float32)
+_ish = LS.default_style()["effects"]["inner-shadow"]
+_ish = dict(_ish, enabled=True, size=3.0, choke=10, angle=120,
+            color=(0, 0, 0), opacity=100, contour="linear", noise=0)
+_ist = {"global_angle": LS.DEFAULT_GLOBAL_ANGLE}
+_r1 = LS.effect_inner_shadow(_a, _ish, _ist, 3, 2, {})
+_r2 = LS.effect_inner_shadow(_a, _ish, _ist, 3, 2, {"_inv_alpha": 1.0 - _a})
+ok("内阴影共享 inv_alpha 逐像素等价", np.allclose(_r1, _r2, atol=1e-7))
+# _box 零位移：对称补丁下模糊重心不偏移（三次高斯累计位移 < 0.5px）
+_ramp = np.zeros((64, 64), np.float32); _ramp[24:40, 24:40] = 1.0
+_bl = LS.gaussian(_ramp, 6.0)
+_cy0, _cx0 = np.argwhere(_ramp > 0.5).mean(axis=0)
+_cy1, _cx1 = np.argwhere(_bl > 0.5).mean(axis=0)
+ok("高斯模糊不偏移重心（<0.5px）",
+   abs(_cy1 - _cy0) < 0.5 and abs(_cx1 - _cx0) < 0.5,
+   (float(_cy1 - _cy0), float(_cx1 - _cx0)))
+
 print("\n" + "=" * 62)
 if FAIL:
     print("失败 %d 项 / 通过 %d 项" % (len(FAIL), PASS))

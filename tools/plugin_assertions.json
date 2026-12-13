@@ -1,6 +1,6 @@
 {
   "note": "由 tools/run_plugin_checks.py 生成，勿手改。站点构建读 total。",
-  "generated": "2026-12-13 22:22:17",
+  "generated": "2026-12-14 03:13:18",
   "suites": {
     "check_ai_inpaint": 437,
     "check_comfy_launcher": 54,
@@ -11,7 +11,7 @@
     "check_bg_eraser": 48,
     "check_warp": 58,
     "check_mesh_warp": 112,
-    "check_layer_style": 173,
+    "check_layer_style": 182,
     "check_style_presets": 90,
     "check_perspective": 50,
     "check_curves": 26,
@@ -81,5 +81,5 @@
     "check_cmyk_primary": 26,
     "check_tricks": 43
   },
-  "total": 8825
+  "total": 8834
 }
