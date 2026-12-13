@@ -5865,3 +5865,63 @@ msgstr "拖直方图下方的黑／灰／白三角即可调整当前空间。XYZ
 #: plugin/histogram-scope/histogram-scope.py
 msgid "Reset this space's levels to identity."
 msgstr "把这个空间的色阶复位到原始状态。"
+
+#: plugin/layer-style/layer-style.py
+msgid "Style:"
+msgstr "样式："
+
+#: plugin/layer-style/layer-style.py
+msgid "Apply preset"
+msgstr "套用预设"
+
+#: plugin/layer-style/layer-style.py
+msgid "Save…"
+msgstr "保存…"
+
+#: plugin/layer-style/layer-style.py
+msgid "Save style"
+msgstr "保存样式"
+
+#: plugin/layer-style/layer-style.py
+msgid "My style"
+msgstr "我的样式"
+
+#: plugin/layer-style/layer-style.py
+msgid "My styles…"
+msgstr "我的样式…"
+
+#: plugin/layer-style/layer-style.py
+msgid "Saved to %s"
+msgstr "已保存到 %s"
+
+#: plugin/layer-style/layer-style.py
+msgid "Applied \u201c%s\u201d — %d effect(s) on."
+msgstr "已套用「%s」—— 开启 %d 个效果。"
+
+#: plugin/layer-style/layer-style.py
+msgid "\u2014 %s \u2014"
+msgstr "— %s —"
+
+#: plugin/layer-style/layer-style.py
+msgid "Basic"
+msgstr "基础"
+
+#: plugin/layer-style/layer-style.py
+msgid "Classic"
+msgstr "经典"
+
+#: plugin/layer-style/layer-style.py
+msgid "Effects"
+msgstr "特效"
+
+#: plugin/layer-style/layer-style.py
+msgid "Copy code"
+msgstr "复制代码"
+
+#: plugin/layer-style/layer-style.py
+msgid "Paste and load"
+msgstr "粘贴并载入"
+
+#: plugin/layer-style/layer-style.py
+msgid "Load this code"
+msgstr "载入这段代码"

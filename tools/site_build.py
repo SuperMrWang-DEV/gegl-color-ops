@@ -2986,8 +2986,11 @@ PLUGIN_SPECS = [
              desc="图层样式：投影 / 内阴影 / 外发光 / 内发光 / 斜面和浮雕（五种样式）/ "
                   "光泽 / 颜色·渐变·图案叠加 / 描边（外·内·居中），十个效果各有自己的"
                   "混合模式、颜色、角度、距离、大小、等高线，带实时预览；结果是一组"
-                  "可编辑图层（投影和外发光在下面，内效果在上面），不烤进像素。",
-             shared=["layer_style.py", "mask_io.py", "refine_math.py"],
+                  "可编辑图层（投影和外发光在下面，内效果在上面），不烤进像素。"
+                  "预设库内置 14 个精选样式（基础/经典/特效三组，含玻璃、长投影、"
+                  "霓虹、金属雕刻），点一下套用，还能把当前样式存到本地下次读取。",
+             shared=["layer_style.py", "style_presets.py", "mask_io.py",
+                     "refine_math.py"],
              pdb="lb-plugin-layer-style(image, drawables, style)"),
         dict(key="vanishing-point", ops=[],
              name="gegl-color-ops-plugin-vanishing-point.zip",

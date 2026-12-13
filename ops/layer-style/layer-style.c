@@ -109,6 +109,15 @@ enum_start (ls_directions)
   enum_value (LS_DIR_DOWN, "down", "Down")
 enum_end (LsDirections)
 
+/* ---- 斜面纹理 / bevel texture (PS「纹理」) ------------------------------ */
+enum_start (ls_textures)
+  enum_value (LS_TEX_NONE,    "none",    "None")
+  enum_value (LS_TEX_DOTS,    "dots",    "Dots")
+  enum_value (LS_TEX_STRIPES, "stripes", "Stripes")
+  enum_value (LS_TEX_GRID,    "grid",    "Grid")
+  enum_value (LS_TEX_NOISE,   "noise",   "Noise")
+enum_end (LsTextures)
+
 /* ---- 渐变样式 / gradient styles ---------------------------------------- */
 enum_start (ls_grad_styles)
   enum_value (LS_GRAD_LINEAR,    "linear",    "Linear")
@@ -334,6 +343,16 @@ property_double (bevel_stroke_size, _("  Stroke size (stroke emboss)"), 3.0)
   value_range (1.0, 50.0)
   ui_meta ("unit", "pixel-distance")
   ui_meta ("visible", "bevel-on & bevel-style {stroke}")
+property_enum (bevel_texture, _("  Texture"), LsTextures, ls_textures,
+               LS_TEX_NONE)
+  ui_meta ("visible", "bevel-on")
+property_double (bevel_texture_depth, _("  Texture depth"), 0.0)
+  value_range (0.0, 100.0)
+  ui_meta ("unit", "percent")
+  ui_meta ("visible", "bevel-on")
+property_double (bevel_texture_scale, _("  Texture scale"), 4.0)
+  value_range (1.0, 64.0)
+  ui_meta ("visible", "bevel-on")
 
 /* ---- 光泽 / satin ------------------------------------------------------ */
 property_boolean (satin_on, _("Satin"), FALSE)
@@ -1209,6 +1228,37 @@ ls_profile (gfloat x, gfloat depth)
   return ls01 (1.0f - powf (1.0f - x, 1.0f + k));
 }
 
+/* 斜面纹理在 (x,y) 处的高度 0–1，无随机依赖。 */
+static gfloat
+ls_texture_at (gint kind, gint x, gint y, gfloat scale)
+{
+  gfloat s = MAX (1.0f, scale);
+  gfloat fx, fy;
+
+  switch (kind)
+    {
+      case LS_TEX_DOTS:
+        fx = (gfloat) (x % (gint) s) / s - 0.5f;
+        fy = (gfloat) (y % (gint) s) / s - 0.5f;
+        return ls01 (1.0f - sqrtf (fx * fx + fy * fy) / 0.5f);
+      case LS_TEX_STRIPES:
+        return ls01 (cosf (2.0f * G_PI * x / s) * 0.5f + 0.5f);
+      case LS_TEX_GRID:
+        return MAX (ls01 (cosf (2.0f * G_PI * x / s) * 0.5f + 0.5f),
+                    ls01 (cosf (2.0f * G_PI * y / s) * 0.5f + 0.5f));
+      case LS_TEX_NOISE:
+        /* 确定性散列，相邻像素相关（8px 块） */
+        {
+          gint bx = x / 8, by = y / 8;
+          guint seed = (guint) (bx * 374761393 + by * 668265263);
+          seed = (seed ^ (seed >> 13)) * 1274126177u;
+          return ls01 ((gfloat) ((seed >> 16) & 0xff) / 255.0f);
+        }
+      default:
+        return 0.0f;
+    }
+}
+
 /* 返回高度图与生效区域；两者都是 w·h 的单通道
  * Fills hgt and region (both w*h single channel). */
 static void
@@ -1260,6 +1310,20 @@ ls_height (GeglProperties *o, const gfloat *alpha, gint w, gint h,
 
       hgt[i] = hv;
       region[i] = rv;
+    }
+
+  /* PS「纹理」：按深度把图案起伏叠进高度图。 */
+  if (o->bevel_texture != LS_TEX_NONE && o->bevel_texture_depth > 0.0)
+    {
+      gfloat amt = (gfloat) o->bevel_texture_depth / 100.0f;
+      for (gint y = 0; y < h; y++)
+        for (gint x = 0; x < w; x++)
+          {
+            gsize i = (gsize) y * w + x;
+            gfloat t = ls_texture_at (o->bevel_texture, x, y,
+                                      (gfloat) o->bevel_texture_scale);
+            hgt[i] = hgt[i] * (1.0f - amt) + hgt[i] * t * amt;
+          }
     }
 
   if (o->bevel_style == LS_BEVEL_STROKE)

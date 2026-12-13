@@ -208,6 +208,11 @@ SPECS = {
         ("shadow_color", "color", (0, 0, 0), None, None, "Shadow color"),
         ("shadow_opacity", "percent", 75, 0, 100, "Shadow opacity"),
         ("stroke_size", "float", 3.0, 1.0, 100.0, "Stroke size (stroke style)"),
+        ("texture_kind", "choice", "none",
+         (("none", "None"), ("dots", "Dots"), ("stripes", "Stripes"),
+          ("grid", "Grid"), ("noise", "Noise")), "Texture"),
+        ("texture_depth", "percent", 0, 0, 100, "Texture depth"),
+        ("texture_scale", "float", 4.0, 1.0, 64.0, "Texture scale"),
     ),
     "satin": (
         ("mode", "choice", "multiply", MODES, "Blend mode"),
@@ -1106,6 +1111,37 @@ def _profile(x, depth):
     return np.clip(1.0 - np.power(1.0 - x, 1.0 + k), 0.0, 1.0)
 
 
+def texture_field(kind, w, h, scale):
+    """斜面的纹理高度图 (h,w)，值 0–1。照 PS「纹理」的图案浮雕。
+
+    scale 是每图案周期的像素数；图案小的用 np.meshgrid 直接算，不做资源依赖。
+    noise 用固定种子的值噪声再轻度模糊，避免逐像素椒盐。
+    """
+    _need_numpy()
+    sc = max(1.0, float(scale))
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    if kind == "dots":
+        fx, fy = np.mod(xs, sc) / sc - 0.5, np.mod(ys, sc) / sc - 0.5
+        r = np.sqrt(fx * fx + fy * fy) / 0.5
+        return np.clip(1.0 - r, 0.0, 1.0)
+    if kind == "stripes":
+        return np.clip(np.cos(2.0 * np.pi * xs / sc) * 0.5 + 0.5, 0.0, 1.0)
+    if kind == "grid":
+        gx = np.clip(np.cos(2.0 * np.pi * xs / sc) * 0.5 + 0.5, 0, 1)
+        gy = np.clip(np.cos(2.0 * np.pi * ys / sc) * 0.5 + 0.5, 0, 1)
+        return np.maximum(gx, gy)
+    if kind == "noise":
+        rng = np.random.RandomState(1337)
+        small = rng.rand(max(1, h // 8 + 2), max(1, w // 8 + 2)).astype(
+            np.float32)
+        t = np.array(small, copy=True)
+        # 最近邻放大到块尺寸再轻微模糊（双线性靠 sample）
+        yi = np.clip((ys / 8.0).astype(np.int32), 0, small.shape[0] - 1)
+        xi = np.clip((xs / 8.0).astype(np.int32), 0, small.shape[1] - 1)
+        return gaussian(t[yi, xi], max(0.5, sc * 0.15))
+    return np.zeros((h, w), dtype=np.float32)
+
+
 def _height_field(alpha, eff, w, h, assets):
     """斜面/浮雕的高度图 + 生效区域（两者都是 (h,w)）。"""
     size = max(0.5, float(eff.get("size", 5.0)))
@@ -1143,6 +1179,13 @@ def _height_field(alpha, eff, w, h, assets):
         hgt, region = _profile(inner, depth), alpha
     if eff.get("soften", 0):
         hgt = gaussian(hgt, float(eff["soften"]) * 0.5)
+    # PS「纹理」：把图案起伏按深度叠进高度图，只在效果区域内起作用
+    tex_kind = eff.get("texture_kind", "none")
+    tex_depth = float(eff.get("texture_depth", 0))
+    if tex_kind != "none" and tex_depth > 0:
+        tex = texture_field(tex_kind, w, h, float(eff.get("texture_scale", 4.0)))
+        amt = tex_depth / 100.0
+        hgt = hgt * (1.0 - amt) + (hgt * tex) * amt
     if eff.get("direction") == "down":
         hgt = 1.0 - hgt
     return hgt.astype(np.float32), region.astype(np.float32)

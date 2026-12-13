@@ -658,6 +658,43 @@ ok("斜面「描边大小」只在 stroke 样式下显示",
 gl = [g for g, p, t in blocks if '& ! %s-global"' % g in t]
 ok("角度/高度用了全局光就变灰（4 处）", len(gl) == 4, gl)
 
+# ---- 斜面纹理（PS「纹理」高级项）-------------------------------------------
+print("\n[斜面纹理]")
+alpha_t = np.ones((64, 64), np.float32)
+st_t = LS.default_style()
+bev = st_t["effects"]["bevel"]
+bev.update({"enabled": True, "style": "inner", "method": "smooth",
+            "size": 6.0, "depth": 100, "direction": "up",
+            "texture_kind": "none", "texture_depth": 0})
+h0, r0 = LS._height_field(alpha_t, bev, 64, 64, {})
+for kind in ("dots", "stripes", "grid", "noise"):
+    tf = LS.texture_field(kind, 64, 64, 8.0)
+    ok("纹理 %s 输出形状正确" % kind, tf.shape == (64, 64))
+    ok("纹理 %s 值域 0..1" % kind,
+       float(tf.min()) >= -1e-5 and float(tf.max()) <= 1.0 + 1e-5,
+       (float(tf.min()), float(tf.max())))
+    ok("纹理 %s 不是常数" % kind, float(tf.max() - tf.min()) > 0.1)
+ok("none 纹理恒为 0",
+   not LS.texture_field("none", 64, 64, 8.0).any())
+ok("未知纹理退化为 0",
+   not LS.texture_field("whatever", 64, 64, 8.0).any())
+# 深度 0 时高度图和无纹理一致
+bev["texture_kind"] = "stripes"
+bev["texture_depth"] = 0
+h_no, _ = LS._height_field(alpha_t, bev, 64, 64, {})
+ok("纹理深度 0 不改变高度图", np.allclose(h_no, h0, atol=1e-6))
+# 深度拉满会改变高度图，且仍停在不透明区域
+bev["texture_depth"] = 100
+h_yes, _ = LS._height_field(alpha_t, bev, 64, 64, {})
+ok("纹理深度 100 改变高度图", not np.allclose(h_yes, h0, atol=1e-3))
+ok("纹理不改变值域上界", float(h_yes.max()) <= 1.0 + 1e-5,
+   float(h_yes.max()))
+# 斜纹有方向性：横向纹理沿 x 变化
+tf_s = LS.texture_field("stripes", 64, 64, 16.0)
+ok("条纹沿 x 周期变化、y 方向恒定",
+   np.allclose(tf_s[:, 0], tf_s[:, 32], atol=1e-5) and
+   float(tf_s[0].max() - tf_s[0].min()) > 0.4)
+
 print("\n" + "=" * 62)
 if FAIL:
     print("失败 %d 项 / 通过 %d 项" % (len(FAIL), PASS))

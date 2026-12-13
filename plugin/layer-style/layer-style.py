@@ -59,6 +59,7 @@ except Exception:                  # helper 不在：保持可用，只是不翻
         return GLib.dgettext(None, message)
 
 import layer_style as LS                # noqa: E402
+import style_presets as SPS             # noqa: E402  预设库
 import mask_io as MI                    # noqa: E402
 
 PROC = 'lb-plugin-layer-style'
@@ -462,6 +463,34 @@ def build_dialog(config, image, drawable, w, h):
     dlg.get_content_area().pack_start(outer, True, True, 0)
     ST.skin_panel(dlg, outer)
 
+    # ---- 预设栏（PS Styles 面板的组织方式：一组精选 + 用户自己的）----------
+    preset_bar = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 6)
+    preset_bar.set_border_width(2)
+    outer.pack_start(preset_bar, False, False, 0)
+    preset_bar.pack_start(Gtk.Label.new(_("Style:")), False, False, 0)
+    cb_preset = Gtk.ComboBoxText.new()
+    for cat_id, cat_label in SPS.CATEGORIES:
+        cb_preset.append("", _("— %s —") % _(cat_label))
+        for key in SPS.preset_keys(cat_id):
+            _cat, label, _desc = SPS.preset_info(key)
+            cb_preset.append(key, _(label))
+    cb_preset.set_active(-1)
+    preset_bar.pack_start(cb_preset, False, False, 0)
+    b_apply = Gtk.Button.new_with_label(_("Apply preset"))
+    preset_bar.pack_start(b_apply, False, False, 0)
+    cb_user = Gtk.ComboBoxText.new()
+    cb_user.append("", _("My styles…"))
+    for name, _st in SPS.list_user_presets():
+        cb_user.append(name, name)
+    cb_user.set_active(0)
+    preset_bar.pack_start(cb_user, False, False, 0)
+    b_save = Gtk.Button.new_with_label(_("Save…"))
+    preset_bar.pack_start(b_save, False, False, 0)
+    preset_state = Gtk.Label.new("")
+    preset_state.set_xalign(0.0)
+    preset_state.set_line_wrap(True)
+    preset_bar.pack_start(preset_state, True, True, 0)
+
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
     outer.pack_start(body, True, True, 0)
 
@@ -652,6 +681,76 @@ def build_dialog(config, image, drawable, w, h):
     b_paste.connect("clicked", on_paste)
     b_load.connect("clicked", lambda _b: load_code())
     buf.connect("changed", on_code_changed)
+
+    # ---- 预设栏回调 ---------------------------------------------------------
+    def apply_preset(key=None, saved=None):
+        """套一份预设：全关起步 → adopt → 刷新控件 → 重算预览。
+
+        key 是内置预设；saved 是用户样式（(name, style)），二者取其一。
+        返回套用后打开的效果数。回归可以直接 ctx["apply_preset"](key=...) 调。
+        """
+        if saved is not None:
+            name, st_src = saved
+            st = LS.clone_style(st_src)
+            for n in st["effects"]:
+                st["effects"][n]["enabled"] = bool(
+                    st["effects"][n].get("enabled"))
+        elif key is not None:
+            st = SPS.preset_style(key)
+            info = SPS.preset_info(key)
+            name = _(info[1]) if info else key
+        else:
+            return len(LS.enabled_effects(ctx["style"]))
+        LS.adopt_style(ctx["style"], st)
+        sync_widgets()
+        if not cflag["edited"]:
+            set_code(code_text())
+        changed()
+        count = len(LS.enabled_effects(ctx["style"]))
+        preset_state.set_text(_("Applied “%s” — %d effect(s) on.")
+                              % (name, count))
+        return count
+
+    def on_apply_preset(_b=None):
+        key = cb_preset.get_active_id()
+        if key:
+            apply_preset(key=key)
+        else:
+            name = cb_user.get_active_id()
+            if name:
+                for n, st in SPS.list_user_presets():
+                    if n == name:
+                        apply_preset(saved=(n, st))
+                        break
+
+    def on_save_preset(_b=None):
+        # 简单输入对话框：无头 / 用户在回归里不点这个按钮，所以可以用 run()
+        name_dlg = Gtk.Dialog.new()
+        name_dlg.set_title(_("Save style"))
+        name_dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        name_dlg.add_button(_("Save"), Gtk.ResponseType.OK)
+        box = name_dlg.get_content_area()
+        entry = Gtk.Entry.new()
+        entry.set_text(_("My style"))
+        box.pack_start(entry, False, False, 6)
+        name_dlg.show_all()
+        resp = name_dlg.run()
+        name = entry.get_text()
+        name_dlg.destroy()
+        if resp != Gtk.ResponseType.OK or not name.strip():
+            return
+        path = SPS.save_user_preset(name.strip(), ctx["style"])
+        if cb_user.get_active_id() != name.strip():
+            cb_user.append(name.strip(), name.strip())
+        cb_user.set_active_id(name.strip())
+        preset_state.set_text(_("Saved to %s") % path)
+
+    b_apply.connect("clicked", on_apply_preset)
+    b_save.connect("clicked", on_save_preset)
+    ctx["apply_preset"] = apply_preset
+    ctx["preset_bar"] = preset_bar
+    ctx["cb_preset"] = cb_preset
+    ctx["cb_user"] = cb_user
 
     def need_assets():
         want = set()

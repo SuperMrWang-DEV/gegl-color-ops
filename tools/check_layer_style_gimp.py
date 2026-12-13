@@ -253,6 +253,37 @@ def main():
     check("每个效果页都建了控件",
           set(LS.PANEL_ORDER) <= set(ctx["controls"].keys()),
           len(ctx["controls"]))
+    # 预设栏：套用 → 控件同步 → 预览变化
+    import style_presets as SPS
+    check("预设栏与下拉建出来了",
+          "apply_preset" in ctx and "cb_preset" in ctx and "cb_user" in ctx)
+    check("内置预设下拉有分组标题",
+          len(list(ctx["cb_preset"].get_model())) > len(SPS.PRESETS))
+    n = ctx["apply_preset"](key="glass")
+    check("套用 glass 预设开了效果", n >= 2, n)
+    check("glass 打开斜面 + 光泽 + 渐变",
+          all(ctx["style"]["effects"][k]["enabled"]
+              for k in ("bevel", "satin", "gradient-overlay")))
+    # 控件跟着同步：斜面页的 texture 控件读到预设值
+    ctx["set_page"]("bevel")
+    bev_store = ctx["controls"]["bevel"]
+    check("预设套用后控件值同步（texture_kind）",
+          bev_store.get("texture_kind") is not None)
+    ctx["render"]()
+    check("套用预设后预览没炸", ctx["pixbuf"] is not None)
+    # 套长投影：上一个样式的效果不能残留
+    ctx["apply_preset"](key="long-shadow")
+    check("换预设不会残留旧效果",
+          LS.enabled_effects(ctx["style"]) == ["drop-shadow", "stroke"],
+          LS.enabled_effects(ctx["style"]))
+    ctx["render"]()
+    check("换预设后预览仍在", ctx["pixbuf"] is not None)
+    # 纹理参数：GEGL/数学层都能吃到
+    ctx["style"]["effects"]["bevel"]["texture_kind"] = "noise"
+    ctx["style"]["effects"]["bevel"]["texture_depth"] = 60
+    ctx["style"]["effects"]["bevel"]["enabled"] = True
+    ctx["render"]()
+    check("开纹理后预览没炸", ctx["pixbuf"] is not None)
     if ctx["id"]:
         from gi.repository import GLib
         GLib.source_remove(ctx["id"])

@@ -49,7 +49,7 @@ Python 插件做不到这件事——它只能读像素、算、写像素。哪�
 | 外发光 | `glow-on` / `-color` `#fdfa87` / `-opacity` 75 / `-size` 8 / `-spread` 0 / `-range` 50 / `-contour` | 单色；`range` 是等高线作用区间的宽度 |
 | 内阴影 | `ishadow-on` / `-color` / `-opacity` 75 / `-angle` / `-global` / `-distance` 5 / `-choke` 0 / `-size` 5 / `-contour` | 阻塞＝向内收的阈值 |
 | 内发光 | `iglow-on` / `-color` / `-opacity` 75 / `-source` edge·center / `-choke` / `-size` / `-range` / `-contour` | 源＝边缘 / 居中 |
-| 斜面和浮雕 | `bevel-on` / `-style` inner·outer·emboss·pillow·stroke / `-method` smooth·chisel-hard·chisel-soft / `-depth` 100 / `-direction` up·down / `-size` 5 / `-soften` 0 / `-angle` / `-global` / `-altitude` 30 / `-highlight-mode`·`-color`·`-opacity` / `-shadow-mode`·`-color`·`-opacity` / `-stroke-size` 3 | 五种样式 × 三种技法 |
+| 斜面和浮雕 | `bevel-on` / `-style` inner·outer·emboss·pillow·stroke / `-method` smooth·chisel-hard·chisel-soft / `-depth` 100 / `-direction` up·down / `-size` 5 / `-soften` 0 / `-angle` / `-global` / `-altitude` 30 / `-highlight-mode`·`-color`·`-opacity` / `-shadow-mode`·`-color`·`-opacity` / `-stroke-size` 3 / `-texture` none·dots·stripes·grid·noise / `-texture-depth` / `-texture-scale` 4 | 五种样式 × 三种技法，另带 PS 式「纹理」图案浮雕 |
 | 光泽 | `satin-on` / `-color` / `-opacity` 50 / `-angle` 19 / `-distance` 11 / `-size` 14 / `-invert` / `-mode` | 两片镜像模糊相减，得大块软过渡 |
 | 颜色叠加 | `color-on` / `-color` `#ff0000` / `-opacity` / `-mode` | |
 | 渐变叠加 | `grad-on` / `-color1` / `-color2` / `-style` linear·radial·angle·reflected·diamond / `-angle` 90 / `-scale` 100 / `-reverse` / `-opacity` / `-mode` | 按整张图的包围盒铺，接缝为零 |
@@ -150,9 +150,10 @@ Python 插件不同，它不走 `plug-ins/` 目录）。同一目录里放两份
 ## 和 PS 差在哪
 
 **有**：十个效果、26 种混合模式、全局光、12 条等高线、扩展 / 阻塞、渐变五种
-样式与反相、描边三档位置、精确距离场、真实时（滤镜挂在栈上）。
-**没有**：纹理（斜面的图案浮雕）、3D 材质、自定义等高线编辑器、「下一图层」
-混合颜色带、挖空、在画布上直接拖投影手柄、真正的图案资源（见上）。
+样式与反相、描边三档位置、精确距离场、真实时（滤镜挂在栈上）、斜面的五种
+程序化纹理（点 / 条纹 / 网格 / 噪声）。
+**没有**：3D 材质、自定义等高线编辑器、「下一图层」混合颜色带、在画布上直接
+拖投影手柄、真正的图案资源（见上）。挖空与混合颜色带在破坏性的 Python 版里有。
 
 改参数在「图层」对话框里：滤镜是图层下面的一条子项（带自己的眼睛图标），
 双击它就打开 GIMP 按属性自动生成的参数面板，改完确认，画面立刻重算。参数不会
