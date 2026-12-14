@@ -91,13 +91,37 @@ def default_state():
 
 
 def state_from_args(config):
+    """漏斗：既能吃插件的过程 config，也能吃滤镜的 config。
+
+    两者属性名不同 —— 过程参数是 color / density / preset（见 add_*_argument），
+    滤镜算子只有 overlay-color / opacity（0–1）/ preserve-luminosity。早先这里
+    只按过程名去读滤镜，`color`、`density` 都不存在，异常被 except 吞掉，于是
+    每次重开都退回默认暖色。逐字段兜底，谁在就读谁。
+    """
     st = default_state()
     try:
         hexv = OPV.colour_hex(config.get_property('color'))
         if hexv:
             st['color'] = hexv
+    except Exception:
+        try:
+            hexv = OPV.colour_hex(config.get_property('overlay-color'))
+            if hexv:
+                st['color'] = hexv
+        except Exception:
+            pass
+    try:
         st['density'] = float(config.get_property('density'))
+    except Exception:
+        try:
+            st['density'] = float(config.get_property('opacity')) * 100.0
+        except Exception:
+            pass
+    try:
         st['preserve'] = bool(config.get_property('preserve-luminosity'))
+    except Exception:
+        pass
+    try:
         st['preset'] = config.get_property('preset') or 'custom'
     except Exception:
         pass
