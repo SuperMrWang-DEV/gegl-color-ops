@@ -6,16 +6,16 @@
 <title>图层样式 · Python 插件 · gegl-color-ops</title>
 <meta name="description" content="PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
    斜面和浮雕、光泽、颜色/渐变/图案叠加、描边。勾一个效果、拖几根滑杆，画面立刻
-   跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的" data-desc-zh="PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
+   跟着动；确定之后不烤进像素，十个效果全挂在图层上的**一条活滤镜**，随时能" data-desc-zh="PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
    斜面和浮雕、光泽、颜色/渐变/图案叠加、描边。勾一个效果、拖几根滑杆，画面立刻
-   跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的" data-desc-en="Photoshop&#x27;s Layer Styles, the whole set: drop shadow, inner shadow, outer and
+   跟着动；确定之后不烤进像素，十个效果全挂在图层上的**一条活滤镜**，随时能" data-desc-en="Photoshop&#x27;s Layer Styles, the whole set: drop shadow, inner shadow, outer and
    inner glow, bevel and emboss, satin, co">
 <meta property="og:title" content="图层样式 · Python 插件 · gegl-color-ops" data-title-zh="图层样式 · Python 插件 · gegl-color-ops" data-title-en="图层样式 · Python plug-ins · gegl-color-ops">
 <meta property="og:description" content="PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
    斜面和浮雕、光泽、颜色/渐变/图案叠加、描边。勾一个效果、拖几根滑杆，画面立刻
-   跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的" data-desc-zh="PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
+   跟着动；确定之后不烤进像素，十个效果全挂在图层上的**一条活滤镜**，随时能" data-desc-zh="PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
    斜面和浮雕、光泽、颜色/渐变/图案叠加、描边。勾一个效果、拖几根滑杆，画面立刻
-   跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的" data-desc-en="Photoshop&#x27;s Layer Styles, the whole set: drop shadow, inner shadow, outer and
+   跟着动；确定之后不烤进像素，十个效果全挂在图层上的**一条活滤镜**，随时能" data-desc-en="Photoshop&#x27;s Layer Styles, the whole set: drop shadow, inner shadow, outer and
    inner glow, bevel and emboss, satin, co">
 <link rel="stylesheet" href="../assets/style.css?v=4730c96de3">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
@@ -61,7 +61,7 @@
   </div>
   <p class="lede">PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
    斜面和浮雕、光泽、颜色/渐变/图案叠加、描边。勾一个效果、拖几根滑杆，画面立刻
-   跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的图层**。</p>
+   跟着动；确定之后不烤进像素，十个效果全挂在图层上的**一条活滤镜**，随时能改回。</p>
 </section>
 <figure class="shot plugin-shot">
   <img src="../assets/plugins/layer-style/dialog.png" width="1160" height="754"
@@ -81,11 +81,9 @@
   <div class="dl-grid">
     <div class="dl" id="zh-sec-1">
       <div class="dl-head"><h3>十个效果，一个面板</h3><span class="pill">10 个</span></div>
-      <p><b>拖滑杆不卡</b>：拖动时用半分辨率预览（长边 280）在后台线程出图，界面不冻结；
-         停手 150 ms 后自动升级到全分辨率精算，过期的中间帧直接丢弃，只画最后那一帧。
-         距离/大小这类像素参数会随预览缩放，所见即所得。渲染内核另做了逐像素等价的
-         算法优化：normal 合成走原地除法/裁剪、盒式模糊省一次整块拷贝、内效果共享
-         <code>1−alpha</code>；六效果拖动帧约 134 ms、全分辨率约 557 ms。</p>
+      <p><b>拖滑杆不卡</b>：预览由同一个 GEGL 算子同步渲染，不留后台线程、不丢帧——
+         画面上看到的，就是点应用后图层上那一条滤镜算出来的。距离/大小这类像素参数
+         会随预览缩放，所见即所得。</p>
       <p><b>投影 / 内阴影</b>：颜色、不透明度、角度（可跟随全局光）、距离、扩展/阻塞、
          大小、12 条预设等高线、杂色。<b>外发光 / 内发光</b>：单色或渐变、柔和/精确两种
          技法、扩展、大小、范围；内发光还能选「边缘 / 居中」两个源。</p>
@@ -97,13 +95,13 @@
          算（不靠模糊），填充可选颜色、渐变或图案。</p>
     </div>
     <div class="dl" id="zh-sec-2">
-      <div class="dl-head"><h3>结果是一组真图层</h3><span class="pill">非破坏</span></div>
-      <p>应用后会多一个叫 <code>原图层名 (layer style)</code> 的组，原图层被收进组里
-         居中：<b>投影和外发光在它下面</b>，<b>内阴影、内发光、描边、三种叠加、斜面
-         在它上面</b>。这个顺序就是 PS 的那套，所以半透明的原图层会「透出」阴影、
-         内阴影只会压在内缘 —— 不需要额外裁蒙版。</p>
-      <p>改参数再跑一次，组里的旧效果层会被整体换掉（原图层原封不动），不会越叠越多。
-         每个效果层都是普通 RGBA 图层，可以单独关掉、调不透明度、加自己的蒙版。</p>
+      <div class="dl-head"><h3>一条活滤镜，随时改回</h3><span class="pill">非破坏</span></div>
+      <p>应用后图层上只多<b>一条</b>滤镜（算子 <code>lb:layer-style</code>），原像素
+         一个字节不动。十个效果的图层顺序就是 PS 的那套 —— 投影和外发光在图层下面、
+         内阴影/内发光/描边/三种叠加/斜面在上面 —— 由算子内部一次算完，所以半透明的
+         原图层会「透出」阴影、内阴影只压在内缘，不需要额外裁蒙版。</p>
+      <p>改参数再点应用，改的是<b>同一条</b>滤镜，不会越叠越多。要重新打开对话框，
+         走 <code>滤镜 → 以插件界面编辑…</code>：它认出这条滤镜，按原参数把面板打开。</p>
     </div>
   </div>
 
@@ -123,10 +121,11 @@
     </div>
     <div class="dl" id="zh-sec-4">
       <div class="dl-head"><h3>样式跟着图层走</h3><span class="pill">存进 XCF</span></div>
-      <p>应用之后，这份 JSON 会被写成图层和组的<b>寄生数据</b>（parasite），跟着 XCF
-         一起保存、跟着撤销一起回退。于是再点同一个图层的「图层样式」，看到的是
-         <b>上次那一套参数</b>，不是默认值 —— 少了这一步，复制出去的就永远是默认样式，
-         功能等于没有。</p>
+      <p>样式就存在图层上那条滤镜的参数里，跟着 XCF 一起保存、跟着撤销一起回退。
+         所以再点同一个图层的「图层样式」，看到的是<b>上次那一套参数</b>，不是默认值
+         —— 少了这一步，复制出去的就永远是默认样式，功能等于没有。</p>
+      <p>另存一份寄生数据（parasite）做兜底：万一那条滤镜被删掉，还能从 XCF 里读回
+         最后一次的样式。</p>
       <p>把一份样式铺到很多图层上：在源图层复制，再到每个目标图层粘一次。尺寸按文档
          像素算，粘到尺寸不同的图层上数值原样保留（PS 也是这样）。</p>
     </div>
@@ -189,24 +188,22 @@
 
   <div class="dl-grid">
     <div class="dl" id="zh-sec-10">
-      <div class="dl-head"><h3>同一套样式的另一条路：实时滤镜</h3><span class="pill">非破坏</span></div>
-      <p>这一页讲的是<b>破坏性</b>的做法：算完就变成图层，原像素被换掉了，参数只能
-         记着、不能随时调。仓库里另有一个 GEGL 算子 <code>lb:layer-style</code>
-         （菜单不同：<code>SuperMrWang → Layer → Layer Style (live)…</code>），
-         同一个引擎挂成<b>图层滤镜</b>——拖滑杆实时重算、眼睛图标可关、参数随 XCF
-         存盘、原像素一个字节都不动。</p>
-      <p>两条路各自有用：要「随时改」或者「存进 XCF 回头再调」，用滤镜那条；要
-         「拿到十个能单独加蒙版、改不透明度、随手涂改的效果图层」，用这一条。滤镜
-         版拿不到 GIMP 的图案库（GEGL 进程看不到 GIMP 资源），图案只能用六种程序化
-         图形；渐变也只能给两个颜色。</p>
+      <div class="dl-head"><h3>结果是图层上的一条活滤镜</h3><span class="pill">非破坏</span></div>
+      <p>点应用时，真正的计算交给 C 算子 <code>lb:layer-style</code>：十个效果全挂在
+         <b>这一条</b>图层滤镜上，原像素一个字节都不动。拖滑杆实时重算、眼睛图标可关、
+         参数随 XCF 存盘。</p>
+      <p>要接着改，走 <code>滤镜 → 以插件界面编辑…</code>：它认出这条滤镜，按原来的
+         参数把对话框打开，改的还是同一条——不会叠第二条，也不会退回默认值。直接在
+         滤镜列表里双击只会得到 GIMP 自动生成的属性表，那是算子形态的框，不是这个
+         对话框。</p>
     </div>
     <div class="dl" id="zh-sec-11">
-      <div class="dl-head"><h3>为什么不是同一份代码</h3></div>
+      <div class="dl-head"><h3>为什么 UI 在 Python、算子在 C</h3></div>
       <p>GIMP 3 的非破坏编辑<b>只认 GEGL 算子</b>：滤镜栈里存的是算子名 + 属性值，
-         所以必须是 C 编译出来的模块。Python 插件只能读写像素，再多的图层组也只是
-         一份烤好的结果。</p>
-      <p>两份实现共用同一套公式（<code>plugin/_shared/layer_style.py</code> 是 C 版的
-         对照实现），对拍过：实心区平均差 <b>0.45/255</b>、p99 <b>5.0</b>。</p>
+         所以必须是 C 编译出来的模块。Python 那边负责对话框、预览和参数翻译，把一份
+         样式 JSON 落成算子属性；预览和落地走同一个算子，看到什么就得到什么。</p>
+      <p>参数含义与几何计算共用一份 <code>plugin/_shared/layer_style.py</code>，与 C 版
+         对拍过：实心区平均差 <b>0.45/255</b>、p99 <b>5.0</b>。</p>
     </div>
   </div>
 
@@ -216,7 +213,7 @@
     <div class="dl-head"><h3>图层样式…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-layer-style.zip">下载 图层样式…</a>
-    <p class="muted small">147.5 KB · 校验：<code>SHA256 26f8884cf5db04a4535d20fac3042de1…</code></p>
+    <p class="muted small">147.8 KB · 校验：<code>SHA256 3288c6d1567cf328b517157bdd2ca0e8…</code></p>
   </div>
 </section>
 
@@ -229,7 +226,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">十个效果，一个面板</a></li><li><a href="#zh-sec-2">结果是一组真图层</a></li><li><a href="#zh-sec-3">复制样式：一份代码串</a></li><li><a href="#zh-sec-4">样式跟着图层走</a></li><li><a href="#zh-sec-5">预设样式库</a></li><li><a href="#zh-sec-6">和 PS 差在哪</a></li><li><a href="#zh-sec-7">为什么交给 GIMP 的是「普通」模式</a></li><li><a href="#zh-sec-8">实测</a></li><li><a href="#zh-sec-9">非交互也能跑</a></li><li><a href="#zh-sec-10">同一套样式的另一条路：实时滤镜</a></li><li><a href="#zh-sec-11">为什么不是同一份代码</a></li>
+<li><a href="#zh-sec-1">十个效果，一个面板</a></li><li><a href="#zh-sec-2">一条活滤镜，随时改回</a></li><li><a href="#zh-sec-3">复制样式：一份代码串</a></li><li><a href="#zh-sec-4">样式跟着图层走</a></li><li><a href="#zh-sec-5">预设样式库</a></li><li><a href="#zh-sec-6">和 PS 差在哪</a></li><li><a href="#zh-sec-7">为什么交给 GIMP 的是「普通」模式</a></li><li><a href="#zh-sec-8">实测</a></li><li><a href="#zh-sec-9">非交互也能跑</a></li><li><a href="#zh-sec-10">结果是图层上的一条活滤镜</a></li><li><a href="#zh-sec-11">为什么 UI 在 Python、算子在 C</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -406,7 +403,7 @@
     <div class="dl-head"><h3>Layer Style</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-layer-style.zip">Download Layer Style</a>
-    <p class="muted small">147.5 KB · checksum: <code>SHA256 26f8884cf5db04a4535d20fac3042de1…</code></p>
+    <p class="muted small">147.8 KB · checksum: <code>SHA256 3288c6d1567cf328b517157bdd2ca0e8…</code></p>
   </div>
 </section>
 
@@ -441,7 +438,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">c31cb9b7</span>
+    <span class="muted">91fc4083</span>
   </div>
 </footer>
 <script>

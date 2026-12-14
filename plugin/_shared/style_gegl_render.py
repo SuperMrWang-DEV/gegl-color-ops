@@ -32,8 +32,11 @@ def _coerce(node, key, val):
 
     颜色：style_to_props 给的是 '#RRGGBB' 字符串，但裸 Gegl.Node 的
     set_property 收不了 gchararray→GeglColor（静默忽略、退回算子默认色，
-    设蓝色却渲染成红色）。必须先转成 Gegl.Color 对象再设。Gimp 的
-    DrawableFilter config 能解析字符串，所以只有这条裸 GEGL 预览路径要转。
+    设蓝色却渲染成红色）。必须先转成 Gegl.Color 对象再设。
+
+    Gimp 的 DrawableFilter config 同样解析不了字符串（2026-12 实测：外发光
+    设红色，滤镜里读回仍是算子默认的黄色），所以插件落地那条路
+    （layer-style.py 的 _put_prop）也做了同样的转换。
     """
     try:
         if isinstance(val, str) and val.startswith("#"):

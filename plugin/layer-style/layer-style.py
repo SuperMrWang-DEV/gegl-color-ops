@@ -338,8 +338,16 @@ def _put_prop(cfg, key, val):
             cfg.set_property(key, float(val))
         elif vt == GObject.TYPE_INT or vt == GObject.TYPE_INT64:
             cfg.set_property(key, int(round(float(val))))
+        elif vt == Gegl.Color.__gtype__:
+            # style_to_props 给的是 '#RRGGBB' 字符串。滤镜 config 的
+            # set_property 收不了 gchararray→GeglColor：静默失败、保持算子
+            # 默认色（外发光设红色却渲染成黄色）。必须先转成 Gegl.Color。
+            if isinstance(val, str):
+                cfg.set_property(key, Gegl.Color.new(val))
+            else:
+                cfg.set_property(key, val)
         else:
-            # Gegl.Color / 枚举：字符串原样交出去，GEGL 自己解析
+            # 枚举：字符串原样交出去，GEGL 自己解析
             cfg.set_property(key, val)
     except Exception:
         try:

@@ -174,6 +174,7 @@ def selftest():
         'lb:lab-curves', 'lb:lch-curves', 'lb:hsv-curves', 'lb:cmyk-curves',
         'lb:lch-pull', 'lb:lens-correction', 'lb:xyz-multiply',
         'lb:color-grading', 'lb:mesh-warp', 'lb:puppet-warp',
+        'lb:layer-style',
     ]
     missing = [op for op in expect if op not in ET.TARGETS]
     chk(not missing,
@@ -247,7 +248,8 @@ def selftest():
     # 参数为空就当恒等直接返回，挂不上东西，放在这里只会验个寂寞
     for proc in ('lb-plugin-black-white', 'lb-plugin-channel-mixer',
                  'lb-plugin-photo-filter', 'lb-plugin-split-tone',
-                 'lb-plugin-clarity-dehaze', 'lb-plugin-lens-correction'):
+                 'lb-plugin-clarity-dehaze', 'lb-plugin-lens-correction',
+                 'lb-plugin-layer-style'):
         img2 = Gimp.Image.new(32, 32, Gimp.ImageBaseType.RGB)
         lay2 = Gimp.Layer.new(img2, 'twice', 32, 32,
                               Gimp.ImageType.RGBA_IMAGE, 100,

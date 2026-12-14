@@ -2838,15 +2838,13 @@ PAGES.append(dict(
     pdb='lb-plugin-layer-style(image, drawables, style)',
     lede="""PS 的「图层 → 图层样式」这一整套：投影、内阴影、外发光、内发光、
    斜面和浮雕、光泽、颜色/渐变/图案叠加、描边。勾一个效果、拖几根滑杆，画面立刻
-   跟着动；确定之后不烤进像素，而是给出一组**还能单独选中、隐藏、调不透明度的图层**。""",
+   跟着动；确定之后不烤进像素，十个效果全挂在图层上的**一条活滤镜**，随时能改回。""",
     body="""  <div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>十个效果，一个面板</h3><span class="pill">10 个</span></div>
-      <p><b>拖滑杆不卡</b>：拖动时用半分辨率预览（长边 280）在后台线程出图，界面不冻结；
-         停手 150 ms 后自动升级到全分辨率精算，过期的中间帧直接丢弃，只画最后那一帧。
-         距离/大小这类像素参数会随预览缩放，所见即所得。渲染内核另做了逐像素等价的
-         算法优化：normal 合成走原地除法/裁剪、盒式模糊省一次整块拷贝、内效果共享
-         <code>1−alpha</code>；六效果拖动帧约 134 ms、全分辨率约 557 ms。</p>
+      <p><b>拖滑杆不卡</b>：预览由同一个 GEGL 算子同步渲染，不留后台线程、不丢帧——
+         画面上看到的，就是点应用后图层上那一条滤镜算出来的。距离/大小这类像素参数
+         会随预览缩放，所见即所得。</p>
       <p><b>投影 / 内阴影</b>：颜色、不透明度、角度（可跟随全局光）、距离、扩展/阻塞、
          大小、12 条预设等高线、杂色。<b>外发光 / 内发光</b>：单色或渐变、柔和/精确两种
          技法、扩展、大小、范围；内发光还能选「边缘 / 居中」两个源。</p>
@@ -2858,13 +2856,13 @@ PAGES.append(dict(
          算（不靠模糊），填充可选颜色、渐变或图案。</p>
     </div>
     <div class="dl">
-      <div class="dl-head"><h3>结果是一组真图层</h3><span class="pill">非破坏</span></div>
-      <p>应用后会多一个叫 <code>原图层名 (layer style)</code> 的组，原图层被收进组里
-         居中：<b>投影和外发光在它下面</b>，<b>内阴影、内发光、描边、三种叠加、斜面
-         在它上面</b>。这个顺序就是 PS 的那套，所以半透明的原图层会「透出」阴影、
-         内阴影只会压在内缘 —— 不需要额外裁蒙版。</p>
-      <p>改参数再跑一次，组里的旧效果层会被整体换掉（原图层原封不动），不会越叠越多。
-         每个效果层都是普通 RGBA 图层，可以单独关掉、调不透明度、加自己的蒙版。</p>
+      <div class="dl-head"><h3>一条活滤镜，随时改回</h3><span class="pill">非破坏</span></div>
+      <p>应用后图层上只多<b>一条</b>滤镜（算子 <code>lb:layer-style</code>），原像素
+         一个字节不动。十个效果的图层顺序就是 PS 的那套 —— 投影和外发光在图层下面、
+         内阴影/内发光/描边/三种叠加/斜面在上面 —— 由算子内部一次算完，所以半透明的
+         原图层会「透出」阴影、内阴影只压在内缘，不需要额外裁蒙版。</p>
+      <p>改参数再点应用，改的是<b>同一条</b>滤镜，不会越叠越多。要重新打开对话框，
+         走 <code>滤镜 → 以插件界面编辑…</code>：它认出这条滤镜，按原参数把面板打开。</p>
     </div>
   </div>
 
@@ -2884,10 +2882,11 @@ PAGES.append(dict(
     </div>
     <div class="dl">
       <div class="dl-head"><h3>样式跟着图层走</h3><span class="pill">存进 XCF</span></div>
-      <p>应用之后，这份 JSON 会被写成图层和组的<b>寄生数据</b>（parasite），跟着 XCF
-         一起保存、跟着撤销一起回退。于是再点同一个图层的「图层样式」，看到的是
-         <b>上次那一套参数</b>，不是默认值 —— 少了这一步，复制出去的就永远是默认样式，
-         功能等于没有。</p>
+      <p>样式就存在图层上那条滤镜的参数里，跟着 XCF 一起保存、跟着撤销一起回退。
+         所以再点同一个图层的「图层样式」，看到的是<b>上次那一套参数</b>，不是默认值
+         —— 少了这一步，复制出去的就永远是默认样式，功能等于没有。</p>
+      <p>另存一份寄生数据（parasite）做兜底：万一那条滤镜被删掉，还能从 XCF 里读回
+         最后一次的样式。</p>
       <p>把一份样式铺到很多图层上：在源图层复制，再到每个目标图层粘一次。尺寸按文档
          像素算，粘到尺寸不同的图层上数值原样保留（PS 也是这样）。</p>
     </div>
@@ -2950,24 +2949,22 @@ PAGES.append(dict(
 
   <div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>同一套样式的另一条路：实时滤镜</h3><span class="pill">非破坏</span></div>
-      <p>这一页讲的是<b>破坏性</b>的做法：算完就变成图层，原像素被换掉了，参数只能
-         记着、不能随时调。仓库里另有一个 GEGL 算子 <code>lb:layer-style</code>
-         （菜单不同：<code>SuperMrWang → Layer → Layer Style (live)…</code>），
-         同一个引擎挂成<b>图层滤镜</b>——拖滑杆实时重算、眼睛图标可关、参数随 XCF
-         存盘、原像素一个字节都不动。</p>
-      <p>两条路各自有用：要「随时改」或者「存进 XCF 回头再调」，用滤镜那条；要
-         「拿到十个能单独加蒙版、改不透明度、随手涂改的效果图层」，用这一条。滤镜
-         版拿不到 GIMP 的图案库（GEGL 进程看不到 GIMP 资源），图案只能用六种程序化
-         图形；渐变也只能给两个颜色。</p>
+      <div class="dl-head"><h3>结果是图层上的一条活滤镜</h3><span class="pill">非破坏</span></div>
+      <p>点应用时，真正的计算交给 C 算子 <code>lb:layer-style</code>：十个效果全挂在
+         <b>这一条</b>图层滤镜上，原像素一个字节都不动。拖滑杆实时重算、眼睛图标可关、
+         参数随 XCF 存盘。</p>
+      <p>要接着改，走 <code>滤镜 → 以插件界面编辑…</code>：它认出这条滤镜，按原来的
+         参数把对话框打开，改的还是同一条——不会叠第二条，也不会退回默认值。直接在
+         滤镜列表里双击只会得到 GIMP 自动生成的属性表，那是算子形态的框，不是这个
+         对话框。</p>
     </div>
     <div class="dl">
-      <div class="dl-head"><h3>为什么不是同一份代码</h3></div>
+      <div class="dl-head"><h3>为什么 UI 在 Python、算子在 C</h3></div>
       <p>GIMP 3 的非破坏编辑<b>只认 GEGL 算子</b>：滤镜栈里存的是算子名 + 属性值，
-         所以必须是 C 编译出来的模块。Python 插件只能读写像素，再多的图层组也只是
-         一份烤好的结果。</p>
-      <p>两份实现共用同一套公式（<code>plugin/_shared/layer_style.py</code> 是 C 版的
-         对照实现），对拍过：实心区平均差 <b>0.45/255</b>、p99 <b>5.0</b>。</p>
+         所以必须是 C 编译出来的模块。Python 那边负责对话框、预览和参数翻译，把一份
+         样式 JSON 落成算子属性；预览和落地走同一个算子，看到什么就得到什么。</p>
+      <p>参数含义与几何计算共用一份 <code>plugin/_shared/layer_style.py</code>，与 C 版
+         对拍过：实心区平均差 <b>0.45/255</b>、p99 <b>5.0</b>。</p>
     </div>
   </div>""",
 ))
@@ -3136,7 +3133,8 @@ BRIEF = {
                        "多选图层一次挂齐，可反相。",
     "max-min": "形态学的最大值（膨胀）与最小值（腐蚀）：扩边、收边、去亮点暗点，"
                "半径 1–100、方形或圆盘可选。",
-    "layer-style": "十个 PS 图层样式效果，结果是一组可编辑图层：投影在外、内阴影在内。",
+    "layer-style": "十个 PS 图层样式效果全挂在一条活滤镜上：投影在外、内阴影在内，"
+                   "重开对话框改的还是同一条。",
     "export-lut": "把图层上挂着的一串非破坏滤镜整个烘成一个 .cube：给视频、给别的图、"
                   "给别的软件，17³ / 33³ / 65³ 三档精度。",
     "black-white": "PS 的黑白：六个色相滑块加权转灰，13 个预设 + 自定，可着色；"
@@ -3309,8 +3307,8 @@ BRIEF_EN = {
                        "invertible.",
     "max-min": "Morphological maximum (dilate) and minimum (erode): grow or shrink a "
                "mask, kill specks, radius 1–100, square or disc.",
-    "layer-style": "Ten Photoshop layer effects, delivered as a group of editable layers: shadows below, "
-                   "inner effects above.",
+    "layer-style": "Ten Photoshop layer effects on one live filter: shadows below, "
+                   "inner effects above — reopening the dialog edits the same filter.",
     "export-lut": "Bakes the layer's whole non-destructive filter stack into one .cube — "
                   "for video, for other images, for other software.",
     "black-white": "Photoshop's Black & White: six hue weights, 13 presets, optional tint — "

@@ -56,6 +56,8 @@ TARGETS = {
     # 网格变形 / 木偶变形（网格串存在滤镜里，重开读回同一张网）
     'lb:mesh-warp':       'lb-plugin-mesh-warp',
     'lb:puppet-warp':     'lb-plugin-puppet-warp',
+    # 图层样式（十效果全挂在这条滤镜上，重开时 props_to_style 读回同一套）
+    'lb:layer-style':     'lb-plugin-layer-style',
 }
 
 

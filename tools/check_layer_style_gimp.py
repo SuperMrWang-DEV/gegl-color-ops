@@ -179,6 +179,7 @@ def main():
     images.append(img3)
     st3 = only(LS.default_style(), "inner-shadow", "color-overlay", "stroke")
     st3["effects"]["stroke"].update({"size": 6.0, "color": [1, 0, 0]})
+    st3["effects"]["color-overlay"].update({"color": [0, 0, 1]})
     b3 = pixels(layer3)[2]
     mod.apply_style(img3, layer3, st3)
     check("三种内部效果仍只挂 1 条滤镜",
@@ -188,6 +189,19 @@ def main():
     check("内阴影/颜色叠加/描边开关都在属性里",
           all(bool(cfg3.get_property(k)) for k in
               ("ishadow-on", "color-on", "stroke-on")))
+
+    # 颜色必须真落进滤镜。style_to_props 给的是 '#RRGGBB'，而 config 的
+    # set_property 收不了字符串——早先静默失败、保持算子默认色，回调里看到
+    # 的颜色和应用到图层上的不一致。端点色（纯红/纯蓝）转线性后仍是自己，
+    # 比较最稳。
+    def _rgb(cfx, key):
+        return tuple(cfx.get_property(key).get_rgba()[:3])
+    sr = _rgb(cfg3, "stroke-color")
+    check("描边颜色真写进滤镜（纯红）",
+          sr[0] > 0.9 and sr[1] < 0.1 and sr[2] < 0.1, sr)
+    co = _rgb(cfg3, "color-color")
+    check("颜色叠加真写进滤镜（纯蓝）",
+          co[2] > 0.9 and co[0] < 0.1 and co[1] < 0.1, co)
 
     section("对话框预览（不 run，直接驱动）")
     img7, layer7 = make_image(alpha=True)
