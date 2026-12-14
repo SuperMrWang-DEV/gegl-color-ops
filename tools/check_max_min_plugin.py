@@ -145,6 +145,55 @@ def main():
            "逐像素相同" if diff == 0 else "%d/%d 不同" % (diff, W * H))
     dup.delete()
 
+    # 1b) load_state 能读回当前滤镜参数；再调一次（无参数）也不叠第二条；
+    #     非交互显式传新参数仍生效（读回只在交互对话框那一步）
+    try:
+        import importlib.util
+        import os
+        _root = None
+        for _c in (os.getcwd(), os.path.join(os.getcwd(), "SuperMrWang")):
+            if os.path.exists(os.path.join(_c, "plugin", "max-min", "max-min.py")):
+                _root = os.path.abspath(_c)
+                break
+        if _root:
+            _sp = importlib.util.spec_from_file_location(
+                "mm_plugin_mod",
+                os.path.join(_root, "plugin", "max-min", "max-min.py"))
+            _m = importlib.util.module_from_spec(_sp)
+            _sp.loader.exec_module(_m)
+            _bk = _m.load_state(lay)
+            report("load_state 读回滤镜当前参数",
+                   _bk == {'mode': 'maximum', 'radius': 2,
+                           'shape': 'square', 'affect_alpha': False},
+                   str(_bk))
+    except Exception as exc:
+        report("load_state 读回滤镜当前参数", False, str(exc)[:80])
+    run_proc(img, lay)
+    filters = lay.get_filters()
+    report("重开（无参数）不叠第二条滤镜", len(filters) == 1,
+           "%d 条" % len(filters))
+    run_proc(img, lay, mode='minimum', radius=4, shape='round',
+             affect_alpha=True)
+    filters = lay.get_filters()
+    report("改参数后仍是同一条滤镜", len(filters) == 1,
+           "%d 条" % len(filters))
+    # 注意：插件进程改过配置后，宿主侧旧的 filter 代理里的 config 可能是
+    # 过期缓存（实测 get_config() 仍读旧值、渲染却已生效）。duplicate 一份
+    # 拿全新对象来读真实值。
+    dup = img.duplicate()
+    dfl = [f for f in dup.get_layers()[0].get_filters()
+           if f.get_operation_name() == 'lb:max-min']
+    c_r = dfl[0].get_config() if dfl else None
+    ok_new = (c_r is not None and c_r.get_property('mode') == 'minimum'
+              and int(c_r.get_property('radius')) == 4
+              and c_r.get_property('shape') == 'round')
+    report("改后的参数写进滤镜",
+           ok_new,
+           "%s / %s / %s" % (c_r.get_property('mode'),
+                             c_r.get_property('radius'),
+                             c_r.get_property('shape')) if c_r else "无")
+    dup.delete()
+
     # 2) 挂到图层蒙版：滤镜落在蒙版上，不落到图层
     img2, lay2 = make_image(W, H, with_alpha=True)
     mask = lay2.create_mask(Gimp.AddMaskType.SELECTION)

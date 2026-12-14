@@ -82,6 +82,38 @@ SHAPES = [
 
 # ---- 动作 / the action ------------------------------------------------------
 
+def find_filter(drawable):
+    """图层上已有的 max-min 滤镜；没有返回 None。"""
+    try:
+        for filt in drawable.get_filters():
+            if filt.get_operation_name() == OP:
+                return filt
+    except Exception:
+        pass
+    return None
+
+
+def load_state(drawable):
+    """图层上已有 max-min 滤镜时读回它的参数；没有返回 None。
+
+    重开对话框（菜单再点一次，或「以插件界面编辑」）拿这个做初始值。
+    不读回的话控件退回默认值，一点应用就把上次调好的参数覆盖了。
+    """
+    filt = find_filter(drawable)
+    if filt is None:
+        return None
+    try:
+        cfg = filt.get_config()
+        return {
+            'mode': cfg.get_property('mode') or 'maximum',
+            'radius': int(cfg.get_property('radius') or 1),
+            'shape': cfg.get_property('shape') or 'square',
+            'affect_alpha': bool(cfg.get_property('affect-alpha')),
+        }
+    except Exception:
+        return None
+
+
 def _props(mode, radius, shape, affect_alpha):
     return {'mode': mode, 'radius': int(radius), 'shape': shape,
             'affect-alpha': bool(affect_alpha)}
@@ -122,18 +154,22 @@ def _apply_to_mask(drawable, props):
 
 
 def _apply_to_layer(drawable, props, label):
-    """图层：挂一条非破坏滤镜，参数随时可改、可关掉。"""
-    try:
-        filt = Gimp.DrawableFilter.new(drawable, OP, label)
-    except Exception:
-        raise RuntimeError(
-            _("The lb:max-min operation is missing; install the module from "
-              "dist/ first."))
+    """图层：挂一条非破坏滤镜，参数随时可改、可关掉。已有同算子就改同一条。"""
+    filt = find_filter(drawable)
+    fresh = filt is None
+    if fresh:
+        try:
+            filt = Gimp.DrawableFilter.new(drawable, OP, label)
+        except Exception:
+            raise RuntimeError(
+                _("The lb:max-min operation is missing; install the module from "
+                  "dist/ first."))
     cfg = filt.get_config()
     for k, v in props.items():
         cfg.set_property(k, v)
     filt.update()
-    drawable.append_filter(filt)
+    if fresh:
+        drawable.append_filter(filt)
     return filt
 
 
@@ -253,6 +289,18 @@ class MaxMinPlugin(Gimp.PlugIn):
             return procedure.new_return_values(
                 Gimp.PDBStatusType.CALLING_ERROR,
                 GLib.Error(_("Select a layer or one of its masks.")))
+        # 交互重开：图层上已经有 max-min 滤镜时把参数读回来当对话框初始值
+        # （脚本非交互调用仍以显式传入的参数为准，不被旧滤镜覆盖）
+        if run_mode == Gimp.RunMode.INTERACTIVE:
+            loaded = load_state(drawables[0])
+            if loaded:
+                try:
+                    config.set_property('mode', loaded['mode'])
+                    config.set_property('radius', loaded['radius'])
+                    config.set_property('shape', loaded['shape'])
+                    config.set_property('affect_alpha', loaded['affect_alpha'])
+                except Exception:
+                    pass
         if not _dialog.run_dialog(procedure, run_mode, config):
             return procedure.new_return_values(
                 Gimp.PDBStatusType.CANCEL, None)

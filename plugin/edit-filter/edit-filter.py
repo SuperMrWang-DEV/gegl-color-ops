@@ -174,7 +174,7 @@ def selftest():
         'lb:lab-curves', 'lb:lch-curves', 'lb:hsv-curves', 'lb:cmyk-curves',
         'lb:lch-pull', 'lb:lens-correction', 'lb:xyz-multiply',
         'lb:color-grading', 'lb:mesh-warp', 'lb:puppet-warp',
-        'lb:layer-style',
+        'lb:layer-style', 'lb:max-min',
     ]
     missing = [op for op in expect if op not in ET.TARGETS]
     chk(not missing,
@@ -249,7 +249,7 @@ def selftest():
     for proc in ('lb-plugin-black-white', 'lb-plugin-channel-mixer',
                  'lb-plugin-photo-filter', 'lb-plugin-split-tone',
                  'lb-plugin-clarity-dehaze', 'lb-plugin-lens-correction',
-                 'lb-plugin-layer-style'):
+                 'lb-plugin-layer-style', 'lb-plugin-max-min'):
         img2 = Gimp.Image.new(32, 32, Gimp.ImageBaseType.RGB)
         lay2 = Gimp.Layer.new(img2, 'twice', 32, 32,
                               Gimp.ImageType.RGBA_IMAGE, 100,

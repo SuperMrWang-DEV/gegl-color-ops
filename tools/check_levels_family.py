@@ -290,6 +290,18 @@ for folder, mod in mods.items():
     LU.apply_state(spec, img, lay, st)
     report("%s 再应用不叠条" % folder, len(lay.get_filters()) == 1)
     report("%s 非破坏，像素未变" % folder, pixels(lay) == before)
+
+    # 重开读回：load_state 必须返回滤镜里当前的参数（对话框拿它当初始值）
+    st2 = LU.default_state(spec)
+    c0 = spec['comps'][0]
+    lo, hi = c0['rng']['in_black']
+    st2[c0['p']]['in_black'] = lo + (hi - lo) * 0.25
+    LU.apply_state(spec, img, lay, st2)
+    back = LU.load_state(spec, lay)
+    want = st2[c0['p']]['in_black']
+    report("%s load_state 读回滤镜参数" % folder,
+           back is not None and abs(back[c0['p']]['in_black'] - want) < 1.0,
+           None if back is None else round(back[c0['p']]['in_black'], 2))
     img.delete()
 
 print("\n[5] 预设与端点换算")

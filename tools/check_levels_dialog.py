@@ -333,6 +333,18 @@ report("再应用一次不叠第二条", len(lay.get_filters()) == 1,
        len(lay.get_filters()))
 report("第二次的参数写进同一条滤镜",
        float(lay.get_filters()[0].get_config().get_property('in_low')) == 30.0)
+st['comp']['in_gamma'] = 1.6
+st['red']['in_low'] = 12.0
+LV.apply_state(img, lay, st)
+back = LV.load_state(lay)
+report("load_state 读回滤镜参数（重开初始值）",
+       back is not None and abs(back['comp']['in_gamma'] - 1.6) < 1e-3
+       and abs(back['red']['in_low'] - 12.0) < 1e-3,
+       back['comp']['in_gamma'] if back else None)
+report("空图层 load_state 返回 None",
+       LV.load_state(Gimp.Layer.new(
+           Gimp.Image.new(8, 8, Gimp.ImageBaseType.RGB), 'q', 8, 8,
+           Gimp.ImageType.RGBA_IMAGE, 100, Gimp.LayerMode.NORMAL)) is None)
 img.delete()
 
 print("\n%s  OK  %d assertions" % ("PASS" if not FAIL else "FAIL", PASS))

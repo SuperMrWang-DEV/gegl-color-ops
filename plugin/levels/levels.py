@@ -159,6 +159,21 @@ def state_from_args(config):
     return st
 
 
+def load_state(drawable):
+    """图层上已有色阶滤镜时读回它的参数；没有返回 None。
+
+    重开对话框（菜单再点一次，或「以插件界面编辑」）拿这个做初始值。
+    不读回的话控件退回默认值，一点应用就把上次调好的参数覆盖了。
+    """
+    try:
+        filt = LC.find_filter(drawable, OP)
+        if filt is None:
+            return None
+        return state_from_args(filt.get_config())
+    except Exception:
+        return None
+
+
 def props_of(st):
     """四组 × 五个字段 = 20 个属性一次给全——缺一个，滤镜沿用默认值。"""
     p = {}
@@ -864,6 +879,7 @@ class LevelsPlugin(Gimp.PlugIn):
 
         st = state_from_args(config)
         if run_mode == Gimp.RunMode.INTERACTIVE:
+            st = load_state(drawables[0]) or st
             ok, st = show_dialog(procedure, image, drawables[0], st)
             if not ok:
                 return procedure.new_return_values(

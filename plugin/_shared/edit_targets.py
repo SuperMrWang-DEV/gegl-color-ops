@@ -58,6 +58,8 @@ TARGETS = {
     'lb:puppet-warp':     'lb-plugin-puppet-warp',
     # 图层样式（十效果全挂在这条滤镜上，重开时 props_to_style 读回同一套）
     'lb:layer-style':     'lb-plugin-layer-style',
+    # 最大/最小值（形态学；重开时 load_state 读回同一套参数）
+    'lb:max-min':         'lb-plugin-max-min',
 }
 
 
