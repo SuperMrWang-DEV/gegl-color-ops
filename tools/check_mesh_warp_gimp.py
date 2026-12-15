@@ -353,6 +353,83 @@ def main():
         ctx["selected"] = 5
         ctx["hover"] = -1
 
+        # 真实事件链：emit DrawingArea 的按钮/移动事件，不直接调 ctx 函数。
+        # 只调 ctx["hit_handle"]/set_handle 会绕过 on_press 里的 Gdk 常量求值：
+        # Gdk.ModifierType.ALT_MASK 不存在时每个左键按下都在那抛 AttributeError，
+        # 节点和把手全点不动，而直接调 ctx 的测试照样全绿（这次的根因）。
+        gi.require_version('Gdk', '3.0')
+        from gi.repository import Gdk
+        ctx["reset_all"]()
+        ctx["hover"] = -1
+        ctx["render"]()
+        ev_area = ctx["area"]
+
+        def _btn(kind, x, y, button=1):
+            ev = Gdk.EventButton.new(kind)
+            ev.button = button
+            ev.x, ev.y = x, y
+            return ev
+
+        def _move(x, y):
+            ev = Gdk.EventMotion.new(Gdk.EventType.MOTION_NOTIFY)
+            ev.x, ev.y = x, y
+            return ev
+
+        # 正常操作顺序：先左键点中节点，再拖它的把手
+        mn = ctx["mesh"].node(1, 1)
+        ev_area.emit("button-press-event",
+                     _btn(Gdk.EventType.BUTTON_PRESS, mn["x"], mn["y"]))
+        check("真实左键按下节点：进入节点拖拽",
+              ctx["drag"] == ("node", 5, False), ctx["drag"])
+        ev_area.emit("button-release-event",
+                     _btn(Gdk.EventType.BUTTON_RELEASE, mn["x"], mn["y"]))
+        ux0 = mn["ux"]
+        hp = ctx["preview_mesh"].handle(1, 1, "u", 1)
+        ev_area.emit("button-press-event",
+                     _btn(Gdk.EventType.BUTTON_PRESS, hp[0], hp[1]))
+        check("真实左键按下把手：进入把手拖拽",
+              ctx["drag"] == ("handle", "u", 1), ctx["drag"])
+        ev_area.emit("motion-notify-event", _move(hp[0] + 20, hp[1] + 10))
+        ev_area.emit("button-release-event",
+                     _btn(Gdk.EventType.BUTTON_RELEASE, hp[0] + 20, hp[1] + 10))
+        check("真实拖动：把手把切向掰弯（%.1f, %.1f）" % (mn["ux"], mn["uy"]),
+              abs(mn["ux"] - (ux0 + 60.0)) < 3.0 and abs(mn["uy"] - 30.0) < 3.0,
+              (mn["ux"], mn["uy"]))
+        check("真实事件后把手是手动状态", mn["a"] == 0, mn["a"])
+
+        # hover 直达：鼠标从一个没选中的节点滑到它的圆点上，hover 不能掉，
+        # 点下去就要能拖（以前 handle 只在 hover=节点方块时出现，一离开方块就消失）
+        ctx["reset_all"]()
+        ctx["hover"] = -1
+        ctx["render"]()
+        mn = ctx["mesh"].node(1, 1)
+        hp = ctx["preview_mesh"].handle(1, 1, "u", 1)
+        ev_area.emit("motion-notify-event", _move(hp[0], hp[1]))
+        check("鼠标停在把手圆点上：hover 仍是它的节点",
+              ctx["hover"] == 5, ctx["hover"])
+        ev_area.emit("button-press-event",
+                     _btn(Gdk.EventType.BUTTON_PRESS, hp[0], hp[1]))
+        check("不先点节点也能直接抓住把手",
+              ctx["drag"] == ("handle", "u", 1), ctx["drag"])
+        ev_area.emit("button-release-event",
+                     _btn(Gdk.EventType.BUTTON_RELEASE, hp[0], hp[1]))
+
+        # 真实拖节点：交点跟着鼠标走（不能只靠 ctx["set_node_pos"]）
+        ctx["reset_all"]()
+        ctx["hover"] = -1
+        ctx["render"]()
+        mn = ctx["mesh"].node(1, 1)
+        x0, y0 = mn["x"], mn["y"]
+        ev_area.emit("button-press-event", _btn(Gdk.EventType.BUTTON_PRESS, x0, y0))
+        ev_area.emit("motion-notify-event", _move(x0 + 18, y0 + 12))
+        ev_area.emit("button-release-event",
+                     _btn(Gdk.EventType.BUTTON_RELEASE, x0 + 18, y0 + 12))
+        check("真实拖节点：交点跟着鼠标走（%.1f, %.1f）" % (mn["x"], mn["y"]),
+              abs(mn["x"] - (x0 + 18)) < 1.0
+              and abs(mn["y"] - (y0 + 12)) < 1.0, (mn["x"], mn["y"]))
+        ctx["selected"] = 5
+        ctx["hover"] = -1
+
         # 防折叠：目标拖到邻居右边 40%（会自交），最终位置必须停在不折处
         ctx["mesh"] = MW8.Mesh.identity(ctx["w"], ctx["h"], 4, 4)
         ctx["selected"] = -1

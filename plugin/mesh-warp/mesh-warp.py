@@ -604,6 +604,25 @@ def build_dialog(config, image, drawable, w, h):
                         best, best_d = (idx, axis, sign), d
         return best
 
+    def handle_owner(x, y):
+        """鼠标压在哪颗把手圆点上（返回它的节点索引，-1 = 没有）。
+
+        只用来维持 hover：鼠标从方块移到它自己的圆点那 1/3 格路上会离开方块，
+        按 hit_node 算 hover 会掉成 -1，把手当场消失，点击就落空——「hover
+        能直接拖把手」这句承诺必须以「停在圆点上也算 hover」兜住。
+        """
+        m = ctx["preview_mesh"]
+        best, best_d = -1, HANDLE_HIT ** 2
+        for idx in range(len(m.nodes)):
+            j, i = divmod(idx, m.cols + 1)
+            for axis in ("u", "v"):
+                for sign in (1, -1):
+                    hx, hy = m.handle(i, j, axis, sign)
+                    d = (hx - x) ** 2 + (hy - y) ** 2
+                    if d <= best_d:
+                        best, best_d = idx, d
+        return best
+
     # -- 自己加分割线 ------------------------------------------------------
     def add_line(x, y):
         """Alt+点击：在点到的位置加一条网格线（方向跟着最近的网格线）。
@@ -646,8 +665,12 @@ def build_dialog(config, image, drawable, w, h):
     def on_press(_area, ev):
         x, y = ev.x, ev.y
         m = ctx["mesh"]
-        if (ev.button == 1 and (ev.state & (Gdk.ModifierType.ALT_MASK
-                                           | Gdk.ModifierType.MOD1_MASK))):
+        # 只用 MOD1_MASK：GIMP 3.2 的 PyGObject 里没有 Gdk.ModifierType.ALT_MASK
+        # （GTK3 的别名没进绑定）。写成 `ALT_MASK | MOD1_MASK` 会在属性查找时
+        # 抛 AttributeError，而且 `and` 是短路求值——每个左键按下都先撞这一行，
+        # 节点和把手因此全都「点不动」。Alt 在 GDK 里就是 Mod1。
+        if (ev.button == 1 and
+                (int(ev.state) & int(Gdk.ModifierType.MOD1_MASK))):
             return add_line(x, y)                # Alt+点击 = 加一条线
         if ev.button == 3:                       # 右键：这个点复位
             idx = hit_node(x, y)
@@ -774,8 +797,11 @@ def build_dialog(config, image, drawable, w, h):
     def on_motion(_area, ev):
         drag = ctx["drag"]
         if not drag:
-            # 没在拖：维护 hover，让鼠标划过的节点亮出把手
+            # 没在拖：维护 hover，让鼠标划过的节点亮出把手；停在把手圆点上
+            # 也算它的节点（不然鼠标一离开方块，把手就消失，点不中）
             idx = hit_node(ev.x, ev.y)
+            if idx < 0:
+                idx = handle_owner(ev.x, ev.y)
             if idx != ctx["hover"]:
                 ctx["hover"] = idx
                 schedule(0)
