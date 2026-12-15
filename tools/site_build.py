@@ -3492,6 +3492,39 @@ GPL-3.0-or-later
     return zips
 
 
+SKILLS_DIR = os.path.join(ROOT, "skills")
+
+
+def build_skill_zips(out_dir):
+    """仓库 skills/ 下的 skill 打成可下载包（博客里提到的入口）。
+
+    包内路径是 <skill-name>/SKILL.md + references/…，解开后整个目录放进
+    ~/.workbuddy/skills/ 就能用。docs 每次重建都清空，所以这里的包和插件包
+    一样在构建期生成，不能手工丢进 docs/download。"""
+    made = []
+    if not os.path.isdir(SKILLS_DIR):
+        return made
+    for name in sorted(os.listdir(SKILLS_DIR)):
+        sdir = os.path.join(SKILLS_DIR, name)
+        if not os.path.isfile(os.path.join(sdir, "SKILL.md")):
+            continue
+        zname = "%s-skill.zip" % name
+        path = os.path.join(out_dir, zname)
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            for base, _dirs, files in os.walk(sdir):
+                if "__pycache__" in base:
+                    continue
+                for f in sorted(files):
+                    if f.endswith(".pyc"):
+                        continue
+                    full = os.path.join(base, f)
+                    arc = os.path.join(name,
+                                       os.path.relpath(full, sdir)).replace(os.sep, "/")
+                    _zip_add_file(z, full, arc)
+        made.append(zname)
+    return made
+
+
 def build_plugin_bundle(out_dir):
     """插件整包：全部 .py 一次装齐，外加它们内部依赖的模块，每个平台一个。
     .py 是纯 Python、跨平台通用，所以各包里的 plugins/ 完全一样，只有
@@ -4548,6 +4581,7 @@ def main():
     stats["plugin_zips"] = build_plugin_zips(os.path.join(DOCS, "download"))
     stats["plugin_bundle"] = build_plugin_bundle(os.path.join(DOCS, "download"))
     stats["all_bundle"] = build_all_bundle(os.path.join(DOCS, "download"), stats)
+    stats["skill_zips"] = build_skill_zips(os.path.join(DOCS, "download"))
 
     # 样式与静态资源（tools/site/en 是英文正文的源文件目录，不是要拷的资源）
     for f in os.listdir(SRC):

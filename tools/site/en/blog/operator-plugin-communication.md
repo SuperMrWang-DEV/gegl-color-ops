@@ -139,3 +139,14 @@ None of this contract is written down in any manual. Regression scripts hold it 
 When one of these breaks nobody gets a warning: the dialog still opens, the image still changes, only the parameters quietly revert or a second filter piles up. The scripts are the only thing that turns it red on the spot.
 
 In the end, the operator has never heard of the plug-in and the plug-in cannot reach the operator's memory; the only thing binding them is that property table. Getting every property name, type and range right is what "communication" means here.
+
+## 9. It is also a skill now
+
+The rules above, written in docs and a blog post, are for humans to read; what needs them next time the code changes is the model. So we packaged them into a [WorkBuddy](https://www.workbuddy.cn/) skill: `gimp-operator-plugin-bridge`.
+
+- `SKILL.md` — the hard rules and code skeleton for all four channels (write, read, reopen contract, side road, verification);
+- `references/pitfalls.md` — symptom → cause → fix table, copy-ready `_put` / `load_state` / `apply_state` snippets, and a seven-step checklist for adding a new operator+plug-in pair.
+
+Download: [gimp-operator-plugin-bridge-skill.zip](../download/gimp-operator-plugin-bridge-skill.zip)
+
+Install: unzip so that the `gimp-operator-plugin-bridge/` directory sits under `~/.workbuddy/skills/` (on Windows, `C:\Users\<you>\.workbuddy\skills\`), restart the client, and it is available. Ask it to "add a dialog for this operator", "parameters reset on reopen", or "hook the plug-in into Edit as Plug-in", and it brings this contract along.

@@ -139,3 +139,14 @@ GIMP 里双击滤镜列表的一条滤镜，走的是 GIMP 内部的通用流程
 这些东西坏了不会有人提醒你——插件照样打开，画面照样变，只是参数悄悄回退或者叠了一层。能让它当场变红的，只有这些脚本。
 
 说到底，算子不知道插件存在，插件也碰不到算子的内存；能约束两边的只有那张属性表。把每一个属性名、类型、范围都写对，就是「通信」的全部。
+
+## 九、它现在也是一个 skill
+
+上面这些规矩，写进文档和博客是给人看的；但下次改代码时真正需要它们的是模型。所以我们把它们做成了一份 [WorkBuddy](https://www.workbuddy.cn/) skill：`gimp-operator-plugin-bridge`。
+
+- `SKILL.md` —— 四条通道的硬规则与代码骨架（写、读、重开契约、旁路、验收）；
+- `references/pitfalls.md` —— 症状 → 根因 → 修法对照表，能直接复制的 `_put` / `load_state` / `apply_state` 片段，以及「新增一对算子+插件」的七步检查清单。
+
+下载：[gimp-operator-plugin-bridge-skill.zip](../download/gimp-operator-plugin-bridge-skill.zip)
+
+安装：解压出 `gimp-operator-plugin-bridge/` 整个目录，放进 `~/.workbuddy/skills/`（Windows 是 `C:\Users\<你>\.workbuddy\skills\`），重启客户端即可用。之后再碰到「给这个算子配个对话框」「重开参数丢了」「接进以插件界面编辑」这类事，它会把这份契约直接带进上下文。

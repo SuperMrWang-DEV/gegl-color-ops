@@ -83,10 +83,10 @@ window.addEventListener("DOMContentLoaded", function () {
   <h1>算子不会说话：GIMP 3 里插件和算子是怎么通话的</h1>
   <div class="meta">
     <span class="post-date"><time datetime="2026-12-15">2026.12.15</time></span>
-    <span>约 6 分钟</span><span class="tag">架构</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span>
+    <span>约 7 分钟</span><span class="tag">架构</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span>
   </div>
   <p class="lede">一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。</p>
-</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一先认清这是两套东西">先认清：这是两套东西</a><a href="#二通道-1插件写算子算">通道 1：插件写</a><a href="#三通道-2算子-插件把参数读回来">通道 2：算子 → 插件</a><a href="#四通道-3插件-插件以插件界面编辑">通道 3：插件 → 插件</a><a href="#五通道-4不入栈的旁路预览和蒙版">通道 4：不入栈的旁路</a><a href="#六一条滤镜的完整生命周期">一条滤镜的完整生命周期</a><a href="#七踩过的坑压缩成一张表">踩过的坑</a><a href="#八自检">自检</a></nav><div class="article-layout">
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一先认清这是两套东西">先认清：这是两套东西</a><a href="#二通道-1插件写算子算">通道 1：插件写</a><a href="#三通道-2算子-插件把参数读回来">通道 2：算子 → 插件</a><a href="#四通道-3插件-插件以插件界面编辑">通道 3：插件 → 插件</a><a href="#五通道-4不入栈的旁路预览和蒙版">通道 4：不入栈的旁路</a><a href="#六一条滤镜的完整生命周期">一条滤镜的完整生命周期</a><a href="#七踩过的坑压缩成一张表">踩过的坑</a><a href="#八自检">自检</a><a href="#九它现在也是一个-skill">它现在也是一个 skill</a></nav><div class="article-layout">
   <article class="prose">
 <p>我们这个仓库里，每个算子都配了一个自己的对话框插件：<code>ops/</code> 下七十多个 C 算子，<code>plugin/</code> 下六十多个 Python 插件。常有人问界面是怎么「调」算子的——答案有点反直觉：<strong>它不调</strong>。两边从不见面，只在一张属性表上交换数字。</p>
 <p>这篇把这条线完整拆一遍：插件怎么写，算子怎么算，参数怎么读回来，滤镜列表里双击为什么打不开我们的对话框，以及预览和蒙版为什么要走另一条路。</p>
@@ -148,7 +148,12 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
 <p>这套约定没有写在任何文档里，全靠回归脚本钉住：</p>
 <ul><li><code>tools/check_edit_filter.py</code> —— 27 项：映射表、每个目标过程在 PDB 里存在、连跑两遍只剩一条；</li><li><code>tools/check_levels_dialog.py</code> —— 62 条：对话框状态读写与读回；</li><li><code>tools/check_levels_family.py</code> —— 186 条：八支色阶各自读回一致；</li><li><code>tools/check_max_min_plugin.py</code> —— 16 项：读回、不叠第二条、改参数写回同一条；</li><li><code>tools/check_layer_style_gimp.py</code> —— 61 项：十个效果端到端。</li></ul>
 <p>这些东西坏了不会有人提醒你——插件照样打开，画面照样变，只是参数悄悄回退或者叠了一层。能让它当场变红的，只有这些脚本。</p>
-<p>说到底，算子不知道插件存在，插件也碰不到算子的内存；能约束两边的只有那张属性表。把每一个属性名、类型、范围都写对，就是「通信」的全部。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a></nav>
+<p>说到底，算子不知道插件存在，插件也碰不到算子的内存；能约束两边的只有那张属性表。把每一个属性名、类型、范围都写对，就是「通信」的全部。</p>
+<h2 id="九它现在也是一个-skill">九、它现在也是一个 skill</h2>
+<p>上面这些规矩，写进文档和博客是给人看的；但下次改代码时真正需要它们的是模型。所以我们把它们做成了一份 <a href="https://www.workbuddy.cn/" target="_blank" rel="noopener">WorkBuddy</a> skill：<code>gimp-operator-plugin-bridge</code>。</p>
+<ul><li><code>SKILL.md</code> —— 四条通道的硬规则与代码骨架（写、读、重开契约、旁路、验收）；</li><li><code>references/pitfalls.md</code> —— 症状 → 根因 → 修法对照表，能直接复制的 <code>_put</code> / <code>load_state</code> / <code>apply_state</code> 片段，以及「新增一对算子+插件」的七步检查清单。</li></ul>
+<p>下载：<a href="../download/gimp-operator-plugin-bridge-skill.zip">gimp-operator-plugin-bridge-skill.zip</a></p>
+<p>安装：解压出 <code>gimp-operator-plugin-bridge/</code> 整个目录，放进 <code>~/.workbuddy/skills/</code>（Windows 是 <code>C:\Users\&lt;你&gt;\.workbuddy\skills\</code>），重启客户端即可用。之后再碰到「给这个算子配个对话框」「重开参数丢了」「接进以插件界面编辑」这类事，它会把这份契约直接带进上下文。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a></nav>
   </article>
   <aside class="toc">
   <p class="toc-title">本页目录</p>
@@ -159,7 +164,8 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
 <li class="l2"><a href="#五通道-4不入栈的旁路预览和蒙版">五、通道 4：不入栈的旁路——预览和蒙版</a></li>
 <li class="l2"><a href="#六一条滤镜的完整生命周期">六、一条滤镜的完整生命周期</a></li>
 <li class="l2"><a href="#七踩过的坑压缩成一张表">七、踩过的坑，压缩成一张表</a></li>
-<li class="l2"><a href="#八自检">八、自检</a></li></ul>
+<li class="l2"><a href="#八自检">八、自检</a></li>
+<li class="l2"><a href="#九它现在也是一个-skill">九、它现在也是一个 skill</a></li></ul>
 </aside>
 </div></div>
 <div class="l-en"><section class="page-head">
@@ -170,7 +176,7 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
     <span>4 min read</span><span class="tag">Architecture</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span>
   </div>
   <p class="lede">On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is the property table on a layer's filter. Almost every rule on that wire was written after stepping on it once.</p>
-</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-two-separate-things">Two separate things</a><a href="#2-channel-1-the-plug-in-writes-the-operator-computes">Channel 1: the plug-in writes</a><a href="#3-channel-2-operator-plug-in-reading-parameters-back">Channel 2: operator → plug-in</a><a href="#4-channel-3-plug-in-plug-in-edit-as-plug-in">Channel 3: plug-in → plug-in</a><a href="#5-channel-4-the-side-road-preview-and-masks">Channel 4: the side road</a><a href="#6-the-life-of-a-filter">The life of a filter</a><a href="#7-all-the-traps-in-one-table">All the traps in one table</a><a href="#8-self-check">Self-check</a></nav><div class="article-layout">
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-two-separate-things">Two separate things</a><a href="#2-channel-1-the-plug-in-writes-the-operator-computes">Channel 1: the plug-in writes</a><a href="#3-channel-2-operator-plug-in-reading-parameters-back">Channel 2: operator → plug-in</a><a href="#4-channel-3-plug-in-plug-in-edit-as-plug-in">Channel 3: plug-in → plug-in</a><a href="#5-channel-4-the-side-road-preview-and-masks">Channel 4: the side road</a><a href="#6-the-life-of-a-filter">The life of a filter</a><a href="#7-all-the-traps-in-one-table">All the traps in one table</a><a href="#8-self-check">Self-check</a><a href="#9-it-is-also-a-skill-now">It is also a skill now</a></nav><div class="article-layout">
   <article class="prose">
 <p>In this repository every operator has a dialog plug-in of its own: seventy-odd C operators under <code>ops/</code>, sixty-odd Python plug-ins under <code>plugin/</code>. People often ask how the dialog "calls" the operator — the answer is a little counter-intuitive: <strong>it doesn't</strong>. The two sides never meet. They exchange numbers through one property table.</p>
 <p>This post takes the whole wire apart: how the plug-in writes, how the operator computes, how parameters are read back, why double-clicking a filter doesn't reopen our dialog, and why preview and masks have to take a side road.</p>
@@ -232,7 +238,12 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
 <p>None of this contract is written down in any manual. Regression scripts hold it in place:</p>
 <ul><li><code>tools/check_edit_filter.py</code> — 27 items: the lookup table, every target procedure exists in the PDB, running twice leaves one filter;</li><li><code>tools/check_levels_dialog.py</code> — 62 assertions: dialog state read/write and read-back;</li><li><code>tools/check_levels_family.py</code> — 186 assertions: each of the eight levels plug-ins reads back consistently;</li><li><code>tools/check_max_min_plugin.py</code> — 16 items: read-back, no second filter, an edit lands on the same filter;</li><li><code>tools/check_layer_style_gimp.py</code> — 61 items: ten effects end to end.</li></ul>
 <p>When one of these breaks nobody gets a warning: the dialog still opens, the image still changes, only the parameters quietly revert or a second filter piles up. The scripts are the only thing that turns it red on the spot.</p>
-<p>In the end, the operator has never heard of the plug-in and the plug-in cannot reach the operator's memory; the only thing binding them is that property table. Getting every property name, type and range right is what "communication" means here.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a></nav>
+<p>In the end, the operator has never heard of the plug-in and the plug-in cannot reach the operator's memory; the only thing binding them is that property table. Getting every property name, type and range right is what "communication" means here.</p>
+<h2 id="9-it-is-also-a-skill-now">9. It is also a skill now</h2>
+<p>The rules above, written in docs and a blog post, are for humans to read; what needs them next time the code changes is the model. So we packaged them into a <a href="https://www.workbuddy.cn/" target="_blank" rel="noopener">WorkBuddy</a> skill: <code>gimp-operator-plugin-bridge</code>.</p>
+<ul><li><code>SKILL.md</code> — the hard rules and code skeleton for all four channels (write, read, reopen contract, side road, verification);</li><li><code>references/pitfalls.md</code> — symptom → cause → fix table, copy-ready <code>_put</code> / <code>load_state</code> / <code>apply_state</code> snippets, and a seven-step checklist for adding a new operator+plug-in pair.</li></ul>
+<p>Download: <a href="../download/gimp-operator-plugin-bridge-skill.zip">gimp-operator-plugin-bridge-skill.zip</a></p>
+<p>Install: unzip so that the <code>gimp-operator-plugin-bridge/</code> directory sits under <code>~/.workbuddy/skills/</code> (on Windows, <code>C:\Users\&lt;you&gt;\.workbuddy\skills\</code>), restart the client, and it is available. Ask it to "add a dialog for this operator", "parameters reset on reopen", or "hook the plug-in into Edit as Plug-in", and it brings this contract along.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a></nav>
   </article>
   <aside class="toc">
   <p class="toc-title">On this page</p>
@@ -243,7 +254,8 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
 <li class="l2"><a href="#5-channel-4-the-side-road-preview-and-masks">5. Channel 4: the side road — preview and masks</a></li>
 <li class="l2"><a href="#6-the-life-of-a-filter">6. The life of a filter</a></li>
 <li class="l2"><a href="#7-all-the-traps-in-one-table">7. All the traps in one table</a></li>
-<li class="l2"><a href="#8-self-check">8. Self-check</a></li></ul>
+<li class="l2"><a href="#8-self-check">8. Self-check</a></li>
+<li class="l2"><a href="#9-it-is-also-a-skill-now">9. It is also a skill now</a></li></ul>
 </aside>
 </div></div>
 </main>
@@ -258,7 +270,7 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">df995293</span>
+    <span class="muted">149ceb39</span>
   </div>
 </footer>
 <script>
