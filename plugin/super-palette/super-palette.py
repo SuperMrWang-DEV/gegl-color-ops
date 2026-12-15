@@ -429,6 +429,8 @@ def build_panel(base_rgb, mode='mono', count=16):
         return False
 
     def on_press(_area, ev):
+        if ev.button not in (1, 3):         # 右键=设背景色，中键等不处理
+            return False
         i = hit_test(ev.x, ev.y)
         if i < 0 or i >= len(state['pal']):
             return False

@@ -1004,6 +1004,8 @@ def build_dialog(image, drawable, key='lab'):
         return False
 
     def on_press(w, ev):
+        if ev.button != 1:                  # 右键/中键不改手柄、不锁色窗
+            return False
         aw = w.get_allocated_width()
         ah = w.get_allocated_height()
         ed = ctx['edit']

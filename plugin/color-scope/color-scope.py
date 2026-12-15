@@ -626,6 +626,8 @@ def build_dialog(config, image, drawable, w, h):
         return False
 
     def on_press(_area, ev):
+        if ev.button != 1:                  # 右键/中键不启动拖拽旋转
+            return False
         if ev.type == Gdk.EventType._2BUTTON_PRESS:
             ctx["yaw"], ctx["pitch"], ctx["zoom"] = (
                 DEFAULT_YAW, DEFAULT_PITCH, 1.0)

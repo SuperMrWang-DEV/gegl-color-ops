@@ -803,6 +803,8 @@ def build_panel(base_rgb, mode='macaron', count=None):
         rebuild()
 
     def on_swatch_press(_area, ev):
+        if ev.button not in (1, 3):         # 右键=设背景色，中键等不处理
+            return False
         idx = hit_swatch(ev.x, ev.y)
         if idx < 0:
             return False

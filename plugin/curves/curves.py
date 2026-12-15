@@ -509,6 +509,8 @@ def _pull_row(Gtk, Gdk, state, pull, on_change, strip_w=None):
         return False
 
     def pick(area, ev):
+        if ev.button != 1:                  # 中键/右键不拖色相
+            return False
         w = max(1, area.get_allocated_width())
         pull['h0'] = min(max(ev.x / float(w), 0.0), 1.0) * 360.0
         hue_lbl.set_text("%d°" % int(round(pull['h0'])))
@@ -1014,6 +1016,8 @@ def build_dialog(procedure, config, image, drawable, space):
                 mark_custom()
                 redraw_graph(); schedule()
             return True
+        if ev.button != 1:                  # 右键已处理，中键等不当作加点
+            return False
         if idx is None:
             x, y = to_data(ev.x, ev.y)
             pts.append((x, y))
