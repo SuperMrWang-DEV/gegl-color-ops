@@ -1096,6 +1096,7 @@ def run_env_dialog(server=""):
                      else comfy_launcher.set_auto_start(w.get_active()))
     b_install.connect("clicked", _open_installer)
     b_folder.connect("clicked", _open_models)
+    ST.attach_dialog(dlg, 'lb-plugin-ai-inpaint')  # 挂到主窗口，别藏在后面
 
     while True:
         resp = dlg.run()

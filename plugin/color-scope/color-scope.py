@@ -707,6 +707,7 @@ def show_dialog(config, image, drawable, w, h):
                        "by passing count and view.") % exc)
         return False, None
 
+    ST.attach_dialog(dlg, PROC)      # 挂到 GIMP 主窗口，别藏在它后面
     resp = dlg.run()
     if ctx["id"]:
         GLib.source_remove(ctx["id"])

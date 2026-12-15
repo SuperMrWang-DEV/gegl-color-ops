@@ -486,6 +486,37 @@ def _walk_buttons(w):
     return out
 
 
+def attach_dialog(dlg, proc_name='lb-plugin'):
+    """把自绘对话框挂到 GIMP 主窗口上，并确保它显示在最前。
+
+    为什么必须挂：插件是 GIMP 拉起的子进程，Windows 的前台锁定下，新窗口
+    没有 owner 时系统可能不把它抬到前面，对话框就藏在 GIMP 主窗口后面。
+    用户看到的是「点了菜单过很久、插件界面一直不出现」，其实插件早就弹了框、
+    正停在 `dlg.run()` 等点击，GIMP 也在等插件返回，看起来像卡住。
+
+    `GimpUi.init()` 初始化 GimpUi 环境，`GimpUi.window_set_transient(dlg)`
+    把 dlg 设成当前活动 GIMP 窗口的 transient，再 present() 请求前台。
+    拿不到 GimpUi 时静默跳过（无头回归仍然可以 build_dialog）。
+    """
+    try:
+        import gi
+        gi.require_version('GimpUi', '3.0')
+        from gi.repository import GimpUi
+        GimpUi.init(proc_name)
+        GimpUi.window_set_transient(dlg)
+    except Exception:
+        pass
+    try:
+        dlg.show_all()
+    except Exception:
+        pass
+    try:
+        dlg.present()
+    except Exception:
+        pass
+    return dlg
+
+
 def _mark_dialog(dlg):
     """给对话框打上 .lb-dialog：CSS 里凡是「改外观」的规则都收在这个前缀里，
     免得同一条选择器把 GIMP 主窗口的按钮也一起改了。"""

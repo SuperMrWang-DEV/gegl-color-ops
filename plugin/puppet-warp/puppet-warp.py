@@ -643,6 +643,7 @@ def show_dialog(procedure, config, image, drawable, w, h):
                        "sx,sy,dx,dy; …") % exc)
         return False
 
+    ST.attach_dialog(dlg, PROC)      # 挂到 GIMP 主窗口，别藏在它后面
     resp = dlg.run()
     if ctx["id"]:
         GLib.source_remove(ctx["id"])

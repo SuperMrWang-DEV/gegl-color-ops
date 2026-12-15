@@ -581,6 +581,7 @@ def build_dialog(recipe, image, drawable, st0, run_modal=True):
     dlg.show_all()
     if not run_modal:
         return dlg, rows
+    lb_style.attach_dialog(dlg, recipe.get('proc', 'lb-plugin-tricks'))
     ok = bool(dlg.run())
     for key, scale in rows:
         st[key] = float(scale.get_value())

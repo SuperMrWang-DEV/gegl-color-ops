@@ -753,6 +753,7 @@ def build_dialog(config, image, drawable, w, h):
         entry.set_text(_("My style"))
         box.pack_start(entry, False, False, 6)
         name_dlg.show_all()
+        ST.attach_dialog(name_dlg, PROC)
         resp = name_dlg.run()
         name = entry.get_text()
         name_dlg.destroy()
@@ -1115,6 +1116,7 @@ def show_dialog(procedure, config, image, drawable, w, h):
                        "instead (a JSON string).") % exc)
         return False
 
+    ST.attach_dialog(dlg, PROC)      # 挂到 GIMP 主窗口，别藏在它后面
     resp = dlg.run()
     if ctx["id"]:
         GLib.source_remove(ctx["id"])

@@ -576,6 +576,7 @@ def _run_dialog(title, build, collect):
     # 贴皮：整块 grid 收进一张卡片，按钮分主次（控件与取值逻辑不动）
     ST.skin_dialog(dlg, grid)
     grid.show_all()
+    ST.attach_dialog(dlg, 'lb-plugin-blend')   # 挂到主窗口，别藏在它后面
     resp = dlg.run()
     dlg.destroy()
     if resp != Gtk.ResponseType.OK:

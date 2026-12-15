@@ -559,6 +559,14 @@ def open_panel(image=None, drawable=None, base_rgb=None, mode='mono',
 
     win.connect('destroy', _gone)
     _PANEL['win'] = win
+    try:                                     # 挂到 GIMP 主窗口，别开在它后面
+        import gi as _gi
+        _gi.require_version('GimpUi', '3.0')
+        from gi.repository import GimpUi as _GU
+        _GU.init(PROC)
+        _GU.window_set_transient(win)
+    except Exception:
+        pass
     win.show_all()
     win.present()
 
