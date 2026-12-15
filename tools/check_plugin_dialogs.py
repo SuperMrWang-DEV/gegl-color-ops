@@ -116,6 +116,16 @@ def test_static():
         if "Gtk.Dialog.new()" in src or "Gtk.Window.new(" in src:
             ok("%s 自建的对话框 show_all" % rel, "show_all(" in src,
                "GTK3 不会自动显示子控件")
+        # 自建对话框必须挂到 GIMP 主窗口。插件是 GIMP 拉起的独立子进程，
+        # Windows 前台锁定下，没有 transient owner 的新窗口会落到 GIMP 主窗
+        # 后面：用户看到的是「点了菜单很久没反应、插件界面一直不出现」，其实
+        # 框早就弹了、正停在 dlg.run()。统一走 lb_style.attach_dialog
+        # （GimpUi.init + window_set_transient + show_all + present）。
+        if ("Gtk.Dialog.new()" in src or "Gtk.Window.new(" in src
+                or "Gtk.Dialog(title=" in src or "Gtk.Dialog)" in src):
+            ok("%s 自建的对话框挂到 GIMP 主窗口" % rel,
+               "attach_dialog(" in src or "window_set_transient(" in src,
+               "不挂 transient 会藏在 GIMP 主窗后面，像没弹出来")
         # 常驻面板必须在 run() 里**阻塞**。GIMP 3 每个插件是独立进程，
         # run() 一返回 GIMP 就把它收掉：窗口不再收事件、不再重绘，随后整块
         # 消失（用户看到的「闪一下就没了」）。一个 Gtk.Window + show_all +

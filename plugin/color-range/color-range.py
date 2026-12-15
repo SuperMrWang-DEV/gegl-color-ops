@@ -66,6 +66,7 @@ except Exception:                  # helper 不在：保持可用，只是不翻
         return GLib.dgettext(None, message)
 
 import lb_dialog as _dialog
+import lb_style as ST                                       # noqa: E402
 
 
 # ---- 模式表 / the mode table -------------------------------------------------
@@ -433,6 +434,7 @@ def color_range(image, layer):
         Gimp.displays_flush()
 
         dialog = ColorRangeDialog(image, layer, filt)
+        ST.attach_dialog(dialog, 'lb-plugin-color-range')  # 挂到主窗口，别藏在后面
         response = dialog.run()
         params = dialog.collect() if response == Gtk.ResponseType.OK else None
         dialog.destroy()

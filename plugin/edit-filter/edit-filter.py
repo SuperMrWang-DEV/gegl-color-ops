@@ -40,6 +40,7 @@ for _cand in (os.path.join(_HERE, '_shared'),
         break
 
 from lb_i18n import _                          # noqa: E402
+import lb_style as ST                           # noqa: E402
 import edit_targets as ET                      # noqa: E402
 
 PROC = 'lb-plugin-edit-filter'
@@ -50,14 +51,8 @@ SELFTEST = PROC + '-selftest'
 
 def pick(items):
     """栈里有多条时让用户挑一条。返回算子名，取消返回 None。"""
-    # Gtk 控件要在 GimpUi 初始化之后才能建；这里不弹参数框，但一样要 init
-    try:
-        gi.require_version('GimpUi', '3.0')
-        from gi.repository import GimpUi
-        GimpUi.init('edit-filter')
-    except Exception:
-        pass
-
+    # Gtk 控件要在 GimpUi 初始化之后才能建；attach_dialog 同时负责 init、
+    # 把框挂到 GIMP 主窗口（别藏在主窗后面）和显示。
     dlg = Gtk.Dialog(title=_("Edit as Plug-in"))
     dlg.set_default_size(440, 210)
     dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
@@ -99,7 +94,7 @@ def pick(items):
     area.pack_start(lst, True, True, 0)
     lst.select_row(lst.get_row_at_index(0))
 
-    dlg.show_all()
+    ST.attach_dialog(dlg, PROC)          # init + transient + show_all + present
     resp = dlg.run()
     row = lst.get_selected_row()
     dlg.destroy()

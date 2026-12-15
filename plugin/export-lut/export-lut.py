@@ -59,6 +59,7 @@ except Exception:                        # helper 不在：保持可用，只是
         return GLib.dgettext(None, message)
 
 import lut_bake as LB                     # noqa: E402
+import lb_style as ST                     # noqa: E402
 
 PROC = 'lb-plugin-export-lut'
 SIZES = (17, 33, 65)
@@ -267,7 +268,7 @@ def build_dialog(image, layer, rows):
         fc.destroy()
 
     browse.connect("clicked", on_browse)
-    dlg.show_all()
+    ST.attach_dialog(dlg, PROC)       # init + 挂主窗口（别藏在后面）+ show_all + present
     return dlg, combo, entry
 
 
