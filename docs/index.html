@@ -176,9 +176,14 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <p class="eyebrow">03 · NOTES</p>
     <h2><span class="l-zh">博客</span><span class="l-en">Blog</span></h2>
     <p class="teaser-sub"><span class="l-zh">算法背后的取舍，中英双版</span><span class="l-en">The trade-offs behind the maths, in both languages</span></p>
-    <a class="teaser-all" href="blog.html"><span class="l-zh">全部 6 篇</span><span class="l-en">All 6 posts</span> <span aria-hidden="true">→</span></a>
+    <a class="teaser-all" href="blog.html"><span class="l-zh">全部 7 篇</span><span class="l-en">All 7 posts</span> <span aria-hidden="true">→</span></a>
   </div>
   <div class="teaser-grid">
+    <a class="teaser-card" href="blog/operator-plugin-communication.html">
+      <time datetime="2026-12-15">2026.12.15</time>
+      <h3><span class="l-zh">算子不会说话：GIMP 3 里插件和算子是怎么通话的</span><span class="l-en">Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3</span></h3>
+      <p><span class="l-zh">一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。</span><span class="l-en">On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is the property table on a layer&#x27;s filter. Almost every rule on that wire was written after stepping on it once.</span></p>
+    </a>
     <a class="teaser-card" href="blog/same-formula-two-implementations.html">
       <time datetime="2026-12-07">2026.12.07</time>
       <h3><span class="l-zh">同一条公式的两种写法：和 sandbranch 对数</span><span class="l-en">Same formula, two implementations — cross-checking against sandbranch</span></h3>
@@ -188,11 +193,6 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
       <time datetime="2026-12-07">2026.12.07</time>
       <h3><span class="l-zh">GIMP 3 插件的四条线，和它们空着的那一格</span><span class="l-en">Four lanes of GIMP 3 plug-ins, and the cell nobody filled</span></h3>
       <p><span class="l-zh">为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</span><span class="l-en">To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.</span></p>
-    </a>
-    <a class="teaser-card" href="blog/lab-colour-four-ways.html">
-      <time datetime="2026-12-02">2026.12.02</time>
-      <h3><span class="l-zh">GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</span><span class="l-en">Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve dialog</span></h3>
-      <p><span class="l-zh">同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。</span><span class="l-en">The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components are fed into the mapping. That decides precision, reversibility, and what you actually see in the layers panel.</span></p>
     </a>
   </div>
 </section><section class="provenance home-prov" id="provenance">
@@ -234,7 +234,7 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">91fc4083</span>
+    <span class="muted">df995293</span>
   </div>
 </footer>
 <script>

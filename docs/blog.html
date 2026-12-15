@@ -50,8 +50,19 @@
      in the reference editor, where the formula loses fidelity, and which part only looks
      correct while quietly moving the canvas. Each one is written against the implementation
      and the self-check scripts in the repository.</span></p>
-  <p class="blog-meta"><span class="l-zh">共 6 篇 · 中英双版</span><span class="l-en">6 posts, both languages</span></p>
+  <p class="blog-meta"><span class="l-zh">共 7 篇 · 中英双版</span><span class="l-en">7 posts, both languages</span></p>
 </section><section class="post-list">
+  <article class="post-row">
+    <div class="post-when">
+      <time datetime="2026-12-15">2026.12.15</time>
+      <span class="muted"><span class="l-zh">约 6 分钟</span><span class="l-en">4 min read</span></span>
+    </div>
+    <div class="post-body">
+      <h2><a href="blog/operator-plugin-communication.html"><span class="l-zh">算子不会说话：GIMP 3 里插件和算子是怎么通话的</span><span class="l-en">Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3</span></a></h2>
+      <p class="lede"><span class="l-zh">一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。</span><span class="l-en">On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is the property table on a layer's filter. Almost every rule on that wire was written after stepping on it once.</span></p>
+      <div class="post-tags"><span class="l-zh"><span class="tag">架构</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span></span><span class="l-en"><span class="tag">Architecture</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span></span></div>
+    </div>
+  </article>
   <article class="post-row">
     <div class="post-when">
       <time datetime="2026-12-07">2026.12.07</time>
@@ -131,7 +142,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">91fc4083</span>
+    <span class="muted">df995293</span>
   </div>
 </footer>
 <script>

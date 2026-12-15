@@ -2,8 +2,15 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>gegl-color-ops · 博客、算子与插件</title>
   <link href="https://superMrwang-dev.github.io/gegl-color-ops/"/>
-  <updated>2026-12-07T00:00:00Z</updated>
+  <updated>2026-12-15T00:00:00Z</updated>
   <id>tag:github.com,2026:gegl-color-ops</id>
+  <entry>
+    <title>博客 · 算子不会说话：GIMP 3 里插件和算子是怎么通话的</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/operator-plugin-communication.html"/>
+    <id>tag:github.com,2026:post-operator-plugin-communication</id>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <summary>一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。</summary>
+  </entry>
   <entry>
     <title>博客 · 同一条公式的两种写法：和 sandbranch 对数</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/same-formula-two-implementations.html"/>
@@ -38,13 +45,6 @@
     <id>tag:github.com,2026:post-unsharp-mask-and-halos</id>
     <updated>2026-11-18T00:00:00Z</updated>
     <summary>USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</summary>
-  </entry>
-  <entry>
-    <title>博客 · 置换滤镜：把焊死的四个旋钮拧开</title>
-    <link href="https://superMrwang-dev.github.io/gegl-color-ops/blog/displace-four-welded-knobs.html"/>
-    <id>tag:github.com,2026:post-displace-four-welded-knobs</id>
-    <updated>2026-11-17T00:00:00Z</updated>
-    <summary>GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。</summary>
   </entry>
   <entry>
     <title>插件 · 色阶（Levels，UI）</title>

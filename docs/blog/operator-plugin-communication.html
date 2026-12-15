@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · gegl-color-ops 博客" data-title-en="Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3 · gegl-color-ops blog">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>算子不会说话：GIMP 3 里插件和算子是怎么通话的 · 博客</title>
+<meta name="description" content="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-zh="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-en="On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is t">
+<meta property="og:title" content="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · 博客" data-title-zh="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · gegl-color-ops 博客" data-title-en="Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3 · gegl-color-ops blog">
+<meta property="og:description" content="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-zh="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-en="On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is t">
+<link rel="stylesheet" href="../assets/style.css?v=4730c96de3">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../blog.html">博客</a></p>
+  <h1>算子不会说话：GIMP 3 里插件和算子是怎么通话的</h1>
+  <div class="meta">
+    <span class="post-date"><time datetime="2026-12-15">2026.12.15</time></span>
+    <span>约 6 分钟</span><span class="tag">架构</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span>
+  </div>
+  <p class="lede">一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。</p>
+</section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一先认清这是两套东西">先认清：这是两套东西</a><a href="#二通道-1插件写算子算">通道 1：插件写</a><a href="#三通道-2算子-插件把参数读回来">通道 2：算子 → 插件</a><a href="#四通道-3插件-插件以插件界面编辑">通道 3：插件 → 插件</a><a href="#五通道-4不入栈的旁路预览和蒙版">通道 4：不入栈的旁路</a><a href="#六一条滤镜的完整生命周期">一条滤镜的完整生命周期</a><a href="#七踩过的坑压缩成一张表">踩过的坑</a><a href="#八自检">自检</a></nav><div class="article-layout">
+  <article class="prose">
+<p>我们这个仓库里，每个算子都配了一个自己的对话框插件：<code>ops/</code> 下七十多个 C 算子，<code>plugin/</code> 下六十多个 Python 插件。常有人问界面是怎么「调」算子的——答案有点反直觉：<strong>它不调</strong>。两边从不见面，只在一张属性表上交换数字。</p>
+<p>这篇把这条线完整拆一遍：插件怎么写，算子怎么算，参数怎么读回来，滤镜列表里双击为什么打不开我们的对话框，以及预览和蒙版为什么要走另一条路。</p>
+<h2 id="一先认清这是两套东西">一、先认清：这是两套东西</h2>
+<p><strong>算子</strong>在 <code>ops/&lt;名字&gt;/&lt;名字&gt;.c</code>，是 GEGL 算子，只做两件事：声明属性，按属性算像素。它对外暴露的全部「接口」就是 <code>#ifdef GEGL_PROPERTIES</code> 里那几行：</p>
+<pre><code class="language-c">property_int (radius, _("Radius"), 3)
+    value_range (1, 100)
+    ui_range (1, 30)
+
+property_enum (mode, _("Mode"), LbMmMode, lb_mm_mode, MM_MODE_MAXIMUM)</code></pre>
+<p>属性名、类型、默认值、范围，就这些。算子不知道有没有人给它画对话框，也不知道自己挂在哪个图层上。</p>
+<p><strong>插件</strong>在 <code>plugin/&lt;名字&gt;/&lt;名字&gt;.py</code>，是 GIMP 插件，独立进程。它画界面、管图层和撤销、听滑块——但它不能 <code>#include</code> 算子，也碰不到算子的内存。</p>
+<p>两端唯一的桥是 <code>Gimp.DrawableFilter</code>：一条挂在图层上的非破坏滤镜，记着「用哪个算子 + 每个属性是什么值」，跟 XCF 一起存盘。插件能做的只是给这条滤镜的配置写属性、让 GIMP 重算。</p>
+<p>顺带说一句：算子里写了 <code>gimp:menu-path</code>，GIMP 会拿 pspec 自动拼一个通用属性框塞进菜单。那个框能改参数，但<strong>没有按钮、没有预设、没有直方图</strong>，因为 GEGL 没有「按钮」这种属性。所以自定义界面只能归插件，而且要另想办法进得去（见第四节）。</p>
+<pre class="mermaid">flowchart LR
+  UI["插件对话框&lt;br/&gt;(Python 进程)"] --&gt;|set_property| CFG["DrawableFilter config&lt;br/&gt;(GObject 属性表)"]
+  CFG --&gt;|"filt.update() / append_filter"| OP["lb:* 算子&lt;br/&gt;(GEGL C 算子)"]
+  OP --&gt;|"get_property / get_filters"| UI
+  CFG -.-&gt;|存盘| XCF[("XCF 滤镜栈")]
+  XCF -.-&gt;|重开读回| UI
+  EF["edit-filter&lt;br/&gt;以插件界面编辑"] --&gt;|查 TARGETS 换过程名| UI</pre>
+<h2 id="二通道-1插件写算子算">二、通道 1：插件写，算子算</h2>
+<p>一次落地一共四步：</p>
+<pre><code class="language-python">filt = Gimp.DrawableFilter.new(drawable, OP, _("Black &amp; White"))
+cfg = filt.get_config()
+cfg.set_property('red', 40)
+filt.update()            # 让 GIMP 重算这条滤镜
+drawable.append_filter(filt)   # 最后才挂到图层上</code></pre>
+<p><code>new</code> 只是造了一条还没挂上去的滤镜；<code>set_property</code> 改的是它的 config；<code>update()</code> 通知依赖它的显示刷新；<code>append_filter</code> 之后图层面板里才看得见。</p>
+<p>看起来简单，但写下去才发现这个「写」的通道有四个坑。</p>
+<p><strong>1. 类型很挑剔。</strong> GEGL 的 config 不认 Python 的将就：半径属性是 int，给 <code>40.0</code> 会被判非法。所以我们不直接交值，先 <code>find_property(key)</code> 问 pspec 要 <code>value_type</code>，再按 double / float / int / bool / string 转一遍（<code>live_canvas._put</code>）。</p>
+<p><strong>2. 越界是整条丢弃，不是钳位。</strong> <code>value_range (1, 100)</code> 的半径给了 120，GEGL 不会帮你夹到 100——它把这一个属性<strong>整个丢掉</strong>，算子拿到的是默认值。表现就是「参数好像没生效」，实际上连门都没进。调「设了没反应」时，先拿两组都在范围内的值对比输出，确认是不是范围的问题。</p>
+<p><strong>3. 颜色不能直接给字符串。</strong> <code>cfg.set_property('tint-color', '#FF0000')</code> 是<strong>静默失败</strong>，不抛错，属性还是默认色。得先 <code>Gegl.Color.new('#FF0000')</code>。而且 <code>Gegl.Color</code> 里 <code>rgb(...)</code> 是线性坐标、<code>#RRGGBB</code> 是 sRGB 编码值，两者不能混着写。图层样式「预览是红的、落到画布上是黄的」这个 bug 修了好几天，根因就是这句静默失败。</p>
+<p><strong>4. 同一个算子只能有一条。</strong> 先 <code>find_filter</code> 找，有就改，没有才 <code>new</code>。叠两条会把效果算两遍；更糟的是重开对话框时打开的是哪一条、改了哪一条都说不清。</p>
+<h2 id="三通道-2算子-插件把参数读回来">三、通道 2：算子 → 插件，把参数读回来</h2>
+<p>「重开对话框还能接着改」靠的也是同一张 config：</p>
+<pre><code class="language-python">filt = LC.find_filter(drawable, OP)   # 扫 drawable.get_filters() 找 get_operation_name()
+st = state_from_args(filt.get_config()) if filt else None</code></pre>
+<p><code>find_filter</code> 就是遍历 <code>drawable.get_filters()</code>，比对 <code>get_operation_name()</code>。拿到滤镜后 <code>get_config()</code> 的每个属性都能读。</p>
+<p>这条「读」的通道同样有三个坑，而且比写的更隐蔽。</p>
+<p><strong>1. 过程参数名 ≠ 算子属性名。</strong> 插件在 PDB 里注册的过程有自己的一份参数表，比如照片滤镜是 <code>color</code>、<code>density</code>、<code>preset</code>；而滤镜里的算子属性叫 <code>overlay-color</code>、<code>opacity</code>（0–1）。写脚本时传的是过程参数，<strong>读回时必须用属性名</strong>。我们的 <code>state_from_args</code> 一开始按过程参数名去 <code>get_property</code>，结果重开就退回默认——名字不存在，异常被兜住，默默用了默认值。修法是逐字段兜底：先试过程参数名，失败再试属性名，<code>opacity × 100</code> 反算回 <code>density</code>。</p>
+<p><strong>2. 跨进程的代理缓存。</strong> 插件改完参数，画面已经变了，但同一个进程里早先拿到的 <code>filt.get_config()</code> 还是旧值——渲染走了新值，对象属性没同步。验证「改后的值到底写进滤镜没有」，唯一诚实的办法是 <code>image.duplicate()</code> 拿一份全新对象再读。</p>
+<p><strong>3. 颜色读回要用对方法。</strong> <code>get_rgba()</code> 给的是线性值，直接乘 255 转回十六进制会暗一档；要拿 sRGB 编码值，得用 <code>get_rgba_with_space()</code>。</p>
+<h2 id="四通道-3插件-插件以插件界面编辑">四、通道 3：插件 → 插件，「以插件界面编辑」</h2>
+<p>GIMP 里双击滤镜列表的一条滤镜，走的是 GIMP 内部的通用流程：<code>gimp_gegl_procedure_new</code> 创建一个过程，界面由 <code>gimp_operation_config_get_type()</code> 按算子 pspec 现场拼——<strong>自定义 UI 只认 GIMP 内部注册过的算子</strong>，第三方没有注册口子。也就是说，GIMP 不会替我们把用户送回自己的对话框；这件事得我们自己补。</p>
+<p><code>plugin/edit-filter</code> 的做法：扫描当前图层滤镜栈里 <code>lb:</code> 前缀的算子 → 查 <code>edit_targets.TARGETS</code>（算子名 → 插件过程名）→ 调 PDB 把对应的插件过程再跑一遍。参数一个都不用传——那个插件自己会用 <code>find_filter + load_state</code> 把同一条滤镜读回来。</p>
+<p>这里有一条<strong>收录契约</strong>，是踩过才敢写死的：能进 TARGETS 的插件，必须满足「重开时读得回图层上那条滤镜，并且改在同一条上」。否则重开时会叠出第二条、或者拿默认值把用户调好的参数抹掉，比不提供入口更糟。生成类、一次性工具（通道转选区、色彩范围、AI 那些）没有这条回读路径，就不入表；入口会直说这个滤镜还不能回读。</p>
+<p>前几天查出来的色阶家族和最大/最小值就栽在这条上：八支色阶缺 <code>load_state</code>，重开对话框显示默认值、一点应用就覆盖；最大/最小值连映射表都没进，再点一次会叠第二条。补完之后，自检里最值钱的两条是「连跑两遍只剩一条」和「改完参数还是同一条」。</p>
+<h2 id="五通道-4不入栈的旁路预览和蒙版">五、通道 4：不入栈的旁路——预览和蒙版</h2>
+<p>不是所有事都该往滤镜栈里写。对话框实时预览不能污染原图层，蒙版又根本没有滤镜栈：</p>
+<ul><li><strong>预览 / 蒙版烘焙</strong>：<code>_shared/op_preview.py</code> 用 <code>Gegl.Node</code> 自己搭一张图——<code>gegl:buffer-source → 算子 → node.blit_buffer</code>——直接把结果算进缓冲。这条路不经过 <code>DrawableFilter</code>，和滤镜栈无关。</li><li><strong>主画布实时</strong>：<code>live_canvas</code> 在原图层上方插一条临时副本层，只给副本挂滤镜，拖滑块只改副本，关窗删掉。</li><li><strong>蒙版 / 通道</strong>：GIMP 3 里往蒙版上 <code>append_filter</code> 不报错，但 <code>get_filters()</code> 永远为空、渲染也不受影响（3.2.8 实测）。所以蒙版直接走上面的 <code>bake</code> 写像素，靠撤销兜底。</li></ul>
+<p>这条旁路有一条纪律：预览和落地必须用<strong>同一份</strong> <code>props_of(state)</code>。否则对话框里看到的是 A，点确定落下去的是 B——图层样式颜色那个 bug，另一个原因就在这。</p>
+<h2 id="六一条滤镜的完整生命周期">六、一条滤镜的完整生命周期</h2>
+<p>把四条通道串起来看，同一个对话框会经历这么一圈：</p>
+<ol><li>选中图层 → 菜单点开插件（<code>INTERACTIVE</code>）或从「以插件界面编辑」进来；</li><li><code>find_filter</code> + <code>load_state</code> 读回旧参数；没有旧滤镜就用默认值；</li><li>拖动控件 → 临时副本层 / <code>Gegl.Node</code> 实时预览；</li><li>点确定 → 有旧滤镜改同一条，没有才 <code>DrawableFilter.new</code>；</li><li><code>cfg.set_property</code> 逐项写 → <code>filt.update()</code> → <code>append_filter</code>；</li><li>存盘：算子名和属性表跟着 XCF 进滤镜栈；</li><li>下次双击 → <code>edit-filter</code> 查表 → 回到第 1 步。</li></ol>
+<h2 id="七踩过的坑压缩成一张表">七、踩过的坑，压缩成一张表</h2>
+<div class="table-wrap"><table><thead><tr><th>现象</th><th>真实原因</th><th>规矩</th></tr></thead><tbody><tr><td>重开对话框退回默认</td><td>按过程参数名读滤镜属性，名字不存在</td><td>读回用算子属性名；逐字段兜底</td></tr><tr><td>预览红、落地黄</td><td>颜色给了 <code>#RRGGBB</code> 字符串，静默失败</td><td>先 <code>Gegl.Color.new(...)</code></td></tr><tr><td>参数设了没反应</td><td>超出 <code>value_range</code>，整条属性被丢弃</td><td>先看 pspec 的 range 再设</td></tr><tr><td>点确定叠出第二条</td><td>没 <code>find_filter</code> 复用</td><td>同一算子永远只改同一条</td></tr><tr><td>测试读完还是旧值</td><td>跨进程代理缓存</td><td><code>image.duplicate()</code> 读真值</td></tr><tr><td>蒙版上挂滤镜无效</td><td>蒙版没有滤镜栈</td><td><code>bake</code> 写像素 + 撤销兜底</td></tr><tr><td>双击滤镜打不开自定义框</td><td>GIMP 只给 pspec 通用框</td><td>自己扫栈 + 映射表跳到插件</td></tr></tbody></table></div>
+<h2 id="八自检">八、自检</h2>
+<p>这套约定没有写在任何文档里，全靠回归脚本钉住：</p>
+<ul><li><code>tools/check_edit_filter.py</code> —— 27 项：映射表、每个目标过程在 PDB 里存在、连跑两遍只剩一条；</li><li><code>tools/check_levels_dialog.py</code> —— 62 条：对话框状态读写与读回；</li><li><code>tools/check_levels_family.py</code> —— 186 条：八支色阶各自读回一致；</li><li><code>tools/check_max_min_plugin.py</code> —— 16 项：读回、不叠第二条、改参数写回同一条；</li><li><code>tools/check_layer_style_gimp.py</code> —— 61 项：十个效果端到端。</li></ul>
+<p>这些东西坏了不会有人提醒你——插件照样打开，画面照样变，只是参数悄悄回退或者叠了一层。能让它当场变红的，只有这些脚本。</p>
+<p>说到底，算子不知道插件存在，插件也碰不到算子的内存；能约束两边的只有那张属性表。把每一个属性名、类型、范围都写对，就是「通信」的全部。</p><nav class="pager"><a class="prev" href="../blog.html"><span>全部文章</span>回到博客列表</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#一先认清这是两套东西">一、先认清：这是两套东西</a></li>
+<li class="l2"><a href="#二通道-1插件写算子算">二、通道 1：插件写，算子算</a></li>
+<li class="l2"><a href="#三通道-2算子-插件把参数读回来">三、通道 2：算子 → 插件，把参数读回来</a></li>
+<li class="l2"><a href="#四通道-3插件-插件以插件界面编辑">四、通道 3：插件 → 插件，「以插件界面编辑」</a></li>
+<li class="l2"><a href="#五通道-4不入栈的旁路预览和蒙版">五、通道 4：不入栈的旁路——预览和蒙版</a></li>
+<li class="l2"><a href="#六一条滤镜的完整生命周期">六、一条滤镜的完整生命周期</a></li>
+<li class="l2"><a href="#七踩过的坑压缩成一张表">七、踩过的坑，压缩成一张表</a></li>
+<li class="l2"><a href="#八自检">八、自检</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../blog.html">Blog</a></p>
+  <h1>Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3</h1>
+  <div class="meta">
+    <span class="post-date"><time datetime="2026-12-15">2026.12.15</time></span>
+    <span>4 min read</span><span class="tag">Architecture</span><span class="tag">GEGL</span><span class="tag">GIMP 3</span><span class="tag">DrawableFilter</span>
+  </div>
+  <p class="lede">On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is the property table on a layer's filter. Almost every rule on that wire was written after stepping on it once.</p>
+</section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-two-separate-things">Two separate things</a><a href="#2-channel-1-the-plug-in-writes-the-operator-computes">Channel 1: the plug-in writes</a><a href="#3-channel-2-operator-plug-in-reading-parameters-back">Channel 2: operator → plug-in</a><a href="#4-channel-3-plug-in-plug-in-edit-as-plug-in">Channel 3: plug-in → plug-in</a><a href="#5-channel-4-the-side-road-preview-and-masks">Channel 4: the side road</a><a href="#6-the-life-of-a-filter">The life of a filter</a><a href="#7-all-the-traps-in-one-table">All the traps in one table</a><a href="#8-self-check">Self-check</a></nav><div class="article-layout">
+  <article class="prose">
+<p>In this repository every operator has a dialog plug-in of its own: seventy-odd C operators under <code>ops/</code>, sixty-odd Python plug-ins under <code>plugin/</code>. People often ask how the dialog "calls" the operator — the answer is a little counter-intuitive: <strong>it doesn't</strong>. The two sides never meet. They exchange numbers through one property table.</p>
+<p>This post takes the whole wire apart: how the plug-in writes, how the operator computes, how parameters are read back, why double-clicking a filter doesn't reopen our dialog, and why preview and masks have to take a side road.</p>
+<h2 id="1-two-separate-things">1. Two separate things</h2>
+<p>An <strong>operator</strong> lives in <code>ops/&lt;name&gt;/&lt;name&gt;.c</code>. It is a GEGL operation and does two things: declare properties, and compute pixels from them. Its entire public interface is a few lines inside <code>#ifdef GEGL_PROPERTIES</code>:</p>
+<pre><code class="language-c">property_int (radius, _("Radius"), 3)
+    value_range (1, 100)
+    ui_range (1, 30)
+
+property_enum (mode, _("Mode"), LbMmMode, lb_mm_mode, MM_MODE_MAXIMUM)</code></pre>
+<p>Name, type, default, range — that is all. The operator does not know whether anyone drew a dialog for it, nor which layer it sits on.</p>
+<p>A <strong>plug-in</strong> lives in <code>plugin/&lt;name&gt;/&lt;name&gt;.py</code>. It is a GIMP plug-in in its own process: it draws the UI, manages layers and undo, listens to sliders — but it cannot <code>#include</code> the operator, and it cannot touch the operator's memory.</p>
+<p>The only bridge is <code>Gimp.DrawableFilter</code>: a non-destructive filter attached to a layer that records "which operator, and what value for each property", and is saved with the XCF. All the plug-in can do is write properties on that filter's config and ask GIMP to recompute.</p>
+<p>One aside: because the operator declares <code>gimp:menu-path</code>, GIMP builds a generic property dialog out of the pspec and puts it in the menu. It can edit numbers, but it has <strong>no buttons, no presets, no histogram</strong> — GEGL has no "button" property type. A custom UI has to live in a plug-in, and it has to find its own way back in (section 4).</p>
+<pre class="mermaid">flowchart LR
+  UI["Plug-in dialog&lt;br/&gt;(Python process)"] --&gt;|set_property| CFG["DrawableFilter config&lt;br/&gt;(GObject property table)"]
+  CFG --&gt;|"filt.update() / append_filter"| OP["lb:* operator&lt;br/&gt;(GEGL C op)"]
+  OP --&gt;|"get_property / get_filters"| UI
+  CFG -.-&gt;|saved to disk| XCF[("XCF filter stack")]
+  XCF -.-&gt;|read back on reopen| UI
+  EF["edit-filter&lt;br/&gt;Edit as Plug-in"] --&gt;|look up TARGETS, resolve procedure| UI</pre>
+<h2 id="2-channel-1-the-plug-in-writes-the-operator-computes">2. Channel 1: the plug-in writes, the operator computes</h2>
+<p>Applying a filter takes four steps:</p>
+<pre><code class="language-python">filt = Gimp.DrawableFilter.new(drawable, OP, _("Black &amp; White"))
+cfg = filt.get_config()
+cfg.set_property('red', 40)
+filt.update()                  # ask GIMP to recompute this filter
+drawable.append_filter(filt)   # only now is it attached to the layer</code></pre>
+<p><code>new</code> creates a filter that is not attached yet; <code>set_property</code> edits its config; <code>update()</code> notifies displays that depend on it; <code>append_filter</code> makes it visible in the layers dock.</p>
+<p>Simple enough — until you hit the four traps on the writing side.</p>
+<p><strong>1. Types are strict.</strong> The GEGL config does not accept Python's approximations: <code>radius</code> is an int, so passing <code>40.0</code> is rejected as invalid. So we never hand a raw value over. We ask the pspec for <code>value_type</code> via <code>find_property(key)</code> and convert to double / float / int / bool / string first (<code>live_canvas._put</code>).</p>
+<p><strong>2. Out of range drops the whole property — it does not clamp.</strong> Give <code>value_range (1, 100)</code> a radius of 120 and GEGL will not clamp it to 100: it <strong>discards the property entirely</strong> and the operator sees its default. The symptom is "the parameter did nothing"; in fact it never got through the door. When a value "has no effect", first compare two values that are both inside the range.</p>
+<p><strong>3. Colours cannot be raw strings.</strong> <code>cfg.set_property('tint-color', '#FF0000')</code> fails <strong>silently</strong>: no error, still the default colour. You have to wrap it in <code>Gegl.Color.new('#FF0000')</code>. And inside <code>Gegl.Color</code>, <code>rgb(...)</code> is linear while <code>#RRGGBB</code> is sRGB-encoded — do not mix them. The layer-style bug where the preview was red and the canvas came out yellow took days to track down; this silent failure was the root cause.</p>
+<p><strong>4. One operator, one filter.</strong> Look it up with <code>find_filter</code> first; edit it if found, <code>new</code> only if not. Stacking two computes the effect twice, and worse, "reopen" can no longer say which one it opened or which one it edited.</p>
+<h2 id="3-channel-2-operator-plug-in-reading-parameters-back">3. Channel 2: operator → plug-in, reading parameters back</h2>
+<p>"Reopening the dialog continues from the last values" rests on the same config:</p>
+<pre><code class="language-python">filt = LC.find_filter(drawable, OP)   # walk drawable.get_filters(), match get_operation_name()
+st = state_from_args(filt.get_config()) if filt else None</code></pre>
+<p><code>find_filter</code> walks <code>drawable.get_filters()</code> and compares <code>get_operation_name()</code>; once you have the filter, every property on <code>get_config()</code> can be read.</p>
+<p>The reading side has three traps, and they are sneakier than the writing side.</p>
+<p><strong>1. Procedure argument names ≠ operator property names.</strong> The procedure a plug-in registers with the PDB has its own argument list — photo filter has <code>color</code>, <code>density</code>, <code>preset</code> — while the operator's properties are <code>overlay-color</code>, <code>opacity</code> (0–1). Scripts pass procedure arguments; <strong>reading back must use property names</strong>. Our <code>state_from_args</code> originally called <code>get_property</code> with the procedure names, so reopening fell back to defaults: the property did not exist, the exception was swallowed, defaults were used. The fix checks field by field: try the procedure name first, fall back to the property name, and convert <code>opacity × 100</code> back to <code>density</code>.</p>
+<p><strong>2. Cross-process proxy caching.</strong> After the plug-in changes a parameter the image updates, but a <code>filt.get_config()</code> obtained earlier in the same process still reads old values — rendering saw the new value, the object did not. To verify that a value really landed in the filter, the only honest way is <code>image.duplicate()</code> and read from a fresh object.</p>
+<p><strong>3. Read colours with the right method.</strong> <code>get_rgba()</code> returns linear values; multiplying by 255 and converting to hex comes out one notch too dark. For the sRGB-encoded value use <code>get_rgba_with_space()</code>.</p>
+<h2 id="4-channel-3-plug-in-plug-in-edit-as-plug-in">4. Channel 3: plug-in → plug-in, "Edit as Plug-in"</h2>
+<p>Double-clicking a filter in GIMP's layers dock goes through GIMP's generic path: <code>gimp_gegl_procedure_new</code> creates a procedure whose UI is built on the fly from the operator's pspec by <code>gimp_operation_config_get_type()</code> — <strong>custom UIs only exist for operators registered inside GIMP</strong>; third parties get no hook. So GIMP will not send the user back to our dialog. That step is ours to build.</p>
+<p><code>plugin/edit-filter</code> does it: scan the current layer's filter stack for <code>lb:</code> operators → look up <code>edit_targets.TARGETS</code> (operator name → plug-in procedure name) → call the plug-in through the PDB. No arguments are passed — the plug-in itself reads the same filter back with <code>find_filter + load_state</code>.</p>
+<p>There is an <strong>admission rule</strong> here that we only dared write down after getting burned: a plug-in may enter TARGETS only if it "reads back the filter on the layer when reopened, and edits that same one". Otherwise reopening stacks a second filter, or overwrites the user's tuned values with defaults — worse than offering no entry at all. Generator and one-shot tools (channel-to-selection, colour range, the AI ones) have no such read-back path, so they stay out, and the entry says so.</p>
+<p>The levels family and max/min fell onto the wrong side of that rule just the other day: eight levels plug-ins had no <code>load_state</code>, so reopening showed defaults and one click on Apply wiped the tuning; max/min wasn't even in the lookup table and stacked a second filter on re-run. After the fix, the two most valuable self-test assertions are "running twice leaves one filter" and "after editing, still the same filter".</p>
+<h2 id="5-channel-4-the-side-road-preview-and-masks">5. Channel 4: the side road — preview and masks</h2>
+<p>Not everything belongs in the filter stack. Live preview must not pollute the layer, and masks have no filter stack at all:</p>
+<ul><li><strong>Preview / mask baking</strong>: <code>_shared/op_preview.py</code> builds a <code>Gegl.Node</code> graph — <code>gegl:buffer-source → operator → node.blit_buffer</code> — and computes straight into a buffer. It never touches <code>DrawableFilter</code> and doesn't care about the filter stack.</li><li><strong>Live canvas</strong>: <code>live_canvas</code> inserts a temporary copy layer above the original, attaches the filter to the copy only, and edits the copy while dragging; removing it on close.</li><li><strong>Masks / channels</strong>: in GIMP 3, <code>append_filter</code> on a mask raises no error, but <code>get_filters()</code> stays empty and rendering is unaffected (measured on 3.2.8). So masks take the <code>bake</code> path, writing pixels, with undo as the safety net.</li></ul>
+<p>One discipline applies to the side road: preview and apply must use <strong>the same</strong> <code>props_of(state)</code>. Otherwise you preview A and commit B — that was the other half of the layer-style colour bug.</p>
+<h2 id="6-the-life-of-a-filter">6. The life of a filter</h2>
+<p>Putting the four channels together, one dialog goes around this loop:</p>
+<ol><li>Select a layer → open the plug-in from the menu (<code>INTERACTIVE</code>) or via "Edit as Plug-in";</li><li><code>find_filter</code> + <code>load_state</code> reads old values; defaults if there is no filter yet;</li><li>Drag a control → live preview through the temp copy layer / <code>Gegl.Node</code>;</li><li>Click OK → edit the old filter if present, <code>DrawableFilter.new</code> only if not;</li><li>Write properties with <code>cfg.set_property</code> → <code>filt.update()</code> → <code>append_filter</code>;</li><li>Save: operator name and property table go into the XCF filter stack;</li><li>Next double-click → <code>edit-filter</code> consults the table → back to step 1.</li></ol>
+<h2 id="7-all-the-traps-in-one-table">7. All the traps in one table</h2>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Real cause</th><th>Rule</th></tr></thead><tbody><tr><td>Reopened dialog shows defaults</td><td>Reading filter properties by procedure argument names</td><td>Read with operator property names; fall back field by field</td></tr><tr><td>Red preview, yellow result</td><td>Colour passed as <code>#RRGGBB</code> string, silently rejected</td><td>Wrap in <code>Gegl.Color.new(...)</code></td></tr><tr><td>Parameter does nothing</td><td>Out of <code>value_range</code>, property dropped entirely</td><td>Check the pspec range before setting</td></tr><tr><td>OK stacks a second filter</td><td>No <code>find_filter</code> reuse</td><td>One operator, always edit the same filter</td></tr><tr><td>Test still reads old values</td><td>Cross-process proxy cache</td><td>Read via <code>image.duplicate()</code></td></tr><tr><td>Filter on a mask has no effect</td><td>Masks have no filter stack</td><td><code>bake</code> pixels, rely on undo</td></tr><tr><td>Double-click doesn't open our dialog</td><td>GIMP only builds a generic pspec dialog</td><td>Scan the stack, map to the plug-in</td></tr></tbody></table></div>
+<h2 id="8-self-check">8. Self-check</h2>
+<p>None of this contract is written down in any manual. Regression scripts hold it in place:</p>
+<ul><li><code>tools/check_edit_filter.py</code> — 27 items: the lookup table, every target procedure exists in the PDB, running twice leaves one filter;</li><li><code>tools/check_levels_dialog.py</code> — 62 assertions: dialog state read/write and read-back;</li><li><code>tools/check_levels_family.py</code> — 186 assertions: each of the eight levels plug-ins reads back consistently;</li><li><code>tools/check_max_min_plugin.py</code> — 16 items: read-back, no second filter, an edit lands on the same filter;</li><li><code>tools/check_layer_style_gimp.py</code> — 61 items: ten effects end to end.</li></ul>
+<p>When one of these breaks nobody gets a warning: the dialog still opens, the image still changes, only the parameters quietly revert or a second filter piles up. The scripts are the only thing that turns it red on the spot.</p>
+<p>In the end, the operator has never heard of the plug-in and the plug-in cannot reach the operator's memory; the only thing binding them is that property table. Getting every property name, type and range right is what "communication" means here.</p><nav class="pager"><a class="prev" href="../blog.html"><span>All posts</span>Back to the blog</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#1-two-separate-things">1. Two separate things</a></li>
+<li class="l2"><a href="#2-channel-1-the-plug-in-writes-the-operator-computes">2. Channel 1: the plug-in writes, the operator computes</a></li>
+<li class="l2"><a href="#3-channel-2-operator-plug-in-reading-parameters-back">3. Channel 2: operator → plug-in, reading parameters back</a></li>
+<li class="l2"><a href="#4-channel-3-plug-in-plug-in-edit-as-plug-in">4. Channel 3: plug-in → plug-in, &quot;Edit as Plug-in&quot;</a></li>
+<li class="l2"><a href="#5-channel-4-the-side-road-preview-and-masks">5. Channel 4: the side road — preview and masks</a></li>
+<li class="l2"><a href="#6-the-life-of-a-filter">6. The life of a filter</a></li>
+<li class="l2"><a href="#7-all-the-traps-in-one-table">7. All the traps in one table</a></li>
+<li class="l2"><a href="#8-self-check">8. Self-check</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">df995293</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>
