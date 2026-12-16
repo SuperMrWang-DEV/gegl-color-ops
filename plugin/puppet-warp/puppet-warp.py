@@ -754,7 +754,12 @@ class PuppetWarpPlugin(Gimp.PlugIn):
                     config.set_property('output', OUTPUT_FILTER)
                 else:
                     # 全新一次交互：默认走非破坏（破坏性那两档仍在下拉里，
-                    # 选一次就会记住，只是每次弹窗仍以滤镜为默认）
+                    # 选一次就会记住，只是每次弹窗仍以滤镜为默认）。
+                    # 钉子必须显式清空：GIMP 会把上一次交互运行的参数存进
+                    # plug-in-settings/*.last，create_config() 又会把它们填回
+                    # 来；而钉子串是图层像素坐标，换张图/换个图层就是错位的
+                    # 旧钉子（实测新图上会冒出上一张图的两个钉）。
+                    config.set_property('pins', '')
                     config.set_property('output', OUTPUT_FILTER)
                 if not show_dialog(procedure, config, image, drawable,
                                    drawable.get_width(), drawable.get_height()):

@@ -111,6 +111,8 @@ node.blit_buffer(out, rect, 0.0, Gegl.AbyssPolicy.NONE)
 - **图层样式颜色从未生效**：`#RRGGBB` 直接交给 config 静默失败，预览走另一条路径是红的，落地是黄的。修法：`_put_prop` 加 `Gegl.Color` 分支。
 - **色阶八支缺 `load_state`**：重开对话框显示默认值，一点应用覆盖用户参数。修法：`levels.py` 与 `_shared/levels_ui.py` 补 `load_state`，只在 INTERACTIVE 模式接入。
 - **max-min 漏进 TARGETS**：有对话框、挂滤镜，但无 `find_filter/load_state`，再点一次叠第二条，双击也打不开。修法：补 `load_state`、复用之、`TARGETS` 加 `'lb:max-min': 'lb-plugin-max-min'`。
+- **重开木偶/网格变形带着上一张图的钉子/网格**：GIMP 3 会把每次交互运行的参数存进 `%APPDATA%/GIMP/3.2/plug-in-settings/GimpProcedureConfigRun-<proc>.last`，而 `Gimp.Procedure.create_config()` 会把它填回来当默认值。钉子/网格串是图层像素坐标，换张图就是错位的旧几何。修法：INTERACTIVE 且 `load_filter_state()` 为 `None` 时显式 `config.set_property('pins'/'mesh', '')`；模式/半径/输出这类全局偏好可以留。
+- **跨进程改滤镜后读回是旧值**：`Gimp.DrawableFilter.get_config()` 在**每个进程里首读即缓存**（libgimp 源码 `if (filter->config) return filter->config;`），python-eval 进程里读到的永远是第一次读时的快照；另一个插件进程 `filt.update()` 之后它不会变。验证是否真的写进 core 要改用渲染结果（`layer.copy()` → `merge_filters()` → 比像素/哈希）或存 XCF 到新进程读。别把缓存的旧值当「更新失败」。
 
 ## 新增一对「算子 + 插件」的检查清单
 

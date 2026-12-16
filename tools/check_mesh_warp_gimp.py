@@ -655,6 +655,62 @@ def main():
     except Exception as exc:
         check("merge_filters 可用（%s）" % exc, False)
 
+    # ---- 交互重开：GIMP 的「上次值」不能串到新图层 ---------------------------
+    section("交互重开：新图层不带上次的网格，挂滤镜的读回滤镜里的网格")
+
+    class _FakeProcM(object):
+        def new_return_values(self, status, error=None):
+            return (status, error)
+
+    seenm = []
+    orig_showm = mod.show_dialog
+
+    def _fake_showm(procedure, config, image, drawable, w, h):
+        seenm.append({"mesh": config.get_property("mesh"),
+                      "output": config.get_property("output")})
+        return False                     # 相当于用户点了取消
+
+    mod.show_dialog = _fake_showm
+    try:
+        # 场景 A：新图层没有滤镜，但 config 带着 GIMP 存下的上次网格
+        imga, layera = make_image()
+        images.append(imga)
+        stale_mesh = mod.MWM.Mesh.identity(200, 150, 3, 3)
+        stale_mesh.node(1, 1)["x"] += 40
+        stale_mesh.node(1, 1)["y"] += 30
+        stale_mesh.auto_refresh()
+        stale = mod.MWM.format_mesh_string(stale_mesh)
+        cfga = FakeConfig(mesh=stale, output=mod.OUTPUT_REPLACE)
+        res = mod.MeshWarpPlugin.run(None, _FakeProcM(),
+                                     Gimp.RunMode.INTERACTIVE,
+                                     imga, [layera], cfga, None)
+        check("没有滤镜时取消 → 返回 CANCEL",
+              res[0] == Gimp.PDBStatusType.CANCEL, res[0])
+        check("新图层的弹窗不带上次的旧网格（清成空串）",
+              bool(seenm) and seenm[-1]["mesh"] == "",
+              (seenm[-1]["mesh"] or "")[:40] if seenm else None)
+        check("没有滤镜时默认输出仍是非破坏滤镜",
+              bool(seenm) and seenm[-1]["output"] == mod.OUTPUT_FILTER,
+              seenm[-1]["output"] if seenm else None)
+
+        # 场景 B：图层上挂着滤镜 → 网格从滤镜读回，覆盖上次值
+        imgb, layerb = make_image()
+        images.append(imgb)
+        meshb = mod.MWM.Mesh.identity(200, 150, 3, 3)
+        meshb.node(1, 1)["x"] += 25
+        meshb.node(1, 1)["y"] += 15
+        meshb.auto_refresh()
+        mod.apply_filter(layerb, meshb)
+        cfgb = FakeConfig(mesh=stale, output=mod.OUTPUT_REPLACE)
+        mod.MeshWarpPlugin.run(None, _FakeProcM(), Gimp.RunMode.INTERACTIVE,
+                               imgb, [layerb], cfgb, None)
+        check("有滤镜时弹窗读回滤镜里的网格",
+              bool(seenm) and seenm[-1]["mesh"].startswith("3,3") and
+              seenm[-1]["mesh"] != stale,
+              (seenm[-1]["mesh"] or "")[:40] if seenm else None)
+    finally:
+        mod.show_dialog = orig_showm
+
     for im in images:
         try:
             im.delete()

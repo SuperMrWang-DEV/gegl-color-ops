@@ -1007,6 +1007,12 @@ class MeshWarpPlugin(Gimp.PlugIn):
             if run_mode == Gimp.RunMode.INTERACTIVE:
                 if loaded:
                     config.set_property('mesh', loaded['mesh'])
+                else:
+                    # 全新一次交互：必须把网格串清空。GIMP 会把上一次交互
+                    # 运行的参数存进 plug-in-settings/*.last，create_config()
+                    # 又会把它填回来——不清空的话，新图一打开就带着上一张
+                    # 图的网格。
+                    config.set_property('mesh', '')
                 config.set_property('output', OUTPUT_FILTER)
                 if not show_dialog(procedure, config, image, drawable,
                                    drawable.get_width(), drawable.get_height()):

@@ -319,6 +319,9 @@ def main():
         def get_property(self, key):
             return self.vals.get(key)
 
+        def set_property(self, key, value):
+            self.vals[key] = value
+
     cfg = FakeConfig()
     try:
         dlg, ctx = mod.build_dialog(cfg, img6, layer6, 200, 150)
@@ -462,6 +465,63 @@ def main():
               % (nd, big, mx), big == 0 and mx <= 6, (nd, big, mx))
     except Exception as exc:
         check("merge_filters 可用（%s）" % exc, False)
+
+    # ---- 交互重开：GIMP 的「上次值」不能串到新图层 ---------------------------
+    section("交互重开：新图层不带上次的钉子，挂滤镜的读回滤镜里的钉子")
+
+    class _FakeProc(object):
+        def new_return_values(self, status, error=None):
+            return (status, error)
+
+    seen = []
+    orig_show = mod.show_dialog
+
+    def _fake_show(procedure, config, image, drawable, w, h):
+        seen.append({"pins": config.get_property("pins"),
+                     "mode": config.get_property("mode"),
+                     "radius": config.get_property("radius"),
+                     "output": config.get_property("output")})
+        return False                     # 相当于用户点了取消
+
+    mod.show_dialog = _fake_show
+    try:
+        # 场景 A：新图层没有滤镜，但 config 带着 GIMP 存下的上次值
+        # （plug-in-settings/*.last 里的旧钉子，是另一张图的像素坐标）
+        imga, layera = make_image()
+        images.append(imga)
+        stale = "9.00,9.00,99.00,99.00"
+        cfga = FakeConfig(pins=stale, mode=mod.MODE_AFFINE, radius=70.0,
+                          output=mod.OUTPUT_REPLACE)
+        res = mod.PuppetWarpPlugin.run(None, _FakeProc(),
+                                       Gimp.RunMode.INTERACTIVE,
+                                       imga, [layera], cfga, None)
+        check("没有滤镜时取消 → 返回 CANCEL",
+              res[0] == Gimp.PDBStatusType.CANCEL, res[0])
+        check("新图层的弹窗不带上次的旧钉子（清成空串）",
+              bool(seen) and seen[-1]["pins"] == "",
+              seen[-1]["pins"] if seen else None)
+        check("没有滤镜时默认输出仍是非破坏滤镜",
+              bool(seen) and seen[-1]["output"] == mod.OUTPUT_FILTER,
+              seen[-1]["output"] if seen else None)
+
+        # 场景 B：图层上挂着滤镜 → 钉子/模式/范围从滤镜读回，覆盖上次值
+        imgb, layerb = make_image()
+        images.append(imgb)
+        mod.apply_filter(layerb, [{"sx": 100, "sy": 75, "dx": 150, "dy": 80}],
+                         mode=mod.MODE_SIMILARITY, radius=85.0)
+        cfgb = FakeConfig(pins=stale, mode=mod.MODE_AFFINE, radius=10.0,
+                          output=mod.OUTPUT_REPLACE)
+        mod.PuppetWarpPlugin.run(None, _FakeProc(), Gimp.RunMode.INTERACTIVE,
+                                 imgb, [layerb], cfgb, None)
+        check("有滤镜时弹窗读回滤镜里的钉子",
+              bool(seen) and seen[-1]["pins"].startswith("100.00,75.00,150.00,80.00"),
+              seen[-1]["pins"] if seen else None)
+        check("有滤镜时模式/范围也取滤镜的",
+              bool(seen) and seen[-1]["mode"] == mod.MODE_SIMILARITY and
+              abs((seen[-1]["radius"] or 0) - 85.0) < 0.01,
+              seen[-1] if seen else None)
+    finally:
+        mod.show_dialog = orig_show
 
     for im in images:
         try:
