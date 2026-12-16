@@ -77,17 +77,19 @@ def run_dialog(procedure, run_mode, config, title=None):
         title = _GLib.markup_escape_text(title)
 
         dialog = GimpUi.ProcedureDialog.new(procedure, config, title)
-        try:
-            # 让对话框贴着 GIMP 主窗口居中，别跑到屏幕角落去
-            GimpUi.window_set_transient(dialog)
-        except Exception:
-            pass
         dialog.fill()
         # 贴皮：先藏掉不该给用户看的属性，再把剩下的收进一张卡片。
         try:
             import lb_style
             lb_style.hide_internal_params(dialog, config)
             lb_style.skin_procedure_dialog(dialog)
+        except Exception:
+            pass
+        try:
+            # 显示前挂好：X11/Wayland 挂 transient；Windows 不能挂（挂上窗口
+            # 不可见，见 lb_style.attach_dialog），改为显示后置顶。
+            import lb_style
+            lb_style.attach_dialog(dialog, procedure.get_name())
         except Exception:
             pass
         accepted = bool(dialog.run())

@@ -1141,7 +1141,7 @@ def show_dialog(procedure, config, image, drawable, space):
         gi.require_version('GimpUi', '3.0')
         from gi.repository import GimpUi
         GimpUi.init(procedure.get_name())
-        GimpUi.window_set_transient(dlg)
+        ST.window_transient(dlg, procedure.get_name())
     except Exception:
         pass
     try:

@@ -486,24 +486,92 @@ def _walk_buttons(w):
     return out
 
 
+def _win_front(dlg):
+    """Windows：把刚显示的插件对话框抬到最前（不抢键盘焦点）。
+
+    **不能用 `GimpUi.window_set_transient()` 代替**：GIMP 3.2.8 的 Win32 实现
+    在窗口 map 时装一个 WinEvent 钩子，一旦前台切到别的进程就
+    `ShowWindow(SW_HIDE)` 把所有插件窗口藏起来——实测调用过它的进程里，
+    连之后新建的 Gtk 顶层窗口 `IsWindowVisible` 都是 0（不是「藏在 GIMP 主窗
+    后面」，是真的被隐藏）。对话框因此永远看不见，插件卡在 `dlg.run()`。
+
+    所以这里自己做 GIMP 本来想做的事：`ShowWindow(SW_SHOW)` +
+    `SetWindowPos(HWND_TOPMOST, SWP_NOACTIVATE)`。进程内按标题找 gdk 顶层窗
+    （同进程 pid + gdkWindowToplevel 类名），找不到就静默跳过（无头环境没有
+    HWND，不影响回归）。
+    """
+    try:
+        import ctypes
+        import ctypes.wintypes as _wt
+        import os as _os2
+        u = ctypes.windll.user32
+        # 显式 argtypes：不然不写 argtypes 时 `SetWindowPos(h, -1, …)` 的 -1
+        # 会被按 32 位 int 传给 HWND 形参，调用成功返回 1 但窗口不是 TOPMOST
+        # （实测 exstyle 停在 0x100，topmost=0）。
+        u.EnumWindows.argtypes = [ctypes.c_void_p, _wt.LPARAM]
+        u.ShowWindow.argtypes = [_wt.HWND, ctypes.c_int]
+        u.ShowWindow.restype = _wt.BOOL
+        u.SetWindowPos.argtypes = [_wt.HWND, _wt.HWND, ctypes.c_int,
+                                   ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                   _wt.UINT]
+        u.SetWindowPos.restype = _wt.BOOL
+        pid = _os2.getpid()
+        try:
+            title = dlg.get_title() or ''
+        except Exception:
+            title = ''
+        hits = []
+        cbtype = ctypes.WINFUNCTYPE(ctypes.c_bool, _wt.HWND, _wt.LPARAM)
+
+        def _cb(hwnd, _lp):
+            p = _wt.DWORD()
+            u.GetWindowThreadProcessId(hwnd, ctypes.byref(p))
+            if p.value != pid:
+                return True
+            cls = ctypes.create_unicode_buffer(64)
+            u.GetClassNameW(hwnd, cls, 64)
+            if not cls.value.startswith('gdkWindowToplevel'):
+                return True
+            buf = ctypes.create_unicode_buffer(256)
+            u.GetWindowTextW(hwnd, buf, 256)
+            hits.append((buf.value == title, hwnd))
+            return True
+
+        u.EnumWindows(cbtype(_cb), 0)
+        exact = [h for ok, h in hits if ok]
+        chosen = exact or [h for _ok, h in hits[-1:]]
+        for h in chosen:
+            u.ShowWindow(h, 5)                 # SW_SHOW
+            # HWND_TOPMOST=-1, SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE=0x13
+            u.SetWindowPos(h, _wt.HWND(-1), 0, 0, 0, 0, 0x13)
+    except Exception:
+        pass
+
+
 def attach_dialog(dlg, proc_name='lb-plugin'):
-    """把自绘对话框挂到 GIMP 主窗口上，并确保它显示在最前。
+    """初始化 GimpUi，显示自绘对话框并确保它在最前。
 
-    为什么必须挂：插件是 GIMP 拉起的子进程，Windows 的前台锁定下，新窗口
-    没有 owner 时系统可能不把它抬到前面，对话框就藏在 GIMP 主窗口后面。
-    用户看到的是「点了菜单过很久、插件界面一直不出现」，其实插件早就弹了框、
-    正停在 `dlg.run()` 等点击，GIMP 也在等插件返回，看起来像卡住。
+    调用顺序：`GimpUi.init()`（主题/图标环境，之后建窗也正常）→
+    `show_all()` → `present()` → Windows 上再做一次置顶（`_win_front`）。
 
-    `GimpUi.init()` 初始化 GimpUi 环境，`GimpUi.window_set_transient(dlg)`
-    把 dlg 设成当前活动 GIMP 窗口的 transient，再 present() 请求前台。
+    坑：**不要调 `GimpUi.window_set_transient()`**。在 Windows 的 GIMP 3.2.8
+    上它会让窗口（以及该进程之后的所有顶层窗口）变成不可见，插件停在
+    `dlg.run()`，用户看到的就是「插件界面一直不出现」。X11/Wayland/macOS
+    上它才是真正的 transient，所以只在非 Windows 上调。
     拿不到 GimpUi 时静默跳过（无头回归仍然可以 build_dialog）。
     """
+    import os as _os
+    is_win = (_os.name == 'nt')
     try:
         import gi
         gi.require_version('GimpUi', '3.0')
         from gi.repository import GimpUi
         GimpUi.init(proc_name)
-        GimpUi.window_set_transient(dlg)
+        if not is_win:
+            try:
+                GimpUi.window_set_transient(dlg)
+            except Exception:
+                pass
     except Exception:
         pass
     try:
@@ -514,7 +582,32 @@ def attach_dialog(dlg, proc_name='lb-plugin'):
         dlg.present()
     except Exception:
         pass
+    if is_win:
+        _win_front(dlg)
     return dlg
+
+
+def window_transient(dlg, proc_name='lb-plugin'):
+    """老调用点专用：在非 Windows 上等价于 `GimpUi.window_set_transient`，
+    Windows 上不挂 transient（会让窗口不可见，见 `attach_dialog` 说明），
+    改成置顶。
+
+    原先各插件 show_dialog 里的
+        GimpUi.init(...); GimpUi.window_set_transient(dlg)
+    把后一句换成 `ST.window_transient(dlg, proc_name)` 即可；init 留着无害。
+    """
+    import os as _os3
+    if _os3.name == 'nt':
+        _win_front(dlg)
+        return
+    try:
+        import gi
+        gi.require_version('GimpUi', '3.0')
+        from gi.repository import GimpUi
+        GimpUi.init(proc_name)
+        GimpUi.window_set_transient(dlg)
+    except Exception:
+        pass
 
 
 def _mark_dialog(dlg):

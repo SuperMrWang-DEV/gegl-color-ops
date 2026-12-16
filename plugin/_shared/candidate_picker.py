@@ -343,12 +343,9 @@ def choose(layers, order, scores, tile=TILE, note=None, focus=None):
     from gi.repository import Gtk
     dlg, ctx = build_dialog(layers, order, scores, tile=tile, note=note,
                             focus=focus)
-    try:                                     # 挂到 GIMP 主窗口，别开在它后面
-        import gi as _gi
-        _gi.require_version('GimpUi', '3.0')
-        from gi.repository import GimpUi as _GU
-        _GU.init('lb-plugin-candidate-picker')
-        _GU.window_set_transient(dlg)
+    try:                                     # 初始化 GimpUi / 显示窗口并置顶
+        import lb_style as _LBS
+        _LBS.attach_dialog(dlg, 'lb-plugin-candidate-picker')
     except Exception:
         pass
     try:

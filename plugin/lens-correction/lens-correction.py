@@ -335,7 +335,7 @@ def show_dialog(procedure, config, image, drawable):
     try:
         from gi.repository import GimpUi
         GimpUi.init(procedure.get_name())
-        GimpUi.window_set_transient(dlg)
+        ST.window_transient(dlg, procedure.get_name())
     except Exception:
         pass
     try:

@@ -116,16 +116,15 @@ def test_static():
         if "Gtk.Dialog.new()" in src or "Gtk.Window.new(" in src:
             ok("%s 自建的对话框 show_all" % rel, "show_all(" in src,
                "GTK3 不会自动显示子控件")
-        # 自建对话框必须挂到 GIMP 主窗口。插件是 GIMP 拉起的独立子进程，
-        # Windows 前台锁定下，没有 transient owner 的新窗口会落到 GIMP 主窗
-        # 后面：用户看到的是「点了菜单很久没反应、插件界面一直不出现」，其实
-        # 框早就弹了、正停在 dlg.run()。统一走 lb_style.attach_dialog
-        # （GimpUi.init + window_set_transient + show_all + present）。
+        # 自建对话框必须走统一的显示入口（lb_style.attach_dialog，或老代码里
+        # 的 lb_style.window_transient）。直接写 GimpUi.window_set_transient 在
+        # Windows 上会让窗口不可见（见 test_transient_policy），不写 present
+        # 又可能落在 GIMP 主窗后面——两条都不能散在各插件里自己拼。
         if ("Gtk.Dialog.new()" in src or "Gtk.Window.new(" in src
                 or "Gtk.Dialog(title=" in src or "Gtk.Dialog)" in src):
-            ok("%s 自建的对话框挂到 GIMP 主窗口" % rel,
-               "attach_dialog(" in src or "window_set_transient(" in src,
-               "不挂 transient 会藏在 GIMP 主窗后面，像没弹出来")
+            ok("%s 自建的对话框走 attach_dialog / window_transient" % rel,
+               "attach_dialog(" in src or "window_transient(" in src,
+               "不统一显示会藏在主窗后面或（Windows）被 transient 钩子隐藏")
         # 常驻面板必须在 run() 里**阻塞**。GIMP 3 每个插件是独立进程，
         # run() 一返回 GIMP 就把它收掉：窗口不再收事件、不再重绘，随后整块
         # 消失（用户看到的「闪一下就没了」）。一个 Gtk.Window + show_all +
@@ -385,10 +384,52 @@ def test_fit():
     dlg.destroy()
 
 
+def test_transient_policy():
+    """`GimpUi.window_set_transient` 只能在 lb_style 里出现，且 Windows 上不走。
+
+    GIMP 3.2.8 的 Win32 实现：窗口 map 时装 WinEvent 钩子，前台切到别的进程
+    就 `ShowWindow(SW_HIDE)` 把该进程所有插件窗口藏起来。实测调过它的进程里，
+    对话框（以及之后新建的 Gtk 顶层窗口）`IsWindowVisible` 都是 0——用户看到
+    的就是「插件界面一直不出现」，插件却停在 `dlg.run()`。之前 17 个插件各自
+    写了一遍 `GimpUi.init(); GimpUi.window_set_transient(dlg)`，每个都中招。
+    现在统一走 `lb_style.attach_dialog` / `lb_style.window_transient`。
+    """
+    import io
+    bad = []
+    root = os.path.join(ROOT, "plugin")
+    for dirpath, _dirs, files in os.walk(root):
+        for f in files:
+            if not f.endswith(".py"):
+                continue
+            path = os.path.join(dirpath, f)
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            if rel == "plugin/_shared/lb_style.py":
+                continue
+            if "window_set_transient" in io.open(path, encoding="utf-8").read():
+                bad.append(rel)
+    ok("别处不直接调 GimpUi.window_set_transient（都在 lb_style 里兜住）",
+       not bad, "源码里出现调用：%s" % ("、".join(bad) or "无"))
+
+    style = io.open(os.path.join(ROOT, "plugin", "_shared", "lb_style.py"),
+                    encoding="utf-8").read()
+    ok("lb_style 提供 attach_dialog / window_transient / _win_front",
+       all(k in style for k in ("def attach_dialog(", "def window_transient(",
+                                "def _win_front(")))
+    ok("attach_dialog 只在非 Windows 上挂 transient",
+       "if not is_win:" in style and "if is_win:" in style and
+       "_win_front(dlg)" in style)
+    ok("Windows 上 attach_dialog 走 Win32 置顶（SetWindowPos 带 argtypes）",
+       "SetWindowPos.argtypes" in style and "HWND(-1)" in style)
+    ok("window_transient 在 Windows 上改走 _win_front",
+       "def window_transient" in style and
+       style.split("def window_transient", 1)[1].split("def ", 1)[0].count("_win_front(dlg)") >= 1)
+
+
 def main():
     test_helper()
     test_fit()
     test_static()
+    test_transient_policy()
     test_skin()
     test_runtime()
     if FAIL:
