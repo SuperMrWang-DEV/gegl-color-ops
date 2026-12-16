@@ -65,6 +65,7 @@ except Exception:                  # helper 不在：保持可用，只是不翻
 import warp_math as WM                 # noqa: E402
 import mesh_warp as MWM                # noqa: E402
 import mask_io as MI                   # noqa: E402
+import warp_watch as WWATCH            # noqa: E402  fx 再次编辑的常驻 watcher
 
 try:
     import native_warp as NW           # 预览直接调算子 .dll（ctypes）
@@ -94,6 +95,10 @@ OUTPUT_LAYER = 'new-layer'
 # 非破坏那一路挂的 GEGL 算子（ops/mesh-warp）。属性名 mesh 与这里的 PDB
 # 参数同名，对话框写回 config 就等于写回滤镜。
 FILTER_OP = 'lb:mesh-warp'
+# fx 再次编辑：常驻 watcher 过程名 + C 侧钩子写的 trigger 文件名
+# （配 common/lb_op_watch.h 与 plugin/_shared/warp_watch.py）
+WATCH_PROC = PROC + '-watcher'
+WATCH_TRIGGER = 'lb-mesh-warp-trigger'
 
 
 # ---- 变形本体 --------------------------------------------------------------
@@ -159,20 +164,48 @@ def load_filter_state(drawable):
 
 
 def apply_filter(drawable, mesh, copy_layer=False):
-    """非破坏那一路：网格串挂到滤镜栈上，原像素一个字节不变。"""
+    """非破坏那一路：网格串挂到滤镜栈上，原像素一个字节不变。
+
+    重跑 / 再次编辑时删掉旧的那条再挂一条新的（与 hexsian 参考库
+    apply_filter_to_drawable 同款）：绕开 get_config() 缓存，也不会改到
+    GIMP 从 fx 打开时临时挂的预览滤镜（隐藏框取消时它会被 GIMP 删掉）。
+    """
     layer = drawable
     if copy_layer:
         image = drawable.get_image()
         layer = drawable.copy()
         layer.set_name(drawable.get_name() + _(" (warp filter)"))
         image.insert_layer(layer, None, image.get_item_position(drawable))
-    filt = find_filter(layer)
-    if filt is None:
-        filt = Gimp.DrawableFilter.new(layer, FILTER_OP, _("Mesh warp"))
+    stale = []
+    try:
+        for filt in (layer.get_filters() or []):
+            try:
+                if filt.get_operation_name() == FILTER_OP:
+                    stale.append(filt)
+            except Exception:
+                continue
+    except Exception:
+        pass
+    for filt in stale:
+        try:
+            filt.delete()
+        except Exception:
+            try:
+                layer.remove_filter(filt)
+            except Exception:
+                pass
+    filt = Gimp.DrawableFilter.new(layer, FILTER_OP, _("Mesh warp"))
     filt.get_config().set_property('mesh', MWM.format_mesh_string(mesh))
-    filt.update()
-    if find_filter(layer) is None:
+    if hasattr(layer, 'append_filter'):
         layer.append_filter(filt)
+    try:
+        layer.update(0, 0, layer.get_width(), layer.get_height())
+    except Exception:
+        pass
+    try:
+        Gimp.displays_flush()
+    except Exception:
+        pass
     return filt, layer
 
 
@@ -460,6 +493,9 @@ def build_dialog(config, image, drawable, w, h):
 
     # -- 画 ----------------------------------------------------------------
     def draw(_area, cr):
+        # 首帧画出来了：若这次是从 fx 通用属性框拦截进来的，回 ack 让 C 侧
+        # 把隐藏框 Cancel 掉（普通菜单打开时 pending=False，这里是空操作）
+        WWATCH.request_ack()
         # 底色按**分配到的尺寸**铺：左边提示语会把这一列撑宽，不铺就留灰边
         _checker(cr, _area.get_allocated_width(), _area.get_allocated_height())
         try:
@@ -972,9 +1008,27 @@ class MeshWarpPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return [PROC]
+        procs = [PROC]
+        if WWATCH.watch_enabled():
+            procs.append(WATCH_PROC)
+        return procs
+
+    def do_init_procedures(self):
+        # PERSISTENT 过程：GIMP 启动时就把常驻 watcher 拉起来（空闲时不干活）
+        return [WATCH_PROC] if WWATCH.watch_enabled() else []
 
     def do_create_procedure(self, name):
+        if name == WATCH_PROC:
+            proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PERSISTENT,
+                                      self.watch_run, None)
+            proc.set_documentation(
+                _("Mesh Warp filter-dialog watcher"),
+                _("Re-opens the Free Transform (mesh) editor when GIMP's "
+                  "generic filter options dialog for the Mesh Warp filter is "
+                  "opened (clicking the filter in the layer's fx list)."),
+                name)
+            proc.set_attribution("SuperMrWang", "SuperMrWang", "2026")
+            return proc
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*")
@@ -993,6 +1047,11 @@ class MeshWarpPlugin(Gimp.PlugIn):
         _add_arguments(procedure)
         procedure.add_menu_path("<Image>/SuperMrWang/Distort")
         return procedure
+
+    def watch_run(self, procedure, config, data):
+        """常驻 watcher：认领 C 侧钩子写的 trigger，拉起真正的网格编辑器。"""
+        return WWATCH.watch_loop(procedure, self, PROC, FILTER_OP,
+                                 WATCH_TRIGGER)
 
     def run(self, procedure, run_mode, image, drawables, config, data):
         if image is None or not drawables:
@@ -1027,10 +1086,12 @@ class MeshWarpPlugin(Gimp.PlugIn):
                 # 在这里被绑成滤镜对象，下一行 _("…") 就会炸
                 # 「'DrawableFilter' object is not callable」。
                 _filt, layer = apply_filter(drawable, mesh)
-                Gimp.message(_("Attached a live mesh-warp filter to “%s” — "
-                               "%d×%d cells. The pixels are untouched: adjust "
-                               "the filter or run the dialog again to re-edit.")
-                             % (layer.get_name(), mesh.cols, mesh.rows))
+                if not getattr(self, '_watch_mode', False):
+                    # fx 再次编辑那条路不弹提示框，免得刚点完确定又挡一个模态框
+                    Gimp.message(_("Attached a live mesh-warp filter to “%s” — "
+                                   "%d×%d cells. The pixels are untouched: adjust "
+                                   "the filter or run the dialog again to re-edit.")
+                                 % (layer.get_name(), mesh.cols, mesh.rows))
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.SUCCESS, GLib.Error())
             info = warp_drawable(

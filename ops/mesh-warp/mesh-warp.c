@@ -44,6 +44,10 @@ property_string (mesh, _("Mesh"), "")
 
 #include "gegl-op.h"
 
+#ifdef LB_OP_WATCH_GTK
+#include "lb_op_watch.h"
+#endif
+
 /* ---- 常量（同 mesh_warp.py） --------------------------------------------- */
 
 #define MW_MAX_CELLS   12       /* 网格最大格数                            */
@@ -1307,6 +1311,11 @@ gegl_op_class_init (GeglOpClass *klass)
     "gimp:menu-label", _("Mesh Warp (live)…"),
     "position",        "gimp:middle",
     NULL);
+
+#ifdef LB_OP_WATCH_GTK
+  /* 同 puppet-warp：fx 列表点进来的通用属性框映射时拦下来，叫起网格编辑器 */
+  lb_op_watch_schedule ("mesh warp", "网格变形", "lb-mesh-warp-trigger");
+#endif
 }
 
 #endif

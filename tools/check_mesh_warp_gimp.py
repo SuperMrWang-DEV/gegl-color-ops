@@ -711,6 +711,44 @@ def main():
     finally:
         mod.show_dialog = orig_showm
 
+    # ---- fx 再次编辑：watcher 接线与旧滤镜替换 ---------------------------
+    section("fx 再次编辑：常驻 watcher 接线、滤镜删旧挂新")
+    check("watcher 过程名/trigger 名对得上",
+          mod.WATCH_PROC == mod.PROC + "-watcher" and
+          mod.WATCH_TRIGGER == "lb-mesh-warp-trigger",
+          (mod.WATCH_PROC, mod.WATCH_TRIGGER))
+    check("默认开着 watcher（LB_WATCH!=0）", mod.WWATCH.watch_enabled())
+    check("插件注册 PERSISTENT watcher + do_init_procedures",
+          "def do_init_procedures" in src and "PERSISTENT" in src and
+          "def watch_run" in src and "WWATCH.watch_loop" in src)
+    _d0 = src.find("def draw(_area, cr):")
+    _a0 = src.find("WWATCH.request_ack()")
+    check("首帧绘制回 ack（request_ack 在 draw 开头）",
+          _d0 >= 0 and 0 < _a0 - _d0 < 400, (_d0, _a0))
+    csrc = open(os.path.join(REPO, "ops", "mesh-warp",
+                             "mesh-warp.c"), encoding="utf-8").read()
+    check("C 侧 class_init 挂了滤镜框拦截（mesh warp）",
+          "lb_op_watch_schedule" in csrc and
+          "lb-mesh-warp-trigger" in csrc)
+    # 删旧挂新：第二次 apply 后仍只有 1 条滤镜，读回的是新网格
+    imgc, layerc = make_image()
+    images.append(imgc)
+    m1 = mod.MWM.Mesh.identity(200, 150, 3, 3)
+    m1.node(1, 1)["x"] += 10
+    m1.auto_refresh()
+    mod.apply_filter(layerc, m1)
+    m2 = mod.MWM.Mesh.identity(200, 150, 3, 3)
+    m2.node(1, 1)["x"] += 30
+    m2.node(1, 1)["y"] += 20
+    m2.auto_refresh()
+    mod.apply_filter(layerc, m2)
+    st2 = mod.load_filter_state(layerc)
+    check("替换式挂载：重跑后仍 1 条滤镜且网格是新值",
+          len(layerc.get_filters()) == 1 and st2 is not None and
+          st2["mesh"] == mod.MWM.format_mesh_string(m2),
+          (len(layerc.get_filters()),
+           (st2 or {}).get("mesh", "")[:40]))
+
     for im in images:
         try:
             im.delete()

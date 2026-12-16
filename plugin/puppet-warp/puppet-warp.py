@@ -53,6 +53,7 @@ except Exception:                  # helper 不在：保持可用，只是不翻
 
 import warp_math as WM                 # noqa: E402
 import mask_io as MI                  # noqa: E402
+import warp_watch as WWATCH           # noqa: E402  fx 再次编辑的常驻 watcher
 
 try:
     import native_warp as NW           # 预览直接调算子 .dll（ctypes）
@@ -85,6 +86,10 @@ OUTPUT_LAYER = 'new-layer'
 # 非破坏那一路挂的 GEGL 算子（ops/puppet-warp）。它的 pins/mode/radius
 # 属性跟这里的 PDB 参数同名同义，所以对话框写回 config 就等于写回滤镜。
 FILTER_OP = 'lb:puppet-warp'
+# fx 再次编辑：常驻 watcher 过程名 + C 侧钩子写的 trigger 文件名
+# （配 common/lb_op_watch.h 与 plugin/_shared/warp_watch.py）
+WATCH_PROC = PROC + '-watcher'
+WATCH_TRIGGER = 'lb-puppet-warp-trigger'
 PIN_HIT = 11
 
 
@@ -172,7 +177,12 @@ def apply_filter(drawable, pins, mode=MODE_SIMILARITY, radius=30.0,
                  copy_layer=False):
     """非破坏那一路：把钉子串挂到滤镜栈上，原像素一个字节都不动。
 
-    重跑时更新同一条滤镜；copy_layer=True 先复制图层再挂，原层保持干净。
+    copy_layer=True 先复制图层再挂，原层保持干净。
+
+    重跑 / 再次编辑时把旧的那条删掉、重新挂一条新的（与 hexsian 参考库
+    apply_filter_to_drawable 同款）：① 绕开 Gimp.DrawableFilter.get_config()
+    每进程首读缓存；② 从 fx 点进来时 GIMP 会给该层临时挂一条预览滤镜，等
+    隐藏框取消时它会被 GIMP 删掉，在它上面原位改参数会改到一条将死的滤镜。
     """
     layer = drawable
     if copy_layer:
@@ -180,17 +190,40 @@ def apply_filter(drawable, pins, mode=MODE_SIMILARITY, radius=30.0,
         layer = drawable.copy()
         layer.set_name(drawable.get_name() + _(" (warp filter)"))
         image.insert_layer(layer, None, image.get_item_position(drawable))
-    filt = find_filter(layer)
-    label = _("Puppet warp")
-    if filt is None:
-        filt = Gimp.DrawableFilter.new(layer, FILTER_OP, label)
+    # 清掉本算子的所有旧滤镜（可能 1 条，也可能是 GIMP 临时加的预览那条）
+    stale = []
+    try:
+        for filt in (layer.get_filters() or []):
+            try:
+                if filt.get_operation_name() == FILTER_OP:
+                    stale.append(filt)
+            except Exception:
+                continue
+    except Exception:
+        pass
+    for filt in stale:
+        try:
+            filt.delete()
+        except Exception:
+            try:
+                layer.remove_filter(filt)
+            except Exception:
+                pass
+    filt = Gimp.DrawableFilter.new(layer, FILTER_OP, _("Puppet warp"))
     cfg = filt.get_config()
     cfg.set_property('pins', WM.format_pin_string(pins))
     cfg.set_property('mode', mode)
     cfg.set_property('radius', float(radius))
-    filt.update()
-    if find_filter(layer) is None:
+    if hasattr(layer, 'append_filter'):
         layer.append_filter(filt)
+    try:
+        layer.update(0, 0, layer.get_width(), layer.get_height())
+    except Exception:
+        pass
+    try:
+        Gimp.displays_flush()
+    except Exception:
+        pass
     return filt, layer
 
 
@@ -487,6 +520,9 @@ def build_dialog(config, image, drawable, w, h):
         ctx["id"] = GLib.timeout_add(delay, render)
 
     def draw(_area, cr):
+        # 首帧画出来了：若这次是从 fx 通用属性框拦截进来的，回 ack 让 C 侧
+        # 把隐藏框 Cancel 掉（普通菜单打开时 pending=False，这里是空操作）
+        WWATCH.request_ack()
         # 画布可能比图宽（左边的提示语会把这一列撑开），所以底色按**分配到的
         # 尺寸**铺，不然右边会留一条没画的灰边。
         _checker(cr, _area.get_allocated_width(), _area.get_allocated_height())
@@ -714,9 +750,27 @@ class PuppetWarpPlugin(Gimp.PlugIn):
         return True, 'gegl-color-ops', None
 
     def do_query_procedures(self):
-        return [PROC]
+        procs = [PROC]
+        if WWATCH.watch_enabled():
+            procs.append(WATCH_PROC)
+        return procs
+
+    def do_init_procedures(self):
+        # PERSISTENT 过程：GIMP 启动时就把常驻 watcher 拉起来（空闲时不干活）
+        return [WATCH_PROC] if WWATCH.watch_enabled() else []
 
     def do_create_procedure(self, name):
+        if name == WATCH_PROC:
+            proc = Gimp.Procedure.new(self, name, Gimp.PDBProcType.PERSISTENT,
+                                      self.watch_run, None)
+            proc.set_documentation(
+                _("Puppet Warp filter-dialog watcher"),
+                _("Re-opens the Puppet Warp editor when GIMP's generic "
+                  "filter options dialog for the Puppet Warp filter is "
+                  "opened (clicking the filter in the layer's fx list)."),
+                name)
+            proc.set_attribution("SuperMrWang", "SuperMrWang", "2026")
+            return proc
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
         procedure.set_image_types("RGB*")
@@ -735,6 +789,11 @@ class PuppetWarpPlugin(Gimp.PlugIn):
         _add_arguments(procedure)
         procedure.add_menu_path("<Image>/SuperMrWang/Distort")
         return procedure
+
+    def watch_run(self, procedure, config, data):
+        """常驻 watcher：认领 C 侧钩子写的 trigger，拉起真正的钉子弹窗。"""
+        return WWATCH.watch_loop(procedure, self, PROC, FILTER_OP,
+                                 WATCH_TRIGGER)
 
     def run(self, procedure, run_mode, image, drawables, config, data):
         if image is None or not drawables:
@@ -777,10 +836,13 @@ class PuppetWarpPlugin(Gimp.PlugIn):
                 # 「'DrawableFilter' object is not callable」。
                 _filt, layer = apply_filter(drawable, pins, mode=mode,
                                         radius=radius_pct)
-                Gimp.message(_("Attached a live puppet-warp filter to “%s” — "
-                               "%d pins. The pixels are untouched: adjust the "
-                               "filter or run the dialog again to re-edit.")
-                             % (layer.get_name(), len(pins)))
+                if not getattr(self, '_watch_mode', False):
+                    # fx 再次编辑那条路不弹提示框：用户刚拖完点确定，再来一个
+                    # 模态「已挂上滤镜」消息反而挡路（参考库也不弹）
+                    Gimp.message(_("Attached a live puppet-warp filter to “%s” — "
+                                   "%d pins. The pixels are untouched: adjust the "
+                                   "filter or run the dialog again to re-edit.")
+                                 % (layer.get_name(), len(pins)))
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.SUCCESS, GLib.Error())
             info = warp_drawable(

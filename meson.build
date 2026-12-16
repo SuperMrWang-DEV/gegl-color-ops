@@ -26,6 +26,11 @@ if intl_dep.found()
   op_deps += intl_dep
 endif
 
+# GTK3（可选）：只给 puppet-warp / mesh-warp 用，在 GIMP 主进程里装 map 钩子，
+# 把 fx 点开的通用滤镜属性框换成真正的编辑器（common/lb_op_watch.h）。
+# 找不到 gtk+-3.0 时不定义 LB_OP_WATCH_GTK，与 build.sh 的口径一致。
+gtk_dep = dependency('gtk+-3.0', required: false)
+
 # [目录名, 模块名, 源文件名]。模块名即产出的 .so 文件名（不能带 lib 前缀），
 # 与源文件名保持一致 —— GEGL 的 GType 名取自源文件名，两边对齐才能和
 # build.sh 的产出（按源文件名命名）完全对应。
@@ -147,12 +152,18 @@ ops = [
 foreach op : ops
   # 每个算子单独编译成一个共享模块；GEGL_OP_C_SOURCE 的自包含 include
   # 需要把算子自己的目录放进搜索路径，因此两处 include_directories 都不能省。
+  op_c_args = ['-O2', '-Wall']
+  op_extra_deps = []
+  if (op[1] == 'puppet-warp' or op[1] == 'mesh-warp') and gtk_dep.found()
+    op_c_args += '-DLB_OP_WATCH_GTK'
+    op_extra_deps += gtk_dep
+  endif
   shared_module(op[1],
                 join_paths('ops', op[0], op[2]),
                 'common/i18n.c',
                 include_directories: [common_inc, include_directories(join_paths('ops', op[0]))],
-                dependencies: op_deps,
-                c_args: ['-O2', '-Wall'],
+                dependencies: op_deps + op_extra_deps,
+                c_args: op_c_args,
                 name_prefix: '',
                 install: false)
 endforeach

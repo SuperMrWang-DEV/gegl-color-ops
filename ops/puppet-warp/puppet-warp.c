@@ -66,6 +66,10 @@ property_double (radius, _("Falloff"), 30.0)
 
 #include "gegl-op.h"
 
+#ifdef LB_OP_WATCH_GTK
+#include "lb_op_watch.h"
+#endif
+
 /* ---- 与 Python 版一致的常数 -------------------------------------------- */
 
 #define PW_ARAP_NODES   48       /* ARAP 网格沿长边的格数（同 arap.py）   */
@@ -1547,6 +1551,12 @@ gegl_op_class_init (GeglOpClass *klass)
     "gimp:menu-label", _("Puppet Warp (live)…"),
     "position",        "gimp:middle",
     NULL);
+
+#ifdef LB_OP_WATCH_GTK
+  /* GIMP 给本算子自动生成的属性框（fx 列表点进来 / GEGL 菜单那条）不会
+     打开钉子弹窗——看到它映射就把真正的钉子弹窗叫起来（见头文件注释）。 */
+  lb_op_watch_schedule ("puppet warp", "木偶变形", "lb-puppet-warp-trigger");
+#endif
 }
 
 #endif

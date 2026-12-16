@@ -35,6 +35,26 @@ fi
 CFLAGS_GEGL="$(pkg-config --cflags gegl-0.4)"
 LIBS_GEGL="$(pkg-config --libs gegl-0.4)"
 
+# ---------- 1.3 fx 属性框拦截用的 GTK3（可选） ----------
+# puppet-warp / mesh-warp 在 GIMP 主进程里装 map 钩子，把图层 fx 点开的通用
+# 属性框换成真正的钉子/网格编辑器（common/lb_op_watch.h）。GIMP 自带的
+# lib/pkgconfig 里一般有 gtk+-3.0.pc；找不到就照旧不带这段编，菜单重开那路
+# 不受影响。
+CFLAGS_WATCH=""; LIBS_WATCH=""; WATCH_DEF=""
+if pkg-config --exists gtk+-3.0 2>/dev/null; then
+  CFLAGS_WATCH="$(pkg-config --cflags gtk+-3.0)"
+  LIBS_WATCH="$(pkg-config --libs gtk+-3.0)"
+  WATCH_DEF="-DLB_OP_WATCH_GTK"
+  # GEGL 可能卸载重载模块，钩子指向的代码不能 unmap（Linux 需要
+  # -Wl,-z,nodelete；Windows 在 lb_op_watch_start 里把 DLL 钉在内存）
+  case "$(uname -s)" in
+    Linux) LIBS_WATCH="$LIBS_WATCH -Wl,-z,nodelete" ;;
+  esac
+  echo "· GTK3 $(pkg-config --modversion gtk+-3.0)：木偶/网格变形启用 fx 属性框拦截"
+else
+  echo "· 没有 gtk+-3.0.pc：木偶/网格变形不编 fx 属性框拦截（fx 仍走通用框）"
+fi
+
 # ---------- 1.4 多语言的额外链接 ----------
 # common/i18n.h 在算子载入时自己 bindtextdomain。Linux 的 glibc 自带这个符号，
 # macOS 走弱符号（找不到就退化成英文），只有 Windows 的 libintl 是独立 dll、
@@ -107,12 +127,21 @@ for c in "$ROOT"/ops/*/*.c; do
     continue
   fi
   total=$((total+1))
+  # 只有变形两兄弟编 GTK 拦截段（common/lb_op_watch.h）
+  extra_cflags=""; extra_libs=""
+  case "$name" in
+    puppet-warp|mesh-warp)
+      extra_cflags="$WATCH_DEF $CFLAGS_WATCH"
+      extra_libs="$LIBS_WATCH"
+      ;;
+  esac
   # -I<算子目录>  ：让 gegl-op.h 通过 GEGL_OP_C_SOURCE 自包含该 .c
   # -I<common>    ：共用 config.h
   # $SHARED       ：按平台展开成 -shared / -dynamiclib，见上面第 2 段
   if eval "$TOOLCHAIN" $SHARED -O2 -fPIC -Wall \
-        -I"$dir" -I"$ROOT/common" \
-        "$c" "$ROOT/common/i18n.c" $CFLAGS_GEGL $LIBS_GEGL -lm $LIBS_I18N \
+        -I"$dir" -I"$ROOT/common" $extra_cflags \
+        "$c" "$ROOT/common/i18n.c" $CFLAGS_GEGL $LIBS_GEGL $extra_libs \
+        -lm $LIBS_I18N \
         -o "$OUT/$name.$EXT" 2>"$OUT/.build-$name.log"; then
     printf '  OK   %-26s -> build/%s.%s\n' "${dir##*/}" "$name" "$EXT"
     rm -f "$OUT/.build-$name.log"

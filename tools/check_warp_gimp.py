@@ -523,6 +523,44 @@ def main():
     finally:
         mod.show_dialog = orig_show
 
+    # ---- fx 再次编辑：watcher 接线与旧滤镜替换 ---------------------------
+    section("fx 再次编辑：常驻 watcher 接线、滤镜删旧挂新")
+    check("watcher 过程名/trigger 名对得上",
+          mod.WATCH_PROC == mod.PROC + "-watcher" and
+          mod.WATCH_TRIGGER == "lb-puppet-warp-trigger",
+          (mod.WATCH_PROC, mod.WATCH_TRIGGER))
+    check("默认开着 watcher（LB_WATCH!=0）", mod.WWATCH.watch_enabled())
+    check("插件注册 PERSISTENT watcher + do_init_procedures",
+          "def do_init_procedures" in src and "PERSISTENT" in src and
+          "def watch_run" in src and "WWATCH.watch_loop" in src)
+    _d0 = src.find("def draw(_area, cr):")
+    _a0 = src.find("WWATCH.request_ack()")
+    check("首帧绘制回 ack（request_ack 在 draw 开头）",
+          _d0 >= 0 and 0 < _a0 - _d0 < 400, (_d0, _a0))
+    csrc = open(os.path.join(REPO, "ops", "puppet-warp",
+                             "puppet-warp.c"), encoding="utf-8").read()
+    check("C 侧 class_init 挂了滤镜框拦截（puppet warp）",
+          "lb_op_watch_schedule" in csrc and
+          "lb-puppet-warp-trigger" in csrc)
+    hdr = open(os.path.join(REPO, "common", "lb_op_watch.h"),
+               encoding="utf-8").read()
+    check("拦截头文件：map 钩子 + 取消隐藏框 + g_printerr",
+          "g_signal_add_emission_hook" in hdr and
+          "gtk_dialog_response" in hdr and "g_printerr" in hdr)
+    bsh = open(os.path.join(REPO, "build.sh"), encoding="utf-8").read()
+    check("build.sh 自动启用 GTK3 拦截编译开关",
+          "gtk+-3.0" in bsh and "LB_OP_WATCH_GTK" in bsh)
+    # 删旧挂新：第二次 apply 后仍只有 1 条滤镜，读回的是新钉子
+    imgc, layerc = make_image()
+    images.append(imgc)
+    mod.apply_filter(layerc, [{"sx": 100, "sy": 75, "dx": 140, "dy": 75}])
+    mod.apply_filter(layerc, [{"sx": 100, "sy": 75, "dx": 170, "dy": 95}])
+    st2 = mod.load_filter_state(layerc)
+    check("替换式挂载：重跑后仍 1 条滤镜且钉子是新值",
+          len(layerc.get_filters()) == 1 and st2 is not None and
+          st2["pins"].startswith("100.00,75.00,170.00,95.00"),
+          (len(layerc.get_filters()), st2))
+
     for im in images:
         try:
             im.delete()
