@@ -41,7 +41,7 @@ gegl-color-ops/
 ├── plugin/max-min/           # Python 插件：最大值（膨胀）/ 最小值（腐蚀），半径 1–100
 ├── plugin/split-channels/    # Python 插件：右键任意图层 → 一次拆出 R/G/B/Alpha 四条通道
 ├── plugin/curves/            # Python 插件：RGB 曲线对话框（curves.py），外加五个色彩空间的分色曲线
-│   ├── curves.py             #   RGB 曲线对话框
+│   ├── curves.py             #   曲线对话框（五种空间，含 Tile all channels 平铺视图）
 │   ├── lab/lab-split-curves/ #   每个色彩空间一级子目录，里面是该空间的分色曲线插件；
 │   ├── lch/lch-split-curves/ #   HSV / LCh / HSL / Lab / HSI 分量分层 + 曲线（菜单 Curves）；
 │   ├── hsv/hsv-split-curves/ #   菜单里两条：· single = 一层数据图三条曲线，
@@ -75,7 +75,7 @@ gegl-color-ops/
 ├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
-├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块）
+├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
 ├── plugin/levels-lch/        # Python 插件：LCh 色阶（L / C / H）
 ├── plugin/levels-hsl/        # Python 插件：HSL 色阶（H / S / L）
@@ -2754,6 +2754,22 @@ python tools/set_menu_group.py           # 写入
 > 菜单里看得见**。漏了 `gimp:menu-path` 的算子只会注册成 GEGL 名字，在 GIMP 里
 > 根本不出现（2026-11-20 锐化 / 杂色四个算子就是这样，装了一个多月没人提是因为
 > 它们压根没进过菜单）。`tools/check_menu.py` 把这条钉成断言，CI 也会跑。
+
+## 色阶 / 曲线的平铺视图（2026-12）
+
+Levels（RGB 与七支分量色阶）和 Curves（Lab / LCh / HSV / CMYK / LCh Pull）的对话框
+在 Channel 下拉旁多了一个 **Tile all channels** 复选框，默认不勾，界面和原来完全一样。
+勾上后：
+
+- 色阶：每个分量一张小卡（直方图 + 输出渐变条 + 一行读数），卡上可以直接拖三角、
+  点直方图、拖输出条；点卡即把当前分量切到它（蓝框高亮），上方数值框与预设 /
+  Auto / Reset 跟着走。
+- 曲线：每个通道一格小画布（三通道一行，CMYK 2×2），点空白加点、拖点改形状、
+  右键删中间点；平铺时通道下拉置灰，Reset 一次复位全部通道。
+
+两份实现分别在 `plugin/levels/levels.py`（RGB）与 `plugin/_shared/levels_ui.py`
+（七支分量）、`plugin/curves/curves.py` 各一套，回归 `tools/check_tile_ui.py`。
+取消勾选回到原来的单通道版式，改过的值一个不丢。
 
 ## 曲线预设（`plugin/curves/presets/curves-presets/`）
 

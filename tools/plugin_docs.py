@@ -3624,10 +3624,23 @@ PAGES.append(dict(
          会带上旧滤镜，两边都先查再改，不会出现同一条曲线叠两遍。</p>
     </div>
   </div>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>平铺所有通道</h3><span class="pill">Tile all channels</span></div>
+    <p>Channel 下拉旁边有一个 <b>Tile all channels</b> 复选框。不勾时就是原来的单画布，
+       一次画一条；勾上后所有分量各占一格并排铺开（三通道一行，CMYK 2×2），
+       每格顶部标着通道名，环形通道与 LCh Pull 还带 <code>(hue shift)</code> /
+       <code>(by hue)</code> 提示。L 与 a/b、C 与 H 的相对形状一眼看得见，不用来回切下拉。</p>
+    <p>每格<b>直接可编辑</b>：左键点空白处加点、拖点改形状、右键删中间点，端点的横坐标
+       锁死在两头，中点夹在相邻两点之间——规则和单画布完全一致。通道下拉在平铺时置灰，
+       <b>Reset</b> 则一次复位所有通道。取消勾选回到单通道画布，当前通道停在刚才编辑的
+       那一条，形状一个点不丢。</p>
+  </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
      <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
-     <code>check_curves_live_sync.py</code> 22 项（临时层 / 同步 / 清理 / 不叠两遍）。
+     <code>check_curves_live_sync.py</code> 19 项（临时层 / 同步 / 清理 / 不叠两遍），
+     平铺视图的曲线部分在 <code>check_tile_ui.py</code>（五空间的开关、逐格加点 / 拖动 / 删点、
+     复位全部通道）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",
 ))
@@ -5023,13 +5036,24 @@ PAGES.append(dict(
     </div>
   </div>
 
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>平铺所有通道</h3><span class="pill">Tile all channels</span></div>
+    <p>Channel 下拉旁边有一个 <b>Tile all channels</b> 复选框。勾上后每个分量各占一张
+       小卡（RGB 是合成 / R / G / B 四张，分量色阶是每个分量一张），卡里有自己的
+       直方图、输出渐变条和一行读数——输入黑 / 灰点 / 白场与输出黑白场都写在那行上，
+       不用切下拉就能比对所有通道的黑白场。</p>
+    <p>小卡和主面板一样<b>可以直接拖</b>：拖直方图底边的三角、点直方图、拖输出条两端
+       都会改那个分量，并把当前分量切到它（蓝框标出当前卡，上方数值框与预设 / Auto /
+       Reset 跟着走）。取消勾选回到原来的单通道版式，改过的值保留。</p>
+  </div>
   <p class="note">图层上是<b>非破坏滤镜</b>，参数随时可改、眼睛图标随时可关；重开对话框
      会复用已有滤镜，不会叠第二条（连应用两次等于把结果再映射一遍，和对话框里看到的
      完全是两回事）。蒙版与通道没有滤镜栈，这两类目标是直接写像素、靠撤销退回。
-     回归：<code>check_levels_dialog.py</code> 67 条（RGB 那支：版式、手柄、gamma 互逆、
+     回归：<code>check_levels_dialog.py</code> 62 条（RGB 那支：版式、手柄、gamma 互逆、
      端点互顶、预设只改当前通道、Auto 端点、副本实时、应用不叠条）、
-     <code>check_levels_family.py</code> 179 条（七支：属性名与算子对拍、量程与默认值、
-     直方图 256 桶非空、换分量、关窗干净、14 个入口）。</p>""",
+     <code>check_levels_family.py</code> 186 条（七支：属性名与算子对拍、量程与默认值、
+     直方图 256 桶非空、换分量、关窗干净、14 个入口），
+     <code>check_tile_ui.py</code> 57 条（平铺视图：开关默认关、小卡独立编辑、蓝框跟随、回切保留）。</p>""",
 ))
 
 

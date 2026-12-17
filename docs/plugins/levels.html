@@ -169,13 +169,24 @@
     </div>
   </div>
 
+  <div class="dl" id="zh-sec-8">
+    <div class="dl-head"><h3>平铺所有通道</h3><span class="pill">Tile all channels</span></div>
+    <p>Channel 下拉旁边有一个 <b>Tile all channels</b> 复选框。勾上后每个分量各占一张
+       小卡（RGB 是合成 / R / G / B 四张，分量色阶是每个分量一张），卡里有自己的
+       直方图、输出渐变条和一行读数——输入黑 / 灰点 / 白场与输出黑白场都写在那行上，
+       不用切下拉就能比对所有通道的黑白场。</p>
+    <p>小卡和主面板一样<b>可以直接拖</b>：拖直方图底边的三角、点直方图、拖输出条两端
+       都会改那个分量，并把当前分量切到它（蓝框标出当前卡，上方数值框与预设 / Auto /
+       Reset 跟着走）。取消勾选回到原来的单通道版式，改过的值保留。</p>
+  </div>
   <p class="note">图层上是<b>非破坏滤镜</b>，参数随时可改、眼睛图标随时可关；重开对话框
      会复用已有滤镜，不会叠第二条（连应用两次等于把结果再映射一遍，和对话框里看到的
      完全是两回事）。蒙版与通道没有滤镜栈，这两类目标是直接写像素、靠撤销退回。
-     回归：<code>check_levels_dialog.py</code> 67 条（RGB 那支：版式、手柄、gamma 互逆、
+     回归：<code>check_levels_dialog.py</code> 62 条（RGB 那支：版式、手柄、gamma 互逆、
      端点互顶、预设只改当前通道、Auto 端点、副本实时、应用不叠条）、
-     <code>check_levels_family.py</code> 179 条（七支：属性名与算子对拍、量程与默认值、
-     直方图 256 桶非空、换分量、关窗干净、14 个入口）。</p>
+     <code>check_levels_family.py</code> 186 条（七支：属性名与算子对拍、量程与默认值、
+     直方图 256 桶非空、换分量、关窗干净、14 个入口），
+     <code>check_tile_ui.py</code> 57 条（平铺视图：开关默认关、小卡独立编辑、蓝框跟随、回切保留）。</p>
 
 <section class="download" id="zh-download">
   <h2>下载这一个</h2>
@@ -183,7 +194,7 @@
     <div class="dl-head"><h3>色阶（UI）</h3><span class="pill">含 8 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、8 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-levels.zip">下载 色阶（UI）</a>
-    <p class="muted small">652.8 KB · 校验：<code>SHA256 3b585037f6774d3e7bfde134b0013e11…</code></p>
+    <p class="muted small">656.7 KB · 校验：<code>SHA256 b620d34bf3bcbb57b55227e05e4f68ea…</code></p>
   </div>
 </section>
 
@@ -196,7 +207,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">PS 的五段，一段不少</a></li><li><a href="#zh-sec-2">为什么一个模子能套八个空间</a></li><li><a href="#zh-sec-3">八个空间，八套量程</a></li><li><a href="#zh-sec-4">直方图从哪来</a></li><li><a href="#zh-sec-5">柱子按分量上色</a></li><li><a href="#zh-sec-6">没有缩略图：主画布实时</a></li><li><a href="#zh-sec-7">三个坑</a></li>
+<li><a href="#zh-sec-1">PS 的五段，一段不少</a></li><li><a href="#zh-sec-2">为什么一个模子能套八个空间</a></li><li><a href="#zh-sec-3">八个空间，八套量程</a></li><li><a href="#zh-sec-4">直方图从哪来</a></li><li><a href="#zh-sec-5">柱子按分量上色</a></li><li><a href="#zh-sec-6">没有缩略图：主画布实时</a></li><li><a href="#zh-sec-7">三个坑</a></li><li><a href="#zh-sec-8">平铺所有通道</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -338,16 +349,32 @@
     </div>
   </div>
 
+  <div class="dl" id="en-sec-8">
+    <div class="dl-head"><h3>Tile all channels</h3><span class="pill">one checkbox</span></div>
+    <p>A <b>Tile all channels</b> checkbox sits next to the Channel dropdown. Checked, every
+       component gets its own small card (composite / R / G / B for RGB, one card per component
+       for the component builds) with its own histogram, output gradient strip and a line of
+       readouts — input black / grey / white and output black / white all written right there,
+       so the black and white points of every channel can be compared without touching the
+       dropdown.</p>
+    <p>The cards are <b>directly draggable</b> just like the main panel: drag a triangle along
+       the histogram's bottom edge, click the histogram, or drag the ends of the output strip to
+       change that component — and it becomes the current one (a blue frame marks the active
+       card, and the boxes above plus Preset / Auto / Reset follow). Unchecking returns to the
+       original single-channel layout with every value kept.</p>
+  </div>
   <p class="note">On a layer this is a <b>non-destructive filter</b>: parameters stay editable
      and the eye icon toggles it. Reopening the dialog reuses the existing filter rather than
      appending a second one (applying twice maps the result through the same curve again, which
      looks nothing like what the dialog showed). Masks and channels have no filter stack, so
      those two targets are written into pixels and undone with the undo history. Regressions:
-     <code>check_levels_dialog.py</code> 67 assertions for the RGB build (layout, handles,
+     <code>check_levels_dialog.py</code> 62 assertions for the RGB build (layout, handles,
      gamma round-trip, handles blocking each other, presets touching only the current channel,
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
-     179 for the seven component builds (property names against the operators, ranges and
-     defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries).</p>
+     186 for the seven component builds (property names against the operators, ranges and
+     defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
+     and <code>check_tile_ui.py</code>, 57 assertions for the tiled view (checkbox off by default,
+     per-card editing, blue frame follows the active card, values kept when switching back).</p>
 
 <section class="download" id="en-download">
   <h2>Download this one</h2>
@@ -355,7 +382,7 @@
     <div class="dl-head"><h3>Levels (UI)</h3><span class="pill">8 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 8 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-levels.zip">Download Levels (UI)</a>
-    <p class="muted small">652.8 KB · checksum: <code>SHA256 3b585037f6774d3e7bfde134b0013e11…</code></p>
+    <p class="muted small">656.7 KB · checksum: <code>SHA256 b620d34bf3bcbb57b55227e05e4f68ea…</code></p>
   </div>
 </section>
 
@@ -369,7 +396,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">Five bands, all of them</a></li><li><a href="#en-sec-2">Why one layout covers eight spaces</a></li><li><a href="#en-sec-3">Eight spaces, eight sets of ranges</a></li><li><a href="#en-sec-4">Where the histogram comes from</a></li><li><a href="#en-sec-5">Bars take the component&#x27;s colour</a></li><li><a href="#en-sec-6">No thumbnail, still live</a></li><li><a href="#en-sec-7">Three traps</a></li>
+<li><a href="#en-sec-1">Five bands, all of them</a></li><li><a href="#en-sec-2">Why one layout covers eight spaces</a></li><li><a href="#en-sec-3">Eight spaces, eight sets of ranges</a></li><li><a href="#en-sec-4">Where the histogram comes from</a></li><li><a href="#en-sec-5">Bars take the component&#x27;s colour</a></li><li><a href="#en-sec-6">No thumbnail, still live</a></li><li><a href="#en-sec-7">Three traps</a></li><li><a href="#en-sec-8">Tile all channels</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -390,7 +417,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">548b5b16</span>
+    <span class="muted">eb41da44</span>
   </div>
 </footer>
 <script>

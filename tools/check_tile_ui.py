@@ -1,0 +1,421 @@
+# -*- coding: utf-8 -*-
+"""Levels / Curves 对话框的「平铺所有通道」回归（在真 GIMP 里跑）。
+
+    "D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
+        --batch-interpreter=python-fu-eval \
+        -b "exec(open(r'<repo>/tools/check_tile_ui.py').read())" --quit
+
+验的是三支带通道选择的对话框：
+  · RGB 色阶（plugin/levels/levels.py）
+  · 分量色阶（plugin/_shared/levels_ui.py，Lab / LCh / HSL / HSB / HSI / HSY / CMYK）
+  · 曲线（plugin/curves/curves.py，Lab / LCh / HSV / CMYK / LCh Pull）
+
+每组都验：
+  1. 默认不勾选：保持原状（单通道画布 / 单直方图可见，平铺区隐藏）；
+  2. 勾上「平铺所有通道」：所有分量小卡同时可见，单通道区隐藏；
+  3. 平铺后每个小卡能独立编辑（事件路径真的接上了）：
+       - 色阶：拖某一张小卡的三角，只改那个分量，当前通道跟着切过去；
+       - 曲线：在某张小卡上加点 / 拖点 / 右键删点，只改那个通道；
+  4. 取消勾选回到原状，状态照旧保留。
+
+收尾写 `OK  N assertions`（run_plugin_checks 认这个格式）。
+"""
+
+import importlib.util
+import os
+import sys
+
+import gi
+gi.require_version('Gimp', '3.0')
+gi.require_version('Gegl', '0.4')
+gi.require_version('Gtk', '3.0')
+gi.require_version('Gdk', '3.0')
+from gi.repository import Gegl, Gdk, Gimp, Gtk  # noqa: E402
+
+Gegl.init()
+
+
+def repo_root():
+    cands = []
+    try:
+        cands.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    except NameError:
+        pass
+    cwd = os.getcwd()
+    cands += [cwd, os.path.join(cwd, "SuperMrWang"),
+              os.path.join(cwd, "..", "SuperMrWang")]
+    for c in cands:
+        if os.path.exists(os.path.join(c, "plugin", "_shared", "levels_ui.py")):
+            return os.path.abspath(c)
+    raise SystemExit("找不到仓库根目录")
+
+
+ROOT = repo_root()
+SHARED = os.path.join(ROOT, "plugin", "_shared")
+CURVES = os.path.join(ROOT, "plugin", "curves")
+for _p in (SHARED, CURVES):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import live_canvas as LC  # noqa: E402
+import levels_ui as LU  # noqa: E402
+
+PASS = 0
+FAIL = []
+
+
+def report(label, ok, detail=""):
+    global PASS
+    if ok:
+        PASS += 1
+        print("  PASS  %-46s %s" % (label, detail), flush=True)
+    else:
+        FAIL.append("%s（%s）" % (label, detail))
+        print("  FAIL  %-46s %s" % (label, detail), flush=True)
+
+
+def load_plugin(rel, name):
+    path = os.path.join(ROOT, rel)
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+LV = load_plugin("plugin/levels/levels.py", "tile_levels_rgb")
+CV = load_plugin("plugin/curves/curves.py", "tile_curves")
+
+
+def make_image(w=96, h=72):
+    img = Gimp.Image.new(w, h, Gimp.ImageBaseType.RGB)
+    lay = Gimp.Layer.new(img, "base", w, h, Gimp.ImageType.RGBA_IMAGE,
+                         100.0, Gimp.LayerMode.NORMAL)
+    img.insert_layer(lay, None, 0)
+    buf = bytearray()
+    for y in range(h):
+        for x in range(w):
+            buf.extend((int(255 * x / (w - 1)), int(255 * y / (h - 1)),
+                        int(255 * (1 - x / float(w - 1))), 255))
+    lay.get_buffer().set(Gegl.Rectangle.new(0, 0, w, h), "R'G'B'A u8",
+                         bytes(buf))
+    lay.get_buffer().flush()
+    img.set_selected_layers([lay])
+    return img, lay
+
+
+def pump(n=8):
+    for _ in range(n):
+        while Gtk.events_pending():
+            Gtk.main_iteration_do(False)
+
+
+def live_layer(img):
+    for l in img.get_layers():
+        if l.get_name() == LC.LIVE_LAYER_NAME:
+            return l
+    return None
+
+
+def save_shot(dlg, name):
+    try:
+        win = dlg.get_window()
+        if win is None:
+            return
+        pb = Gdk.pixbuf_get_from_window(win, 0, 0,
+                                        win.get_width(), win.get_height())
+        if pb is None:
+            return
+        out = os.path.join(ROOT, "build", "shots")
+        if not os.path.isdir(out):
+            os.makedirs(out)
+        pb.savev(os.path.join(out, name), "png", [], [])
+        print("  shot  %s" % name, flush=True)
+    except Exception as exc:
+        print("  note  截图失败：%s" % exc, flush=True)
+
+
+def emit_press(area, dlg, x, y, button=1):
+    ev = Gdk.Event.new(Gdk.EventType.BUTTON_PRESS)
+    ev.button = button
+    ev.x, ev.y = float(x), float(y)
+    ev.window = area.get_window() or dlg.get_window()
+    area.emit('button-press-event', ev)
+
+
+def emit_motion(area, dlg, x, y):
+    ev = Gdk.Event.new(Gdk.EventType.MOTION_NOTIFY)
+    ev.x, ev.y = float(x), float(y)
+    ev.window = area.get_window() or dlg.get_window()
+    area.emit('motion-notify-event', ev)
+
+
+def emit_release(area, dlg, x, y, button=1):
+    ev = Gdk.Event.new(Gdk.EventType.BUTTON_RELEASE)
+    ev.button = button
+    ev.x, ev.y = float(x), float(y)
+    ev.window = area.get_window() or dlg.get_window()
+    area.emit('button-release-event', ev)
+
+
+class Cfg(object):
+    def __init__(self):
+        self.out = "filter"
+
+    def get_property(self, n):
+        if n == "output":
+            return self.out
+        return ""
+
+    def set_property(self, _n, _v):
+        pass
+
+
+# =========================================================================
+print("\n[1] RGB 色阶（plugin/levels/levels.py）")
+# =========================================================================
+img, lay = make_image()
+dlg, ctx = LV.build_dialog(img, lay, LV.default_state())
+dlg.show_all()
+pump()
+report("默认平铺关闭", ctx['tile_mode'] is False and
+       not ctx['tile_chk'].get_active())
+report("默认单通道区可见", ctx['single_box'].get_visible() and
+       not ctx['tile_box'].get_visible())
+report("四张平铺小卡都建好了",
+       sorted(ctx['tiles'].keys()) == ['blue', 'comp', 'green', 'red'],
+       sorted(ctx['tiles'].keys()))
+
+ctx['tile_chk'].set_active(True)
+pump()
+report("勾上后进入平铺模式", ctx['tile_mode'] is True)
+report("平铺区可见、单通道区隐藏",
+       ctx['tile_box'].get_visible() and not ctx['single_box'].get_visible())
+report("四张小卡都在显示",
+       all(t['box'].get_visible() for t in ctx['tiles'].values()))
+report("小卡直方图有分配尺寸",
+       all(t['hist'].get_allocated_width() > 50
+           for t in ctx['tiles'].values()),
+       [t['hist'].get_allocated_width() for t in ctx['tiles'].values()])
+report("不选平铺时改值仍走原路", ctx['state']['blue']['in_low'] == 0.0)
+
+# 先给蓝通道一个已知输入黑，再在蓝小卡上按 30% 处：只改蓝，不动合成
+ctx['set_val']('in_low', 0.3 * 255.0, group='blue')
+pump(2)
+tb = ctx['tiles']['blue']
+aw = max(1, tb['hist'].get_allocated_width())
+emit_press(tb['hist'], dlg, 0.3 * aw, 5.0)
+pump(3)
+report("按蓝小卡切当前通道到 blue", ctx['group'] == 'blue', ctx['group'])
+report("蓝小卡拖动只改蓝通道",
+       abs(ctx['state']['blue']['in_low'] - 0.3 * 255.0) < 4.0 and
+       ctx['state']['comp']['in_low'] == 0.0,
+       "%s / %s" % (ctx['state']['blue']['in_low'],
+                    ctx['state']['comp']['in_low']))
+report("数值框跟着蓝小卡的值",
+       abs(ctx['nums']['in_low'].get_value() -
+           ctx['state']['blue']['in_low']) < 1e-6)
+emit_release(tb['hist'], dlg, 0.3 * aw, 5.0)
+pump(2)
+
+# 输出条小卡：把蓝的输出白拖到 80% 处
+to = tb['out']
+ow = max(1, to.get_allocated_width())
+emit_press(to, dlg, 0.8 * ow, 4.0)
+pump(2)
+report("输出条三角也能在平铺里拖",
+       abs(ctx['state']['blue']['out_high'] - 0.8 * 255.0) < 5.0,
+       ctx['state']['blue']['out_high'])
+emit_release(to, dlg, 0.8 * ow, 4.0)
+pump(2)
+save_shot(dlg, "tile-levels-rgb.png")
+
+blue_before = dict(ctx['state']['blue'])
+ctx['tile_chk'].set_active(False)
+pump()
+report("取消勾选回到单通道版式",
+       ctx['tile_mode'] is False and ctx['single_box'].get_visible() and
+       not ctx['tile_box'].get_visible())
+report("切回后蓝通道的值没丢", ctx['state']['blue'] == blue_before)
+LC.end(ctx.get('live'))
+dlg.destroy()
+pump(2)
+report("关窗后实时副本清掉", live_layer(img) is None)
+img.delete()
+
+# =========================================================================
+print("\n[2] 分量色阶（plugin/_shared/levels_ui.py）")
+# =========================================================================
+for folder, n_exp in (("levels-lab", 3), ("levels-cmyk", 4)):
+    mod = load_plugin("plugin/%s/%s.py" % (folder, folder),
+                      "tile_" + folder.replace('-', '_'))
+    spec = mod.SPEC
+    img, lay = make_image()
+    dlg, ctx = LU.build_dialog(spec, img, lay,
+                               LU.state_from_args(spec, Cfg()))
+    dlg.show_all()
+    pump()
+    keys = [c['p'] for c in spec['comps']]
+    report("%s 默认单通道版式" % folder,
+           ctx['tile_mode'] is False and ctx['single_box'].get_visible() and
+           not ctx['tile_box'].get_visible())
+    report("%s 建了 %d 张小卡" % (folder, n_exp),
+           len(ctx['tiles']) == n_exp, len(ctx['tiles']))
+
+    ctx['tile_chk'].set_active(True)
+    pump()
+    report("%s 勾上后平铺可见" % folder,
+           ctx['tile_box'].get_visible() and
+           not ctx['single_box'].get_visible() and
+           all(t['box'].get_visible() for t in ctx['tiles'].values()))
+
+    if folder == "levels-lab":
+        # Lab 的 a 分量：范围 -128…127，中间灰在 0.5。在 a 小卡上按 30% 处，
+        # 应抓住灰三角并算出 gamma > 1；只动 a，不动 L / b。
+        ta = ctx['tiles']['a']
+        aw = max(1, ta['hist'].get_allocated_width())
+        emit_press(ta['hist'], dlg, 0.3 * aw, 5.0)
+        pump(3)
+        report("Lab：在 a 小卡上拖灰点只改 a",
+               ctx['group'] == 'a' and
+               ctx['state']['a']['gamma'] > 1.15 and
+               ctx['state']['L']['gamma'] == 1.0 and
+               ctx['state']['b']['gamma'] == 1.0,
+               "a gamma=%.3f" % ctx['state']['a']['gamma'])
+        report("Lab：上方数值框跟着 a 小卡",
+               abs(ctx['nums']['gamma'].get_value() -
+                   ctx['state']['a']['gamma']) < 1e-6)
+        emit_release(ta['hist'], dlg, 0.3 * aw, 5.0)
+        pump(2)
+        save_shot(dlg, "tile-levels-lab.png")
+
+    ctx['tile_chk'].set_active(False)
+    pump()
+    report("%s 取消勾选回到单通道" % folder,
+           ctx['tile_mode'] is False and ctx['single_box'].get_visible() and
+           not ctx['tile_box'].get_visible())
+    LC.end(ctx.get('live'))
+    dlg.destroy()
+    pump(2)
+    img.delete()
+
+# =========================================================================
+print("\n[3] 曲线（plugin/curves/curves.py）")
+# =========================================================================
+def curve_case(space, n_exp, shot=None):
+    img, lay = make_image()
+    dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, space)
+    dlg.show_all()
+    pump()
+    parts = [n for n, _r in CV.CM.SPACES[space]['parts']]
+    report("%s 默认单画布、通道下拉可用" % space,
+           ctx['tile_mode'] is False and ctx['garea'].get_visible() and
+           not ctx['tile_box'].get_visible() and
+           ctx['combo'].get_sensitive())
+    report("%s 建了 %d 张小画布" % (space, n_exp),
+           len(ctx['tiles']) == n_exp and
+           [t['part'] for t in ctx['tiles']] == parts,
+           [t['part'] for t in ctx['tiles']])
+
+    ctx['tile_chk'].set_active(True)
+    pump()
+    report("%s 勾上后平铺可见、单画布隐藏" % space,
+           ctx['tile_box'].get_visible() and not ctx['garea'].get_visible()
+           and not ctx['combo'].get_sensitive() and
+           all(t['area'].get_visible() for t in ctx['tiles']))
+    report("%s 小画布尺寸就绪" % space,
+           all(t['area'].get_size_request()[0] > 50
+               for t in ctx['tiles']),
+           [t['area'].get_size_request()[0] for t in ctx['tiles']])
+
+    if space == 'lab':
+        # 在第二张（a）小卡中间点一下：加一个控制点，只动 a 通道
+        t = ctx['tiles'][1]
+        area = t['area']
+        aw, ah = area.get_allocated_width(), area.get_allocated_height()
+        if aw <= 1 or ah <= 1:       # 无 WM 的批处理环境还没重新分配
+            aw = ah = area.get_size_request()[0]
+        side = float(min(aw, ah))
+        x0, y0 = (aw - side) / 2.0, (ah - side) / 2.0
+        g = side - 2 * CV.GPAD
+        mx = x0 + CV.GPAD + 0.5 * g
+        my = y0 + CV.GPAD + 0.5 * g
+        before = {p: list(ctx['state'][p]) for p in ('L', 'a', 'b')}
+        emit_press(area, dlg, mx, my)
+        pump(2)
+        report("Lab：a 小卡上点一下加点",
+               len(ctx['state']['a']) == 3 and
+               len(ctx['state']['L']) == 2 and
+               len(ctx['state']['b']) == 2,
+               [len(ctx['state'][p]) for p in ('L', 'a', 'b')])
+        report("Lab：点到的是 a 小卡并进入拖动",
+               ctx.get('drag_tile') == 1 and ctx['drag'] == 1,
+               "%s / %s" % (ctx.get('drag_tile'), ctx['drag']))
+        emit_motion(area, dlg, mx + 0.12 * g, my - 0.15 * g)
+        pump(2)
+        moved = ctx['state']['a'][1]
+        report("Lab：拖点只改 a 的控制点",
+               moved[0] > 0.5 and moved[1] > 0.5 and
+               ctx['state']['L'] == before['L'] and
+               ctx['state']['b'] == before['b'],
+               "(%.2f, %.2f)" % moved)
+        emit_release(area, dlg, mx + 0.12 * g, my - 0.15 * g)
+        pump(2)
+        # 右键删掉刚加的中间点
+        hit = ctx['state']['a'][1]
+        hx = x0 + CV.GPAD + hit[0] * g
+        hy = y0 + CV.GPAD + (1.0 - hit[1]) * g
+        emit_press(area, dlg, hx, hy, button=3)
+        pump(2)
+        report("Lab：a 小卡右键删点",
+               len(ctx['state']['a']) == 2 and
+               ctx['state']['L'] == before['L'],
+               [len(ctx['state'][p]) for p in ('L', 'a', 'b')])
+        # 平铺模式里点 Reset：三个通道一起复位（单画布模式才只复位当前）
+        ctx['state']['a'] = [(0.0, 0.0), (0.5, 0.7), (1.0, 1.0)]
+        ctx['state']['b'] = [(0.0, 0.0), (0.5, 0.3), (1.0, 1.0)]
+        ctx['state']['L'] = [(0.0, 0.0), (0.5, 0.6), (1.0, 1.0)]
+        ctx['reset_btn'].emit('clicked')
+        pump(2)
+        report("Lab：平铺时 Reset 复位全部通道",
+               all(ctx['state'][p] == CV.CM.default_points(r)
+                   for p, r in CV.CM.SPACES['lab']['parts']),
+               [len(ctx['state'][p]) for p in ('L', 'a', 'b')])
+        if shot:
+            save_shot(dlg, shot)
+
+    if space == 'lchpull':
+        # 平铺后「牵引」照样一次写三条曲线，小画布跟着重画不抛异常
+        pull = ctx['pull']
+        pull['spins']['dL'].set_value(-12)
+        pull['spins']['dC'].set_value(25)
+        pull['spins']['dh'].set_value(-18)
+        pull['spins']['sigma'].set_value(20)
+        pull['add'].emit('clicked')
+        pump(2)
+        moved = all(any(abs(y - 0.5) > 1e-6 for _x, y in
+                        ctx['state'][p]) for p in ('L', 'C', 'h'))
+        report("lchpull：平铺时牵引照样写三条曲线", moved)
+        report("lchpull：平铺时三张曲线都变了",
+               all(len(ctx['state'][p]) > 2 for p in ('L', 'C', 'h')),
+               [len(ctx['state'][p]) for p in ('L', 'C', 'h')])
+
+    ctx['tile_chk'].set_active(False)
+    pump()
+    report("%s 取消勾选回到单画布" % space,
+           ctx['tile_mode'] is False and ctx['garea'].get_visible() and
+           not ctx['tile_box'].get_visible() and
+           ctx['combo'].get_sensitive())
+    CV.live_end(ctx.get('live'))
+    dlg.destroy()
+    pump(2)
+    img.delete()
+
+
+curve_case('lab', 3, shot="tile-curves-lab.png")
+curve_case('lch', 3)
+curve_case('hsv', 3)
+curve_case('cmyk', 4, shot="tile-curves-cmyk.png")
+curve_case('lchpull', 3, shot="tile-curves-lchpull.png")
+
+print("\n%s" % ("FAILED: " + "; ".join(FAIL) if FAIL else "ALL PASS"))
+print("OK  %d assertions" % PASS)

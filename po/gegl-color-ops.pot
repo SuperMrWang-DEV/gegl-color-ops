@@ -38,7 +38,7 @@ msgstr ""
 #: ops/add-noise/add-noise.c:56
 #: ops/dither/dither.c:107
 #: ops/procedural-texture/procedural-texture.c:67
-#: plugin/ai-inpaint/ai-inpaint.py:1414
+#: plugin/ai-inpaint/ai-inpaint.py:1415
 #: plugin/ai-outpaint/ai-outpaint.py:567
 msgid "Seed"
 msgstr ""
@@ -67,8 +67,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:91
 #: ops/calculations/calculations.c:101
-#: plugin/blend/blend.py:780
-#: plugin/blend/blend.py:856
+#: plugin/blend/blend.py:781
+#: plugin/blend/blend.py:857
 msgid "Blend mode"
 msgstr ""
 
@@ -80,27 +80,27 @@ msgstr ""
 #: ops/calculations/calculations.c:109
 #: ops/lens-correction/lens-correction.c:71
 #: ops/procedural-texture/procedural-texture.c:59
-#: plugin/blend/blend.py:605
-#: plugin/blend/blend.py:642
-#: plugin/blend/blend.py:787
-#: plugin/blend/blend.py:863
+#: plugin/blend/blend.py:606
+#: plugin/blend/blend.py:643
+#: plugin/blend/blend.py:788
+#: plugin/blend/blend.py:864
 msgid "Scale"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:100
 #: ops/calculations/calculations.c:110
-#: plugin/blend/blend.py:788
-#: plugin/blend/blend.py:864
+#: plugin/blend/blend.py:789
+#: plugin/blend/blend.py:865
 msgid "Add/Subtract only: result = (A ± B) / scale + offset"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:103
 #: ops/calculations/calculations.c:113
 #: ops/exposure/lb-exposure.c:57
-#: plugin/blend/blend.py:606
-#: plugin/blend/blend.py:643
-#: plugin/blend/blend.py:791
-#: plugin/blend/blend.py:867
+#: plugin/blend/blend.py:607
+#: plugin/blend/blend.py:644
+#: plugin/blend/blend.py:792
+#: plugin/blend/blend.py:868
 msgid "Offset"
 msgstr ""
 
@@ -111,10 +111,10 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:107
 #: ops/calculations/calculations.c:117
-#: plugin/blend/blend.py:603
-#: plugin/blend/blend.py:641
-#: plugin/blend/blend.py:783
-#: plugin/blend/blend.py:859
+#: plugin/blend/blend.py:604
+#: plugin/blend/blend.py:642
+#: plugin/blend/blend.py:784
+#: plugin/blend/blend.py:860
 msgid "Opacity"
 msgstr ""
 
@@ -123,7 +123,7 @@ msgid "Blend strength, 0 = untouched target, 100 = full blend"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:111
-#: plugin/blend/blend.py:794
+#: plugin/blend/blend.py:795
 msgid "Target channel"
 msgstr ""
 
@@ -133,7 +133,7 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:115
 #: plugin/alpha-curves/alpha-curves.py:252
-#: plugin/blend/blend.py:797
+#: plugin/blend/blend.py:798
 msgid "Source channel"
 msgstr ""
 
@@ -143,8 +143,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:119
 #: ops/calculations/calculations.c:121
-#: plugin/blend/blend.py:806
-#: plugin/blend/blend.py:870
+#: plugin/blend/blend.py:807
+#: plugin/blend/blend.py:871
 msgid "Use mask"
 msgstr ""
 
@@ -162,8 +162,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:125
 #: ops/calculations/calculations.c:124
-#: plugin/blend/blend.py:815
-#: plugin/blend/blend.py:879
+#: plugin/blend/blend.py:816
+#: plugin/blend/blend.py:880
 msgid "Mask channel"
 msgstr ""
 
@@ -174,8 +174,8 @@ msgstr ""
 #: ops/apply-image/apply-image.c:129
 #: ops/calculations/calculations.c:128
 #: plugin/blend/blend.py:558
-#: plugin/blend/blend.py:818
-#: plugin/blend/blend.py:882
+#: plugin/blend/blend.py:819
+#: plugin/blend/blend.py:883
 msgid "Invert mask"
 msgstr ""
 
@@ -185,8 +185,8 @@ msgid "Use the inverted mask value"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:132
-#: plugin/blend/blend.py:607
-#: plugin/blend/blend.py:822
+#: plugin/blend/blend.py:608
+#: plugin/blend/blend.py:823
 msgid "Preserve transparency"
 msgstr ""
 
@@ -200,21 +200,21 @@ msgstr ""
 #: ops/dither/dither.c:79
 #: ops/min-mid-max/min-mid-max.c:48
 #: plugin/bg-eraser/bg-eraser.py:310
-#: plugin/bg-eraser/bg-eraser.py:452
+#: plugin/bg-eraser/bg-eraser.py:453
 #: plugin/channel-mixer/channel-mixer.py:297
 #: plugin/clarity-dehaze/clarity-dehaze.py:329
-#: plugin/curves/curves.py:854
-#: plugin/curves/curves.py:1179
+#: plugin/curves/curves.py:907
+#: plugin/curves/curves.py:1370
 #: plugin/lens-correction/lens-correction.py:374
-#: plugin/mesh-warp/mesh-warp.py:356
-#: plugin/mesh-warp/mesh-warp.py:938
-#: plugin/puppet-warp/puppet-warp.py:382
-#: plugin/puppet-warp/puppet-warp.py:706
+#: plugin/mesh-warp/mesh-warp.py:389
+#: plugin/mesh-warp/mesh-warp.py:1001
+#: plugin/puppet-warp/puppet-warp.py:415
+#: plugin/puppet-warp/puppet-warp.py:743
 #: plugin/refine-mask/refine-mask.py:477
-#: plugin/refine-mask/refine-mask.py:723
+#: plugin/refine-mask/refine-mask.py:724
 #: plugin/split-tone/split-tone.py:323
 #: plugin/vanishing-point/vanishing-point.py:416
-#: plugin/vanishing-point/vanishing-point.py:972
+#: plugin/vanishing-point/vanishing-point.py:973
 msgid "Output"
 msgstr ""
 
@@ -224,7 +224,7 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:485
 #: ops/match-color/match-color.c:939
-#: plugin/blend/blend.py:599
+#: plugin/blend/blend.py:600
 msgid "Source"
 msgstr ""
 
@@ -392,7 +392,7 @@ msgstr ""
 #: ops/calculations/calculations.c:55
 #: ops/layer-style/layer-style.c:70
 #: ops/layer-style/layer-style.c:158
-#: plugin/photo-filter/photo-filter.py:244
+#: plugin/photo-filter/photo-filter.py:268
 msgid "Color"
 msgstr ""
 
@@ -404,7 +404,7 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:68
 #: ops/apply-image/apply-image.c:78
-#: plugin/levels/levels.py:76
+#: plugin/levels/levels.py:81
 msgid "Composite"
 msgstr ""
 
@@ -418,12 +418,12 @@ msgstr ""
 #: ops/procedural-texture/procedural-texture.c:42
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:33
 #: plugin/alpha-curves/alpha-curves.py:88
-#: plugin/blend/blend.py:595
+#: plugin/blend/blend.py:596
 #: plugin/channel-mixer/channel-mixer.py:68
 #: plugin/channel-mixer/channel-mixer.py:69
 #: plugin/channel-mixer/channel-mixer.py:631
-#: plugin/color-range/color-range.py:85
-#: plugin/levels/levels.py:77
+#: plugin/color-range/color-range.py:86
+#: plugin/levels/levels.py:82
 #: plugin/photo-filter/photo-filter.py:68
 msgid "Red"
 msgstr ""
@@ -438,12 +438,12 @@ msgstr ""
 #: ops/procedural-texture/procedural-texture.c:47
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:45
 #: plugin/alpha-curves/alpha-curves.py:89
-#: plugin/blend/blend.py:595
+#: plugin/blend/blend.py:596
 #: plugin/channel-mixer/channel-mixer.py:68
 #: plugin/channel-mixer/channel-mixer.py:70
 #: plugin/channel-mixer/channel-mixer.py:631
-#: plugin/color-range/color-range.py:87
-#: plugin/levels/levels.py:78
+#: plugin/color-range/color-range.py:88
+#: plugin/levels/levels.py:83
 #: plugin/photo-filter/photo-filter.py:71
 msgid "Green"
 msgstr ""
@@ -458,12 +458,12 @@ msgstr ""
 #: ops/procedural-texture/procedural-texture.c:50
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:57
 #: plugin/alpha-curves/alpha-curves.py:90
-#: plugin/blend/blend.py:596
+#: plugin/blend/blend.py:597
 #: plugin/channel-mixer/channel-mixer.py:68
 #: plugin/channel-mixer/channel-mixer.py:71
 #: plugin/channel-mixer/channel-mixer.py:632
-#: plugin/color-range/color-range.py:89
-#: plugin/levels/levels.py:79
+#: plugin/color-range/color-range.py:90
+#: plugin/levels/levels.py:84
 #: plugin/photo-filter/photo-filter.py:73
 msgid "Blue"
 msgstr ""
@@ -480,7 +480,7 @@ msgstr ""
 #: ops/displace/displace.c:56
 #: ops/equations/equations.c:62
 #: ops/procedural-texture/procedural-texture.c:55
-#: plugin/blend/blend.py:596
+#: plugin/blend/blend.py:597
 msgid "Alpha"
 msgstr ""
 
@@ -493,7 +493,7 @@ msgid "Mask (alpha)"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:85
-#: plugin/blend/blend.py:803
+#: plugin/blend/blend.py:804
 msgid "Source layer"
 msgstr ""
 
@@ -629,7 +629,7 @@ msgstr ""
 
 #: ops/brightness-contrast/lb-brightness-contrast.c:46
 #: plugin/refine-mask/refine-mask.py:468
-#: plugin/refine-mask/refine-mask.py:695
+#: plugin/refine-mask/refine-mask.py:696
 #: plugin/tricks/tricks.py:274
 msgid "Contrast"
 msgstr ""
@@ -664,7 +664,7 @@ msgid "Channel of the main input, used as the backdrop"
 msgstr ""
 
 #: ops/calculations/calculations.c:91
-#: plugin/blend/blend.py:634
+#: plugin/blend/blend.py:635
 msgid "Invert source 1"
 msgstr ""
 
@@ -681,7 +681,7 @@ msgid "Channel of the aux input, used as the blend source"
 msgstr ""
 
 #: ops/calculations/calculations.c:98
-#: plugin/blend/blend.py:637
+#: plugin/blend/blend.py:638
 msgid "Invert source 2"
 msgstr ""
 
@@ -710,8 +710,8 @@ msgid "Grey mask for layer masks, or alpha for direct transparency"
 msgstr ""
 
 #: ops/calculations/calculations.c:272
-#: plugin/blend/blend.py:636
-#: plugin/blend/blend.py:839
+#: plugin/blend/blend.py:637
+#: plugin/blend/blend.py:840
 msgid "Source 2"
 msgstr ""
 
@@ -876,10 +876,10 @@ msgid "Mix RGB channels with independent offsets, classic-style monochrome grays
 msgstr ""
 
 #: ops/channel-range-to-alpha/channel-range-to-alpha.c:27
-#: plugin/_shared/levels_ui.py:471
+#: plugin/_shared/levels_ui.py:502
 #: plugin/histogram-scope/histogram-scope.py:712
 #: plugin/layer-to-selection/layer-to-selection.py:284
-#: plugin/levels/levels.py:358
+#: plugin/levels/levels.py:388
 msgid "Channel"
 msgstr ""
 
@@ -1056,8 +1056,8 @@ msgstr ""
 #: ops/lch-curves/lch-curves.c:27
 #: ops/lch-pull/lch-pull.c:55
 #: plugin/_shared/curve_apply.py:39
-#: plugin/curves/curves.py:770
-#: plugin/curves/curves.py:1167
+#: plugin/curves/curves.py:785
+#: plugin/curves/curves.py:1358
 msgid "Curves"
 msgstr ""
 
@@ -1242,7 +1242,7 @@ msgstr ""
 
 #: ops/cmyk-levels/cmyk-levels.c:192
 #: ops/cmyk-levels/cmyk-levels.c:196
-#: plugin/levels-cmyk/levels-cmyk.py:41
+#: plugin/levels-cmyk/levels-cmyk.py:42
 msgid "CMYK Levels"
 msgstr ""
 
@@ -1488,7 +1488,7 @@ msgstr ""
 
 #: ops/color-balance/color-balance.c:86
 #: ops/xyz-multiply/xyz-multiply.c:53
-#: plugin/photo-filter/photo-filter.py:478
+#: plugin/photo-filter/photo-filter.py:502
 msgid "Preserve Luminosity"
 msgstr ""
 
@@ -1602,8 +1602,8 @@ msgid "Brightness shift in the highlights"
 msgstr ""
 
 #: ops/color-grading/color-grading.c:96
-#: plugin/blend/blend.py:601
-#: plugin/blend/blend.py:639
+#: plugin/blend/blend.py:602
+#: plugin/blend/blend.py:640
 msgid "Blending"
 msgstr ""
 
@@ -1675,37 +1675,37 @@ msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:78
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:51
-#: plugin/color-range/color-range.py:88
+#: plugin/color-range/color-range.py:89
 #: plugin/photo-filter/photo-filter.py:72
 msgid "Cyan"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:79
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:63
-#: plugin/color-range/color-range.py:90
+#: plugin/color-range/color-range.py:91
 #: plugin/photo-filter/photo-filter.py:75
 msgid "Magenta"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:80
 #: ops/rgb-domain-grayscale/rgb-domain-grayscale.c:39
-#: plugin/color-range/color-range.py:86
+#: plugin/color-range/color-range.py:87
 #: plugin/photo-filter/photo-filter.py:70
 msgid "Yellow"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:81
-#: plugin/color-range/color-range.py:91
+#: plugin/color-range/color-range.py:92
 msgid "Highlights"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:82
-#: plugin/color-range/color-range.py:92
+#: plugin/color-range/color-range.py:93
 msgid "Shadows"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:83
-#: plugin/color-range/color-range.py:93
+#: plugin/color-range/color-range.py:94
 msgid "Midtones"
 msgstr ""
 
@@ -1770,11 +1770,11 @@ msgid "Upper edge of the Midtones band"
 msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:124
-#: plugin/ai-inpaint/ai-inpaint.py:1430
-#: plugin/color-range/color-range.py:266
+#: plugin/ai-inpaint/ai-inpaint.py:1431
+#: plugin/color-range/color-range.py:267
 #: plugin/cutout/cutout.py:555
 #: plugin/refine-mask/refine-mask.py:466
-#: plugin/refine-mask/refine-mask.py:691
+#: plugin/refine-mask/refine-mask.py:692
 #: plugin/select-subject/select-subject.py:511
 #: plugin/sky-replace/sky-replace.py:570
 msgid "Feather"
@@ -1791,7 +1791,7 @@ msgstr ""
 #: ops/color-mask-select/color-mask-select.c:135
 #: ops/skin-mask/skin-mask.c:84
 #: plugin/channel-to-mask/channel-to-mask.py:205
-#: plugin/color-range/color-range.py:271
+#: plugin/color-range/color-range.py:272
 #: plugin/gray-mask/gray-mask.py:194
 #: plugin/gray-mask/gray-mask.py:205
 #: plugin/layer-to-channel/layer-to-channel.py:285
@@ -1890,8 +1890,8 @@ msgstr ""
 
 #: ops/color-warp/color-warp.c:127
 #: ops/puppet-warp/puppet-warp.c:54
-#: plugin/puppet-warp/puppet-warp.py:365
-#: plugin/puppet-warp/puppet-warp.py:690
+#: plugin/puppet-warp/puppet-warp.py:398
+#: plugin/puppet-warp/puppet-warp.py:727
 msgid "Falloff"
 msgstr ""
 
@@ -1929,8 +1929,8 @@ msgstr ""
 #: ops/hue-range-basic/hue-range-basic.c:101
 #: ops/hue-saturation-basic/hue-saturation-basic.c:61
 #: ops/hue-saturation/hue-saturation.c:50
-#: plugin/_shared/levels_ui.py:97
-#: plugin/curves/curves.py:655
+#: plugin/_shared/levels_ui.py:102
+#: plugin/curves/curves.py:670
 msgid "Lightness"
 msgstr ""
 
@@ -1949,7 +1949,7 @@ msgstr ""
 
 #: ops/component-observe/component-observe.c:64
 #: plugin/histogram-scope/histogram-scope.py:689
-#: plugin/histogram-scope/histogram-scope.py:1209
+#: plugin/histogram-scope/histogram-scope.py:1211
 msgid "Space"
 msgstr ""
 
@@ -2316,7 +2316,7 @@ msgstr ""
 #: ops/orton/orton.c:57
 #: ops/reduce-noise/reduce-noise.c:46
 #: ops/unsharp-mask/unsharp-mask.c:37
-#: plugin/max-min/max-min.py:230
+#: plugin/max-min/max-min.py:266
 msgid "Radius"
 msgstr ""
 
@@ -2443,10 +2443,10 @@ msgstr ""
 
 #: ops/gray-to-component/gray-to-component.c:84
 #: ops/max-min/max-min.c:48
-#: plugin/max-min/max-min.py:226
+#: plugin/max-min/max-min.py:262
 #: plugin/stack-denoise/stack-denoise.py:230
 #: plugin/vanishing-point/vanishing-point.py:319
-#: plugin/vanishing-point/vanishing-point.py:947
+#: plugin/vanishing-point/vanishing-point.py:948
 msgid "Mode"
 msgstr ""
 
@@ -2759,7 +2759,7 @@ msgstr ""
 
 #: ops/hsb-levels/hsb-levels.c:162
 #: ops/hsb-levels/hsb-levels.c:166
-#: plugin/levels-hsb/levels-hsb.py:39
+#: plugin/levels-hsb/levels-hsb.py:40
 msgid "HSB Levels"
 msgstr ""
 
@@ -2827,7 +2827,7 @@ msgstr ""
 
 #: ops/hsi-levels/hsi-levels.c:155
 #: ops/hsi-levels/hsi-levels.c:159
-#: plugin/levels-hsi/levels-hsi.py:41
+#: plugin/levels-hsi/levels-hsi.py:42
 msgid "HSI Levels"
 msgstr ""
 
@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: ops/hsl-levels/hsl-levels.c:162
 #: ops/hsl-levels/hsl-levels.c:166
-#: plugin/levels-hsl/levels-hsl.py:39
+#: plugin/levels-hsl/levels-hsl.py:40
 msgid "HSL Levels"
 msgstr ""
 
@@ -3127,7 +3127,7 @@ msgstr ""
 
 #: ops/hsy-levels/hsy-levels.c:159
 #: ops/hsy-levels/hsy-levels.c:163
-#: plugin/levels-hsy/levels-hsy.py:41
+#: plugin/levels-hsy/levels-hsy.py:42
 msgid "HSY Levels"
 msgstr ""
 
@@ -4080,7 +4080,7 @@ msgstr ""
 
 #: ops/layer-style/layer-style.c:102
 #: plugin/refine-mask/refine-mask.py:464
-#: plugin/refine-mask/refine-mask.py:687
+#: plugin/refine-mask/refine-mask.py:688
 #: plugin/tricks/tricks.py:370
 msgid "Smooth"
 msgstr ""
@@ -4118,7 +4118,7 @@ msgstr ""
 
 #: ops/layer-style/layer-style.c:117
 #: ops/layer-style/layer-style.c:173
-#: plugin/mesh-warp/mesh-warp.py:327
+#: plugin/mesh-warp/mesh-warp.py:360
 #: plugin/vanishing-point/vanishing-point.py:345
 msgid "Grid"
 msgstr ""
@@ -4402,8 +4402,8 @@ msgid "Barrel / pincushion distortion, vignetting and lateral chromatic aberrati
 msgstr ""
 
 #: ops/levels/levels.c:38
-#: plugin/_shared/levels_ui.py:60
-#: plugin/levels/levels.py:87
+#: plugin/_shared/levels_ui.py:65
+#: plugin/levels/levels.py:92
 msgid "Input black"
 msgstr ""
 
@@ -4412,8 +4412,8 @@ msgid "Composite channel input black: pixels at or below it become black."
 msgstr ""
 
 #: ops/levels/levels.c:42
-#: plugin/_shared/levels_ui.py:61
-#: plugin/levels/levels.py:88
+#: plugin/_shared/levels_ui.py:66
+#: plugin/levels/levels.py:93
 msgid "Input grey"
 msgstr ""
 
@@ -4422,8 +4422,8 @@ msgid "Composite midtones: >1 lightens, <1 darkens."
 msgstr ""
 
 #: ops/levels/levels.c:46
-#: plugin/_shared/levels_ui.py:62
-#: plugin/levels/levels.py:89
+#: plugin/_shared/levels_ui.py:67
+#: plugin/levels/levels.py:94
 msgid "Input white"
 msgstr ""
 
@@ -4432,8 +4432,8 @@ msgid "Composite channel input white: pixels at or above it become white."
 msgstr ""
 
 #: ops/levels/levels.c:50
-#: plugin/_shared/levels_ui.py:63
-#: plugin/levels/levels.py:90
+#: plugin/_shared/levels_ui.py:68
+#: plugin/levels/levels.py:95
 msgid "Output black"
 msgstr ""
 
@@ -4442,8 +4442,8 @@ msgid "Composite channel output black."
 msgstr ""
 
 #: ops/levels/levels.c:54
-#: plugin/_shared/levels_ui.py:64
-#: plugin/levels/levels.py:91
+#: plugin/_shared/levels_ui.py:69
+#: plugin/levels/levels.py:96
 msgid "Output white"
 msgstr ""
 
@@ -4574,8 +4574,8 @@ msgstr ""
 #: ops/levels/levels.c:273
 #: ops/levels/levels.c:276
 #: ops/wavelet-denoise/wavelet-denoise.c:50
-#: plugin/levels/levels.py:273
-#: plugin/levels/levels.py:308
+#: plugin/levels/levels.py:293
+#: plugin/levels/levels.py:328
 msgid "Levels"
 msgstr ""
 
@@ -4657,7 +4657,7 @@ msgid "Maximum takes the brightest pixel in the neighbourhood, so bright areas g
 msgstr ""
 
 #: ops/max-min/max-min.c:58
-#: plugin/max-min/max-min.py:239
+#: plugin/max-min/max-min.py:275
 msgid "Shape"
 msgstr ""
 
@@ -4695,18 +4695,18 @@ msgid "Minimum (erode)"
 msgstr ""
 
 #: ops/max-min/max-min.c:54
-#: plugin/max-min/max-min.py:170
+#: plugin/max-min/max-min.py:206
 msgid "Square"
 msgstr ""
 
 #: ops/max-min/max-min.c:55
-#: plugin/max-min/max-min.py:170
+#: plugin/max-min/max-min.py:206
 msgid "Round"
 msgstr ""
 
 #: ops/mesh-warp/mesh-warp.c:32
-#: plugin/mesh-warp/mesh-warp.py:320
-#: plugin/mesh-warp/mesh-warp.py:920
+#: plugin/mesh-warp/mesh-warp.py:353
+#: plugin/mesh-warp/mesh-warp.py:983
 msgid "Mesh"
 msgstr ""
 
@@ -4714,15 +4714,15 @@ msgstr ""
 msgid "cols,rows; x,y,ux,uy,vx,vy[,a]; ... — the Bezier control mesh, row-major, plus optional u:/v: split lines. The interactive dialog writes this string, and re-running it reads the mesh back from the filter, so the warp stays editable."
 msgstr ""
 
-#: ops/mesh-warp/mesh-warp.c:1300
+#: ops/mesh-warp/mesh-warp.c:1304
 msgid "Mesh Warp (live)"
 msgstr ""
 
-#: ops/mesh-warp/mesh-warp.c:1301
+#: ops/mesh-warp/mesh-warp.c:1305
 msgid "Photoshop's Edit-Transform-Warp as a live filter: drag the control mesh and the handles, the pixels are never baked and the mesh can be re-edited at any time."
 msgstr ""
 
-#: ops/mesh-warp/mesh-warp.c:1307
+#: ops/mesh-warp/mesh-warp.c:1311
 msgid "Mesh Warp (live)…"
 msgstr ""
 
@@ -4760,7 +4760,7 @@ msgid "Value (max)"
 msgstr ""
 
 #: ops/min-mid-max/min-mid-max.c:42
-#: plugin/max-min/max-min.py:151
+#: plugin/max-min/max-min.py:187
 msgid "Minimum"
 msgstr ""
 
@@ -4959,8 +4959,8 @@ msgid "Grow a texture from a formula: noise, cell, fbm and turb over the pixel c
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:45
-#: plugin/puppet-warp/puppet-warp.py:346
-#: plugin/puppet-warp/puppet-warp.py:666
+#: plugin/puppet-warp/puppet-warp.py:379
+#: plugin/puppet-warp/puppet-warp.py:703
 msgid "Pins"
 msgstr ""
 
@@ -4969,8 +4969,8 @@ msgid "sx,sy,dx,dy; sx,sy,dx,dy — where each pin was placed and where it was d
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:50
-#: plugin/puppet-warp/puppet-warp.py:350
-#: plugin/puppet-warp/puppet-warp.py:687
+#: plugin/puppet-warp/puppet-warp.py:383
+#: plugin/puppet-warp/puppet-warp.py:724
 msgid "Deformation"
 msgstr ""
 
@@ -4982,33 +4982,33 @@ msgstr ""
 msgid "How far a pin reaches, as a percentage of the long edge. Outside that circle the picture is left untouched. Not used in ARAP mode (it anchors globally)."
 msgstr ""
 
-#: ops/puppet-warp/puppet-warp.c:1540
+#: ops/puppet-warp/puppet-warp.c:1544
 msgid "Puppet Warp (live)"
 msgstr ""
 
-#: ops/puppet-warp/puppet-warp.c:1541
+#: ops/puppet-warp/puppet-warp.c:1545
 msgid "Warp a layer by dragging pins, as a live filter: the pins live on the filter so the warp can be re-edited at any time. Rigid keeps shapes, free allows stretching, ARAP bends best."
 msgstr ""
 
-#: ops/puppet-warp/puppet-warp.c:1547
+#: ops/puppet-warp/puppet-warp.c:1551
 msgid "Puppet Warp (live)…"
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:40
-#: plugin/puppet-warp/puppet-warp.py:354
-#: plugin/puppet-warp/puppet-warp.py:673
+#: plugin/puppet-warp/puppet-warp.py:387
+#: plugin/puppet-warp/puppet-warp.py:710
 msgid "Rigid (keeps shapes)"
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:41
-#: plugin/puppet-warp/puppet-warp.py:355
-#: plugin/puppet-warp/puppet-warp.py:677
+#: plugin/puppet-warp/puppet-warp.py:388
+#: plugin/puppet-warp/puppet-warp.py:714
 msgid "Free (allows stretching)"
 msgstr ""
 
 #: ops/puppet-warp/puppet-warp.c:42
-#: plugin/puppet-warp/puppet-warp.py:357
-#: plugin/puppet-warp/puppet-warp.py:680
+#: plugin/puppet-warp/puppet-warp.py:390
+#: plugin/puppet-warp/puppet-warp.py:717
 msgid "ARAP (best at bending)"
 msgstr ""
 
@@ -5371,8 +5371,8 @@ msgid "Undecimated (à trous) wavelet shrinkage: splits the image into detail pl
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:34
-#: plugin/photo-filter/photo-filter.py:249
-#: plugin/photo-filter/photo-filter.py:470
+#: plugin/photo-filter/photo-filter.py:273
+#: plugin/photo-filter/photo-filter.py:494
 msgid "Filter Color"
 msgstr ""
 
@@ -5405,8 +5405,8 @@ msgid "D75 Cool proof light"
 msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:48
-#: plugin/photo-filter/photo-filter.py:254
-#: plugin/photo-filter/photo-filter.py:474
+#: plugin/photo-filter/photo-filter.py:278
+#: plugin/photo-filter/photo-filter.py:498
 msgid "Density"
 msgstr ""
 
@@ -5420,9 +5420,9 @@ msgstr ""
 
 #: ops/xyz-multiply/xyz-multiply.c:467
 #: ops/xyz-multiply/xyz-multiply.c:471
-#: plugin/photo-filter/photo-filter.py:169
-#: plugin/photo-filter/photo-filter.py:200
-#: plugin/photo-filter/photo-filter.py:213
+#: plugin/photo-filter/photo-filter.py:193
+#: plugin/photo-filter/photo-filter.py:224
+#: plugin/photo-filter/photo-filter.py:237
 msgid "Photo Filter"
 msgstr ""
 
@@ -5491,7 +5491,7 @@ msgstr ""
 
 #: plugin/_shared/comfy_ui.py:99
 #: plugin/ai-inpaint/ai-inpaint.py:520
-#: plugin/ai-inpaint/ai-inpaint.py:1275
+#: plugin/ai-inpaint/ai-inpaint.py:1276
 #: plugin/ai-outpaint/ai-outpaint.py:273
 #: plugin/ai-upscale/ai-upscale.py:121
 #: plugin/cutout/cutout.py:333
@@ -5499,68 +5499,68 @@ msgstr ""
 msgid "plugin/_shared/ai_client.py is missing: install the _shared folder next to the plug-in"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:253
+#: plugin/_shared/levels_ui.py:258
 #: plugin/black-white/black-white.py:97
 #: plugin/channel-mixer/channel-mixer.py:77
-#: plugin/levels/levels.py:100
+#: plugin/levels/levels.py:105
 msgid "Default"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:254
-#: plugin/levels/levels.py:101
+#: plugin/_shared/levels_ui.py:259
+#: plugin/levels/levels.py:106
 msgid "Lighten Midtones"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:255
-#: plugin/levels/levels.py:102
+#: plugin/_shared/levels_ui.py:260
+#: plugin/levels/levels.py:107
 msgid "Darken Midtones"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:256
-#: plugin/levels/levels.py:103
+#: plugin/_shared/levels_ui.py:261
+#: plugin/levels/levels.py:108
 msgid "More Contrast"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:259
-#: plugin/levels/levels.py:104
+#: plugin/_shared/levels_ui.py:264
+#: plugin/levels/levels.py:109
 msgid "Strong Contrast"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:262
-#: plugin/levels/levels.py:106
+#: plugin/_shared/levels_ui.py:267
+#: plugin/levels/levels.py:111
 #: plugin/tricks/tricks.py:443
 msgid "Faded Film"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:265
+#: plugin/_shared/levels_ui.py:270
 #: plugin/black-white/black-white.py:112
 #: plugin/channel-mixer/channel-mixer.py:84
-#: plugin/curves/curves.py:751
-#: plugin/levels/levels.py:108
+#: plugin/curves/curves.py:766
+#: plugin/levels/levels.py:113
 #: plugin/photo-filter/photo-filter.py:82
 #: plugin/refine-mask/refine-mask.py:445
 msgid "Custom"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:326
+#: plugin/_shared/levels_ui.py:346
 #: plugin/black-white/black-white.py:207
 #: plugin/channel-mixer/channel-mixer.py:196
-#: plugin/levels/levels.py:258
-#: plugin/max-min/max-min.py:144
-#: plugin/photo-filter/photo-filter.py:152
+#: plugin/levels/levels.py:278
+#: plugin/max-min/max-min.py:180
+#: plugin/photo-filter/photo-filter.py:176
 msgid "Nothing to work on: no drawable."
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:329
+#: plugin/_shared/levels_ui.py:349
 #: plugin/black-white/black-white.py:210
 #: plugin/channel-mixer/channel-mixer.py:199
-#: plugin/levels/levels.py:261
-#: plugin/max-min/max-min.py:147
-#: plugin/photo-filter/photo-filter.py:155
+#: plugin/levels/levels.py:281
+#: plugin/max-min/max-min.py:183
+#: plugin/photo-filter/photo-filter.py:179
 msgid "A layer group has no pixels of its own; pick a raster layer or its mask."
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:422
+#: plugin/_shared/levels_ui.py:442
 #: plugin/ai-inpaint/ai-inpaint.py:923
 #: plugin/ai-inpaint/ai-inpaint.py:941
 #: plugin/bg-eraser/bg-eraser.py:237
@@ -5568,92 +5568,103 @@ msgstr ""
 #: plugin/blend/blend.py:567
 #: plugin/channel-mixer/channel-mixer.py:250
 #: plugin/color-scope/color-scope.py:512
-#: plugin/curves/curves.py:713
-#: plugin/levels/levels.py:309
-#: plugin/mesh-warp/mesh-warp.py:286
-#: plugin/photo-filter/photo-filter.py:201
-#: plugin/puppet-warp/puppet-warp.py:313
+#: plugin/curves/curves.py:728
+#: plugin/levels/levels.py:329
+#: plugin/mesh-warp/mesh-warp.py:319
+#: plugin/photo-filter/photo-filter.py:225
+#: plugin/puppet-warp/puppet-warp.py:346
 #: plugin/refine-mask/refine-mask.py:386
 #: plugin/tricks/tricks.py:507
 #: plugin/vanishing-point/vanishing-point.py:276
 msgid "_Cancel"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:423
+#: plugin/_shared/levels_ui.py:443
 #: plugin/bg-eraser/bg-eraser.py:238
 #: plugin/black-white/black-white.py:261
 #: plugin/channel-mixer/channel-mixer.py:251
-#: plugin/curves/curves.py:714
-#: plugin/levels/levels.py:310
-#: plugin/mesh-warp/mesh-warp.py:287
-#: plugin/photo-filter/photo-filter.py:202
-#: plugin/puppet-warp/puppet-warp.py:314
+#: plugin/curves/curves.py:729
+#: plugin/levels/levels.py:330
+#: plugin/mesh-warp/mesh-warp.py:320
+#: plugin/photo-filter/photo-filter.py:226
+#: plugin/puppet-warp/puppet-warp.py:347
 #: plugin/refine-mask/refine-mask.py:387
 #: plugin/tricks/tricks.py:508
 #: plugin/vanishing-point/vanishing-point.py:277
 msgid "_Apply"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:464
-#: plugin/_shared/levels_ui.py:991
+#: plugin/_shared/levels_ui.py:495
+#: plugin/_shared/levels_ui.py:1235
 #: plugin/black-white/black-white.py:292
 #: plugin/black-white/black-white.py:571
 #: plugin/channel-mixer/channel-mixer.py:281
 #: plugin/channel-mixer/channel-mixer.py:622
-#: plugin/curves/curves.py:749
-#: plugin/levels/levels.py:348
-#: plugin/levels/levels.py:845
-#: plugin/photo-filter/photo-filter.py:465
+#: plugin/curves/curves.py:764
+#: plugin/levels/levels.py:378
+#: plugin/levels/levels.py:1078
+#: plugin/photo-filter/photo-filter.py:489
 #: plugin/refine-mask/refine-mask.py:440
 msgid "Preset"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:481
-#: plugin/levels/levels.py:368
+#: plugin/_shared/levels_ui.py:509
+#: plugin/curves/curves.py:803
+#: plugin/levels/levels.py:395
+msgid "Tile all channels"
+msgstr ""
+
+#: plugin/_shared/levels_ui.py:511
+#: plugin/levels/levels.py:397
+msgid "Show every channel's histogram side by side; leave unchecked to view one channel at a time"
+msgstr ""
+
+#: plugin/_shared/levels_ui.py:522
+#: plugin/levels/levels.py:407
 msgid "Input Levels"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:636
-#: plugin/levels/levels.py:510
+#: plugin/_shared/levels_ui.py:696
+#: plugin/levels/levels.py:564
 msgid "Output Levels"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:822
-#: plugin/levels/levels.py:682
+#: plugin/_shared/levels_ui.py:1044
+#: plugin/levels/levels.py:893
 msgid "Auto"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:824
+#: plugin/_shared/levels_ui.py:1046
 msgid "Set the black and white points at the 0.5% and 99.5% marks of this component."
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:827
+#: plugin/_shared/levels_ui.py:1049
 #: plugin/black-white/black-white.py:445
 #: plugin/channel-mixer/channel-mixer.py:472
-#: plugin/curves/curves.py:788
+#: plugin/curves/curves.py:809
 #: plugin/histogram-scope/histogram-scope.py:718
-#: plugin/levels/levels.py:688
-#: plugin/photo-filter/photo-filter.py:275
+#: plugin/levels/levels.py:899
+#: plugin/photo-filter/photo-filter.py:299
 #: plugin/tricks/tricks.py:577
 msgid "Reset"
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:992
+#: plugin/_shared/levels_ui.py:1236
 msgid "A named starting point for the current component. 'Custom' keeps the values below; 'Default' resets every component."
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:1001
+#: plugin/_shared/levels_ui.py:1245
 msgid "Levels for the %s component."
 msgstr ""
 
-#: plugin/_shared/levels_ui.py:1010
+#: plugin/_shared/levels_ui.py:1254
 #: plugin/black-white/black-white.py:602
 #: plugin/channel-mixer/channel-mixer.py:662
-#: plugin/edit-filter/edit-filter.py:315
-#: plugin/edit-filter/edit-filter.py:320
-#: plugin/levels/levels.py:863
-#: plugin/max-min/max-min.py:255
-#: plugin/photo-filter/photo-filter.py:487
+#: plugin/edit-filter/edit-filter.py:312
+#: plugin/edit-filter/edit-filter.py:317
+#: plugin/levels/levels.py:1096
+#: plugin/max-min/max-min.py:291
+#: plugin/photo-filter/photo-filter.py:511
 msgid "Select a layer or one of its masks."
 msgstr ""
 
@@ -5727,7 +5738,7 @@ msgstr ""
 #: plugin/ai-neutral-grey/ai-neutral-grey.py:77
 #: plugin/alpha-curves/alpha-curves.py:184
 #: plugin/channel-smooth/channel-smooth.py:76
-#: plugin/color-range/color-range.py:183
+#: plugin/color-range/color-range.py:184
 #: plugin/dodge-burn/dodge-burn.py:176
 #: plugin/luminosity-mask/luminosity-mask.py:187
 #: plugin/neutral-grey/neutral-grey.py:159
@@ -5867,8 +5878,8 @@ msgstr ""
 
 #: plugin/ai-dodge-burn/ai-dodge-burn.py:213
 #: plugin/ai-frequency-separation/ai-frequency-separation.py:200
-#: plugin/ai-inpaint/ai-inpaint.py:1403
-#: plugin/ai-inpaint/ai-inpaint.py:1568
+#: plugin/ai-inpaint/ai-inpaint.py:1404
+#: plugin/ai-inpaint/ai-inpaint.py:1569
 #: plugin/ai-neutral-grey/ai-neutral-grey.py:207
 #: plugin/ai-outpaint/ai-outpaint.py:556
 #: plugin/ai-upscale/ai-upscale.py:248
@@ -5877,8 +5888,8 @@ msgstr ""
 
 #: plugin/ai-dodge-burn/ai-dodge-burn.py:214
 #: plugin/ai-frequency-separation/ai-frequency-separation.py:201
-#: plugin/ai-inpaint/ai-inpaint.py:1404
-#: plugin/ai-inpaint/ai-inpaint.py:1569
+#: plugin/ai-inpaint/ai-inpaint.py:1405
+#: plugin/ai-inpaint/ai-inpaint.py:1570
 #: plugin/ai-neutral-grey/ai-neutral-grey.py:208
 #: plugin/ai-outpaint/ai-outpaint.py:557
 #: plugin/ai-upscale/ai-upscale.py:249
@@ -5887,8 +5898,8 @@ msgstr ""
 
 #: plugin/ai-dodge-burn/ai-dodge-burn.py:217
 #: plugin/ai-frequency-separation/ai-frequency-separation.py:204
-#: plugin/ai-inpaint/ai-inpaint.py:1223
-#: plugin/ai-inpaint/ai-inpaint.py:1229
+#: plugin/ai-inpaint/ai-inpaint.py:1224
+#: plugin/ai-inpaint/ai-inpaint.py:1230
 #: plugin/ai-neutral-grey/ai-neutral-grey.py:211
 #: plugin/ai-outpaint/ai-outpaint.py:474
 #: plugin/ai-outpaint/ai-outpaint.py:480
@@ -6231,68 +6242,68 @@ msgstr ""
 msgid "ComfyUI is not installed yet — choose the folder or run the one-click install first."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1109
+#: plugin/ai-inpaint/ai-inpaint.py:1110
 msgid "Starting… wait 10–30 s, then press Refresh."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1111
+#: plugin/ai-inpaint/ai-inpaint.py:1112
 msgid "Could not start ComfyUI — install the plug-in's _shared folder (comfy_launcher)."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1116
+#: plugin/ai-inpaint/ai-inpaint.py:1117
 msgid "Starting in the background (pid %d)… wait 10–30 s, then press Refresh. Log: %s"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1120
+#: plugin/ai-inpaint/ai-inpaint.py:1121
 msgid "Could not start ComfyUI: %s"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1124
+#: plugin/ai-inpaint/ai-inpaint.py:1125
 msgid "Stop ComfyUI from its console window."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1127
+#: plugin/ai-inpaint/ai-inpaint.py:1128
 msgid "Stopped."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1128
+#: plugin/ai-inpaint/ai-inpaint.py:1129
 msgid "Nothing to stop — %s"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1155
+#: plugin/ai-inpaint/ai-inpaint.py:1156
 msgid "Erase what is in the box: describe the background that should be left behind, e.g. \"empty wooden table, wood grain\""
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1160
+#: plugin/ai-inpaint/ai-inpaint.py:1161
 msgid "What to paint"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1161
+#: plugin/ai-inpaint/ai-inpaint.py:1162
 msgid "Pick a subject and the prompt starts from it — the prompt box then only needs the details (colour, pose, surroundings). Choose \"Erase\" when the box should end up empty."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1167
+#: plugin/ai-inpaint/ai-inpaint.py:1168
 msgid "What to paint (none / erase / cat / dog / person / flower / tree / coffee / food / car)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1169
+#: plugin/ai-inpaint/ai-inpaint.py:1170
 msgid "Leave empty for none"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1208
+#: plugin/ai-inpaint/ai-inpaint.py:1209
 msgid "Automatic prefers an inpaint-only model: it is the one that was trained with holes in the picture. A plain model still works, but thin structures nearby may keep a visible seam. Add more models with the \"AI Environment\" menu entry."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1216
+#: plugin/ai-inpaint/ai-inpaint.py:1217
 #: plugin/ai-outpaint/ai-outpaint.py:468
 msgid "Automatic (recommended)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1217
+#: plugin/ai-inpaint/ai-inpaint.py:1218
 msgid "Prefers an inpaint-only model"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1221
+#: plugin/ai-inpaint/ai-inpaint.py:1222
 #: plugin/ai-outpaint/ai-outpaint.py:472
 #: plugin/ai-upscale/ai-upscale.py:203
 #: plugin/cutout/cutout.py:510
@@ -6300,277 +6311,277 @@ msgstr ""
 msgid "From this ComfyUI installation"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1278
+#: plugin/ai-inpaint/ai-inpaint.py:1279
 #: plugin/ai-outpaint/ai-outpaint.py:276
 msgid "plugin/_shared/mask_io.py is missing: install the _shared folder next to the plug-in"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1283
+#: plugin/ai-inpaint/ai-inpaint.py:1284
 msgid "Type what to select: an English noun phrase like \"ear\", \"left eye\", \"the white shirt\". One object at a time works best — \"ear\" finds ears, \"ear and nose\" usually finds nothing."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1324
+#: plugin/ai-inpaint/ai-inpaint.py:1325
 msgid "AI Environment…"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1326
+#: plugin/ai-inpaint/ai-inpaint.py:1327
 msgid "AI Environment: install / start ComfyUI, list checkpoints"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1327
+#: plugin/ai-inpaint/ai-inpaint.py:1328
 msgid "Shows whether ComfyUI answers, which models it offers, and the buttons to install it once or start it. Changes nothing in the image."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1345
+#: plugin/ai-inpaint/ai-inpaint.py:1346
 msgid "Prompt — what the selection should become"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1346
+#: plugin/ai-inpaint/ai-inpaint.py:1347
 msgid "Describe the RESULT. Chinese is fine for common words (the plug-in translates them); SD itself only reads English. To remove a bottle, write \"empty wooden table, wood grain\" rather than \"remove the bottle\". Keep the selection tight around the thing you are painting — the model scales what it draws to fill the mask."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1355
+#: plugin/ai-inpaint/ai-inpaint.py:1356
 #: plugin/ai-outpaint/ai-outpaint.py:533
 msgid "Negative prompt"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1356
+#: plugin/ai-inpaint/ai-inpaint.py:1357
 msgid "What must not appear — put the thing you are deleting here"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1361
+#: plugin/ai-inpaint/ai-inpaint.py:1362
 msgid "Variations — how many to draw and rank"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1362
+#: plugin/ai-inpaint/ai-inpaint.py:1363
 msgid "Draw this many candidates in one go, score them (seam sharpness, how soft or busy the fill is against its surroundings, colour step across the edge, changes outside the selection) and keep the best one visible. The rest stay on the layer stack, hidden: click their eye to swap. 1 = old behaviour, one shot, no ranking."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1370
+#: plugin/ai-inpaint/ai-inpaint.py:1371
 #: plugin/ai-outpaint/ai-outpaint.py:549
 msgid "Pick from candidates"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1371
+#: plugin/ai-inpaint/ai-inpaint.py:1372
 msgid "With 2 or more variations, show the results side by side and let you choose which one to keep. Untick it to go straight to the top-scored one. Only interactive runs ask — batch and \"Repeat last\" never open a window."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1379
+#: plugin/ai-inpaint/ai-inpaint.py:1380
 msgid "AI Inpaint (Advanced)…"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1381
+#: plugin/ai-inpaint/ai-inpaint.py:1382
 msgid "AI Inpaint (Advanced): every sampling and blending knob"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1382
+#: plugin/ai-inpaint/ai-inpaint.py:1383
 msgid "Selection + prompt -> ComfyUI inpaint -> new layer with a feathered selection mask. Exposes steps/CFG/seed/denoise/mask grow/feather/working scale."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1387
+#: plugin/ai-inpaint/ai-inpaint.py:1388
 msgid "AI Inpaint…"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1389
+#: plugin/ai-inpaint/ai-inpaint.py:1390
 msgid "AI Inpaint: frame the area, say what should be there, done"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1390
+#: plugin/ai-inpaint/ai-inpaint.py:1391
 msgid "Selection + prompt -> ComfyUI inpaint -> new layer. Only asks what to paint; the sampling settings use good defaults. Use \"AI Inpaint (Advanced)\" to change them."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1408
+#: plugin/ai-inpaint/ai-inpaint.py:1409
 #: plugin/ai-outpaint/ai-outpaint.py:561
 #: plugin/vanishing-point/vanishing-point.py:389
 msgid "Steps"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1408
+#: plugin/ai-inpaint/ai-inpaint.py:1409
 msgid "Sampling steps (25 is a good default)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1411
+#: plugin/ai-inpaint/ai-inpaint.py:1412
 #: plugin/ai-outpaint/ai-outpaint.py:564
 msgid "CFG"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1411
+#: plugin/ai-inpaint/ai-inpaint.py:1412
 #: plugin/ai-outpaint/ai-outpaint.py:564
 msgid "Prompt guidance strength"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1414
+#: plugin/ai-inpaint/ai-inpaint.py:1415
 #: plugin/ai-outpaint/ai-outpaint.py:567
 msgid "Random seed; -1 picks a new one each run"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1417
+#: plugin/ai-inpaint/ai-inpaint.py:1418
 msgid "Denoise"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1418
+#: plugin/ai-inpaint/ai-inpaint.py:1419
 msgid "1.0 fully repaints the masked area, lower keeps more of it"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1421
+#: plugin/ai-inpaint/ai-inpaint.py:1422
 msgid "Grow mask"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1422
+#: plugin/ai-inpaint/ai-inpaint.py:1423
 msgid "Pixels to expand the selection before sending (softens seams)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1425
+#: plugin/ai-inpaint/ai-inpaint.py:1426
 msgid "Model mask grow"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1426
+#: plugin/ai-inpaint/ai-inpaint.py:1427
 msgid "Extra pixels the model may touch (8 px = 1 latent cell; bigger = fewer seams, more drift)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1431
+#: plugin/ai-inpaint/ai-inpaint.py:1432
 msgid "Feather radius of the layer mask used when pasting back"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1434
-#: plugin/ai-inpaint/ai-inpaint.py:1572
+#: plugin/ai-inpaint/ai-inpaint.py:1435
+#: plugin/ai-inpaint/ai-inpaint.py:1573
 #: plugin/ai-outpaint/ai-outpaint.py:575
 #: plugin/ai-upscale/ai-upscale.py:252
 msgid "Timeout (s)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1435
+#: plugin/ai-inpaint/ai-inpaint.py:1436
 msgid "How long to wait for ComfyUI before giving up"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1438
+#: plugin/ai-inpaint/ai-inpaint.py:1439
 #: plugin/cutout/cutout.py:559
 msgid "Keep mask channel"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1439
+#: plugin/ai-inpaint/ai-inpaint.py:1440
 msgid "Keep the 'AI Mask' channel so the result can be re-masked later"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1442
+#: plugin/ai-inpaint/ai-inpaint.py:1443
 msgid "Working scale"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1443
+#: plugin/ai-inpaint/ai-inpaint.py:1444
 msgid "0 = fit the model's native size (SD1.5 512, SDXL 1024); 1.0 = send the crop unchanged"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1451
+#: plugin/ai-inpaint/ai-inpaint.py:1452
 #: plugin/alpha-curves/alpha-curves.py:276
-#: plugin/bg-eraser/bg-eraser.py:492
+#: plugin/bg-eraser/bg-eraser.py:493
 #: plugin/channel-to-mask/channel-to-mask.py:214
-#: plugin/color-range/color-range.py:501
-#: plugin/color-scope/color-scope.py:815
-#: plugin/curves/curves.py:1226
+#: plugin/color-range/color-range.py:503
+#: plugin/color-scope/color-scope.py:818
+#: plugin/curves/curves.py:1417
 #: plugin/cutout/cutout.py:646
-#: plugin/histogram-scope/histogram-scope.py:1221
-#: plugin/layer-style/layer-style.py:1179
+#: plugin/histogram-scope/histogram-scope.py:1223
+#: plugin/layer-style/layer-style.py:1189
 #: plugin/layer-to-channel/layer-to-channel.py:297
 #: plugin/layer-to-selection/layer-to-selection.py:301
-#: plugin/mesh-warp/mesh-warp.py:974
-#: plugin/puppet-warp/puppet-warp.py:742
-#: plugin/refine-mask/refine-mask.py:764
+#: plugin/mesh-warp/mesh-warp.py:1060
+#: plugin/puppet-warp/puppet-warp.py:802
+#: plugin/refine-mask/refine-mask.py:765
 #: plugin/select-subject/select-subject.py:532
-#: plugin/vanishing-point/vanishing-point.py:1009
+#: plugin/vanishing-point/vanishing-point.py:1010
 #: plugin/curves/presets/curves-presets/curves-presets.py:96
 msgid "No image or no layer selected"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1512
+#: plugin/ai-inpaint/ai-inpaint.py:1513
 msgid "Select what"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1513
+#: plugin/ai-inpaint/ai-inpaint.py:1514
 msgid "An English noun phrase naming ONE thing to select: \"ear\", \"left eye\", \"the white shirt\", \"hair\". The result is a normal selection — AI Inpaint, colour work and everything else can follow. Nothing is painted here."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1524
+#: plugin/ai-inpaint/ai-inpaint.py:1525
 msgid "Tiny — fastest, fine for one clean object"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1525
+#: plugin/ai-inpaint/ai-inpaint.py:1526
 msgid "Small — a bit more accurate, still quick"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1526
+#: plugin/ai-inpaint/ai-inpaint.py:1527
 msgid "Base+ — slower, better on cluttered photos"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1527
+#: plugin/ai-inpaint/ai-inpaint.py:1528
 msgid "Large — slowest, best edges"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1532
+#: plugin/ai-inpaint/ai-inpaint.py:1533
 msgid "Weights in models\\sam2"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1534
-#: plugin/ai-inpaint/ai-inpaint.py:1540
+#: plugin/ai-inpaint/ai-inpaint.py:1535
+#: plugin/ai-inpaint/ai-inpaint.py:1541
 msgid "SAM2 model"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1535
+#: plugin/ai-inpaint/ai-inpaint.py:1536
 msgid "Bigger = better edges, slower. Tiny is enough for a clear object; try Base+ when hair or clutter gets in the way."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1541
+#: plugin/ai-inpaint/ai-inpaint.py:1542
 msgid "ComfyUI-RMBG not found — leave empty"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1545
+#: plugin/ai-inpaint/ai-inpaint.py:1546
 msgid "Detection threshold"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1546
+#: plugin/ai-inpaint/ai-inpaint.py:1547
 msgid "How sure GroundingDINO must be before it proposes a box. Lower finds more (and more wrong) objects; raise it to 0.4 if the selection grabs things you did not name."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1551
+#: plugin/ai-inpaint/ai-inpaint.py:1552
 msgid "Grow selection"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1552
+#: plugin/ai-inpaint/ai-inpaint.py:1553
 msgid "Pixels to expand after selecting (4 is a good default; keeps the old edge from showing when you fill or feather afterwards)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1556
+#: plugin/ai-inpaint/ai-inpaint.py:1557
 msgid "Shift selection X"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1557
+#: plugin/ai-inpaint/ai-inpaint.py:1558
 msgid "Move the finished selection sideways. SAM2 outlines the object itself; to ADD something next to it (a hook on the wall, an earring under the lobe) shift the selection onto the empty spot first, otherwise the model repaints the object too."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1563
+#: plugin/ai-inpaint/ai-inpaint.py:1564
 msgid "Shift selection Y"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1564
+#: plugin/ai-inpaint/ai-inpaint.py:1565
 msgid "Move the finished selection up/down. Positive = down. Use it with Shift X to aim at the empty area where the new thing goes."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1573
+#: plugin/ai-inpaint/ai-inpaint.py:1574
 msgid "How long to wait before giving up (first run also loads GroundingDINO + SAM2, which takes a while)"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1577
+#: plugin/ai-inpaint/ai-inpaint.py:1578
 msgid "AI Select by Name…"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1579
+#: plugin/ai-inpaint/ai-inpaint.py:1580
 msgid "AI Select by Name: type what to select, get a selection"
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1580
+#: plugin/ai-inpaint/ai-inpaint.py:1581
 msgid "Uploads the layer to ComfyUI, runs SAM2 (with GroundingDINO for the text-to-box step) and turns the mask into a normal GIMP selection. Needs ComfyUI-RMBG plus the SAM2 / GroundingDINO weights; nothing in the image is modified."
 msgstr ""
 
-#: plugin/ai-inpaint/ai-inpaint.py:1604
+#: plugin/ai-inpaint/ai-inpaint.py:1605
 msgid "Nothing matched. GroundingDINO puts a box around what it recognises, so try a plainer noun (\"ear\", \"shoe\", \"cup\"), lower the threshold to ~0.2, or check that the thing is actually in the picture."
 msgstr ""
 
@@ -6913,7 +6924,7 @@ msgid "Could not create a layer mask from the selection"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:236
-#: plugin/bg-eraser/bg-eraser.py:475
+#: plugin/bg-eraser/bg-eraser.py:476
 msgid "Background Eraser"
 msgstr ""
 
@@ -6923,17 +6934,17 @@ msgid "Red overlay"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:272
-#: plugin/bg-eraser/bg-eraser.py:441
+#: plugin/bg-eraser/bg-eraser.py:442
 msgid "Sample"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:273
-#: plugin/bg-eraser/bg-eraser.py:435
+#: plugin/bg-eraser/bg-eraser.py:436
 msgid "Auto (median of the borders)"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:274
-#: plugin/bg-eraser/bg-eraser.py:438
+#: plugin/bg-eraser/bg-eraser.py:439
 msgid "Foreground colour"
 msgstr ""
 
@@ -6942,7 +6953,7 @@ msgid "Auto reads a median colour from a thin band along the four borders — a 
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:282
-#: plugin/bg-eraser/bg-eraser.py:416
+#: plugin/bg-eraser/bg-eraser.py:417
 msgid "Tolerance"
 msgstr ""
 
@@ -6951,7 +6962,7 @@ msgid "How far a pixel may sit from the background colour and still be erased. T
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:288
-#: plugin/bg-eraser/bg-eraser.py:421
+#: plugin/bg-eraser/bg-eraser.py:422
 msgid "Soft edge"
 msgstr ""
 
@@ -6960,7 +6971,7 @@ msgid "Width of the colour ramp above the tolerance, in the same units. This is 
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:296
-#: plugin/bg-eraser/bg-eraser.py:430
+#: plugin/bg-eraser/bg-eraser.py:431
 msgid "Only erase what touches the border"
 msgstr ""
 
@@ -6977,12 +6988,12 @@ msgid "Pixels close to the foreground colour are kept no matter what. 0 turns it
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:311
-#: plugin/bg-eraser/bg-eraser.py:444
+#: plugin/bg-eraser/bg-eraser.py:445
 msgid "Erase the pixels"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:312
-#: plugin/bg-eraser/bg-eraser.py:446
+#: plugin/bg-eraser/bg-eraser.py:447
 msgid "Layer mask (non-destructive)"
 msgstr ""
 
@@ -6999,8 +7010,8 @@ msgid " · no numpy, preview is coarse"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:359
-#: plugin/mesh-warp/mesh-warp.py:449
-#: plugin/puppet-warp/puppet-warp.py:478
+#: plugin/mesh-warp/mesh-warp.py:482
+#: plugin/puppet-warp/puppet-warp.py:511
 #: plugin/refine-mask/refine-mask.py:576
 #: plugin/vanishing-point/vanishing-point.py:544
 msgid "Preview failed: %s"
@@ -7011,89 +7022,89 @@ msgstr ""
 msgid "This build of GIMP has no GTK — running with the current values. (%s)"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:417
+#: plugin/bg-eraser/bg-eraser.py:418
 msgid "How far a pixel may sit from the background colour and still be erased; roughly a per-channel difference"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:422
+#: plugin/bg-eraser/bg-eraser.py:423
 msgid "Width of the colour ramp above the tolerance. Not a feather: the subject outline does not move"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:426
+#: plugin/bg-eraser/bg-eraser.py:427
 msgid "Protect foreground colour"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:427
+#: plugin/bg-eraser/bg-eraser.py:428
 msgid "Keep pixels close to the foreground colour no matter what; 0 turns it off"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:431
+#: plugin/bg-eraser/bg-eraser.py:432
 msgid "On: only the background connected to the canvas border is erased, so a background-coloured spot inside the subject survives"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:436
+#: plugin/bg-eraser/bg-eraser.py:437
 msgid "Read the background colour from a thin band along the four borders, per channel median"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:439
+#: plugin/bg-eraser/bg-eraser.py:440
 msgid "Use the current foreground colour as the background to erase"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:441
+#: plugin/bg-eraser/bg-eraser.py:442
 msgid "Where the background colour comes from"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:445
+#: plugin/bg-eraser/bg-eraser.py:446
 msgid "Clear the background to transparency on the current layer"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:447
+#: plugin/bg-eraser/bg-eraser.py:448
 msgid "Add a layer mask instead of touching pixels"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:448
-#: plugin/blend/blend.py:630
+#: plugin/bg-eraser/bg-eraser.py:449
+#: plugin/blend/blend.py:631
 msgid "Selection only"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:449
+#: plugin/bg-eraser/bg-eraser.py:450
 msgid "Select the part that is kept (the subject). Invert the selection to get the background instead"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:452
+#: plugin/bg-eraser/bg-eraser.py:453
 msgid "What to do with the result"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:455
-#: plugin/refine-mask/refine-mask.py:726
+#: plugin/bg-eraser/bg-eraser.py:456
+#: plugin/refine-mask/refine-mask.py:727
 msgid "Working size"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:456
+#: plugin/bg-eraser/bg-eraser.py:457
 msgid "Long edge the colour test runs at, then scaled back with C code. 0 = auto: full resolution when numpy is installed, 1600 otherwise"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:477
+#: plugin/bg-eraser/bg-eraser.py:478
 msgid "Erase a plain background by colour: tolerance, soft colour ramp, border-connected only, protect foreground"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:479
+#: plugin/bg-eraser/bg-eraser.py:480
 msgid "The algorithm of Photoshop's Background Eraser without the brush — GIMP 3 plug-ins cannot register tools. Runs once over the whole layer or the current selection, with a live preview."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:497
+#: plugin/bg-eraser/bg-eraser.py:498
 msgid "A layer group has no pixels — pick a raster layer"
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:519
+#: plugin/bg-eraser/bg-eraser.py:520
 msgid "Erased %.1f%% of %s (background %s) in %.1f s."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:523
+#: plugin/bg-eraser/bg-eraser.py:524
 msgid "The old layer mask was applied to the alpha first."
 msgstr ""
 
-#: plugin/bg-eraser/bg-eraser.py:526
+#: plugin/bg-eraser/bg-eraser.py:527
 msgid "No numpy: run tools/install_gimp_numpy.py for full-resolution speed."
 msgstr ""
 
@@ -7203,187 +7214,187 @@ msgstr ""
 msgid "_OK"
 msgstr ""
 
-#: plugin/blend/blend.py:595
+#: plugin/blend/blend.py:596
 msgid "RGB"
 msgstr ""
 
-#: plugin/blend/blend.py:600
+#: plugin/blend/blend.py:601
 msgid "Target"
 msgstr ""
 
-#: plugin/blend/blend.py:609
-#: plugin/blend/blend.py:644
+#: plugin/blend/blend.py:610
+#: plugin/blend/blend.py:645
 msgid "Mask"
 msgstr ""
 
-#: plugin/blend/blend.py:610
-#: plugin/blend/blend.py:646
-#: plugin/blend/blend.py:825
-#: plugin/blend/blend.py:886
+#: plugin/blend/blend.py:611
+#: plugin/blend/blend.py:647
+#: plugin/blend/blend.py:826
+#: plugin/blend/blend.py:887
 msgid "Result"
 msgstr ""
 
-#: plugin/blend/blend.py:630
+#: plugin/blend/blend.py:631
 msgid "Whole layer"
 msgstr ""
 
-#: plugin/blend/blend.py:633
-#: plugin/blend/blend.py:838
+#: plugin/blend/blend.py:634
+#: plugin/blend/blend.py:839
 msgid "Source 1"
 msgstr ""
 
-#: plugin/blend/blend.py:645
-#: plugin/blend/blend.py:893
-#: plugin/color-range/color-range.py:337
-#: plugin/color-range/color-range.py:350
+#: plugin/blend/blend.py:646
+#: plugin/blend/blend.py:894
+#: plugin/color-range/color-range.py:338
+#: plugin/color-range/color-range.py:351
 msgid "Range"
 msgstr ""
 
-#: plugin/blend/blend.py:647
-#: plugin/blend/blend.py:897
+#: plugin/blend/blend.py:648
+#: plugin/blend/blend.py:898
 msgid "Load result as selection"
 msgstr ""
 
-#: plugin/blend/blend.py:671
-#: plugin/convert/convert.py:662
+#: plugin/blend/blend.py:672
+#: plugin/convert/convert.py:671
 #: plugin/luminosity-mask/luminosity-mask.py:245
 #: plugin/observe/observe.py:455
-#: plugin/ring-palette/ring-palette.py:1057
-#: plugin/super-palette/super-palette.py:648
+#: plugin/ring-palette/ring-palette.py:1068
+#: plugin/super-palette/super-palette.py:659
 msgid "No image"
 msgstr ""
 
-#: plugin/blend/blend.py:774
+#: plugin/blend/blend.py:775
 msgid "Apply Image: blend a layer from any open image onto this one, per channel, with mask and opacity"
 msgstr ""
 
-#: plugin/blend/blend.py:776
+#: plugin/blend/blend.py:777
 msgid "Replicates Image > Apply Image from the classic image editor."
 msgstr ""
 
-#: plugin/blend/blend.py:777
+#: plugin/blend/blend.py:778
 msgid "Apply Image..."
 msgstr ""
 
-#: plugin/blend/blend.py:781
-#: plugin/blend/blend.py:857
+#: plugin/blend/blend.py:782
+#: plugin/blend/blend.py:858
 msgid "0 = Normal .. 25 = Luminosity (PS order)"
 msgstr ""
 
-#: plugin/blend/blend.py:784
-#: plugin/blend/blend.py:860
+#: plugin/blend/blend.py:785
+#: plugin/blend/blend.py:861
 msgid "Blend strength"
 msgstr ""
 
-#: plugin/blend/blend.py:792
-#: plugin/blend/blend.py:868
+#: plugin/blend/blend.py:793
+#: plugin/blend/blend.py:869
 msgid "Add/Subtract only: value added after scaling (-255..255)"
 msgstr ""
 
-#: plugin/blend/blend.py:795
+#: plugin/blend/blend.py:796
 msgid "0 RGB, 1 R, 2 G, 3 B, 4 Alpha"
 msgstr ""
 
-#: plugin/blend/blend.py:798
-#: plugin/blend/blend.py:842
+#: plugin/blend/blend.py:799
+#: plugin/blend/blend.py:843
 msgid "0 Gray, 1 R, 2 G, 3 B, 4 Alpha, 5 mask"
 msgstr ""
 
-#: plugin/blend/blend.py:800
+#: plugin/blend/blend.py:801
 msgid "Source image"
 msgstr ""
 
-#: plugin/blend/blend.py:801
+#: plugin/blend/blend.py:802
 msgid "-1 = this image, else index of open images"
 msgstr ""
 
-#: plugin/blend/blend.py:804
-#: plugin/blend/blend.py:813
-#: plugin/blend/blend.py:854
-#: plugin/blend/blend.py:877
+#: plugin/blend/blend.py:805
+#: plugin/blend/blend.py:814
+#: plugin/blend/blend.py:855
+#: plugin/blend/blend.py:878
 msgid "Layer name; empty = first layer"
 msgstr ""
 
-#: plugin/blend/blend.py:807
-#: plugin/blend/blend.py:871
+#: plugin/blend/blend.py:808
+#: plugin/blend/blend.py:872
 msgid "Limit the effect with a mask"
 msgstr ""
 
-#: plugin/blend/blend.py:809
-#: plugin/blend/blend.py:873
+#: plugin/blend/blend.py:810
+#: plugin/blend/blend.py:874
 msgid "Mask image"
 msgstr ""
 
-#: plugin/blend/blend.py:810
-#: plugin/blend/blend.py:850
-#: plugin/blend/blend.py:874
+#: plugin/blend/blend.py:811
+#: plugin/blend/blend.py:851
+#: plugin/blend/blend.py:875
 msgid "-1 = this image"
 msgstr ""
 
-#: plugin/blend/blend.py:812
-#: plugin/blend/blend.py:876
+#: plugin/blend/blend.py:813
+#: plugin/blend/blend.py:877
 msgid "Mask layer"
 msgstr ""
 
-#: plugin/blend/blend.py:816
-#: plugin/blend/blend.py:880
+#: plugin/blend/blend.py:817
+#: plugin/blend/blend.py:881
 msgid "0 Gray .. 5 layer mask"
 msgstr ""
 
-#: plugin/blend/blend.py:819
-#: plugin/blend/blend.py:883
+#: plugin/blend/blend.py:820
+#: plugin/blend/blend.py:884
 msgid "Use the inverted mask"
 msgstr ""
 
-#: plugin/blend/blend.py:823
+#: plugin/blend/blend.py:824
 msgid "Leave transparent pixels alone"
 msgstr ""
 
-#: plugin/blend/blend.py:826
+#: plugin/blend/blend.py:827
 msgid "0 composite, 1 new grey layer"
 msgstr ""
 
-#: plugin/blend/blend.py:830
+#: plugin/blend/blend.py:831
 msgid "Calculations: blend two channels from any open image into a selection, channel, grey layer or layer alpha"
 msgstr ""
 
-#: plugin/blend/blend.py:832
+#: plugin/blend/blend.py:833
 msgid "Replicates Image > Calculations from the classic image editor."
 msgstr ""
 
-#: plugin/blend/blend.py:833
+#: plugin/blend/blend.py:834
 msgid "Calculations..."
 msgstr ""
 
-#: plugin/blend/blend.py:841
+#: plugin/blend/blend.py:842
 msgid "%s channel"
 msgstr ""
 
-#: plugin/blend/blend.py:845
+#: plugin/blend/blend.py:846
 msgid "Invert %s"
 msgstr ""
 
-#: plugin/blend/blend.py:846
+#: plugin/blend/blend.py:847
 msgid "Invert this channel first"
 msgstr ""
 
-#: plugin/blend/blend.py:849
+#: plugin/blend/blend.py:850
 msgid "%s image"
 msgstr ""
 
-#: plugin/blend/blend.py:853
+#: plugin/blend/blend.py:854
 msgid "%s layer"
 msgstr ""
 
-#: plugin/blend/blend.py:887
+#: plugin/blend/blend.py:888
 msgid "0 selection, 1 new channel, 2 grey layer, 3 layer alpha"
 msgstr ""
 
-#: plugin/blend/blend.py:894
+#: plugin/blend/blend.py:895
 msgid "0 whole layer, 1 current selection only"
 msgstr ""
 
-#: plugin/blend/blend.py:898
+#: plugin/blend/blend.py:899
 msgid "Also load the computed grey as the image selection"
 msgstr ""
 
@@ -7588,7 +7599,7 @@ msgid "No channel named \"%s\"."
 msgstr ""
 
 #: plugin/channel-to-mask/channel-to-mask.py:109
-#: plugin/convert/convert.py:158
+#: plugin/convert/convert.py:152
 msgid "This image has no channels yet; create one in the Channels dock first."
 msgstr ""
 
@@ -7601,7 +7612,7 @@ msgid "No layer selected."
 msgstr ""
 
 #: plugin/channel-to-mask/channel-to-mask.py:141
-#: plugin/convert/convert.py:301
+#: plugin/convert/convert.py:295
 msgid "A layer group has no pixels and cannot take a mask; merge the group first."
 msgstr ""
 
@@ -7649,8 +7660,8 @@ msgid "清晰度 / 去朦胧"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:170
-#: plugin/export-lut/export-lut.py:175
-#: plugin/export-lut/export-lut.py:255
+#: plugin/export-lut/export-lut.py:176
+#: plugin/export-lut/export-lut.py:256
 #: plugin/lens-correction/lens-correction.py:162
 #: plugin/split-tone/split-tone.py:174
 msgid "取消"
@@ -7748,8 +7759,8 @@ msgid "JSON object with the operator's own property names: clarity, clarity-radi
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:321
-#: plugin/curves/curves.py:856
-#: plugin/curves/curves.py:1173
+#: plugin/curves/curves.py:909
+#: plugin/curves/curves.py:1364
 #: plugin/lens-correction/lens-correction.py:366
 #: plugin/split-tone/split-tone.py:316
 msgid "Live filter (re-editable)"
@@ -7761,15 +7772,15 @@ msgid "Attach as a live filter: pixels stay untouched and re-running the dialog 
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:324
-#: plugin/curves/curves.py:857
-#: plugin/curves/curves.py:1176
+#: plugin/curves/curves.py:910
+#: plugin/curves/curves.py:1367
 #: plugin/lens-correction/lens-correction.py:369
 #: plugin/split-tone/split-tone.py:318
 msgid "Bake into this layer"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:325
-#: plugin/curves/curves.py:1177
+#: plugin/curves/curves.py:1368
 #: plugin/lens-correction/lens-correction.py:370
 #: plugin/split-tone/split-tone.py:319
 msgid "Write the result into the layer pixels"
@@ -7788,7 +7799,7 @@ msgid "Bake into a copy above the original, leaving it untouched"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:329
-#: plugin/curves/curves.py:1179
+#: plugin/curves/curves.py:1370
 #: plugin/lens-correction/lens-correction.py:374
 #: plugin/split-tone/split-tone.py:323
 msgid "Where the result goes"
@@ -7813,97 +7824,97 @@ msgid "没有图层 / no layer selected"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:382
-#: plugin/export-lut/export-lut.py:109
+#: plugin/export-lut/export-lut.py:110
 #: plugin/lens-correction/lens-correction.py:428
 #: plugin/split-tone/split-tone.py:376
 msgid "请选一个像素图层（不是通道 / 路径）"
 msgstr ""
 
-#: plugin/color-range/color-range.py:94
-#: plugin/color-range/color-range.py:328
+#: plugin/color-range/color-range.py:95
+#: plugin/color-range/color-range.py:329
 msgid "Picked colour"
 msgstr ""
 
-#: plugin/color-range/color-range.py:172
+#: plugin/color-range/color-range.py:173
 msgid "The lb:color-mask-select operation (the pixel engine behind Color Range) is missing. Install the operator package from dist/, or build it with ./build.sh."
 msgstr ""
 
-#: plugin/color-range/color-range.py:186
-#: plugin/histogram-scope/histogram-scope.py:1226
+#: plugin/color-range/color-range.py:187
+#: plugin/histogram-scope/histogram-scope.py:1228
 #: plugin/tricks/tricks.py:138
 msgid "A layer group has no pixels of its own; pick a raster layer."
 msgstr ""
 
-#: plugin/color-range/color-range.py:195
-#: plugin/color-range/color-range.py:220
+#: plugin/color-range/color-range.py:196
+#: plugin/color-range/color-range.py:221
 msgid "Color Range"
 msgstr ""
 
-#: plugin/color-range/color-range.py:228
-#: plugin/edit-filter/edit-filter.py:63
-#: plugin/layer-style/layer-style.py:464
-#: plugin/layer-style/layer-style.py:741
+#: plugin/color-range/color-range.py:229
+#: plugin/edit-filter/edit-filter.py:58
+#: plugin/layer-style/layer-style.py:472
+#: plugin/layer-style/layer-style.py:749
 msgid "Cancel"
 msgstr ""
 
-#: plugin/color-range/color-range.py:229
+#: plugin/color-range/color-range.py:230
 msgid "OK"
 msgstr ""
 
-#: plugin/color-range/color-range.py:238
+#: plugin/color-range/color-range.py:239
 #: plugin/refine-mask/refine-mask.py:483
-#: plugin/refine-mask/refine-mask.py:716
+#: plugin/refine-mask/refine-mask.py:717
 msgid "Selection"
 msgstr ""
 
-#: plugin/color-range/color-range.py:272
+#: plugin/color-range/color-range.py:273
 msgid "Red overlay preview"
 msgstr ""
 
-#: plugin/color-range/color-range.py:281
+#: plugin/color-range/color-range.py:282
 msgid "<small>On OK the mask is written into the layer alpha (the red overlay is preview only and is never baked in).</small>"
 msgstr ""
 
-#: plugin/color-range/color-range.py:317
-#: plugin/color-range/color-range.py:341
-#: plugin/color-range/color-range.py:354
-#: plugin/color-range/color-range.py:371
+#: plugin/color-range/color-range.py:318
+#: plugin/color-range/color-range.py:342
+#: plugin/color-range/color-range.py:355
+#: plugin/color-range/color-range.py:372
 msgid "Color tolerance"
 msgstr ""
 
-#: plugin/color-range/color-range.py:332
+#: plugin/color-range/color-range.py:333
 msgid "Minimum chroma"
 msgstr ""
 
-#: plugin/color-range/color-range.py:345
+#: plugin/color-range/color-range.py:346
 msgid "<small>Luminance at or above this value counts as highlights; below it is the transition band.</small>"
 msgstr ""
 
-#: plugin/color-range/color-range.py:358
+#: plugin/color-range/color-range.py:359
 msgid "<small>Luminance at or below this value counts as shadows; above it is the transition band.</small>"
 msgstr ""
 
-#: plugin/color-range/color-range.py:363
+#: plugin/color-range/color-range.py:364
 msgid "Range low"
 msgstr ""
 
-#: plugin/color-range/color-range.py:367
+#: plugin/color-range/color-range.py:368
 msgid "Range high"
 msgstr ""
 
-#: plugin/color-range/color-range.py:430
+#: plugin/color-range/color-range.py:431
 msgid "Color Range (preview)"
 msgstr ""
 
-#: plugin/color-range/color-range.py:485
+#: plugin/color-range/color-range.py:487
 msgid "Color Range (UI)"
 msgstr ""
 
-#: plugin/color-range/color-range.py:490
+#: plugin/color-range/color-range.py:492
 msgid "The custom dialog for Color Range: pick a colour type and only that type's parameters stay visible, each mode keeping its own defaults (highlights 192, shadows 64, midtones 64/192). On OK the mask is written into the layer alpha."
 msgstr ""
 
-#: plugin/color-range/color-range.py:491
+#: plugin/color-range/color-range.py:493
 msgid "A custom Color Range dialog: the mode picks which controls exist, and each mode starts at its own default (highlights 192, shadows 64, midtones 64/192). The mask lands in the layer alpha."
 msgstr ""
 
@@ -7920,7 +7931,7 @@ msgid "Drag to rotate · scroll to zoom · double-click to reset. The dashed box
 msgstr ""
 
 #: plugin/color-scope/color-scope.py:548
-#: plugin/color-scope/color-scope.py:760
+#: plugin/color-scope/color-scope.py:763
 msgid "Clusters"
 msgstr ""
 
@@ -7944,368 +7955,379 @@ msgstr ""
 msgid "%d points from %s\nsampled in %.2f s"
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:704
+#: plugin/color-scope/color-scope.py:706
 msgid "The dialog needs GTK (%s). Run it without a dialog by passing count and view."
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:747
+#: plugin/color-scope/color-scope.py:750
 msgid "Color Scope"
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:760
+#: plugin/color-scope/color-scope.py:763
 msgid "How many colour clusters to pull out"
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:763
+#: plugin/color-scope/color-scope.py:766
 msgid "View"
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:764
+#: plugin/color-scope/color-scope.py:767
 msgid "Camera as \"yaw,pitch,zoom\" in radians (zoom optional). Empty = the default three-quarter view. Only used when there is no dialog, so a script can reproduce a particular angle."
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:794
+#: plugin/color-scope/color-scope.py:797
 msgid "Color Scope (Lab Point Cloud)"
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:796
+#: plugin/color-scope/color-scope.py:799
 msgid "See every pixel of the picture as a point in CIELAB, plus the handful of colours that actually carry it"
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:798
+#: plugin/color-scope/color-scope.py:801
 msgid "Each pixel becomes a point at (a*, b*, L*) and the sRGB gamut is drawn as the dashed box around them — which is why that box looks skewed: a cube in RGB is not a cube in Lab. Points are drawn far-to-near with low alpha, so density shows up as brightness. k-means then groups the cloud and each group is labelled with its nearest common colour name and its share of the pixels."
 msgstr ""
 
-#: plugin/color-scope/color-scope.py:835
+#: plugin/color-scope/color-scope.py:838
 msgid "Color Scope: %d clusters on “%s”."
 msgstr ""
 
-#: plugin/convert/convert.py:160
+#: plugin/convert/convert.py:154
 msgid "Click the channel to use in the Channels dock and run again (available: %s)."
 msgstr ""
 
-#: plugin/convert/convert.py:179
+#: plugin/convert/convert.py:173
 msgid "Nothing selected: select the target layer(s) in the Layers dock and run it from there."
 msgstr ""
 
-#: plugin/convert/convert.py:190
+#: plugin/convert/convert.py:184
 msgid "The selected layer has no layer mask."
 msgstr ""
 
-#: plugin/convert/convert.py:228
+#: plugin/convert/convert.py:222
 msgid "This image has no paths yet; draw one with the path tool first."
 msgstr ""
 
-#: plugin/convert/convert.py:230
+#: plugin/convert/convert.py:224
 msgid "Click the path to use in the Paths dock and run again (available: %s)."
 msgstr ""
 
-#: plugin/convert/convert.py:275
+#: plugin/convert/convert.py:269
 msgid "There is no selection to trace."
 msgstr ""
 
-#: plugin/convert/convert.py:279
+#: plugin/convert/convert.py:273
 msgid "The native tracer produced no path; the selection is too small."
 msgstr ""
 
-#: plugin/convert/convert.py:455
+#: plugin/convert/convert.py:449
 msgid "GIMP could not rasterise the vector layer \"%s\"."
 msgstr ""
 
-#: plugin/convert/convert.py:459
+#: plugin/convert/convert.py:453
 msgid "The vector layer \"%s\" renders to nothing; nothing to rasterise."
 msgstr ""
 
-#: plugin/convert/convert.py:515
+#: plugin/convert/convert.py:509
 msgid "This path encloses no area to fill; check that it has at least one stroke."
 msgstr ""
 
-#: plugin/convert/convert.py:527
+#: plugin/convert/convert.py:521
 msgid "Filling the path failed; the image may be in a mode that cannot take a new RGBA layer."
 msgstr ""
 
-#: plugin/convert/convert.py:539
+#: plugin/convert/convert.py:533
 msgid "Take the channel selected in the Channels dock and turn it into the pixel selection."
 msgstr ""
 
-#: plugin/convert/convert.py:541
+#: plugin/convert/convert.py:535
 msgid "Channel to selection: turns the channel selected in the Channels dock into a pixel selection."
 msgstr ""
 
-#: plugin/convert/convert.py:545
+#: plugin/convert/convert.py:539
 msgid "Save the current selection as a new channel."
 msgstr ""
 
-#: plugin/convert/convert.py:546
+#: plugin/convert/convert.py:540
 msgid "Selection to channel: saves the current selection as a new channel."
 msgstr ""
 
-#: plugin/convert/convert.py:550
+#: plugin/convert/convert.py:544
 msgid "Use the selected channel's grey levels as a layer mask on every selected layer."
 msgstr ""
 
-#: plugin/convert/convert.py:552
+#: plugin/convert/convert.py:546
 msgid "Channel to mask: uses the selected channel's grey as the mask of the selected layer."
 msgstr ""
 
-#: plugin/convert/convert.py:556
+#: plugin/convert/convert.py:550
 msgid "Turn the selected layer's layer mask into a new channel."
 msgstr ""
 
-#: plugin/convert/convert.py:557
+#: plugin/convert/convert.py:551
 msgid "Mask to channel: turns the selected layer's mask into a new channel."
 msgstr ""
 
-#: plugin/convert/convert.py:561
+#: plugin/convert/convert.py:555
 msgid "Use the current selection as a layer mask on every selected layer."
 msgstr ""
 
-#: plugin/convert/convert.py:562
+#: plugin/convert/convert.py:556
 msgid "Selection to mask: attaches the current selection as the mask of the selected layer."
 msgstr ""
 
-#: plugin/convert/convert.py:566
+#: plugin/convert/convert.py:560
 msgid "Turn the selected layer's layer mask into the pixel selection."
 msgstr ""
 
-#: plugin/convert/convert.py:567
+#: plugin/convert/convert.py:561
 msgid "Mask to selection: turns the selected layer's mask into a pixel selection."
 msgstr ""
 
-#: plugin/convert/convert.py:573
+#: plugin/convert/convert.py:567
 msgid "Turn the selected path into the pixel selection."
 msgstr ""
 
-#: plugin/convert/convert.py:574
+#: plugin/convert/convert.py:568
 msgid "Path to selection: turns the path selected in the Paths dock into a pixel selection."
 msgstr ""
 
-#: plugin/convert/convert.py:578
+#: plugin/convert/convert.py:572
 msgid "Trace the current selection into a new path (the native Select > To Path geometry, with a readable name)."
 msgstr ""
 
-#: plugin/convert/convert.py:580
+#: plugin/convert/convert.py:574
 msgid "Selection to path: traces the current selection into a new path (same geometry as the native To Path)."
 msgstr ""
 
-#: plugin/convert/convert.py:584
+#: plugin/convert/convert.py:578
 msgid "Rasterise the selected path into a new channel."
 msgstr ""
 
-#: plugin/convert/convert.py:585
+#: plugin/convert/convert.py:579
 msgid "Path to channel: rasterises the selected path into a new channel."
 msgstr ""
 
-#: plugin/convert/convert.py:589
+#: plugin/convert/convert.py:583
 msgid "Trace the selected channel's 50% contour into a new path."
 msgstr ""
 
-#: plugin/convert/convert.py:590
+#: plugin/convert/convert.py:584
 msgid "Channel to path: traces the 50% contour of the selected channel into a new path."
 msgstr ""
 
-#: plugin/convert/convert.py:594
+#: plugin/convert/convert.py:588
 msgid "Rasterise the selected path into a layer mask on every selected layer."
 msgstr ""
 
-#: plugin/convert/convert.py:596
+#: plugin/convert/convert.py:590
 msgid "Path to mask: rasterises the selected path into the mask of the selected layer."
 msgstr ""
 
-#: plugin/convert/convert.py:600
+#: plugin/convert/convert.py:594
 msgid "Trace the selected layer's mask into a new path."
 msgstr ""
 
-#: plugin/convert/convert.py:601
+#: plugin/convert/convert.py:595
 msgid "Mask to path: traces the outline of the selected layer's mask into a new path."
 msgstr ""
 
-#: plugin/convert/convert.py:609
+#: plugin/convert/convert.py:603
 msgid "A vector layer (GIMP 3.2) is rasterised with its own fill and stroke and replaces that layer; a bare path becomes a new layer filled with the foreground colour."
 msgstr ""
 
-#: plugin/convert/convert.py:612
+#: plugin/convert/convert.py:606
 msgid "Path to bitmap: a vector layer is rasterised as it looks and replaces itself; a bare path becomes a new layer filled with the foreground colour, cropped to the path."
 msgstr ""
 
-#: plugin/convert/convert.py:671
+#: plugin/convert/convert.py:680
 msgid "Channel \"%s\" to selection"
 msgstr ""
 
-#: plugin/convert/convert.py:674
+#: plugin/convert/convert.py:683
 msgid "Selection to channel \"%s\""
 msgstr ""
 
-#: plugin/convert/convert.py:677
+#: plugin/convert/convert.py:686
 msgid "Channel \"%s\" to the mask of %d layer(s)"
 msgstr ""
 
-#: plugin/convert/convert.py:681
+#: plugin/convert/convert.py:690
 msgid "Mask to channel \"%s\""
 msgstr ""
 
-#: plugin/convert/convert.py:684
+#: plugin/convert/convert.py:693
 msgid "Selection to the mask of %d layer(s)"
 msgstr ""
 
-#: plugin/convert/convert.py:687
+#: plugin/convert/convert.py:696
 msgid "Mask \"%s\" to selection"
 msgstr ""
 
-#: plugin/convert/convert.py:690
+#: plugin/convert/convert.py:699
 msgid "Path \"%s\" to selection"
 msgstr ""
 
-#: plugin/convert/convert.py:693
+#: plugin/convert/convert.py:702
 msgid "Selection to path \"%s\""
 msgstr ""
 
-#: plugin/convert/convert.py:696
+#: plugin/convert/convert.py:705
 msgid "Path \"%s\" to channel \"%s\""
 msgstr ""
 
-#: plugin/convert/convert.py:700
+#: plugin/convert/convert.py:709
 msgid "Channel \"%s\" to path \"%s\""
 msgstr ""
 
-#: plugin/convert/convert.py:704
+#: plugin/convert/convert.py:713
 msgid "Path \"%s\" to the mask of %d layer(s)"
 msgstr ""
 
-#: plugin/convert/convert.py:708
+#: plugin/convert/convert.py:717
 msgid "Mask \"%s\" to path \"%s\""
 msgstr ""
 
-#: plugin/convert/convert.py:713
+#: plugin/convert/convert.py:722
 msgid "Vector layer \"%s\" rasterised into a pixel layer (its own fill and stroke, the vector layer is replaced)"
 msgstr ""
 
-#: plugin/convert/convert.py:717
+#: plugin/convert/convert.py:726
 msgid "Path \"%s\" rasterised into layer \"%s\" (filled with the foreground colour)"
 msgstr ""
 
-#: plugin/convert/convert.py:721
+#: plugin/convert/convert.py:730
 msgid "Unknown direction"
 msgstr ""
 
-#: plugin/curves/curves.py:453
+#: plugin/curves/curves.py:466
 msgid "Pull"
 msgstr ""
 
-#: plugin/curves/curves.py:461
+#: plugin/curves/curves.py:474
 msgid "Click to pick the hue centre of the pull"
 msgstr ""
 
-#: plugin/curves/curves.py:539
+#: plugin/curves/curves.py:554
 msgid "Lightness shift in L* units"
 msgstr ""
 
-#: plugin/curves/curves.py:541
+#: plugin/curves/curves.py:556
 msgid "Chroma change in percent, relative to the pixel's own chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:543
+#: plugin/curves/curves.py:558
 msgid "Hue rotation in degrees"
 msgstr ""
 
-#: plugin/curves/curves.py:545
+#: plugin/curves/curves.py:560
 msgid "Half-width of the Gaussian window, in degrees of hue"
 msgstr ""
 
-#: plugin/curves/curves.py:579
+#: plugin/curves/curves.py:594
 msgid "Add"
 msgstr ""
 
-#: plugin/curves/curves.py:580
+#: plugin/curves/curves.py:595
 msgid "Write the window into all three curves"
 msgstr ""
 
-#: plugin/curves/curves.py:584
+#: plugin/curves/curves.py:599
 msgid "Clear"
 msgstr ""
 
-#: plugin/curves/curves.py:588
+#: plugin/curves/curves.py:603
 msgid "one window → L · C · h"
 msgstr ""
 
-#: plugin/curves/curves.py:614
-#: plugin/curves/curves.py:1182
+#: plugin/curves/curves.py:629
+#: plugin/curves/curves.py:1373
 msgid "Limit"
 msgstr ""
 
-#: plugin/curves/curves.py:615
+#: plugin/curves/curves.py:630
 msgid "only pixels inside these ranges are touched"
 msgstr ""
 
-#: plugin/curves/curves.py:629
+#: plugin/curves/curves.py:644
 msgid "Defaults"
 msgstr ""
 
-#: plugin/curves/curves.py:631
+#: plugin/curves/curves.py:646
 msgid "Back to 6–150 / 0–100: the neutral greys are skipped, everything else is free"
 msgstr ""
 
-#: plugin/curves/curves.py:649
+#: plugin/curves/curves.py:664
 msgid "Lower end of the range the pull applies to"
 msgstr ""
 
-#: plugin/curves/curves.py:650
+#: plugin/curves/curves.py:665
 msgid "Upper end of the range the pull applies to"
 msgstr ""
 
-#: plugin/curves/curves.py:651
+#: plugin/curves/curves.py:666
 msgid "Fade width outside the range; 0 is a hard edge"
 msgstr ""
 
-#: plugin/curves/curves.py:654
+#: plugin/curves/curves.py:669
 msgid "Chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:765
+#: plugin/curves/curves.py:780
 msgid "Start from a preset, then keep editing by hand"
 msgstr ""
 
-#: plugin/curves/curves.py:779
+#: plugin/curves/curves.py:794
+#: plugin/curves/curves.py:846
 msgid "  (by hue)"
 msgstr ""
 
-#: plugin/curves/curves.py:781
+#: plugin/curves/curves.py:796
+#: plugin/curves/curves.py:848
 msgid "  (hue shift)"
 msgstr ""
 
-#: plugin/curves/curves.py:790
+#: plugin/curves/curves.py:805
+msgid "Show every channel's curve at once; uncheck to edit one channel at a time"
+msgstr ""
+
+#: plugin/curves/curves.py:811
+#: plugin/curves/curves.py:1282
 msgid "Reset this channel to a straight line"
 msgstr ""
 
-#: plugin/curves/curves.py:827
+#: plugin/curves/curves.py:880
 msgid "Pick a hue, drag the three offsets, Add — the window lands on all three curves at once and you can keep editing them by hand"
 msgstr ""
 
-#: plugin/curves/curves.py:831
+#: plugin/curves/curves.py:884
 msgid "Click to add a point · drag to bend · right-click a point to remove it"
 msgstr ""
 
-#: plugin/curves/curves.py:835
+#: plugin/curves/curves.py:888
 msgid "Click to add · drag to bend · right-click to remove"
 msgstr ""
 
-#: plugin/curves/curves.py:836
+#: plugin/curves/curves.py:889
 msgid "No thumbnail — the canvas itself is the preview"
 msgstr ""
 
-#: plugin/curves/curves.py:1168
+#: plugin/curves/curves.py:1275
+msgid "Reset every channel to a straight line"
+msgstr ""
+
+#: plugin/curves/curves.py:1359
 msgid "Control points per component, as \"L 0,0 0.3,0.2 1,1|a 0,0 1,1\". The hue component of LCh and HSV is an offset curve: 0.5 means no shift, a flat line at another height rotates the whole ring."
 msgstr ""
 
-#: plugin/curves/curves.py:1174
+#: plugin/curves/curves.py:1365
 msgid "Attach the curves as a live filter: pixels stay untouched and re-running the dialog reads them back"
 msgstr ""
 
-#: plugin/curves/curves.py:1183
+#: plugin/curves/curves.py:1374
 msgid "Only used by LCh Pull: the parametric gate that decides which pixels may change, as \"c 6 150 5|l 0 100 0\" — a chroma range and a lightness range, each with a feather width. An empty string means the default (everything except near-neutral pixels)."
 msgstr ""
 
-#: plugin/curves/curves.py:1213
+#: plugin/curves/curves.py:1404
 msgid "Drag the curve to remap one component; the picture updates as you drag. The hue component is an offset curve, so a flat line rotates the whole hue ring without a seam."
 msgstr ""
 
@@ -8577,139 +8599,139 @@ msgstr ""
 msgid "Puts both layers into a pass-through group named Dodge & Burn; turn it off to stack them directly above the original layer."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:61
+#: plugin/edit-filter/edit-filter.py:56
 msgid "Edit as Plug-in"
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:64
+#: plugin/edit-filter/edit-filter.py:59
 msgid "Open"
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:74
+#: plugin/edit-filter/edit-filter.py:69
 msgid "This layer has more than one SuperMrWang filter. Pick the one to open:"
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:299
+#: plugin/edit-filter/edit-filter.py:296
 msgid "Edit as Plug-in..."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:305
+#: plugin/edit-filter/edit-filter.py:302
 msgid "Reopen the SuperMrWang plug-in dialog for the filter on this layer. Double-clicking a filter in the filter list only opens GIMP's generic operator options; this entry finds the operator on the layer and calls the matching plug-in instead."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:309
+#: plugin/edit-filter/edit-filter.py:306
 msgid "Reopen the plug-in dialog for a filter already on the layer."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:325
+#: plugin/edit-filter/edit-filter.py:322
 msgid "This layer has no SuperMrWang filter yet. Run one of the plug-ins first."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:338
+#: plugin/edit-filter/edit-filter.py:335
 msgid "%s cannot be reopened as a plug-in yet: its dialog has no way to read this filter back. Use the filter's own options."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:343
+#: plugin/edit-filter/edit-filter.py:340
 msgid "Plug-in %s is not installed."
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:94
+#: plugin/export-lut/export-lut.py:95
 msgid "导出 3D LUT…"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:103
+#: plugin/export-lut/export-lut.py:104
 msgid "没有图层"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:113
+#: plugin/export-lut/export-lut.py:114
 msgid "图层「%s」上没有滤镜。\n\n这个命令是把滤镜栈烘成 LUT，所以先给它挂上调整（菜单 Colors / Filters 里的算子会以非破坏滤镜的形式挂在图层上），再来导出。"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:118
+#: plugin/export-lut/export-lut.py:119
 msgid "没有滤镜"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:123
+#: plugin/export-lut/export-lut.py:124
 msgid "这个命令需要交互界面（要选尺寸和路径）"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:134
+#: plugin/export-lut/export-lut.py:135
 msgid "导出失败：%s"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:138
+#: plugin/export-lut/export-lut.py:139
 msgid "已导出 %(name)s\n\n%(n)d 个格点（%(s)d³），%(size)s KB，用时 %(t).2f 秒"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:144
+#: plugin/export-lut/export-lut.py:145
 msgid "注意：栈里有 %s，它们看邻居像素，烘成 LUT 后只是近似。"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:163
+#: plugin/export-lut/export-lut.py:164
 msgid "没给输出路径，没有导出。"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:171
+#: plugin/export-lut/export-lut.py:172
 msgid "导出 3D LUT"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:176
+#: plugin/export-lut/export-lut.py:177
 msgid "导出"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:191
+#: plugin/export-lut/export-lut.py:192
 msgid "<b>图层「%s」</b> · %d 个滤镜%s"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:193
+#: plugin/export-lut/export-lut.py:194
 msgid "（其中 %d 个是空间算子）"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:212
+#: plugin/export-lut/export-lut.py:213
 msgid "LUT 尺寸"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:218
+#: plugin/export-lut/export-lut.py:219
 msgid "%d³ · 最省，粗调色够用"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:219
+#: plugin/export-lut/export-lut.py:220
 msgid "%d³ · 默认，通用"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:220
+#: plugin/export-lut/export-lut.py:221
 msgid "%d³ · 曲线很陡才需要"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:228
+#: plugin/export-lut/export-lut.py:229
 msgid "输出文件"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:239
+#: plugin/export-lut/export-lut.py:240
 msgid "浏览…"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:246
+#: plugin/export-lut/export-lut.py:247
 msgid "<small>只有逐像素算子能被 LUT 完整表示。模糊、变形、降噪、图层样式这些会变成近似。原图不会被修改。</small>"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:253
+#: plugin/export-lut/export-lut.py:254
 msgid "保存为 .cube"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:256
+#: plugin/export-lut/export-lut.py:257
 msgid "选择"
 msgstr ""
 
-#: plugin/export-lut/export-lut.py:259
+#: plugin/export-lut/export-lut.py:260
 msgid "Adobe Cube LUT (*.cube)"
 msgstr ""
 
-#: plugin/filter-graph/filter-graph.py:770
+#: plugin/filter-graph/filter-graph.py:778
 msgid "Draws the current layer's non-destructive filter stack as one graph: output at the top, then each filter, then the layer. Each node shows the operation, the parameters you actually changed, the blend mode and the opacity; disabled filters are dashed. The panel follows the layer you select and can copy itself as text."
 msgstr ""
 
-#: plugin/filter-graph/filter-graph.py:775
+#: plugin/filter-graph/filter-graph.py:783
 msgid "Draw the layer's non-destructive filters as one chain."
 msgstr ""
 
@@ -8916,184 +8938,184 @@ msgstr ""
 msgid "Reset this space's levels to identity."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:1078
+#: plugin/histogram-scope/histogram-scope.py:1080
 msgid "Histogram · %s"
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:1197
+#: plugin/histogram-scope/histogram-scope.py:1199
 msgid "Histogram Scope..."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:1210
+#: plugin/histogram-scope/histogram-scope.py:1212
 msgid "Which space to sample when there is no dialog: rgb, hsv, hsl, hsi, hsy, lab, lch, xyz or cmyk."
 msgstr ""
 
-#: plugin/histogram-scope/histogram-scope.py:1251
+#: plugin/histogram-scope/histogram-scope.py:1253
 msgid "Histogram (%s): %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:371
-#: plugin/layer-style/layer-style.py:377
+#: plugin/layer-style/layer-style.py:379
+#: plugin/layer-style/layer-style.py:385
 msgid "No effect is turned on — tick at least one on the left before applying."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:388
+#: plugin/layer-style/layer-style.py:396
 msgid "Layer style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:461
+#: plugin/layer-style/layer-style.py:469
 msgid "Layer Style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:465
+#: plugin/layer-style/layer-style.py:473
 msgid "Apply"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:479
+#: plugin/layer-style/layer-style.py:487
 msgid "Style:"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:482
+#: plugin/layer-style/layer-style.py:490
 msgid "— %s —"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:488
+#: plugin/layer-style/layer-style.py:496
 msgid "Apply preset"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:491
+#: plugin/layer-style/layer-style.py:499
 msgid "My styles…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:496
+#: plugin/layer-style/layer-style.py:504
 msgid "Save…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:510
+#: plugin/layer-style/layer-style.py:518
 msgid "Effects"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:554
+#: plugin/layer-style/layer-style.py:562
 msgid "Style code — copy this style to another layer"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:562
+#: plugin/layer-style/layer-style.py:570
 msgid "Copy code"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:563
+#: plugin/layer-style/layer-style.py:571
 msgid "Paste and load"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:564
+#: plugin/layer-style/layer-style.py:572
 msgid "Load this code"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:567
+#: plugin/layer-style/layer-style.py:575
 msgid "Sizes are document pixels — pasting onto a different-sized layer keeps them as they are."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:611
+#: plugin/layer-style/layer-style.py:619
 msgid "Edited — press “Load this code” to use these values."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:642
+#: plugin/layer-style/layer-style.py:650
 msgid "That is not a style code: %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:648
+#: plugin/layer-style/layer-style.py:656
 msgid "Loaded — %d effect(s) on."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:667
+#: plugin/layer-style/layer-style.py:675
 msgid "Copied %d characters. Open the other layer's dialog, paste into this box and press “Load this code”."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:674
+#: plugin/layer-style/layer-style.py:682
 msgid "The clipboard refused (%s); the code is selected — press Ctrl+C."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:683
+#: plugin/layer-style/layer-style.py:691
 msgid "Could not read the clipboard: %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:686
+#: plugin/layer-style/layer-style.py:694
 msgid "The clipboard is empty."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:721
+#: plugin/layer-style/layer-style.py:729
 msgid "Applied “%s” — %d effect(s) on."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:740
+#: plugin/layer-style/layer-style.py:748
 msgid "Save style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:742
+#: plugin/layer-style/layer-style.py:750
 msgid "Save"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:745
+#: plugin/layer-style/layer-style.py:753
 msgid "My style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:757
+#: plugin/layer-style/layer-style.py:766
 msgid "Saved to %s"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:815
+#: plugin/layer-style/layer-style.py:824
 msgid "%d effect(s) on · preview %s (full size %s)"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:875
-#: plugin/layer-style/layer-style.py:912
+#: plugin/layer-style/layer-style.py:884
+#: plugin/layer-style/layer-style.py:921
 msgid "Blend Options"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1105
+#: plugin/layer-style/layer-style.py:1114
 msgid "This build of GIMP has no GTK — nothing to click on. (%s). Pass the style through the style argument instead (a JSON string)."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1125
-#: plugin/mesh-warp/mesh-warp.py:124
-#: plugin/puppet-warp/puppet-warp.py:121
+#: plugin/layer-style/layer-style.py:1135
+#: plugin/mesh-warp/mesh-warp.py:129
+#: plugin/puppet-warp/puppet-warp.py:126
 #: plugin/vanishing-point/vanishing-point.py:118
 msgid "Nothing is selected. Pick a pixel layer first."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1127
+#: plugin/layer-style/layer-style.py:1137
 msgid "That is not a layer. Select a pixel layer."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1129
+#: plugin/layer-style/layer-style.py:1139
 msgid "That is a layer group. Pick a single layer inside it — a group has no pixels to draw a style from."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1133
+#: plugin/layer-style/layer-style.py:1143
 msgid "The layer is %d×%d — too small for a style."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1150
+#: plugin/layer-style/layer-style.py:1160
 msgid "Layer Style…"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1152
+#: plugin/layer-style/layer-style.py:1162
 msgid "Drop shadow, glows, bevel, satin, overlays and stroke — one live filter, re-editable, with live preview"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1154
+#: plugin/layer-style/layer-style.py:1164
 msgid "Photoshop's layer styles: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. Each one has its own blend mode, colour, angle, distance, size and contour. The result is a single non-destructive gegl:lb-layer-style filter on the layer: reopen the dialog to re-edit the same filter, nothing is baked into the pixels."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1164
+#: plugin/layer-style/layer-style.py:1174
 msgid "Style"
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1165
+#: plugin/layer-style/layer-style.py:1175
 msgid "The whole style as a JSON string. The dialog's \"Style code\" box holds exactly this string — copy it from one layer and paste it into another layer's box (or pass it here from a script) to get the same style. Leave empty to use whatever style that layer was last given (it is stored in the XCF), or the defaults with the drop shadow on for a fresh layer."
 msgstr ""
 
-#: plugin/layer-style/layer-style.py:1232
+#: plugin/layer-style/layer-style.py:1242
 msgid "Layer style: %d effect(s) on one live filter · %s · %.1f s"
 msgstr ""
 
@@ -9226,188 +9248,188 @@ msgstr ""
 msgid "The three Lens Correction controls that matter: k1/k2 radial distortion with an auto scale that keeps the corners in frame, a radial vignette, and separate red / blue radial shifts for fringing."
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:42
+#: plugin/levels-cmyk/levels-cmyk.py:43
 msgid "CMYK Levels (UI)..."
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:45
+#: plugin/levels-cmyk/levels-cmyk.py:46
 msgid "Cyan C"
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:46
+#: plugin/levels-cmyk/levels-cmyk.py:47
 msgid "Magenta M"
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:47
+#: plugin/levels-cmyk/levels-cmyk.py:48
 msgid "Yellow Y"
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:48
+#: plugin/levels-cmyk/levels-cmyk.py:49
 msgid "Black K"
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:50
+#: plugin/levels-cmyk/levels-cmyk.py:51
 msgid "Ink levels for the four CMYK plates (babl separation, not ICC). Each plate has input black / grey / white and output black / white."
 msgstr ""
 
-#: plugin/levels-cmyk/levels-cmyk.py:53
+#: plugin/levels-cmyk/levels-cmyk.py:54
 msgid "CMYK plate levels with a per-plate histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels-hsb/levels-hsb.py:40
+#: plugin/levels-hsb/levels-hsb.py:41
 msgid "HSB Levels (UI)..."
-msgstr ""
-
-#: plugin/levels-hsb/levels-hsb.py:43
-#: plugin/levels-hsi/levels-hsi.py:45
-#: plugin/levels-hsl/levels-hsl.py:43
-#: plugin/levels-hsy/levels-hsy.py:45
-#: plugin/levels-lch/levels-lch.py:46
-msgid "Hue H"
 msgstr ""
 
 #: plugin/levels-hsb/levels-hsb.py:44
 #: plugin/levels-hsi/levels-hsi.py:46
 #: plugin/levels-hsl/levels-hsl.py:44
 #: plugin/levels-hsy/levels-hsy.py:46
-msgid "Saturation S"
+#: plugin/levels-lch/levels-lch.py:47
+msgid "Hue H"
 msgstr ""
 
 #: plugin/levels-hsb/levels-hsb.py:45
+#: plugin/levels-hsi/levels-hsi.py:47
+#: plugin/levels-hsl/levels-hsl.py:45
+#: plugin/levels-hsy/levels-hsy.py:47
+msgid "Saturation S"
+msgstr ""
+
+#: plugin/levels-hsb/levels-hsb.py:46
 msgid "Brightness B"
 msgstr ""
 
-#: plugin/levels-hsb/levels-hsb.py:47
+#: plugin/levels-hsb/levels-hsb.py:48
 msgid "Component levels in HSB (HSV): hue circular, saturation and brightness linear. Each component has input black / grey / white and output black / white."
 msgstr ""
 
-#: plugin/levels-hsb/levels-hsb.py:50
+#: plugin/levels-hsb/levels-hsb.py:51
 msgid "HSB levels with a per-component histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels-hsi/levels-hsi.py:42
+#: plugin/levels-hsi/levels-hsi.py:43
 msgid "HSI Levels (UI)..."
 msgstr ""
 
-#: plugin/levels-hsi/levels-hsi.py:47
+#: plugin/levels-hsi/levels-hsi.py:48
 msgid "Intensity I"
 msgstr ""
 
-#: plugin/levels-hsi/levels-hsi.py:49
+#: plugin/levels-hsi/levels-hsi.py:50
 msgid "Component levels in HSI: hue circular (cosine definition), saturation and intensity linear. Each component has input black / grey / white and output black / white."
 msgstr ""
 
-#: plugin/levels-hsi/levels-hsi.py:52
+#: plugin/levels-hsi/levels-hsi.py:53
 msgid "HSI levels with a per-component histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels-hsl/levels-hsl.py:40
+#: plugin/levels-hsl/levels-hsl.py:41
 msgid "HSL Levels (UI)..."
 msgstr ""
 
-#: plugin/levels-hsl/levels-hsl.py:45
-#: plugin/levels-lab/levels-lab.py:49
-#: plugin/levels-lch/levels-lch.py:44
+#: plugin/levels-hsl/levels-hsl.py:46
+#: plugin/levels-lab/levels-lab.py:50
+#: plugin/levels-lch/levels-lch.py:45
 msgid "Lightness L"
 msgstr ""
 
-#: plugin/levels-hsl/levels-hsl.py:47
+#: plugin/levels-hsl/levels-hsl.py:48
 msgid "Component levels in HSL: hue circular, saturation and lightness linear. Each component has input black / grey / white and output black / white."
 msgstr ""
 
-#: plugin/levels-hsl/levels-hsl.py:50
+#: plugin/levels-hsl/levels-hsl.py:51
 msgid "HSL levels with a per-component histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels-hsy/levels-hsy.py:42
+#: plugin/levels-hsy/levels-hsy.py:43
 msgid "HSY Levels (UI)..."
 msgstr ""
 
-#: plugin/levels-hsy/levels-hsy.py:47
+#: plugin/levels-hsy/levels-hsy.py:48
 msgid "Luma Y"
 msgstr ""
 
-#: plugin/levels-hsy/levels-hsy.py:49
+#: plugin/levels-hsy/levels-hsy.py:50
 msgid "Component levels in HSY: hue circular, saturation is raw chroma, Y is Rec.601 luma. Each component has input black / grey / white and output black / white."
 msgstr ""
 
-#: plugin/levels-hsy/levels-hsy.py:52
+#: plugin/levels-hsy/levels-hsy.py:53
 msgid "HSY levels with a per-component histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels-lab/levels-lab.py:43
+#: plugin/levels-lab/levels-lab.py:44
 msgid "Lab Levels"
 msgstr ""
 
-#: plugin/levels-lab/levels-lab.py:44
+#: plugin/levels-lab/levels-lab.py:45
 msgid "Lab Levels (UI)..."
 msgstr ""
 
-#: plugin/levels-lab/levels-lab.py:50
+#: plugin/levels-lab/levels-lab.py:51
 msgid "a (green–magenta)"
 msgstr ""
 
-#: plugin/levels-lab/levels-lab.py:51
+#: plugin/levels-lab/levels-lab.py:52
 msgid "b (blue–yellow)"
 msgstr ""
 
-#: plugin/levels-lab/levels-lab.py:53
+#: plugin/levels-lab/levels-lab.py:54
 msgid "Component levels in CIE Lab (D50): lightness, then the two chroma axes. Each component has input black / grey / white and output black / white. a and b pivot about the neutral axis, so the gamma control is a midtone colour cast. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/levels-lab/levels-lab.py:59
+#: plugin/levels-lab/levels-lab.py:60
 msgid "Lab levels with a per-component histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels-lch/levels-lch.py:40
+#: plugin/levels-lch/levels-lch.py:41
 msgid "LCh Levels"
 msgstr ""
 
-#: plugin/levels-lch/levels-lch.py:41
+#: plugin/levels-lch/levels-lch.py:42
 msgid "LCh Levels (UI)..."
 msgstr ""
 
-#: plugin/levels-lch/levels-lch.py:45
+#: plugin/levels-lch/levels-lch.py:46
 msgid "Chroma C"
 msgstr ""
 
-#: plugin/levels-lch/levels-lch.py:48
+#: plugin/levels-lch/levels-lch.py:49
 msgid "Component levels in CIE LCh(ab) (D50): lightness and chroma linear, hue circular. Touching chroma never shifts hue. Each component has input black / grey / white and output black / white."
 msgstr ""
 
-#: plugin/levels-lch/levels-lch.py:52
+#: plugin/levels-lch/levels-lch.py:53
 msgid "LCh levels with a per-component histogram, laid out like the classic Levels dialog."
 msgstr ""
 
-#: plugin/levels/levels.py:105
+#: plugin/levels/levels.py:110
 msgid "Film Black"
 msgstr ""
 
-#: plugin/levels/levels.py:107
+#: plugin/levels/levels.py:112
 msgid "Invert Output"
 msgstr ""
 
-#: plugin/levels/levels.py:684
+#: plugin/levels/levels.py:895
 msgid "Set the black and white points at the 0.5% and 99.5% marks of this channel."
 msgstr ""
 
-#: plugin/levels/levels.py:828
+#: plugin/levels/levels.py:1061
 msgid "Levels (UI)..."
 msgstr ""
 
-#: plugin/levels/levels.py:833
+#: plugin/levels/levels.py:1066
 msgid "Component levels with a histogram: per-channel input black, grey and white, then output black and white. The composite group runs first, then each single channel, like the classic four-group model. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/levels/levels.py:838
+#: plugin/levels/levels.py:1071
 msgid "Histogram-driven levels for the composite and the three colour channels."
 msgstr ""
 
-#: plugin/levels/levels.py:846
+#: plugin/levels/levels.py:1079
 msgid "A named starting point for the current channel. 'Custom' keeps the values below; 'Default' resets all four groups."
 msgstr ""
 
-#: plugin/levels/levels.py:854
+#: plugin/levels/levels.py:1087
 msgid "Levels for the %s channel, same 0–255 scale as the operator."
 msgstr ""
 
@@ -9476,261 +9498,269 @@ msgstr ""
 msgid "Round (disc of radius r)"
 msgstr ""
 
-#: plugin/max-min/max-min.py:130
+#: plugin/max-min/max-min.py:165
 msgid "The lb:max-min operation is missing; install the module from dist/ first."
 msgstr ""
 
-#: plugin/max-min/max-min.py:151
+#: plugin/max-min/max-min.py:187
 msgid "Maximum"
 msgstr ""
 
-#: plugin/max-min/max-min.py:182
+#: plugin/max-min/max-min.py:218
 msgid "mask"
 msgstr ""
 
-#: plugin/max-min/max-min.py:183
+#: plugin/max-min/max-min.py:219
 msgid "channel"
 msgstr ""
 
-#: plugin/max-min/max-min.py:208
+#: plugin/max-min/max-min.py:244
 msgid "Maximum / Minimum (UI)..."
 msgstr ""
 
-#: plugin/max-min/max-min.py:213
+#: plugin/max-min/max-min.py:249
 msgid "Morphological maximum (dilate) and minimum (erode): each pixel takes the largest or smallest value in its neighbourhood. Maximum grows the edges and removes dark specks; minimum shrinks them and removes bright specks. Attached as a non-destructive filter on layers; written into pixels on masks and channels."
 msgstr ""
 
-#: plugin/max-min/max-min.py:218
+#: plugin/max-min/max-min.py:254
 msgid "Morphological maximum (dilate) and minimum (erode) over a square or round neighbourhood, attached as a non-destructive drawable filter."
 msgstr ""
 
-#: plugin/max-min/max-min.py:226
+#: plugin/max-min/max-min.py:262
 msgid "Maximum is dilate, minimum is erode."
 msgstr ""
 
-#: plugin/max-min/max-min.py:231
+#: plugin/max-min/max-min.py:267
 msgid "Neighbourhood radius in pixels. r=1 is a 3×3 window and grows the edge outward by one pixel."
 msgstr ""
 
-#: plugin/max-min/max-min.py:240
+#: plugin/max-min/max-min.py:276
 msgid "Square is a square window; round is a disc (Photoshop's Preserve: Squareness / Roundness)."
 msgstr ""
 
-#: plugin/max-min/max-min.py:245
+#: plugin/max-min/max-min.py:281
 msgid "Affect alpha"
 msgstr ""
 
-#: plugin/max-min/max-min.py:246
+#: plugin/max-min/max-min.py:282
 msgid "Leave off to keep alpha untouched (Photoshop does not change layer opacity either)."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:105
-#: plugin/puppet-warp/puppet-warp.py:97
+#: plugin/mesh-warp/mesh-warp.py:110
+#: plugin/puppet-warp/puppet-warp.py:102
 #: plugin/vanishing-point/vanishing-point.py:100
 msgid "Pixel buffer size mismatch: %d bytes for %d×%d"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:126
-#: plugin/puppet-warp/puppet-warp.py:123
+#: plugin/mesh-warp/mesh-warp.py:131
+#: plugin/puppet-warp/puppet-warp.py:128
 #: plugin/vanishing-point/vanishing-point.py:120
 msgid "That is not a layer. Select a normal pixel layer first."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:129
-#: plugin/puppet-warp/puppet-warp.py:126
+#: plugin/mesh-warp/mesh-warp.py:134
+#: plugin/puppet-warp/puppet-warp.py:131
 msgid "That is a layer group. Pick a single layer inside it — a group has no pixels of its own to warp."
-msgstr ""
-
-#: plugin/mesh-warp/mesh-warp.py:133
-#: plugin/puppet-warp/puppet-warp.py:130
-msgid "That is a text/vector layer. Rasterise it first (Layer → Discard text information), otherwise there are no pixels to warp."
 msgstr ""
 
 #: plugin/mesh-warp/mesh-warp.py:138
 #: plugin/puppet-warp/puppet-warp.py:135
+msgid "That is a text/vector layer. Rasterise it first (Layer → Discard text information), otherwise there are no pixels to warp."
+msgstr ""
+
+#: plugin/mesh-warp/mesh-warp.py:143
+#: plugin/puppet-warp/puppet-warp.py:140
 msgid "The layer is %d×%d — too small to warp."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:167
-#: plugin/puppet-warp/puppet-warp.py:181
+#: plugin/mesh-warp/mesh-warp.py:177
+#: plugin/puppet-warp/puppet-warp.py:191
 msgid " (warp filter)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:171
+#: plugin/mesh-warp/mesh-warp.py:197
 msgid "Mesh warp"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:185
+#: plugin/mesh-warp/mesh-warp.py:218
 msgid "No mesh — nothing to deform."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:187
+#: plugin/mesh-warp/mesh-warp.py:220
 msgid "The mesh has not been touched yet — drag a grid point (or a handle) away from its original spot first."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:193
+#: plugin/mesh-warp/mesh-warp.py:226
 msgid "The deformation came out empty — the grid points cancel each other out."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:198
-#: plugin/puppet-warp/puppet-warp.py:228
+#: plugin/mesh-warp/mesh-warp.py:231
+#: plugin/puppet-warp/puppet-warp.py:261
 #: plugin/vanishing-point/vanishing-point.py:160
 msgid "Read the layer at the wrong size: %d×%d, expected %d×%d"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:202
-#: plugin/puppet-warp/puppet-warp.py:232
+#: plugin/mesh-warp/mesh-warp.py:235
+#: plugin/puppet-warp/puppet-warp.py:265
 msgid "Warping %d×%d…"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:212
-#: plugin/puppet-warp/puppet-warp.py:242
+#: plugin/mesh-warp/mesh-warp.py:245
+#: plugin/puppet-warp/puppet-warp.py:275
 msgid " (warped)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:285
+#: plugin/mesh-warp/mesh-warp.py:318
 msgid "Free Transform (Mesh + Handles)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:305
+#: plugin/mesh-warp/mesh-warp.py:338
 msgid "Drag a grid point to move it · select a point to get its handles, drag the round dots to bend the lines · right-click resets a point"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:335
+#: plugin/mesh-warp/mesh-warp.py:368
 msgid "Number of cells across / down. Cells, not lines — 4 cells means 5 lines."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:341
+#: plugin/mesh-warp/mesh-warp.py:374
 msgid "cells (across × down)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:348
-#: plugin/puppet-warp/puppet-warp.py:377
+#: plugin/mesh-warp/mesh-warp.py:381
+#: plugin/puppet-warp/puppet-warp.py:410
 msgid "Show the mesh"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:351
+#: plugin/mesh-warp/mesh-warp.py:384
 msgid "Show the handles"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:360
-#: plugin/puppet-warp/puppet-warp.py:386
+#: plugin/mesh-warp/mesh-warp.py:393
+#: plugin/puppet-warp/puppet-warp.py:419
 msgid "Non-destructive filter (editable)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:361
-#: plugin/mesh-warp/mesh-warp.py:933
-#: plugin/puppet-warp/puppet-warp.py:387
-#: plugin/puppet-warp/puppet-warp.py:701
+#: plugin/mesh-warp/mesh-warp.py:394
+#: plugin/mesh-warp/mesh-warp.py:996
+#: plugin/puppet-warp/puppet-warp.py:420
+#: plugin/puppet-warp/puppet-warp.py:738
 #: plugin/vanishing-point/vanishing-point.py:420
-#: plugin/vanishing-point/vanishing-point.py:967
+#: plugin/vanishing-point/vanishing-point.py:968
 msgid "Replace this layer"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:362
-#: plugin/mesh-warp/mesh-warp.py:935
-#: plugin/puppet-warp/puppet-warp.py:388
-#: plugin/puppet-warp/puppet-warp.py:703
+#: plugin/mesh-warp/mesh-warp.py:395
+#: plugin/mesh-warp/mesh-warp.py:998
+#: plugin/puppet-warp/puppet-warp.py:421
+#: plugin/puppet-warp/puppet-warp.py:740
 #: plugin/vanishing-point/vanishing-point.py:421
-#: plugin/vanishing-point/vanishing-point.py:969
+#: plugin/vanishing-point/vanishing-point.py:970
 msgid "Copy to a new layer"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:370
+#: plugin/mesh-warp/mesh-warp.py:403
 msgid "Reset selected"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:371
+#: plugin/mesh-warp/mesh-warp.py:404
 msgid "Reset all"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:441
+#: plugin/mesh-warp/mesh-warp.py:474
 msgid " · %d bent"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:443
+#: plugin/mesh-warp/mesh-warp.py:476
 msgid "%d×%d cells · %d moved%s · max shift %.1f px\npreview %s of %s · %.0f ms (%s)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:554
+#: plugin/mesh-warp/mesh-warp.py:590
 msgid "Stopped — dragging further would fold the grid"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:557
-#: plugin/mesh-warp/mesh-warp.py:559
+#: plugin/mesh-warp/mesh-warp.py:593
+#: plugin/mesh-warp/mesh-warp.py:595
 msgid "Drag a square to move · drag a round dot to bend"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:561
+#: plugin/mesh-warp/mesh-warp.py:597
 msgid "Round dots = bend · Shift+drag the square = bend without moving it"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:621
+#: plugin/mesh-warp/mesh-warp.py:676
 msgid "Could not add a line: %s"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:635
+#: plugin/mesh-warp/mesh-warp.py:690
 msgid "Grid is already at the maximum of %d lines."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:848
+#: plugin/mesh-warp/mesh-warp.py:910
 msgid "Density changed to %d × %d — the extra lines you added were re-fitted away."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:897
+#: plugin/mesh-warp/mesh-warp.py:959
 msgid "This build of GIMP has no GTK — nothing to click on. (%s). Pass the mesh through the mesh argument instead: \"3,3; x,y,ux,uy,vx,vy; …\""
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:921
+#: plugin/mesh-warp/mesh-warp.py:984
 msgid "cols,rows; then one x,y,ux,uy,vx,vy[,auto] per grid point, row by row. ux/uy and vx/vy are the two handle vectors (the derivative of the surface, i.e. three times the distance to the handle dot); auto=1 means the handle is derived from the neighbours. Leave empty to get a 3×3 grid and drag the points on the picture instead. This is what the dialog writes back, so a script can replay a warp."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:929
-#: plugin/puppet-warp/puppet-warp.py:696
+#: plugin/mesh-warp/mesh-warp.py:992
+#: plugin/puppet-warp/puppet-warp.py:733
 msgid "Non-destructive filter"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:930
+#: plugin/mesh-warp/mesh-warp.py:993
 msgid "Attach the mesh as a live filter on the layer: pixels stay untouched and re-running the dialog reads the grid back from it. This is what the dialog picks by default"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:934
-#: plugin/puppet-warp/puppet-warp.py:702
+#: plugin/mesh-warp/mesh-warp.py:997
+#: plugin/puppet-warp/puppet-warp.py:739
 msgid "Bake the warp into the current layer"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:936
-#: plugin/puppet-warp/puppet-warp.py:704
+#: plugin/mesh-warp/mesh-warp.py:999
+#: plugin/puppet-warp/puppet-warp.py:741
 msgid "Keep the original and put the warped copy above it"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:938
-#: plugin/puppet-warp/puppet-warp.py:706
+#: plugin/mesh-warp/mesh-warp.py:1001
+#: plugin/puppet-warp/puppet-warp.py:743
 msgid "Where the warped pixels go"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:955
+#: plugin/mesh-warp/mesh-warp.py:1025
+msgid "Mesh Warp filter-dialog watcher"
+msgstr ""
+
+#: plugin/mesh-warp/mesh-warp.py:1026
+msgid "Re-opens the Free Transform (mesh) editor when GIMP's generic filter options dialog for the Mesh Warp filter is opened (clicking the filter in the layer's fx list)."
+msgstr ""
+
+#: plugin/mesh-warp/mesh-warp.py:1036
 msgid "Free Transform (Mesh, UI)"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:957
+#: plugin/mesh-warp/mesh-warp.py:1038
 msgid "Warp a layer with a Bezier grid: drag the grid points, bend the lines with their handles, see it live"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:959
+#: plugin/mesh-warp/mesh-warp.py:1040
 msgid "A grid is laid over the layer. Dragging a grid point moves the picture with it; selecting a point shows its two handles, and dragging a handle bends the grid line into a curve, so bulges and tucks are possible. The mesh can also be passed as a string, so this works from a script."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:994
-#: plugin/puppet-warp/puppet-warp.py:770
+#: plugin/mesh-warp/mesh-warp.py:1086
+#: plugin/puppet-warp/puppet-warp.py:835
 msgid "…"
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:997
+#: plugin/mesh-warp/mesh-warp.py:1091
 msgid "Attached a live mesh-warp filter to “%s” — %d×%d cells. The pixels are untouched: adjust the filter or run the dialog again to re-edit."
 msgstr ""
 
-#: plugin/mesh-warp/mesh-warp.py:1007
+#: plugin/mesh-warp/mesh-warp.py:1101
 msgid "Warped %s in %.1f s — %d×%d cells, %d points moved."
 msgstr ""
 
@@ -9856,147 +9886,155 @@ msgstr ""
 msgid "Underwater"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:215
+#: plugin/photo-filter/photo-filter.py:239
 msgid "a colour filter in front of the lens"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:232
+#: plugin/photo-filter/photo-filter.py:256
 msgid "Filter"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:266
+#: plugin/photo-filter/photo-filter.py:290
 msgid "Preserve luminosity"
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:450
+#: plugin/photo-filter/photo-filter.py:474
 msgid "Photo Filter (UI)..."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:455
+#: plugin/photo-filter/photo-filter.py:479
 msgid "Simulates a colour filter in front of the lens: a filter colour multiplied into the image, density as opacity, with optional preserve-luminosity. The classic editor's Photo Filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:458
+#: plugin/photo-filter/photo-filter.py:482
 msgid "Filter colour + density + preserve luminosity, attached as a non-destructive drawable filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:466
+#: plugin/photo-filter/photo-filter.py:490
 msgid "Named filter colour. 'Custom' uses the colour argument."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:471
+#: plugin/photo-filter/photo-filter.py:495
 msgid "The colour of the filter."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:475
+#: plugin/photo-filter/photo-filter.py:499
 msgid "How much of the filter colour is mixed in, in percent."
 msgstr ""
 
-#: plugin/photo-filter/photo-filter.py:479
+#: plugin/photo-filter/photo-filter.py:503
 msgid "Keep the original luminance, so the image does not get darker."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:184
+#: plugin/puppet-warp/puppet-warp.py:212
 msgid "Puppet warp"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:211
+#: plugin/puppet-warp/puppet-warp.py:244
 msgid "No pins yet — click on the picture to place at least one, then drag it."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:214
+#: plugin/puppet-warp/puppet-warp.py:247
 msgid "None of the pins has been dragged yet — drag a pin away from where you placed it."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:217
+#: plugin/puppet-warp/puppet-warp.py:250
 msgid "ARAP needs numpy, which this GIMP's Python does not have. Run tools/install_gimp_numpy.py, or pick one of the MLS modes."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:223
+#: plugin/puppet-warp/puppet-warp.py:256
 msgid "The deformation came out empty (pins are too close to cancel each other out)."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:312
+#: plugin/puppet-warp/puppet-warp.py:345
 msgid "Puppet Warp"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:332
+#: plugin/puppet-warp/puppet-warp.py:365
 msgid "Click to drop a pin · drag a pin to pull the picture · right-click a pin to delete it"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:396
+#: plugin/puppet-warp/puppet-warp.py:429
 msgid "Delete selected"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:397
+#: plugin/puppet-warp/puppet-warp.py:430
 msgid "Clear pins"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:468
+#: plugin/puppet-warp/puppet-warp.py:501
 msgid "ARAP · falloff not used"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:470
+#: plugin/puppet-warp/puppet-warp.py:503
 msgid "falloff %.0f px"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:471
+#: plugin/puppet-warp/puppet-warp.py:504
 msgid "%d pins, %d dragged, max shift %.1f px\npreview %s of %s · %.0f ms · %s (%s)"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:532
+#: plugin/puppet-warp/puppet-warp.py:568
 msgid "Click on the picture to place the first pin"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:641
+#: plugin/puppet-warp/puppet-warp.py:677
 msgid "This build of GIMP has no GTK — nothing to click on. (%s). Pass pins through the pins argument instead: sx,sy,dx,dy; …"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:667
+#: plugin/puppet-warp/puppet-warp.py:704
 msgid "sx,sy,dx,dy; sx,sy,dx,dy — where each pin was placed and where it was dragged to, in layer pixels. Leave empty to place the pins by clicking on the picture (interactive run). This is what the dialog writes back, so a script can drive the warp without a mouse."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:674
+#: plugin/puppet-warp/puppet-warp.py:711
 msgid "MLS similarity: the local transform can only rotate, translate and scale uniformly, so corners stay square — this is the one that looks like Photoshop's puppet warp"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:678
+#: plugin/puppet-warp/puppet-warp.py:715
 msgid "Full MLS affine: the picture can also shear and stretch. Better for pulling something longer, worse on faces"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:681
+#: plugin/puppet-warp/puppet-warp.py:718
 msgid "As-rigid-as-possible on a mesh: every patch may only rotate and translate, so bending an arm does not squash it. The closest to Photoshop's behaviour on big bends. Needs numpy (run tools/install_gimp_numpy.py); Falloff is not used in this mode"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:687
+#: plugin/puppet-warp/puppet-warp.py:724
 msgid "How the pixels between pins are solved"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:691
+#: plugin/puppet-warp/puppet-warp.py:728
 msgid "How far a pin reaches, as a percentage of the long edge. Outside that circle the picture is left untouched — byte for byte. Small values make it a local nudge, large values make the whole picture follow the pins"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:697
+#: plugin/puppet-warp/puppet-warp.py:734
 msgid "Attach the warp as a live filter on the layer: the pixels stay untouched and re-running the dialog reads the pins back from the filter, so the warp can be re-edited or switched off at any time. This is what the dialog picks by default"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:723
+#: plugin/puppet-warp/puppet-warp.py:767
+msgid "Puppet Warp filter-dialog watcher"
+msgstr ""
+
+#: plugin/puppet-warp/puppet-warp.py:768
+msgid "Re-opens the Puppet Warp editor when GIMP's generic filter options dialog for the Puppet Warp filter is opened (clicking the filter in the layer's fx list)."
+msgstr ""
+
+#: plugin/puppet-warp/puppet-warp.py:778
 msgid "Puppet Warp (UI)"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:725
+#: plugin/puppet-warp/puppet-warp.py:780
 msgid "Warp a layer by dragging pins: MLS deformation, editable pins, live preview"
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:727
+#: plugin/puppet-warp/puppet-warp.py:782
 msgid "Drop pins on the layer and drag them; the pixels between pins follow smoothly and the area outside the falloff stays untouched. Rigid mode keeps shapes, free mode allows stretch. The pins can also be passed as a string, so this works from a script."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:774
+#: plugin/puppet-warp/puppet-warp.py:842
 msgid "Attached a live puppet-warp filter to “%s” — %d pins. The pixels are untouched: adjust the filter or run the dialog again to re-edit."
 msgstr ""
 
-#: plugin/puppet-warp/puppet-warp.py:786
+#: plugin/puppet-warp/puppet-warp.py:854
 msgid "Warped %s in %.1f s — %d pins, max shift %.1f px."
 msgstr ""
 
@@ -10061,7 +10099,7 @@ msgid "Hair keeps every wisp: no contrast, no snap. Contrast is what wipes flyaw
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:456
-#: plugin/refine-mask/refine-mask.py:675
+#: plugin/refine-mask/refine-mask.py:676
 msgid "Edge radius"
 msgstr ""
 
@@ -10070,12 +10108,12 @@ msgid "Search within ±N px for a real edge in the picture and pull the mask to 
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:461
-#: plugin/refine-mask/refine-mask.py:682
+#: plugin/refine-mask/refine-mask.py:683
 msgid "Only snap to clearly stronger edges"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:470
-#: plugin/refine-mask/refine-mask.py:700
+#: plugin/refine-mask/refine-mask.py:701
 msgid "Shift edge"
 msgstr ""
 
@@ -10084,22 +10122,22 @@ msgid "Positive expands the mask, negative contracts it"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:473
-#: plugin/refine-mask/refine-mask.py:705
+#: plugin/refine-mask/refine-mask.py:706
 msgid "Decontaminate"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:481
-#: plugin/refine-mask/refine-mask.py:711
+#: plugin/refine-mask/refine-mask.py:712
 msgid "Layer mask"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:482
-#: plugin/refine-mask/refine-mask.py:713
+#: plugin/refine-mask/refine-mask.py:714
 msgid "New layer (transparent)"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:484
-#: plugin/refine-mask/refine-mask.py:718
+#: plugin/refine-mask/refine-mask.py:719
 msgid "Channel + selection"
 msgstr ""
 
@@ -10115,79 +10153,79 @@ msgstr ""
 msgid " · original"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:676
+#: plugin/refine-mask/refine-mask.py:677
 msgid "Search within ±N px along the normal for a real edge in the picture and pull the mask to it; 0 turns it off. This is an approximation of Photoshop's Smart Radius (it moves the profile, it does not rebuild the matte)."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:683
+#: plugin/refine-mask/refine-mask.py:684
 msgid "On: move only when the found edge is at least 1.35× stronger than the current position. Off: snap to anything stronger within the radius, which pulls harder."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:688
+#: plugin/refine-mask/refine-mask.py:689
 msgid "Round off jaggies and stray specks on the mask edge"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:692
+#: plugin/refine-mask/refine-mask.py:693
 msgid "Soften the transition; 0 keeps the edge hard"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:696
+#: plugin/refine-mask/refine-mask.py:697
 msgid "Push the soft part of the mask towards 0 and 255 — this is what turns a mushy edge into a crisp one"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:701
+#: plugin/refine-mask/refine-mask.py:702
 msgid "Positive expands the mask, negative contracts it; the 50% line moves, the softness stays"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:706
+#: plugin/refine-mask/refine-mask.py:707
 msgid "Pull the colour of half-transparent edge pixels back to the foreground colour (removes the white/green fringe). Only used by the \"New layer\" output, because the others do not touch pixels"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:712
+#: plugin/refine-mask/refine-mask.py:713
 msgid "Add the refined mask to the current layer"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:714
+#: plugin/refine-mask/refine-mask.py:715
 msgid "Copy the layer, bake the mask into its alpha, and decontaminate the edge colours"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:717
+#: plugin/refine-mask/refine-mask.py:718
 msgid "Replace the selection; nothing else changes"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:719
+#: plugin/refine-mask/refine-mask.py:720
 msgid "Store the result as a \"Refined Mask\" channel and keep it as the selection — paint on the channel with a brush to add or remove areas, then load it again"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:723
+#: plugin/refine-mask/refine-mask.py:724
 msgid "Where the refined mask goes"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:727
+#: plugin/refine-mask/refine-mask.py:728
 msgid "Long edge the mask is refined at, then scaled back to the canvas with C code. 0 = full resolution (slow: pure Python, no numpy in GIMP's Python)"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:746
+#: plugin/refine-mask/refine-mask.py:747
 msgid "Select and Mask"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:748
+#: plugin/refine-mask/refine-mask.py:749
 msgid "Refine a selection or mask: snap to edges, smooth, feather, contrast, shift, decontaminate"
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:750
+#: plugin/refine-mask/refine-mask.py:751
 msgid "Takes the current selection (or the mask channel left by Cut Out) and turns a rough edge into a usable one. Opens a dialog with a live preview; the same code runs at full resolution when you press Apply."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:785
+#: plugin/refine-mask/refine-mask.py:786
 msgid "Refined at %s in %.1f s — solid area %.0f%% → %.0f%%."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:791
+#: plugin/refine-mask/refine-mask.py:792
 msgid "Decontaminated %d edge pixels."
 msgstr ""
 
-#: plugin/refine-mask/refine-mask.py:794
+#: plugin/refine-mask/refine-mask.py:795
 msgid "Paint on the \"Refined Mask\" channel to add or remove areas, then load it as a selection."
 msgstr ""
 
@@ -10259,8 +10297,8 @@ msgid "旋转 %+.0f° · 已换成另一套色系"
 msgstr ""
 
 #: plugin/ring-palette/ring-palette.py:762
-#: plugin/ring-palette/ring-palette.py:822
-#: plugin/super-palette/super-palette.py:448
+#: plugin/ring-palette/ring-palette.py:824
+#: plugin/super-palette/super-palette.py:450
 msgid "前景色 → %s  %s"
 msgstr ""
 
@@ -10278,110 +10316,110 @@ msgstr ""
 msgid "明度 %+.0f"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:816
-#: plugin/super-palette/super-palette.py:442
+#: plugin/ring-palette/ring-palette.py:818
+#: plugin/super-palette/super-palette.py:444
 msgid "已复制 %s"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:819
-#: plugin/super-palette/super-palette.py:445
+#: plugin/ring-palette/ring-palette.py:821
+#: plugin/super-palette/super-palette.py:447
 msgid "背景色 → %s  %s"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:862
-#: plugin/super-palette/super-palette.py:484
+#: plugin/ring-palette/ring-palette.py:864
+#: plugin/super-palette/super-palette.py:486
 msgid "基色已取自当前前景色。"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:868
+#: plugin/ring-palette/ring-palette.py:870
 msgid "已复位。"
-msgstr ""
-
-#: plugin/ring-palette/ring-palette.py:873
-#: plugin/super-palette/super-palette.py:489
-msgid "已存为色板「%s」（本次会话可见）"
 msgstr ""
 
 #: plugin/ring-palette/ring-palette.py:875
 #: plugin/super-palette/super-palette.py:491
+msgid "已存为色板「%s」（本次会话可见）"
+msgstr ""
+
+#: plugin/ring-palette/ring-palette.py:877
+#: plugin/super-palette/super-palette.py:493
 msgid "GIMP 没能建出色板。"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:999
-#: plugin/super-palette/super-palette.py:605
+#: plugin/ring-palette/ring-palette.py:1010
+#: plugin/super-palette/super-palette.py:616
 msgid "Colour family"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1000
+#: plugin/ring-palette/ring-palette.py:1011
 msgid "macaron and morandi spread the hue all the way around the ring; mono keeps one hue; analogous stays within 46°; triad sits at 120° intervals."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1006
+#: plugin/ring-palette/ring-palette.py:1017
 msgid "Colour family (macaron / morandi / mono / analogous / triad)"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1008
+#: plugin/ring-palette/ring-palette.py:1019
 msgid "macaron spreads the hue around the whole ring."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1012
-#: plugin/super-palette/super-palette.py:616
+#: plugin/ring-palette/ring-palette.py:1023
+#: plugin/super-palette/super-palette.py:627
 msgid "Colours"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1013
+#: plugin/ring-palette/ring-palette.py:1024
 msgid "How many colours in the family. The panel offers 8/12/16/24."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1017
+#: plugin/ring-palette/ring-palette.py:1028
 msgid "Ring rotation (°)"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1018
+#: plugin/ring-palette/ring-palette.py:1029
 msgid "Rotates the whole family around the ring; every hue shifts by this amount. 0..360."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1023
+#: plugin/ring-palette/ring-palette.py:1034
 msgid "Chroma ×"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1024
+#: plugin/ring-palette/ring-palette.py:1035
 msgid "Scales the saturation of the whole family. 1.0 is as designed; below 1 goes greyer."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1029
-#: plugin/super-palette/super-palette.py:622
+#: plugin/ring-palette/ring-palette.py:1040
+#: plugin/super-palette/super-palette.py:633
 msgid "Base on the foreground colour"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1030
-#: plugin/super-palette/super-palette.py:623
+#: plugin/ring-palette/ring-palette.py:1041
+#: plugin/super-palette/super-palette.py:634
 msgid "Use GIMP's current foreground colour. Turn this off to pass an explicit base colour instead."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1035
-#: plugin/super-palette/super-palette.py:628
+#: plugin/ring-palette/ring-palette.py:1046
+#: plugin/super-palette/super-palette.py:639
 msgid "Base colour"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1036
-#: plugin/super-palette/super-palette.py:629
+#: plugin/ring-palette/ring-palette.py:1047
+#: plugin/super-palette/super-palette.py:640
 msgid "Used only when \"Base on the foreground colour\" is off."
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1039
+#: plugin/ring-palette/ring-palette.py:1050
 msgid "环形色板…"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1043
+#: plugin/ring-palette/ring-palette.py:1054
 msgid "环形色板：一个常驻的色相环。角度是色相、半径是彩度，环上每一处都是一个颜色 —— 点哪里就取哪个颜色当基色，并铺出一整套同气质的颜色（马卡龙 / 莫兰迪 / 单色 / 类似色 / 三角色）。这套颜色会摆回环上变成点；按住环拖动，整套点绕环旋转，色相一起偏移，等于换了一整套色系。环下方是方块取色点，随旋转实时刷新，左键设前景色、右键设背景色。"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1049
+#: plugin/ring-palette/ring-palette.py:1060
 msgid "常驻色相环：环上取色 → 一整套同色系 → 拖动旋转换色系。"
 msgstr ""
 
-#: plugin/ring-palette/ring-palette.py:1085
+#: plugin/ring-palette/ring-palette.py:1096
 msgid "Ring Palette: %d colours on “%s”."
 msgstr ""
 
@@ -10892,35 +10930,35 @@ msgstr ""
 msgid "基色 %s · %d 色"
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:606
+#: plugin/super-palette/super-palette.py:617
 msgid "mono keeps the hue and varies lightness and chroma; the others spread the hue around the colour wheel."
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:611
+#: plugin/super-palette/super-palette.py:622
 msgid "Colour family (mono / analogous / complement / triad)"
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:612
+#: plugin/super-palette/super-palette.py:623
 msgid "mono keeps the hue and varies lightness and chroma."
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:617
+#: plugin/super-palette/super-palette.py:628
 msgid "How many swatches to generate. The panel offers 8/16/24/32; scripts may pass anything from 4 to 48."
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:632
+#: plugin/super-palette/super-palette.py:643
 msgid "超级色板…"
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:636
+#: plugin/super-palette/super-palette.py:647
 msgid "超级色板：常驻取色面板。选一个基色，铺出一整套同色系颜色 —— 8 档明度 × 2 档浓淡。点色块即设为 GIMP 前景色，右键设为背景色，Shift+左键复制色值。窗口开着就一直能用，再次点菜单只是把它提到前面。"
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:640
+#: plugin/super-palette/super-palette.py:651
 msgid "常驻取色面板：给一个基色，出一整套同色系的颜色，点一下就换前景色。"
 msgstr ""
 
-#: plugin/super-palette/super-palette.py:668
+#: plugin/super-palette/super-palette.py:679
 msgid "Super Palette: %d colours on “%s”."
 msgstr ""
 
@@ -11124,7 +11162,7 @@ msgid "Puts the three bands into a pass-through group named Three-band Separatio
 msgstr ""
 
 #: plugin/tricks/tricks.py:135
-#: plugin/tricks/tricks.py:646
+#: plugin/tricks/tricks.py:647
 msgid "Select a layer first."
 msgstr ""
 
@@ -11496,17 +11534,17 @@ msgid "Plane"
 msgstr ""
 
 #: plugin/vanishing-point/vanishing-point.py:323
-#: plugin/vanishing-point/vanishing-point.py:940
+#: plugin/vanishing-point/vanishing-point.py:941
 msgid "Paste the picture into the plane"
 msgstr ""
 
 #: plugin/vanishing-point/vanishing-point.py:324
-#: plugin/vanishing-point/vanishing-point.py:943
+#: plugin/vanishing-point/vanishing-point.py:944
 msgid "Rectify the plane to a flat layer"
 msgstr ""
 
 #: plugin/vanishing-point/vanishing-point.py:332
-#: plugin/vanishing-point/vanishing-point.py:956
+#: plugin/vanishing-point/vanishing-point.py:957
 msgid "Grow"
 msgstr ""
 
@@ -11515,7 +11553,7 @@ msgid "Perpendicular (a wall next to this one)"
 msgstr ""
 
 #: plugin/vanishing-point/vanishing-point.py:337
-#: plugin/vanishing-point/vanishing-point.py:953
+#: plugin/vanishing-point/vanishing-point.py:954
 msgid "In the same plane"
 msgstr ""
 
@@ -11607,91 +11645,91 @@ msgstr ""
 msgid "This build of GIMP has no GTK — nothing to click on. (%s). Pass the plane through the planes argument instead: \"x0,y0,x1,y1,x2,y2,x3,y3\"."
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:931
+#: plugin/vanishing-point/vanishing-point.py:932
 msgid "Planes"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:932
+#: plugin/vanishing-point/vanishing-point.py:933
 msgid "One or more quadrilaterals separated by “|”, each as x0,y0,x1,y1,x2,y2,x3,y3 (corners in layer pixels, in order top-left, top-right, bottom-right, bottom-left). The FIRST plane is the one used; the rest are kept so a dialog session can be replayed. Better: leave it empty and drag a quadrilateral in the dialog."
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:941
+#: plugin/vanishing-point/vanishing-point.py:942
 msgid "Put the whole layer into the plane, perspective-matching the quadrilateral; pixels outside stay untouched"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:944
+#: plugin/vanishing-point/vanishing-point.py:945
 msgid "Undo the perspective: the quadrilateral becomes a rectangular new layer"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:947
+#: plugin/vanishing-point/vanishing-point.py:948
 msgid "What to do with the plane"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:950
+#: plugin/vanishing-point/vanishing-point.py:951
 msgid "Perpendicular"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:951
+#: plugin/vanishing-point/vanishing-point.py:952
 msgid "The next plane is perpendicular to this one (a wall next to this wall)"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:954
+#: plugin/vanishing-point/vanishing-point.py:955
 msgid "The next plane continues this one (same wall, further on)"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:956
+#: plugin/vanishing-point/vanishing-point.py:957
 msgid "Which way a plane grown from an edge goes"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:959
+#: plugin/vanishing-point/vanishing-point.py:960
 msgid "Stairs"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:960
+#: plugin/vanishing-point/vanishing-point.py:961
 msgid "Fold the plane into a staircase: \"edge,steps,rise,run,flip\" (edge 0..3 = which side the steps start from, rise/run in plane side lengths, 0 run = fill the plane). Empty = plain plane. The picture is then wrapped over the steps continuously instead of being pasted flat."
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:968
+#: plugin/vanishing-point/vanishing-point.py:969
 msgid "Bake the result into the current layer"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:970
+#: plugin/vanishing-point/vanishing-point.py:971
 msgid "Keep the original and put the result above it"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:972
+#: plugin/vanishing-point/vanishing-point.py:973
 msgid "Where the pixels go"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:989
+#: plugin/vanishing-point/vanishing-point.py:990
 msgid "Vanishing Point (Perspective)"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:991
+#: plugin/vanishing-point/vanishing-point.py:992
 msgid "Define a perspective plane on the picture, then paste into it or rectify it back to a flat rectangle"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:993
+#: plugin/vanishing-point/vanishing-point.py:994
 msgid "Three mutually perpendicular directions have their vanishing points at the corners of a triangle whose orthocentre is the principal point — so a second, perpendicular plane can be derived from the first without any camera calibration. The grid you see is drawn by projecting evenly spaced world lines, which is why it converges to those points."
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:1021
+#: plugin/vanishing-point/vanishing-point.py:1022
 msgid "No plane given — drag one in the dialog or pass the planes argument."
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:1031
+#: plugin/vanishing-point/vanishing-point.py:1032
 msgid "rectified to %s"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:1033
+#: plugin/vanishing-point/vanishing-point.py:1034
 msgid "folded into %d steps"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:1035
+#: plugin/vanishing-point/vanishing-point.py:1036
 msgid "pasted into a %s plane"
 msgstr ""
 
-#: plugin/vanishing-point/vanishing-point.py:1036
+#: plugin/vanishing-point/vanishing-point.py:1037
 msgid "Done in %.1f s — %s."
 msgstr ""
 

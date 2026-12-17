@@ -5953,3 +5953,28 @@ msgstr "投影、发光、斜面、光泽、叠加和描边——一条活滤镜
 #: plugin/layer-style/layer-style.py
 msgid "Photoshop's layer styles: drop shadow, inner shadow, outer and inner glow, bevel and emboss (five styles), satin, colour / gradient / pattern overlay and stroke. Each one has its own blend mode, colour, angle, distance, size and contour. The result is a single non-destructive gegl:lb-layer-style filter on the layer: reopen the dialog to re-edit the same filter, nothing is baked into the pixels."
 msgstr "Photoshop 式图层样式：投影、内阴影、外发光、内发光、斜面浮雕（五种）、光泽、颜色／渐变／图案叠加和描边。每个效果都有自己的混合模式、颜色、角度、距离、大小和等高线。结果是在图层上挂一条非破坏的 gegl:lb-layer-style 活滤镜：重开对话框即可编辑同一条滤镜，不会把效果烤进像素。"
+
+#: plugin/curves/curves.py
+#: plugin/levels/levels.py
+#: plugin/_shared/levels_ui.py
+msgid "Tile all channels"
+msgstr "平铺所有通道"
+
+msgid "  (by hue)"
+msgstr "  (按色相)"
+
+msgid "  (hue shift)"
+msgstr "  (色相偏移)"
+
+#: plugin/curves/curves.py
+msgid "Show every channel's curve at once; uncheck to edit one channel at a time"
+msgstr "同时显示所有通道的曲线；不勾选时一次只编辑一个通道"
+
+#: plugin/curves/curves.py
+msgid "Reset every channel to a straight line"
+msgstr "把所有通道复位成一条直线"
+
+#: plugin/levels/levels.py
+#: plugin/_shared/levels_ui.py
+msgid "Show every channel's histogram side by side; leave unchecked to view one channel at a time"
+msgstr "并排显示所有通道的直方图；不勾选时一次只显示一个通道"

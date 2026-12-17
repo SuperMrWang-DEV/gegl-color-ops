@@ -52,6 +52,11 @@ OUT_H = 26
 DEBOUNCE = 45
 FULL_DELAY = 260
 
+TILE_W = 272           # 平铺视图：每个分量小卡的宽
+TILE_HIST_H = 120      # 平铺时的小直方图高（单通道视图仍是 HIST_H）
+TILE_OUT_H = 22
+TILE_COLS = 2
+
 FIVE = ('in_black', 'in_white', 'gamma', 'out_black', 'out_white')
 UI_IN = ('in_black', 'gamma', 'in_white')      # 直方图上方三个框，左→右
 UI_OUT = ('out_black', 'out_white')
@@ -448,7 +453,8 @@ def build_dialog(spec, image, drawable, st0):
     outer.add(body)
 
     ctx = {'pending': False, 'upgrade': False, 'live': None,
-           'group': comps[0]['p'], 'hist': None, 'spec': spec}
+           'group': comps[0]['p'], 'hist': None, 'spec': spec,
+           'tile_mode': False}
 
     # -- 右：控制（PS 版式）---------------------------------------------------
     right = ST.card(10)
@@ -457,6 +463,16 @@ def build_dialog(spec, image, drawable, st0):
 
     nums = {}
     drag = {'in': None, 'out': None, 'hot': None}
+    # 平铺视图自己的拖动 / 悬停状态；prefix 记哪个小卡在手柄上
+    tile_drag = {'in': None, 'out': None, 'hot': None, 'prefix': None}
+    tile_areas = []            # 所有需要重绘的画布：单通道 + 平铺小卡
+
+    def redraw_all():
+        for a in tile_areas:
+            try:
+                a.queue_draw()
+            except Exception:
+                pass
 
     def comp_of(prefix):
         for c in comps:
@@ -482,7 +498,7 @@ def build_dialog(spec, image, drawable, st0):
     prow.add(combo_preset)
     right.add(prow)
 
-    # 2) Channel（分量）
+    # 2) Channel（分量）+ 平铺开关
     crow = lab_row(_("Channel"))
     combo_ch = Gtk.ComboBoxText.new()
     combo_ch.set_hexpand(True)
@@ -490,7 +506,17 @@ def build_dialog(spec, image, drawable, st0):
         combo_ch.append(c['p'], c['label'])
     combo_ch.set_active_id(comps[0]['p'])
     crow.add(combo_ch)
+    chk_tile = Gtk.CheckButton.new_with_label(_("Tile all channels"))
+    chk_tile.set_tooltip_text(
+        _("Show every channel's histogram side by side; leave unchecked to "
+          "view one channel at a time"))
+    crow.add(chk_tile)
     right.add(crow)
+
+    # 单通道视图 / 平铺视图二选一：两套控件都建好，切换只动可见性。
+    # 默认是原来的单通道版式，平铺只是多出来的选项。
+    single_box = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    right.add(single_box)
 
     # 3) Input Levels：黑 / 灰 / 白
     irow = lab_row(_("Input Levels"))
@@ -501,7 +527,7 @@ def build_dialog(spec, image, drawable, st0):
         f.set_hexpand(True)
         irow.add(f)
         nums[key] = f
-    right.add(irow)
+    single_box.add(irow)
 
     harea = Gtk.DrawingArea.new()
     harea.set_size_request(360, HIST_H)
@@ -509,27 +535,30 @@ def build_dialog(spec, image, drawable, st0):
     harea.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
                      Gdk.EventMask.BUTTON_RELEASE_MASK |
                      Gdk.EventMask.POINTER_MOTION_MASK)
-    right.add(harea)
+    single_box.add(harea)
+    tile_areas.append(harea)
 
     # -- 直方图绘制 -----------------------------------------------------------
-    def draw_hist(w, cr):
+    def _hue_of(prefix):
+        cur0 = st[prefix]
+        for c in comps:
+            if c['ramp'] == 'hue':
+                return cur0.get(c['p'], 0.0)
+        return 0.0
+
+    def draw_hist_for(w, cr, prefix, tile=False):
         aw, ah = w.get_allocated_width(), w.get_allocated_height()
         cr.set_source_rgb(0.12, 0.12, 0.13)
         cr.rectangle(0, 0, aw, ah)
         cr.fill()
 
-        g = ctx['group']
-        comp = comp_of(g)
+        comp = comp_of(prefix)
         hist = ctx['hist']
-        bins = (hist or {}).get(g) or []
+        bins = (hist or {}).get(prefix) or []
         peak = max(bins) if bins else 0
         if peak > 0:
-            cur0 = st[g]
-            hue0 = 0.0
-            for c in comps:
-                if c['ramp'] == 'hue':
-                    hue0 = cur0.get(c['p'], 0.0)
-                    break
+            cur0 = st[prefix]
+            hue0 = _hue_of(prefix)
             bw = aw / 256.0
             base = ah - 1
             ramp = comp['ramp']
@@ -551,7 +580,7 @@ def build_dialog(spec, image, drawable, st0):
             if ramp == 'gray':
                 cr.fill()
 
-        cur = st[g]
+        cur = st[prefix]
         lo, hi = comp['rng']['in_black']
         span = float(hi - lo) or 1.0
         ib, iw = cur['in_black'], cur['in_white']
@@ -585,7 +614,11 @@ def build_dialog(spec, image, drawable, st0):
             cr.set_line_width(1.0)
             cr.stroke()
 
-        hot = drag['hot']
+        if tile:
+            hot = (tile_drag['hot']
+                   if tile_drag.get('prefix') == prefix else None)
+        else:
+            hot = drag['hot']
         handle(x_of(ib), (0.06, 0.06, 0.07), (0.95, 0.95, 0.95),
                hot == 'in_black')
         handle(x_of(mid), (0.55, 0.55, 0.57), (0.20, 0.20, 0.22),
@@ -593,11 +626,21 @@ def build_dialog(spec, image, drawable, st0):
         handle(x_of(iw), (0.96, 0.96, 0.96), (0.10, 0.10, 0.12),
                hot == 'in_white')
 
-        cr.set_source_rgba(1, 1, 1, 0.16)
-        cr.set_line_width(1)
-        cr.rectangle(0.5, 0.5, aw - 1, ah - 1)
-        cr.stroke()
+        if tile and ctx['group'] == prefix:
+            # 当前选中的小卡描一圈高亮：预设 / 自动 / 复位 / 数值框都跟着它
+            cr.set_source_rgba(0.40, 0.62, 0.95, 0.95)
+            cr.set_line_width(2.0)
+            cr.rectangle(1.0, 1.0, aw - 2.0, ah - 2.0)
+            cr.stroke()
+        else:
+            cr.set_source_rgba(1, 1, 1, 0.16)
+            cr.set_line_width(1)
+            cr.rectangle(0.5, 0.5, aw - 1, ah - 1)
+            cr.stroke()
         return False
+
+    def draw_hist(w, cr):
+        return draw_hist_for(w, cr, ctx['group'])
 
     harea.connect('draw', draw_hist)
     harea.connect('size-allocate', lambda *_a: harea.queue_draw())
@@ -627,19 +670,21 @@ def build_dialog(spec, image, drawable, st0):
         GLib.timeout_add(FULL_DELAY, lambda: refresh(full=True))
         return False
 
-    def set_val(key, val, src=None):
-        comp = comp_of(ctx['group'])
+    def set_val(key, val, src=None, prefix=None):
+        p = prefix or ctx['group']
+        comp = comp_of(p)
         lo, hi = comp['rng'][key]
         val = max(lo, min(hi, float(val)))
-        st[ctx['group']][key] = val
+        st[p][key] = val
         sync['busy'] = True
-        if src is not nums.get(key) and key in nums:
+        if p == ctx['group'] and src is not nums.get(key) and key in nums:
             nums[key].set_value(val)
         sync['busy'] = False
-        update_combo()
+        if p == ctx['group']:
+            update_combo()
+        redraw_all()
+        update_tile_labels()
         schedule()
-        harea.queue_draw()
-        oarea.queue_draw()
 
     def on_num(key):
         if sync['busy']:
@@ -660,7 +705,7 @@ def build_dialog(spec, image, drawable, st0):
             orow.add(spacer)
         else:
             orow.add(f)
-    right.add(orow)
+    single_box.add(orow)
 
     for key in nums:
         nums[key]._on_change = (lambda k=key: on_num(k))
@@ -671,17 +716,18 @@ def build_dialog(spec, image, drawable, st0):
     oarea.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
                      Gdk.EventMask.BUTTON_RELEASE_MASK |
                      Gdk.EventMask.POINTER_MOTION_MASK)
-    right.add(oarea)
+    single_box.add(oarea)
+    tile_areas.append(oarea)
 
-    def draw_out(w, cr):
+    def draw_out_for(w, cr, prefix, tile=False):
         aw, ah = w.get_allocated_width(), w.get_allocated_height()
         bar_h = max(6, ah - 12)
         cr.set_source_rgb(0.12, 0.12, 0.13)
         cr.rectangle(0, 0, aw, ah)
         cr.fill()
 
-        comp = comp_of(ctx['group'])
-        cur = st[ctx['group']]
+        comp = comp_of(prefix)
+        cur = st[prefix]
         hue = 0.0
         for c in comps:
             if c['ramp'] == 'hue':
@@ -715,7 +761,11 @@ def build_dialog(spec, image, drawable, st0):
             cr.set_line_width(1.0)
             cr.stroke()
 
-        hot = drag['hot']
+        if tile:
+            hot = (tile_drag['hot']
+                   if tile_drag.get('prefix') == prefix else None)
+        else:
+            hot = drag['hot']
         tri(cur['out_black'], (0.06, 0.06, 0.07), (0.95, 0.95, 0.95),
             hot == 'out_black')
         tri(cur['out_white'], (0.96, 0.96, 0.96), (0.10, 0.10, 0.12),
@@ -727,49 +777,53 @@ def build_dialog(spec, image, drawable, st0):
         cr.stroke()
         return False
 
+    def draw_out(w, cr):
+        return draw_out_for(w, cr, ctx['group'])
+
     # -- 手柄拖动 -------------------------------------------------------------
-    def x_of_value(v, w, key):
-        comp = comp_of(ctx['group'])
+    def x_of_value(v, w, key, prefix=None):
+        comp = comp_of(prefix or ctx['group'])
         lo, hi = comp['rng'][key]
         aw = max(1, w.get_allocated_width())
         return max(0.0, min(1.0, (v - lo) / float(hi - lo or 1))) * aw
 
-    def value_at(w, x, key):
-        comp = comp_of(ctx['group'])
+    def value_at(w, x, key, prefix=None):
+        comp = comp_of(prefix or ctx['group'])
         lo, hi = comp['rng'][key]
         aw = max(1, w.get_allocated_width())
         return lo + max(0.0, min(1.0, x / float(aw))) * (hi - lo)
 
-    def in_handles():
-        cur = st[ctx['group']]
+    def in_handles(prefix=None):
+        cur = st[prefix or ctx['group']]
         return (('in_black', cur['in_black']),
                 ('gamma', mid_of(cur['in_black'], cur['in_white'],
                                  cur['gamma'])),
                 ('in_white', cur['in_white']))
 
-    def out_handles():
-        cur = st[ctx['group']]
+    def out_handles(prefix=None):
+        cur = st[prefix or ctx['group']]
         return (('out_black', cur['out_black']),
                 ('out_white', cur['out_white']))
 
-    def nearest(handles, w, x, key):
+    def nearest(handles, w, x, key, prefix=None):
         best, bd = None, 1e9
         for k, v in handles:
-            d = abs(x_of_value(v, w, key) - x)
+            d = abs(x_of_value(v, w, key, prefix) - x)
             if d < bd:
                 best, bd = k, d
         return best, bd
 
-    def apply_in(w, key, x):
-        v = value_at(w, x, 'in_black')
-        cur = st[ctx['group']]
+    def apply_in(w, key, x, prefix=None):
+        p = prefix or ctx['group']
+        v = value_at(w, x, 'in_black', p)
+        cur = st[p]
         if key == 'in_black':
-            set_val('in_black', min(v, cur['in_white'] - 1.0))
+            set_val('in_black', min(v, cur['in_white'] - 1.0), prefix=p)
         elif key == 'in_white':
-            set_val('in_white', max(v, cur['in_black'] + 1.0))
+            set_val('in_white', max(v, cur['in_black'] + 1.0), prefix=p)
         else:
             set_val('gamma', gamma_from_mid(v, cur['in_black'],
-                                            cur['in_white']))
+                                            cur['in_white']), prefix=p)
 
     def set_hot(key):
         if key != drag['hot']:
@@ -832,6 +886,159 @@ def build_dialog(spec, image, drawable, st0):
     oarea.connect('motion-notify-event', on_out_motion)
     oarea.connect('button-release-event', on_out_release)
 
+    # -- 平铺视图：每个分量一张小卡，直方图 + 输出条都能直接拖 ----------------
+    tile_box = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    tcols = min(TILE_COLS, len(comps)) or 1
+    tgrid = Gtk.Grid.new()
+    tgrid.set_row_spacing(10)
+    tgrid.set_column_spacing(10)
+    tiles = {}
+
+    def tile_label_text(p):
+        comp = comp_of(p)
+        cur = st[p]
+
+        def fv(key):
+            if key == 'gamma':
+                return '%.2f' % cur[key]
+            lo, hi = comp['rng'][key]
+            return ('%d' % round(cur[key]) if (hi - lo) >= 20
+                    else '%.1f' % cur[key])
+        return "In %s · %s · %s    Out %s · %s" % (
+            fv('in_black'), fv('gamma'), fv('in_white'),
+            fv('out_black'), fv('out_white'))
+
+    def update_tile_labels():
+        for p, t in tiles.items():
+            t['readout'].set_text(tile_label_text(p))
+
+    def select_tile(p):
+        # 点哪个小卡就把当前通道切到它：数值框 / 预设 / 自动 / 复位都跟着它
+        if ctx['group'] != p:
+            combo_ch.set_active_id(p)
+
+    def tile_set_hot(p, key):
+        if key is None:
+            if tile_drag['prefix'] == p and tile_drag['hot'] is not None:
+                tile_drag['hot'] = None
+                redraw_all()
+            return
+        if tile_drag['prefix'] != p or tile_drag['hot'] != key:
+            tile_drag['prefix'] = p
+            tile_drag['hot'] = key
+            redraw_all()
+
+    def make_tile(p):
+        cell = ST.card(6)
+        cell.set_hexpand(True)
+        head = Gtk.Label.new()
+        head.set_markup("<b>%s</b>" %
+                        GLib.markup_escape_text(comp_of(p)['label']))
+        head.set_xalign(0.0)
+        cell.add(head)
+
+        th = Gtk.DrawingArea.new()
+        th.set_size_request(TILE_W, TILE_HIST_H)
+        th.set_hexpand(True)
+        th.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
+                      Gdk.EventMask.BUTTON_RELEASE_MASK |
+                      Gdk.EventMask.POINTER_MOTION_MASK)
+        to = Gtk.DrawingArea.new()
+        to.set_size_request(TILE_W, TILE_OUT_H)
+        to.set_hexpand(True)
+        to.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
+                      Gdk.EventMask.BUTTON_RELEASE_MASK |
+                      Gdk.EventMask.POINTER_MOTION_MASK)
+        readout = ST.label("", dim=True, xalign=0.0)
+        cell.add(th)
+        cell.add(to)
+        cell.add(readout)
+
+        def th_draw(w, cr):
+            return draw_hist_for(w, cr, p, tile=True)
+
+        def to_draw(w, cr):
+            return draw_out_for(w, cr, p, tile=True)
+
+        def th_press(w, ev):
+            if ev.button != 1:
+                return False
+            select_tile(p)
+            key, _d = nearest(in_handles(p), w, ev.x, 'in_black', p)
+            tile_drag['in'] = key
+            tile_drag['prefix'] = p
+            tile_drag['hot'] = key
+            apply_in(w, key, ev.x, prefix=p)
+            return True
+
+        def th_motion(w, ev):
+            if tile_drag['in'] is not None and tile_drag['prefix'] == p:
+                apply_in(w, tile_drag['in'], ev.x, prefix=p)
+                return True
+            key, d = nearest(in_handles(p), w, ev.x, 'in_black', p)
+            tile_set_hot(p, key if d <= 10 else None)
+            return False
+
+        def th_release(_w, _ev):
+            if tile_drag['in'] is not None and tile_drag['prefix'] == p:
+                tile_drag['in'] = None
+                full_later()
+                return True
+            return False
+
+        def to_press(w, ev):
+            if ev.button != 1:
+                return False
+            select_tile(p)
+            key, _d = nearest(out_handles(p), w, ev.x, 'out_black', p)
+            tile_drag['out'] = key
+            tile_drag['prefix'] = p
+            tile_drag['hot'] = key
+            set_val(key, value_at(w, ev.x, 'out_black', p), prefix=p)
+            return True
+
+        def to_motion(w, ev):
+            if tile_drag['out'] is not None and tile_drag['prefix'] == p:
+                set_val(tile_drag['out'],
+                        value_at(w, ev.x, 'out_black', p), prefix=p)
+                return True
+            key, d = nearest(out_handles(p), w, ev.x, 'out_black', p)
+            tile_set_hot(p, key if d <= 10 else None)
+            return False
+
+        def to_release(_w, _ev):
+            if tile_drag['out'] is not None and tile_drag['prefix'] == p:
+                tile_drag['out'] = None
+                full_later()
+                return True
+            return False
+
+        th.connect('draw', th_draw)
+        th.connect('size-allocate', lambda *_a: th.queue_draw())
+        th.connect('button-press-event', th_press)
+        th.connect('motion-notify-event', th_motion)
+        th.connect('button-release-event', th_release)
+        to.connect('draw', to_draw)
+        to.connect('size-allocate', lambda *_a: to.queue_draw())
+        to.connect('button-press-event', to_press)
+        to.connect('motion-notify-event', to_motion)
+        to.connect('button-release-event', to_release)
+        tile_areas.extend([th, to])
+        tiles[p] = {'hist': th, 'out': to, 'readout': readout, 'box': cell}
+        return cell
+
+    for i, c in enumerate(comps):
+        tgrid.attach(make_tile(c['p']), i % tcols, i // tcols, 1, 1)
+    tile_box.add(tgrid)
+    right.add(tile_box)
+    # 先 show_all 再打 no_show_all：不然 show_dialog 里的 dlg.show_all() 会把
+    # 平铺区也一起摊开，默认就不再是原来的单通道版式了。
+    single_box.show_all()
+    single_box.set_no_show_all(True)
+    tile_box.show_all()
+    tile_box.set_no_show_all(True)
+    tile_box.hide()
+
     # -- 自动 / 复位 ----------------------------------------------------------
     brow = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
     btn_auto = Gtk.Button.new_with_label(_("Auto"))
@@ -862,8 +1069,8 @@ def build_dialog(spec, image, drawable, st0):
                 nums[key].set_value(v)
         sync['busy'] = False
         update_combo()
-        harea.queue_draw()
-        oarea.queue_draw()
+        redraw_all()
+        update_tile_labels()
 
     def on_channel(_c):
         ctx['group'] = combo_ch.get_active_id() or comps[0]['p']
@@ -905,10 +1112,26 @@ def build_dialog(spec, image, drawable, st0):
         schedule()
         full_later()
 
+    def on_tile_toggle(btn):
+        on = bool(btn.get_active())
+        ctx['tile_mode'] = on
+        single_box.set_visible(not on)
+        tile_box.set_visible(on)
+        redraw_all()
+        update_tile_labels()
+
+        def refit():
+            nat = dlg.get_preferred_size()[1]
+            aw, ah = dlg.get_allocated_width(), dlg.get_allocated_height()
+            dlg.resize(max(aw, nat.width), max(ah, nat.height))
+            return False
+        GLib.idle_add(refit)
+
     combo_ch.connect('changed', on_channel)
     combo_preset.connect('changed', on_preset)
     btn_auto.connect('clicked', on_auto)
     btn_reset.connect('clicked', on_reset)
+    chk_tile.connect('toggled', on_tile_toggle)
 
     ctx['set_val'] = set_val
     ctx['state'] = st
@@ -918,6 +1141,12 @@ def build_dialog(spec, image, drawable, st0):
     ctx['oarea'] = oarea
     ctx['nums'] = nums
     ctx['drag'] = drag
+    ctx['tile_chk'] = chk_tile
+    ctx['tile_box'] = tile_box
+    ctx['single_box'] = single_box
+    ctx['tiles'] = tiles
+    ctx['tile_drag'] = tile_drag
+    ctx['set_tile'] = on_tile_toggle
     ctx['apply_in'] = apply_in
     ctx['nearest_in'] = lambda x: nearest(in_handles(), harea, x,
                                           'in_black')[0]

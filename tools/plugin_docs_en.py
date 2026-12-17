@@ -2897,12 +2897,29 @@ PLUGIN_EN["curves"] = dict(
          before adding, so the same curve is never applied twice.</p>
     </div>
   </div>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Tile all channels</h3><span class="pill">one checkbox</span></div>
+    <p>A <b>Tile all channels</b> checkbox sits next to the Channel dropdown. Unchecked, you get
+       the original single canvas, one curve at a time. Checked, every component gets its own
+       small canvas side by side (three in a row, CMYK 2×2), each titled with its channel name;
+       ring channels and LCh Pull add a <code>(hue shift)</code> / <code>(by hue)</code> hint.
+       The relative shapes of L and a/b or C and H are visible at a glance without switching the
+       dropdown.</p>
+    <p>Each tile is <b>directly editable</b>: left-click empty space to add a point, drag a
+       point to reshape, right-click to delete an interior point; endpoints are locked to the two
+       ends and interior points are held between their neighbours — the same rules as the single
+       canvas. The Channel dropdown is greyed out while tiled, and <b>Reset</b> straightens every
+       channel at once. Unchecking returns to the single canvas on the channel you just edited,
+       with no point lost.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
      no overshoot, alpha, tolerance, C–Python parity), plus
-     <code>check_curves_live_sync.py</code>, 22 checks (temporary layer, sync, cleanup,
-     no double application). The operators also run from the command
+     <code>check_curves_live_sync.py</code>, 19 checks (temporary layer, sync, cleanup,
+     no double application), and the tiled view of the curve dialog in
+     <code>check_tile_ui.py</code> (the checkbox in all five spaces, per-tile add / drag / delete,
+     resetting all channels at once). The operators also run from the command
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>""",
 )
 
@@ -4405,13 +4422,29 @@ PLUGIN_EN["levels"] = dict(
     </div>
   </div>
 
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Tile all channels</h3><span class="pill">one checkbox</span></div>
+    <p>A <b>Tile all channels</b> checkbox sits next to the Channel dropdown. Checked, every
+       component gets its own small card (composite / R / G / B for RGB, one card per component
+       for the component builds) with its own histogram, output gradient strip and a line of
+       readouts — input black / grey / white and output black / white all written right there,
+       so the black and white points of every channel can be compared without touching the
+       dropdown.</p>
+    <p>The cards are <b>directly draggable</b> just like the main panel: drag a triangle along
+       the histogram's bottom edge, click the histogram, or drag the ends of the output strip to
+       change that component — and it becomes the current one (a blue frame marks the active
+       card, and the boxes above plus Preset / Auto / Reset follow). Unchecking returns to the
+       original single-channel layout with every value kept.</p>
+  </div>
   <p class="note">On a layer this is a <b>non-destructive filter</b>: parameters stay editable
      and the eye icon toggles it. Reopening the dialog reuses the existing filter rather than
      appending a second one (applying twice maps the result through the same curve again, which
      looks nothing like what the dialog showed). Masks and channels have no filter stack, so
      those two targets are written into pixels and undone with the undo history. Regressions:
-     <code>check_levels_dialog.py</code> 67 assertions for the RGB build (layout, handles,
+     <code>check_levels_dialog.py</code> 62 assertions for the RGB build (layout, handles,
      gamma round-trip, handles blocking each other, presets touching only the current channel,
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
-     179 for the seven component builds (property names against the operators, ranges and
-     defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries).</p>""")
+     186 for the seven component builds (property names against the operators, ranges and
+     defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
+     and <code>check_tile_ui.py</code>, 57 assertions for the tiled view (checkbox off by default,
+     per-card editing, blue frame follows the active card, values kept when switching back).</p>""")

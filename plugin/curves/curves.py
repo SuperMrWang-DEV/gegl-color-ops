@@ -133,6 +133,9 @@ GPAD = 9               # 画布内边距：端点画在 0/1 上，不留边会�
 HIT = 12               # 抓点的半径（px）
 DEBOUNCE_MS = 45       # 拖动时画布同步的去抖间隔（越大越省，越小越跟手）
 
+TILE_SIDE_3 = 220      # 平铺视图：3 个通道排一行，每格边长
+TILE_SIDE_2 = 232      # 4 个通道（CMYK）排 2×2
+
 
 # ---- 图层与滤镜 -------------------------------------------------------------
 #
@@ -797,6 +800,12 @@ def build_dialog(procedure, config, image, drawable, space):
     combo.set_size_request(150, -1)
     chan_row.add(combo)
 
+    chk_tile = Gtk.CheckButton.new_with_label(_("Tile all channels"))
+    chk_tile.set_tooltip_text(
+        _("Show every channel's curve at once; uncheck to edit one channel "
+          "at a time"))
+    chan_row.add(chk_tile)
+
     reset = Gtk.Button.new_with_label(_("Reset"))
     reset.get_style_context().add_class('lb-ghost')
     reset.set_tooltip_text(_("Reset this channel to a straight line"))
@@ -821,6 +830,38 @@ def build_dialog(procedure, config, image, drawable, space):
                      Gdk.EventMask.BUTTON_RELEASE_MASK |
                      Gdk.EventMask.POINTER_MOTION_MASK)
     right.add(garea)
+
+    # 平铺视图：所有通道各一块小画布，同时看得见、都能直接点/拖/右键删点。
+    # 默认隐藏，勾「平铺所有通道」才换上来；取消勾选回到原来的单画布。
+    tile_box = Gtk.Grid.new()
+    tile_box.set_row_spacing(8)
+    tile_box.set_column_spacing(10)
+    tile_box.set_halign(Gtk.Align.CENTER)
+    tile_areas = []
+    _n_parts = len(parts)
+    _tcols = _n_parts if _n_parts <= 3 else 2
+    _tside = TILE_SIDE_3 if _tcols == 3 else TILE_SIDE_2
+    for ti, (name, ring) in enumerate(parts):
+        if space == PULL_SPACE:
+            _suffix = _("  (by hue)")
+        else:
+            _suffix = _("  (hue shift)") if ring else ""
+        cell = Gtk.Box.new(Gtk.Orientation.VERTICAL, 4)
+        cell.add(_label(name + _suffix, bold=True, xalign=0.0))
+        tarea = Gtk.DrawingArea.new()
+        tarea.set_size_request(_tside, _tside)
+        tarea.set_can_focus(True)
+        tarea.add_events(Gdk.EventMask.BUTTON_PRESS_MASK |
+                         Gdk.EventMask.BUTTON_RELEASE_MASK |
+                         Gdk.EventMask.POINTER_MOTION_MASK)
+        cell.add(tarea)
+        tile_box.attach(cell, ti % _tcols, ti // _tcols, 1, 1)
+        tile_areas.append({'area': tarea, 'part': name, 'ring': ring,
+                           'index': ti})
+    right.add(tile_box)
+    tile_box.show_all()
+    tile_box.set_no_show_all(True)
+    tile_box.hide()
 
     # 牵引与门槛：各占一张卡。它们一次写三条曲线 / 决定谁准变，逻辑上都
     # 不属于"某一个通道"，所以放在两栏下面单独成区，而不是塞进曲线卡里。
@@ -884,7 +925,10 @@ def build_dialog(procedure, config, image, drawable, space):
         'syncing': False,
         'gside': gside,
         'garea': garea, 'live': None,
+        'tile_mode': False, 'tile_chk': chk_tile, 'tile_box': tile_box,
+        'tiles': tile_areas, 'drag_tile': None,
         'combo': combo, 'combo_out': combo_out, 'config': config,
+        'reset_btn': reset,
         'preset': combo_preset, 'presets': space_presets,
         'pull': pull,
         'limit': lambda: (dict(pull['limit']) if space == PULL_SPACE else None),
@@ -985,6 +1029,8 @@ def build_dialog(procedure, config, image, drawable, space):
 
     def redraw_graph():
         garea.queue_draw()
+        for t in tile_areas:
+            t['area'].queue_draw()
 
     def geom(area):
         """画布可以用多大：取分配尺寸里最大的正方形，居中。"""
@@ -1035,12 +1081,13 @@ def build_dialog(procedure, config, image, drawable, space):
             idx = min(range(len(pts)), key=lambda i: abs(pts[i][0] - x))
             mark_custom()
         ctx['drag'] = idx
+        ctx['drag_tile'] = None
         garea.grab_focus()
         redraw_graph()
         return True
 
     def on_motion(_area, ev):
-        if ctx['drag'] is None:
+        if ctx['drag'] is None or ctx.get('drag_tile') is not None:
             return False
         pts = current()
         i = ctx['drag']
@@ -1061,7 +1108,8 @@ def build_dialog(procedure, config, image, drawable, space):
         return True
 
     def on_release(_area, _ev):
-        ctx['drag'] = None
+        if ctx.get('drag_tile') is None:
+            ctx['drag'] = None
         return True
 
     def on_chan(_combo):
@@ -1069,7 +1117,12 @@ def build_dialog(procedure, config, image, drawable, space):
         redraw_graph()
 
     def on_reset(_btn):
-        state[parts[ctx['chan']][0]] = CM.default_points(ring_of(ctx['chan']))
+        if ctx.get('tile_mode'):
+            for name, ring in parts:
+                state[name] = CM.default_points(ring)
+        else:
+            state[parts[ctx['chan']][0]] = CM.default_points(
+                ring_of(ctx['chan']))
         mark_custom()
         redraw_graph(); schedule()
 
@@ -1081,6 +1134,107 @@ def build_dialog(procedure, config, image, drawable, space):
     if combo_preset is not None:
         combo_preset.connect('changed', on_preset)
     reset.connect('clicked', on_reset)
+
+    # -- 平铺视图的绘制与编辑：每个小卡各管自己的通道 --------------------------
+    def tile_geom(area):
+        aw, ah = area.get_allocated_width(), area.get_allocated_height()
+        if aw <= 1 or ah <= 1:
+            # 窗口还没重新分配（首次切换的同一帧 / 无 WM 的批处理环境）：
+            # 先按请求尺寸算几何，点下去不会把 1px 当画布宽。
+            aw = ah = max(1, area.get_size_request()[0])
+        s = float(max(1, min(aw, ah)))
+        return (aw - s) / 2.0, (ah - s) / 2.0, max(1.0, s - 2 * GPAD)
+
+    def tile_hit(ti, mx, my):
+        t = tile_areas[ti]
+        pts = state[t['part']]
+        x0, y0, side = tile_geom(t['area'])
+        best, bd = None, HIT * HIT
+        for i, (x, y) in enumerate(pts):
+            dx = x0 + GPAD + x * side - mx
+            dy = y0 + GPAD + (1.0 - y) * side - my
+            d = dx * dx + dy * dy
+            if d <= bd:
+                best, bd = i, d
+        return best
+
+    def tile_to_data(ti, mx, my):
+        x0, y0, side = tile_geom(tile_areas[ti]['area'])
+        return (min(max((mx - x0 - GPAD) / side, 0.0), 1.0),
+                min(max(1.0 - (my - y0 - GPAD) / side, 0.0), 1.0))
+
+    def draw_tile(ti):
+        t = tile_areas[ti]
+
+        def on_draw(_area, cr):
+            pts = state[t['part']]
+            lut, _id = CM.build(pts)
+            x0, y0, side = tile_geom(t['area'])
+            cr.translate(x0 + GPAD, y0 + GPAD)
+            draw_graph(cr, side, pts, lut, t['ring'])
+            return False
+        return on_draw
+
+    def make_tile_press(ti):
+        def on_tile_press(area, ev):
+            pts = state[tile_areas[ti]['part']]
+            idx = tile_hit(ti, ev.x, ev.y)
+            if ev.button == 3:
+                if idx is not None and 0 < idx < len(pts) - 1:
+                    pts.pop(idx)
+                    mark_custom()
+                    redraw_graph(); schedule()
+                return True
+            if ev.button != 1:
+                return False
+            if idx is None:
+                x, y = tile_to_data(ti, ev.x, ev.y)
+                pts.append((x, y))
+                pts.sort(key=lambda p: p[0])
+                idx = min(range(len(pts)), key=lambda i: abs(pts[i][0] - x))
+                mark_custom()
+            ctx['chan'] = ti
+            ctx['drag'] = idx
+            ctx['drag_tile'] = ti
+            area.grab_focus()
+            redraw_graph()
+            return True
+        return on_tile_press
+
+    def on_tile_motion(area, ev, ti):
+        if ctx.get('drag') is None or ctx.get('drag_tile') != ti:
+            return False
+        pts = state[tile_areas[ti]['part']]
+        i = ctx['drag']
+        mark_custom()
+        x, y = tile_to_data(ti, ev.x, ev.y)
+        # 端点锁在 0 / 1 上，只许上下动；中间点夹在左右邻居之间，防止折回
+        if i <= 0:
+            x = 0.0
+        elif i >= len(pts) - 1:
+            x = 1.0
+        else:
+            lo = pts[i - 1][0] + 1e-3
+            hi = pts[i + 1][0] - 1e-3
+            x = min(max(x, lo), hi)
+        pts[i] = (x, y)
+        redraw_graph()
+        schedule()
+        return True
+
+    def on_tile_release(_area, _ev, ti):
+        if ctx.get('drag_tile') == ti:
+            ctx['drag'] = None
+            ctx['drag_tile'] = None
+        return True
+
+    for _ti, _t in enumerate(tile_areas):
+        _t['area'].connect('draw', draw_tile(_ti))
+        _t['area'].connect('button-press-event', make_tile_press(_ti))
+        _t['area'].connect('motion-notify-event',
+                           lambda a, ev, i=_ti: on_tile_motion(a, ev, i))
+        _t['area'].connect('button-release-event',
+                           lambda a, ev, i=_ti: on_tile_release(a, ev, i))
 
     ctx['refresh'] = refresh_preview
     ctx['text_fn'] = ctx['text']
@@ -1108,6 +1262,29 @@ def build_dialog(procedure, config, image, drawable, space):
         nat = dlg.get_preferred_size()[1]
         dlg.resize(nat.width, nat.height)
         return False
+
+    def set_tile_mode(on):
+        """平铺所有通道 / 回到单通道画布（默认保持原状）。"""
+        on = bool(on)
+        ctx['tile_mode'] = on
+        if on:
+            garea.hide()
+            combo.set_sensitive(False)
+            tile_box.set_visible(True)
+            reset.set_tooltip_text(
+                _("Reset every channel to a straight line"))
+        else:
+            tile_box.hide()
+            garea.show()
+            combo.set_sensitive(True)
+            combo.set_active(ctx['chan'])
+            reset.set_tooltip_text(
+                _("Reset this channel to a straight line"))
+        redraw_graph()
+        GLib.idle_add(force_fit)
+
+    ctx['set_tile'] = set_tile_mode
+    chk_tile.connect('toggled', lambda b: set_tile_mode(b.get_active()))
 
     def on_screen_change(_win, _ev):
         """拖到另一块屏：按新屏的可用区重算画布，窗口跟着长。

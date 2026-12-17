@@ -134,10 +134,23 @@
          会带上旧滤镜，两边都先查再改，不会出现同一条曲线叠两遍。</p>
     </div>
   </div>
+  <div class="dl" id="zh-sec-6">
+    <div class="dl-head"><h3>平铺所有通道</h3><span class="pill">Tile all channels</span></div>
+    <p>Channel 下拉旁边有一个 <b>Tile all channels</b> 复选框。不勾时就是原来的单画布，
+       一次画一条；勾上后所有分量各占一格并排铺开（三通道一行，CMYK 2×2），
+       每格顶部标着通道名，环形通道与 LCh Pull 还带 <code>(hue shift)</code> /
+       <code>(by hue)</code> 提示。L 与 a/b、C 与 H 的相对形状一眼看得见，不用来回切下拉。</p>
+    <p>每格<b>直接可编辑</b>：左键点空白处加点、拖点改形状、右键删中间点，端点的横坐标
+       锁死在两头，中点夹在相邻两点之间——规则和单画布完全一致。通道下拉在平铺时置灰，
+       <b>Reset</b> 则一次复位所有通道。取消勾选回到单通道画布，当前通道停在刚才编辑的
+       那一条，形状一个点不丢。</p>
+  </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
      <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
-     <code>check_curves_live_sync.py</code> 22 项（临时层 / 同步 / 清理 / 不叠两遍）。
+     <code>check_curves_live_sync.py</code> 19 项（临时层 / 同步 / 清理 / 不叠两遍），
+     平铺视图的曲线部分在 <code>check_tile_ui.py</code>（五空间的开关、逐格加点 / 拖动 / 删点、
+     复位全部通道）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>
 
@@ -147,7 +160,7 @@
     <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">415.1 KB · 校验：<code>SHA256 c44f5844d42eda8cc565c8fec5f05574…</code></p>
+    <p class="muted small">416.8 KB · 校验：<code>SHA256 c0d932e6923c5aecde1dd56c57cd5bc6…</code></p>
   </div>
 </section>
 
@@ -160,7 +173,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li>
+<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -259,12 +272,29 @@
          before adding, so the same curve is never applied twice.</p>
     </div>
   </div>
+  <div class="dl" id="en-sec-6">
+    <div class="dl-head"><h3>Tile all channels</h3><span class="pill">one checkbox</span></div>
+    <p>A <b>Tile all channels</b> checkbox sits next to the Channel dropdown. Unchecked, you get
+       the original single canvas, one curve at a time. Checked, every component gets its own
+       small canvas side by side (three in a row, CMYK 2×2), each titled with its channel name;
+       ring channels and LCh Pull add a <code>(hue shift)</code> / <code>(by hue)</code> hint.
+       The relative shapes of L and a/b or C and H are visible at a glance without switching the
+       dropdown.</p>
+    <p>Each tile is <b>directly editable</b>: left-click empty space to add a point, drag a
+       point to reshape, right-click to delete an interior point; endpoints are locked to the two
+       ends and interior points are held between their neighbours — the same rules as the single
+       canvas. The Channel dropdown is greyed out while tiled, and <b>Reset</b> straightens every
+       channel at once. Unchecking returns to the single canvas on the channel you just edited,
+       with no point lost.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
      no overshoot, alpha, tolerance, C–Python parity), plus
-     <code>check_curves_live_sync.py</code>, 22 checks (temporary layer, sync, cleanup,
-     no double application). The operators also run from the command
+     <code>check_curves_live_sync.py</code>, 19 checks (temporary layer, sync, cleanup,
+     no double application), and the tiled view of the curve dialog in
+     <code>check_tile_ui.py</code> (the checkbox in all five spaces, per-tile add / drag / delete,
+     resetting all channels at once). The operators also run from the command
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>
 
 <section class="download" id="en-download">
@@ -273,7 +303,7 @@
     <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">415.1 KB · checksum: <code>SHA256 c44f5844d42eda8cc565c8fec5f05574…</code></p>
+    <p class="muted small">416.8 KB · checksum: <code>SHA256 c0d932e6923c5aecde1dd56c57cd5bc6…</code></p>
   </div>
 </section>
 
@@ -287,7 +317,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li>
+<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -308,7 +338,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">548b5b16</span>
+    <span class="muted">eb41da44</span>
   </div>
 </footer>
 <script>
