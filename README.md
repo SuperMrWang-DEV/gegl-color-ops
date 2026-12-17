@@ -2666,6 +2666,9 @@ SuperMrWang → Levels → LAB Levels → { Lab 色阶（UI）…, LAB Levels }
 SuperMrWang → Curves → Lab → Lab Split Curves → { Lab 分量曲线（UI）…, Lab Dual Extract, Lab Compose }
 ```
 
+网页版结构图在 `docs/menu.html`（源数据 `tools/menu_map.py`）：17 个分组、35 对子菜单，
+每个条目都链到对应的算子页或插件页，带搜索与分组跳转。
+
 35 对完整清单见 `tools/check_menu.py` 的 `PAIRS`（C 侧 `tools/set_menu_group.py`
 的 `SUBMENU` 与插件侧 `add_menu_path` 必须一致，CI 会校验）：
 

@@ -7,7 +7,7 @@
 <meta name="description" content="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-zh="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-en="On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is t">
 <meta property="og:title" content="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · 博客" data-title-zh="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · gegl-color-ops 博客" data-title-en="Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3 · gegl-color-ops blog">
 <meta property="og:description" content="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-zh="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-en="On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is t">
-<link rel="stylesheet" href="../assets/style.css?v=4730c96de3">
+<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -67,6 +67,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <nav>
     <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
     <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../menu.html"><span class="l-zh">菜单</span><span class="l-en">Menu</span></a>
     <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
     <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
     <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
@@ -270,7 +271,7 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">149ceb39</span>
+    <span class="muted">76fcad22</span>
   </div>
 </footer>
 <script>

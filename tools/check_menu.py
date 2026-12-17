@@ -186,6 +186,129 @@ def check_pairs():
     return ok, len(bad) + len(stale)
 
 
+def check_menu_map():
+    """菜单结构图（tools/menu_map.py → docs/menu.html）的数据自检。
+
+    判据：
+      · 树里的成对子菜单与 PAIRS 完全一致（名字 / 算子目录）；
+      · 全部在用的算子各出现一次，名签与 C 源 gimp:menu-label 一致；
+      · 每个叶子的 href 落到真实页面：ops/<dir>.html、plugins/<slug>.html
+        （slug 必须在 plugin_docs.PAGES 里）或 plugins.html#g-<组>；
+      · 每个插件叶子的 PDB 过程名能在源码里找到（动态生成的
+        observe-* / curves-preset-* 按规则核对）。
+    """
+    import menu_map as MM
+    import plugin_docs as PD
+
+    problems = []
+    tree = MM.tree()
+    leaves = list(MM.iter_leaves())
+
+    tree_pairs = {}
+
+    def walk(items, path):
+        for it in items:
+            k = it["kind"]
+            if k == "pair":
+                tree_pairs["/".join(path + [it["en"]])] = it
+            elif k == "cat":
+                walk(it["items"], path + [it["en"]])
+            elif k == "details":
+                walk(it["items"], path + [it["en"]])
+    for g in tree:
+        walk(g["items"], [g["name"]])
+
+    want = {sub: ops for sub, ops, _pl in PAIRS}
+    if set(tree_pairs) != set(want):
+        problems.append("成对子菜单集合不一致：多 %s / 少 %s"
+                        % (sorted(set(tree_pairs) - set(want)),
+                           sorted(set(want) - set(tree_pairs))))
+    for sub, ops_list in want.items():
+        it = tree_pairs.get(sub)
+        if not it:
+            continue
+        got = sorted(lf["dir"] for lf in it["op"] if lf["kind"] == "op")
+        if got != sorted(ops_list):
+            problems.append("%s 的算子 %s，应为 %s" % (sub, got, sorted(ops_list)))
+        if not it["ui"]:
+            problems.append("%s 没有 UI 叶子" % sub)
+
+    active = []
+    for d in sorted(os.listdir(OPS)):
+        p = os.path.join(OPS, d)
+        if os.path.isdir(p) and not os.path.exists(os.path.join(p, ".disabled")):
+            if any(f.endswith(".c") for f in os.listdir(p)):
+                active.append(d)
+    op_leaves = [lf for lf in leaves if lf["kind"] == "op"]
+    got_dirs = [lf["dir"] for lf in op_leaves]
+    for d in sorted(set(active) - set(got_dirs)):
+        problems.append("菜单图缺算子 %s" % d)
+    for d in sorted(set(got_dirs) - set(active)):
+        problems.append("菜单图多了不在用的算子 %s" % d)
+    dups = sorted({d for d in got_dirs if got_dirs.count(d) > 1})
+    if dups:
+        problems.append("算子重复出现 %s" % dups)
+    for lf in op_leaves:
+        try:
+            lbl = MM._op_label(lf["dir"])
+        except KeyError:
+            continue
+        if lf["zh"] != lbl:
+            problems.append("算子 %s 菜单名 %s，C 源是 %s" % (lf["dir"], lf["zh"], lbl))
+
+    slugs = {p["slug"] for p in PD.PAGES}
+    anchors = {"g-ai", "g-color", "g-curves", "g-shortcut", "g-mask", "g-distort",
+               "g-convert", "g-blend", "g-observe", "g-layer", "g-tools", "g-tricks"}
+    src_blob = ""
+    for dp, _ds, fs in os.walk(PLUGIN):
+        if "__pycache__" in dp:
+            continue
+        for f in fs:
+            if f.endswith(".py"):
+                src_blob += open(os.path.join(dp, f), encoding="utf-8",
+                                 errors="replace").read()
+    for lf in leaves:
+        href = lf["href"]
+        if lf["kind"] == "op":
+            h = href.split("#")[0]
+            if lf["dir"] in MM.OP_HREF_OVERRIDE:
+                if h == "ops/%s.html" % lf["dir"]:
+                    problems.append("lch-pull 应指向覆盖页")
+            elif h != "ops/%s.html" % lf["dir"]:
+                problems.append("算子 %s 的链接 %s 不对" % (lf["dir"], href))
+            continue
+        h, _, frag = href.partition("#")
+        if h == "plugins.html":
+            if frag not in anchors:
+                problems.append("插件页锚点不存在：%s" % href)
+        elif h.startswith("plugins/"):
+            if not h.endswith(".html") or h[8:-5] not in slugs:
+                problems.append("插件文档页不存在：%s" % href)
+        elif h.startswith("ops/"):
+            if not os.path.isdir(os.path.join(OPS, h[4:-5])):
+                problems.append("算子页对应的目录不存在：%s" % href)
+        else:
+            problems.append("链接格式不对：%s" % href)
+        proc = lf["proc"]
+        if proc.startswith("lb-plugin-observe-"):
+            key = proc[len("lb-plugin-observe-"):]
+            if ('("%s"' % key) not in src_blob:
+                problems.append("观察层过程名不存在：%s" % proc)
+        elif proc.startswith("lb-plugin-curves-preset-"):
+            key = proc[len("lb-plugin-curves-preset-"):]
+            if ("key='%s'" % key) not in src_blob:
+                problems.append("预设过程名不存在：%s" % proc)
+        elif proc not in src_blob:
+            problems.append("插件过程名不存在：%s（%s）" % (proc, lf["zh"]))
+
+    for p in problems[:30]:
+        print("FAIL map %s" % p)
+    print("菜单结构图：%d 组 / %d 对子菜单 / %d 个算子 / %d 个插件叶子，%d 个问题"
+          % (len(tree), len(tree_pairs), len(op_leaves),
+             sum(1 for lf in leaves if lf["kind"] == "plug"), len(problems)))
+    return len(problems)
+
+
 def main():
     bad, ok = [], 0
     for d in sorted(os.listdir(OPS)):
@@ -225,7 +348,8 @@ def main():
         print("FAIL %-24s %-22s %s" % (d, op_id, "；".join(problems)))
     print("\n%d 个算子菜单齐全，%d 个有问题" % (ok, len(bad)))
     _n_pairs, n_pair_bad = check_pairs()
-    return 1 if (bad or n_pair_bad) else 0
+    n_map_bad = check_menu_map()
+    return 1 if (bad or n_pair_bad or n_map_bad) else 0
 
 
 if __name__ == "__main__":

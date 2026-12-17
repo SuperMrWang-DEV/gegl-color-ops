@@ -38,6 +38,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import plugin_docs as PD  # Retouch 八节的正文，插件页与文章页共用
+import menu_map as MM  # 菜单结构图（menu.html）的唯一数据源
 ROOT = os.path.dirname(HERE)
 OPS = os.path.join(ROOT, "ops")
 DIST = os.path.join(ROOT, "dist")
@@ -382,6 +383,7 @@ def head_html(root="", bilingual=False):
   <nav>
     <a href="{r}ops.html">{ops}</a>
     <a href="{r}plugins.html">{plug}</a>
+    <a href="{r}menu.html">{menu}</a>
     <a href="{r}blog.html">{blog}</a>
     <a href="{r}guide.html">{install}</a>
     <a href="{r}index.html#download">{download}</a>
@@ -390,6 +392,7 @@ def head_html(root="", bilingual=False):
 {sw}</header>""".format(r=root, sw=sw,
                         ops=t("算子", "Operators"),
                         plug=t("插件", "Plug-ins"),
+                        menu=t("菜单", "Menu"),
                         blog=t("博客", "Blog"),
                         install=t("安装", "Install"),
                         download=t("下载", "Download"))
@@ -1297,6 +1300,236 @@ def build_ops_index(ops, version):
                 titles=("算子清单 · gegl-color-ops", "Operators · gegl-color-ops"),
                 desc_en="Every operator with a one-line description: levels, component "
                         "pairs, tone, colour, blend and mask.")
+
+
+def build_menu_map(ops, version):
+    """菜单结构图（网页版）：17 个一级组、35 对子菜单，每个叶子都链到文档页。
+
+    数据来自 tools/menu_map.py（与 tools/check_menu.py 的配对校验共用），
+    所以改了菜单结构只要那边通过自检，这页的链接就不会落到 404 上。
+    视觉沿用「成对子菜单」海报：虚线框里 UI / OP 两行，平铺项是彩色小标签；
+    区别是网页上每一项都是 <a>，加顶部搜索与分组跳转，窄屏自动单列。
+    """
+    def esc(s, quote=True):
+        return html.escape(s, quote=quote)
+
+    def ds(*parts):
+        return esc(" ".join(str(p) for p in parts if p).lower(), quote=True)
+
+    def chip_html(lf):
+        return ('<a class="mm-leaf mm-%s" href="%s" data-s="%s">%s</a>'
+                % (lf["kind"], esc(lf["href"]),
+                   ds(lf["zh"], lf["en"], lf["href"],
+                      lf.get("proc", ""), lf.get("dir", "")),
+                   t(esc(lf["zh"]), esc(lf["en"]))))
+
+    def row_html(kind, lf, pair):
+        parts = [lf["zh"], lf["en"], lf["href"], lf.get("proc", ""),
+                 lf.get("dir", ""), pair["zh"], pair["en"]]
+        return ('<a class="mm-row" href="%s" data-s="%s"><span class="mm-tag %s">%s</span>'
+                '<span class="mm-txt">%s</span></a>'
+                % (esc(lf["href"]), ds(*parts), kind,
+                   "UI" if kind == "ui" else "OP",
+                   t(esc(lf["zh"]), esc(lf["en"]))))
+
+    def pair_html(it):
+        rows = [row_html("ui", lf, it) for lf in it["ui"]]
+        rows += [row_html("op", lf, it) for lf in it["op"]]
+        names = [it["zh"], it["en"]]
+        for lf in it["ui"] + it["op"]:
+            names += [lf["zh"], lf["en"]]
+        return ('<div class="mm-pair" data-s="%s"><div class="mm-pname">'
+                '<span class="mm-caret">▸</span>%s</div>%s</div>'
+                % (ds(*names), t(esc(it["zh"]), esc(it["en"])), "".join(rows)))
+
+    def render_block(items):
+        out, leaves, pairs = [], [], []
+
+        def flush():
+            if pairs:
+                out.append('<div class="mm-pairs">%s</div>' % "".join(pairs))
+                pairs.clear()
+            if leaves:
+                out.append('<div class="mm-flat">%s</div>' % "".join(leaves))
+                leaves.clear()
+
+        for it in items:
+            k = it["kind"]
+            if k in ("op", "plug"):
+                if pairs:
+                    flush()
+                leaves.append(chip_html(it))
+            elif k == "pair":
+                if leaves:
+                    flush()
+                pairs.append(pair_html(it))
+            elif k == "cat":
+                flush()
+                out.append('<div class="mm-sub"><div class="mm-cat"><b>%s</b>'
+                           '<small>%s</small></div>%s</div>'
+                           % (t(esc(it["zh"]), esc(it["en"])),
+                              t(esc(it["meta_zh"]), esc(it["meta_en"])),
+                              render_block(it["items"])))
+            elif k == "details":
+                flush()
+                out.append('<details class="mm-presets"><summary>'
+                           '<span class="mm-caret">▸</span><b>%s</b><small>%s</small>'
+                           '</summary><div class="mm-presets-body">%s</div></details>'
+                           % (t(esc(it["zh"]), esc(it["en"])),
+                              t(esc(it["meta_zh"]), esc(it["meta_en"])),
+                              render_block(it["items"])))
+        flush()
+        return "".join(out)
+
+    cards, jumps = [], []
+    n_pairs = 0
+    for g in MM.tree():
+        np_, nf = MM.counts(g)
+        n_pairs += np_
+        gid = "mm-g-" + re.sub(r"[^a-z0-9]+", "-", g["name"].lower())
+        if g.get("paired"):
+            badge = '<span class="mm-badge paired">%s</span>' % t(
+                "%d 对子菜单" % np_, "%d paired submenus" % np_)
+        else:
+            badge = '<span class="mm-badge">%s</span>' % t(
+                "保持平铺 · %d 项" % nf, "Flat · %d items" % nf)
+        if g.get("subgrid"):
+            # Curves：7 个色彩空间各占一块，两列排；Presets 的 <details> 单独一行
+            cats = [it for it in g["items"] if it["kind"] == "cat"]
+            rest = [it for it in g["items"] if it["kind"] != "cat"]
+            sub = "".join(
+                '<div class="mm-sub"><div class="mm-cat"><b>%s</b><small>%s</small></div>%s</div>'
+                % (t(esc(it["zh"]), esc(it["en"])),
+                   t(esc(it["meta_zh"]), esc(it["meta_en"])),
+                   render_block(it["items"])) for it in cats)
+            body = '<div class="mm-subgrid">%s</div>%s' % (sub, render_block(rest))
+        else:
+            body = render_block(g["items"])
+        cards.append('<section class="mm-card" id="%s" data-group="%s">'
+                     '<div class="mm-chead"><h2>%s</h2>%s</div>%s</section>'
+                     % (gid, esc(g["name"]), t(esc(g["name"]), esc(g["en"])),
+                        badge, body))
+        jumps.append('<a href="#%s"%s>%s</a>'
+                     % (gid, ' class="pair"' if g.get("paired") else "",
+                        t(esc(g["name"]), esc(g["en"]))))
+
+    leaves = list(MM.iter_leaves())
+    n_groups = len(MM.tree())
+    n_ops = sum(1 for lf in leaves if lf["kind"] == "op")
+    n_plug = sum(1 for lf in leaves if lf["kind"] == "plug")
+
+    legend = ("<div class=\"mm-legend\">"
+              "<span class=\"mm-lg\"><span class=\"mm-tag ui\">UI</span>%s</span>"
+              "<span class=\"mm-lg\"><span class=\"mm-tag op\">OP</span>%s</span>"
+              "<span class=\"mm-lg\"><span class=\"mm-dash\"></span>%s</span>"
+              "<span class=\"mm-lg\"><span class=\"mm-dot op\"></span><span class=\"mm-dot pl\"></span>%s</span>"
+              "<span class=\"mm-lg mm-lg-muted\">%s</span>"
+              "</div>" % (
+                  t("Python 界面插件", "Python UI plug-in"),
+                  t("它驱动的 GEGL 算子", "the GEGL operator it drives"),
+                  t("新增的「工具名」子菜单 —— 打开就是一对",
+                    "new tool-name submenu — opens as a pair"),
+                  t("没有配对的算子 / 单插件，保持平铺",
+                    "unpaired operators / single plug-ins stay flat"),
+                  t("每一项都可点进文档页", "every entry links to its docs"),
+              ))
+
+    script = """<script>
+(function () {
+  var q = document.getElementById("mm-q");
+  if (!q) return;
+  var hint = document.getElementById("mm-hint");
+  var details = [].slice.call(document.querySelectorAll(".mm-presets"));
+  var leaves = [].slice.call(document.querySelectorAll(".mm-card a.mm-leaf, .mm-card a.mm-row"));
+  var boxes = [].slice.call(document.querySelectorAll(".mm-card, .mm-flat, .mm-pair, .mm-sub, .mm-presets"));
+  var total = leaves.length;
+  function show(el, on) { el.classList.toggle("mm-hide", !on); }
+  function apply() {
+    var v = (q.value || "").trim().toLowerCase();
+    if (!v) {
+      for (var i = 0; i < leaves.length; i++) show(leaves[i], true);
+      for (var j = 0; j < boxes.length; j++) show(boxes[j], true);
+      for (var d = 0; d < details.length; d++) details[d].open = false;
+      hint.textContent = "";
+      return;
+    }
+    var hits = 0;
+    for (var i = 0; i < leaves.length; i++) {
+      var hit = leaves[i].getAttribute("data-s").indexOf(v) >= 0;
+      if (hit) hits++;
+      show(leaves[i], hit);
+    }
+    for (var j = 0; j < boxes.length; j++) {
+      show(boxes[j], !!boxes[j].querySelector("a.mm-leaf:not(.mm-hide), a.mm-row:not(.mm-hide)"));
+    }
+    for (var d = 0; d < details.length; d++)
+      details[d].open = !!details[d].querySelector("a.mm-leaf:not(.mm-hide)");
+    hint.textContent = hits + " / " + total;
+  }
+  q.addEventListener("input", apply);
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { q.value = ""; apply(); q.blur(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (e.key === "/" && document.activeElement !== q && !/INPUT|TEXTAREA|SELECT/.test(tag)) {
+      e.preventDefault();
+      q.focus();
+    }
+  });
+})();
+</script>"""
+
+    body = """<section class="page-head">
+  <p class="eyebrow"><a href="index.html">{home}</a> / {menu}</p>
+  <h1>{h1}</h1>
+  <p class="lede">{lede}</p>
+  <ul class="facts">
+    <li><b>{n_groups}</b>{f1}</li>
+    <li><b>{n_pairs}</b>{f2}</li>
+    <li><b>{n_ops}</b>{f3}</li>
+    <li><b>{n_plug}</b>{f4}</li>
+  </ul>
+</section>
+<div class="mm-toolbar">
+  <label class="mm-search"><span class="mm-q-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></span>
+    <input id="mm-q" type="search" placeholder="筛选 / Filter…" autocomplete="off" aria-label="筛选菜单项 / Filter menu">
+  </label>
+  <span class="mm-hint" id="mm-hint" aria-live="polite"></span>
+  {legend}
+</div>
+<nav class="mm-jump" aria-label="跳转到分组 / Jump to a group">{jumps}</nav>
+<div class="mm-groups">
+{cards}
+</div>
+{script}""".format(
+        home=t("首页", "Home"), menu=t("菜单结构图", "Menu map"),
+        h1=t("菜单结构图", "Menu map"),
+        lede=t("GIMP 菜单栏 <b>SuperMrWang</b> 下的全部条目，按 2026-12 的成对子菜单重构排。"
+               "带界面的 Python 插件和它驱动的 GEGL 算子收进同一个「工具名」子菜单，"
+               "打开就是一对；没有配对的保持平铺。<b>点任何一项直接进它的文档页</b>，"
+               "顶部可以搜索或按分组跳转。",
+               "Every entry under <b>SuperMrWang</b> in the GIMP menu bar, laid out the "
+               "way the December 2026 pairing put it. Each Python plug-in with a UI and "
+               "the GEGL operator it drives now share one tool-name submenu, so opening "
+               "it gives you a pair; everything unpaired stays flat. <b>Every entry links "
+               "to its docs page</b> — use the search box or the group chips above."),
+        f1=t(" 个一级分组", " top-level groups"),
+        f2=t(" 对子菜单", " paired submenus"),
+        f3=t(" 个 GEGL 算子", " GEGL operators"),
+        f4=t(" 个插件入口", " plug-in entries"),
+        legend=legend,
+        jumps="".join(jumps),
+        cards="".join(cards),
+        script=script,
+        n_groups=n_groups, n_pairs=n_pairs, n_ops=n_ops, n_plug=n_plug,
+    )
+    return page("菜单结构图 · gegl-color-ops", body,
+                desc="SuperMrWang 的 GIMP 菜单结构：17 个分组、35 对 UI 插件 + 算子子菜单，每个条目都链到文档",
+                titles=("菜单结构图 · gegl-color-ops", "Menu map · gegl-color-ops"),
+                desc_en="The SuperMrWang GIMP menu map: 17 groups, 35 paired UI plug-in + "
+                        "operator submenus, every entry linked to its docs page.",
+                body_class="menu-map")
 
 
 def split_legacy_intro(md):
@@ -4611,6 +4844,7 @@ def main():
         "overview.html": build_overview(ops, stats, version),
         "ops.html": build_ops_index(ops, version),
         "plugins.html": build_plugins(version, stats),
+        "menu.html": build_menu_map(ops, version),
         "blog.html": build_blog(posts),
         "guide.html": build_guide(version, stats),
         "feed.xml": build_feed(ops, version, posts),
@@ -4642,7 +4876,7 @@ def main():
                 for dp, _, fs in os.walk(DOCS) for f in fs)
     print("· docs/ 已生成：%d 个总览页、%d 篇算子文章、%d 篇博客，%d 个资源文件，"
           "共 %.1f MB（含下载包 %.1f MB）"
-          % (7, len(ops), len(posts),
+          % (8, len(ops), len(posts),
              sum(len(fs) for _, _, fs in os.walk(os.path.join(DOCS, "assets"))),
              total / 1048576, stats["zip_mb"]))
     print("· 分类：" + " / ".join("%s %d" % (GROUP_ZH[g][1],
