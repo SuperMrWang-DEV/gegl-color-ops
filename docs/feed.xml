@@ -210,8 +210,8 @@
     <summary>照着 darktable 的 Color Equalizer 做的：横轴是色相彩虹带，三条长条
        上下排开 —— 色相、饱和度、明度，每条上有 8 个等距节点，拖节点就是给
        那一段色相加减。底下「节点位置」把 8 个节点一起左右挪，想调哪个色相
-       就把它挪到节点下面。内核没有新写 C：复用 lb:lch-pull 的
-       三条按色相偏移曲线。</summary>
+       就把它挪到节点下面；也可以点「取色」用 GIMP 画布吸管点一个颜色，
+       自动把节点位置挪到让某个节点</summary>
   </entry>
   <entry>
     <title>插件 · 可选颜色（Selective Color，UI）</title>

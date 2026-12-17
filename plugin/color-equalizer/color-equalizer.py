@@ -20,8 +20,11 @@
 
  usage     选一个栅格图层 → 菜单项。三条长条从上到下是色相 / 饱和度 / 明度：
            左键拖节点上下改值，右键点节点归零；底部「节点位置」整组平移；
-           「全部重置」清空。每次改动立刻在主画布上预览（临时副本层），
-           点「应用」挂成可重新编辑的活滤镜；「写入本层」则合并进像素。
+           「取色」打开取色模式后用 GIMP 画布吸管点一个颜色，自动把
+           「节点位置」挪到让某个节点正好压住这个色相（LCh 色相，着色指示
+           线画在三条长条上）；「全部重置」清空。每次改动立刻在主画布上
+           预览（临时副本层），点「应用」挂成可重新编辑的活滤镜；
+           「写入本层」则合并进像素。
 
  note     1. 结果落在 CIE LCh(ab)（D50），不是 darktable 的 dt UCS HSB：
               色相是偏移角 ±180°、饱和度是乘性 ×0.2…×1.8、明度是加性
@@ -39,7 +42,6 @@
 
 import os as _os
 import sys as _sys
-import colorsys
 
 import gi
 gi.require_version('Gimp', '3.0')
@@ -75,6 +77,8 @@ _PARASITE_FLAGS = 1 | 2          # PERSISTENT | UNDOABLE
 OUTPUT_FILTER = 'filter'
 OUTPUT_REPLACE = 'replace'
 DRAG_MS = 45
+PICK_POLL_MS = 140            # 盯 GIMP 前景色（画布吸管）的轮询间隔
+PICK_MIN_C = 2.0              # C* 低于这个按中性灰处理：色相不可靠，不挪节点
 
 STRIP_W = 560
 STRIP_H = 96
@@ -89,12 +93,14 @@ STRIP_SPECS = [
     ('l', _('明度'), _('−50 … +50 L*')),
 ]
 
-# 取整名字：按最近色相给节点一个可读的名字（只用于悬停读数）
+# 取整名字：按最近色相给节点一个可读的名字（只用于悬停 / 取色读数）。
+# 角度是 CIE LCh(ab) 色相角（纯红 40.8°、黄 99.6°、绿 134.4°、蓝 301.4°），
+# 不是 HSV 的 0° / 60° / 120° / 240°。
 _HUE_NAMES = [
-    (0.0, _('红')), (28.0, _('橙')), (58.0, _('黄')), (90.0, _('黄绿')),
-    (140.0, _('绿')), (180.0, _('青')), (208.0, _('天蓝')),
-    (250.0, _('蓝')), (285.0, _('紫')), (320.0, _('洋红')),
-    (342.0, _('玫红')),
+    (0.0, _('玫红')), (41.0, _('红')), (59.0, _('橙')), (98.0, _('黄')),
+    (120.0, _('黄绿')), (138.0, _('绿')), (196.0, _('青')),
+    (255.0, _('天蓝')), (299.0, _('蓝')), (315.0, _('紫')),
+    (330.0, _('洋红')),
 ]
 
 
@@ -118,11 +124,10 @@ def _fmt_value(kind, value):
     return '%+g L*' % (round(float(value) * 2.0) / 2.0)
 
 
-def _hue_rgb(hue, sat=0.72, val=0.92):
-    r, g, b = colorsys.hsv_to_rgb((float(hue) % 360.0) / 360.0,
-                                  max(0.0, min(1.0, sat)),
-                                  max(0.0, min(1.0, val)))
-    return r, g, b
+def _hue_rgb(hue, light=68.0, chroma=58.0):
+    """色相角 → 底图 / 节点用的 sRGB。轴是 LCh 色相，颜色也按 LCh 取，
+    这样取色指示线、节点圆点和它代表的真实像素颜色在同一列。"""
+    return EM.lch_to_rgb(light, chroma, float(hue) % 360.0)
 
 
 def _hue_to_x(hue, width):
@@ -145,8 +150,11 @@ def _set_font(cr, size, bold=False):
 # ---- 自绘：一条长条 ---------------------------------------------------------
 
 def _draw_strip(cr, width, height, kind, state, active_id=None,
-                hot_id=None):
-    """彩虹底 + 网格 + 周期曲线 + 8 个节点；active/hot 是高亮节点序号。"""
+                hot_id=None, pick_hue=None):
+    """彩虹底 + 网格 + 周期曲线 + 8 个节点；active/hot 是高亮节点序号。
+
+    pick_hue 非 None 时在对应色相画一条竖直取色指示线（白线 + 黑边）。
+    """
     width = max(60.0, float(width))
     height = max(40.0, float(height))
 
@@ -158,7 +166,7 @@ def _draw_strip(cr, width, height, kind, state, active_id=None,
     # 色相彩虹底（15° 一个色标）
     grad = cairo.LinearGradient(0.0, 0.0, width, 0.0)
     for k in range(25):
-        r, g, b = _hue_rgb(k * 15.0, 0.70, 0.82)
+        r, g, b = _hue_rgb(k * 15.0)
         grad.add_color_stop_rgb(k / 24.0, r, g, b)
     cr.set_source(grad)
     cr.rectangle(0.0, 0.0, width, height)
@@ -214,6 +222,20 @@ def _draw_strip(cr, width, height, kind, state, active_id=None,
     _trace()
     cr.stroke()
 
+    # 取色指示线：吸管取到的色相落在长条哪一列
+    if pick_hue is not None:
+        px = _hue_to_x(pick_hue, width)
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.55)
+        cr.set_line_width(3.6)
+        cr.move_to(px, 2.0)
+        cr.line_to(px, height - 2.0)
+        cr.stroke()
+        cr.set_source_rgba(1.0, 1.0, 1.0, 0.95)
+        cr.set_line_width(1.8)
+        cr.move_to(px, 2.0)
+        cr.line_to(px, height - 2.0)
+        cr.stroke()
+
     # 节点
     vals = state.get(kind) or [0.0] * EM.N_NODES
     for i, hue in enumerate(hs):
@@ -227,7 +249,7 @@ def _draw_strip(cr, width, height, kind, state, active_id=None,
         cr.set_source_rgba(0.0, 0.0, 0.0, 0.35)
         cr.fill()
 
-        nr, ng, nb = _hue_rgb(hue, 0.92, 0.98)
+        nr, ng, nb = _hue_rgb(hue, 74.0, 66.0)
         cr.arc(x, y, r, 0.0, 6.2831853)
         cr.set_source_rgb(nr, ng, nb)
         cr.fill_preserve()
@@ -381,6 +403,8 @@ def build_dialog(procedure, config, image, drawable):
     outer.add(card)
 
     ctx = {'state': st, 'pending': False, 'live': None, 'strips': {}}
+    pick = {'mode': False, 'fg': None, 'timer': None,
+            'hue': None, 'node': None, 'chroma': None}
 
     def schedule():
         if ctx['pending']:
@@ -437,6 +461,8 @@ def build_dialog(procedure, config, image, drawable):
             s = strips[k]
             vals = st[k]
             active = s['drag'] if s['drag'] is not None else s['hot']
+            if active is None and pick['mode']:
+                active = pick['node']
             if active is not None:
                 hue = EM.node_hues(st)[active]
                 s['caption'].set_text(
@@ -452,9 +478,12 @@ def build_dialog(procedure, config, image, drawable):
         def _on_draw(w, cr, k=kind):
             svk = strips[k]
             active = svk['drag'] if svk['drag'] is not None else svk['hot']
+            if active is None and pick['mode']:
+                active = pick['node']
             _draw_strip(cr, w.get_allocated_width(),
                         w.get_allocated_height(), k, st,
-                        active_id=active)
+                        active_id=active,
+                        pick_hue=pick['hue'] if pick['mode'] else None)
             return False
 
         def _hit(w, x):
@@ -560,6 +589,13 @@ def build_dialog(procedure, config, image, drawable):
     pos_lbl.set_xalign(0.5)
     pos_row.add(pos_lbl)
 
+    pick_btn = Gtk.ToggleButton.new_with_label(_('取色'))
+    ST.ghost(pick_btn)
+    pick_btn.set_tooltip_text(
+        _('用 GIMP 画布吸管取一个颜色：自动把「节点位置」挪到让一个节点'
+          '正好压住这个色相，并在三条长条上画出取色指示线'))
+    pos_row.add(pick_btn)
+
     reset_all_btn = Gtk.Button.new_with_label(_('全部重置'))
     ST.ghost(reset_all_btn)
     reset_all_btn.set_tooltip_text(_('三条曲线 24 个节点全部归零，节点位置回到 0°'))
@@ -568,8 +604,13 @@ def build_dialog(procedure, config, image, drawable):
     sync = {'busy': False}
 
     def update_pos_lbl():
-        p = st['pos']
-        pos_lbl.set_text('%+g°' % (round(p * 2.0) / 2.0))
+        p = round(float(st['pos']) * 10.0) / 10.0
+        if abs(p) < 1e-9:
+            p = 0.0
+        txt = '%+.1f' % p
+        if txt.endswith('.0'):
+            txt = txt[:-2]
+        pos_lbl.set_text(txt + '°')
 
     def redraw_all():
         for sv in strips.values():
@@ -614,11 +655,136 @@ def build_dialog(procedure, config, image, drawable):
     reset_all_btn.connect('clicked', lambda *_a: reset_all())
 
     # 底栏提示
-    hint = ST.label(
-        _('拖节点改值 · 右键归零 · 拖「节点位置」整体平移 · 改动实时预览，'
-          '应用后是图层上的活滤镜'), dim=True, cls='lb-hint')
+    base_hint = _('拖节点改值 · 右键归零 · 拖「节点位置」整体平移 · '
+                  '点「取色」自动对齐吸管色 · 应用后是图层上的活滤镜')
+    hint = ST.label(base_hint, dim=True, cls='lb-hint')
     hint.set_hexpand(True)
     outer.add(hint)
+
+    # -- 取色：GIMP 画布吸管 → LCh 色相 → 自动选节点位置 -----------------------
+    def set_hint(text):
+        hint.set_text(text)
+
+    def pick_hint():
+        return _('取色：用 GIMP 画布吸管点一个颜色，自动把节点位置挪到'
+                 '让节点压住该色相')
+
+    def pick_clear():
+        pick['hue'] = None
+        pick['node'] = None
+        pick['chroma'] = None
+        redraw_all()
+        update_captions()
+        set_hint(pick_hint() if pick['mode'] else base_hint)
+
+    def pick_from_rgb(rgb):
+        """吸管取到的 sRGB 颜色：算 LCh(ab) 色相，挪 offset 让节点压住它。"""
+        try:
+            r, g, b = (float(rgb[0]) / 255.0, float(rgb[1]) / 255.0,
+                       float(rgb[2]) / 255.0)
+        except (TypeError, ValueError, IndexError):
+            return None
+        lum, chroma, hue = EM.rgb_to_lch(r, g, b)
+        if chroma < PICK_MIN_C:
+            pick['hue'] = None
+            pick['node'] = None
+            pick['chroma'] = chroma
+            redraw_all()
+            update_captions()
+            set_hint(_('取色：中性灰（C* %.1f）· 色相不可靠，节点位置未动')
+                     % chroma)
+            return {'hue': None, 'chroma': chroma, 'pos': st['pos'],
+                    'node': None, 'neutral': True}
+        pos_old = st['pos']
+        pos, idx = EM.align_hue(st, hue)
+        pick['hue'] = hue
+        pick['chroma'] = chroma
+        pick['node'] = idx
+        sync['busy'] = True
+        pos_scale.set_value(st['pos'])
+        sync['busy'] = False
+        update_pos_lbl()
+        redraw_all()
+        update_captions()
+        schedule()
+        moved = '' if abs(pos - pos_old) < 1e-9 else _('（原 %+g°）') % pos_old
+        set_hint(_('取色：%s %d° · C* %.0f → 节点位置 %+g°%s，节点 %d 已对齐')
+                 % (_hue_name(hue), int(round(hue)) % 360, chroma,
+                    round(st['pos'] * 10.0) / 10.0, moved, idx + 1))
+        return {'hue': hue, 'chroma': chroma, 'pos': st['pos'], 'node': idx,
+                'neutral': False}
+
+    def poll_fg():
+        pick['timer'] = None
+        if not pick['mode']:
+            return False
+        try:
+            rgba = Gimp.context_get_foreground().get_rgba()
+            key = (round(rgba.red, 4), round(rgba.green, 4),
+                   round(rgba.blue, 4))
+            rgb = (int(round(rgba.red * 255)), int(round(rgba.green * 255)),
+                   int(round(rgba.blue * 255)))
+        except Exception:
+            key, rgb = None, None
+        if key is not None and key != pick['fg']:
+            first = pick['fg'] is None
+            pick['fg'] = key
+            if not first and rgb is not None:
+                pick_from_rgb(rgb)
+        if pick['mode']:
+            pick['timer'] = GLib.timeout_add(PICK_POLL_MS, poll_fg)
+        return False
+
+    def set_pick(on):
+        """取色开关：打开后盯 GIMP 前景色（画布吸管），关掉清掉指示线。"""
+        on = bool(on)
+        if pick['mode'] == on:
+            if bool(pick_btn.get_active()) != on:
+                pick_btn.set_active(on)
+            return
+        pick['mode'] = on
+        if on:
+            try:
+                rgba = Gimp.context_get_foreground().get_rgba()
+                pick['fg'] = (round(rgba.red, 4), round(rgba.green, 4),
+                              round(rgba.blue, 4))
+            except Exception:
+                pick['fg'] = None
+            pick['hue'] = None
+            pick['node'] = None
+            pick['chroma'] = None
+            set_hint(pick_hint())
+            if pick['timer'] is None:
+                pick['timer'] = GLib.timeout_add(PICK_POLL_MS, poll_fg)
+        else:
+            if pick['timer'] is not None:
+                try:
+                    GLib.source_remove(pick['timer'])
+                except Exception:
+                    pass
+                pick['timer'] = None
+            pick['fg'] = None
+            pick['hue'] = None
+            pick['node'] = None
+            pick['chroma'] = None
+            set_hint(base_hint)
+        redraw_all()
+        update_captions()
+        if bool(pick_btn.get_active()) != on:
+            pick_btn.set_active(on)
+
+    pick_btn.connect('toggled', lambda b: set_pick(b.get_active()))
+
+    def on_destroy(_w):
+        if pick['timer'] is not None:
+            try:
+                GLib.source_remove(pick['timer'])
+            except Exception:
+                pass
+            pick['timer'] = None
+        pick['mode'] = False
+
+    dlg.connect('destroy', on_destroy)
 
     # -- 上下文把手 ------------------------------------------------------------
     def set_node(kind, idx, value):
@@ -641,6 +807,12 @@ def build_dialog(procedure, config, image, drawable):
     ctx['pos_scale'] = pos_scale
     ctx['pos_lbl'] = pos_lbl
     ctx['hint'] = hint
+    ctx['base_hint'] = base_hint
+    ctx['pick'] = pick
+    ctx['pick_btn'] = pick_btn
+    ctx['set_pick'] = set_pick
+    ctx['pick_from_rgb'] = pick_from_rgb
+    ctx['pick_clear'] = pick_clear
 
     update_pos_lbl()
     update_captions()

@@ -74,7 +74,7 @@ gegl-color-ops/
 ├── plugin/black-white/       # Python 插件：黑白（六色权重转灰 + 色调，13 组预设）
 ├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
-├── plugin/color-equalizer/   # Python 插件：色彩均衡器（darktable Color Equalizer 风格：三条长条 × 8 节点，色相 / 饱和度 / 明度，复用 lb:lch-pull）
+├── plugin/color-equalizer/   # Python 插件：色彩均衡器（darktable Color Equalizer 风格：三条长条 × 8 节点，色相 / 饱和度 / 明度，取色自动对齐，复用 lb:lch-pull）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -1193,10 +1193,14 @@ PS 的「木偶变形」在这里是：**在图层上点几个钉子、拖住钉
 - 状态串 `pos=…|h=…|s=…|l=…` 同时写进图层寄生数据 `supermrwang-color-equalizer`；
   若图层上已有曲线插件的 `lb:lch-pull` 滤镜且无寄生数据，会在 8 个默认节点色相
   上读回曲线接着改同一条滤镜。
+- **取色自动对齐**：底部「取色」开关打开后，用 GIMP 画布吸管点一个颜色 —— 对话框
+  按 LCh(ab) 色相（与 babl 同口径，纯红 ≈ 40.8°）算 `pos = ((h + 22.5°) mod 45°) − 22.5°`，
+  自动把「节点位置」挪到让某个节点正好压住它，并在三条长条上画白色指示线、高亮该
+  节点；C* < 2 的中性灰不挪位置。长条底图、节点圆点与颜色名都按 LCh 色相取色。
 
-回归：`tools/check_color_equalizer.py`（62 条，纯 Python 数学）+ 
-`tools/check_color_equalizer_gimp.py`（43 条，真 GIMP：贴皮、实时副本、节点平移、
-滤镜读写、恒等逐字节不变、红色提 / 降饱和方向）。
+回归：`tools/check_color_equalizer.py`（75 条，纯 Python 数学 + sRGB→LCh 对拍 babl +
+自动偏移唯一性）+ `tools/check_color_equalizer_gimp.py`（61 条，真 GIMP：贴皮、实时副本、
+节点平移、取色自动对齐、滤镜读写、恒等逐字节不变、红色提 / 降饱和方向）。
 
 ### Python 插件：plugin/hue-saturation（色相 / 饱和度）
 

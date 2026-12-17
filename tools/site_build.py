@@ -3024,8 +3024,10 @@ PLUGIN_SPECS = [
              desc="色彩均衡器：照 darktable Color Equalizer 做的三条长条 —— "
                   "色相 / 饱和度 / 明度，每条 8 个等距节点叠在色相彩虹底上。"
                   "左键拖节点改值、右键归零，底部「节点位置」在 ±22.5° 内把 8 个"
-                  "节点一起平移。节点间周期单调三次插值；打开即实时预览，应用后"
-                  "是图层上的 lb:lch-pull 活滤镜，状态寄存于数据，重开读回。",
+                  "节点一起平移；「取色」用 GIMP 画布吸管点一个颜色就自动把节点"
+                  "位置挪到让节点压住它（LCh 色相）。节点间周期单调三次插值；"
+                  "打开即实时预览，应用后是图层上的 lb:lch-pull 活滤镜，状态寄存"
+                  "于数据，重开读回。",
              shared=["lb_style.py", "live_canvas.py", "equalizer_math.py"],
              pdb="lb-plugin-color-equalizer(image, drawable, params, output)"),
         dict(key="hue-saturation", ops=["hue-saturation"],

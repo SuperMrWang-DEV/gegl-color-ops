@@ -9,7 +9,8 @@
   · 状态串 / 寄生文本往返、坏输入夹紧；
   · 曲线串 25 点 × 3 段、量程映射（明度 ±50 / 饱和 ×0.2…1.8 / 色相 ±180°）；
   · 从已有 lb:lch-pull 曲线串读回节点值（接手曲线插件写的滤镜）；
-  · 长条画布的 y ↔ 值换算。
+  · 长条画布的 y ↔ 值换算；
+  · 取色：sRGB → LCh(ab) D50 色相（与 babl 实测对拍）、自动节点位置。
 
 结束打印 `OK  N assertions`，供 tools/run_plugin_checks.py 计数。
 """
@@ -217,6 +218,66 @@ def main():
        EM.value_from_y('l', -9999.0, h) == 50.0
        and EM.value_from_y('l', 9999.0, h) == -50.0
        and EM.value_from_y('l', EM.y_from_value('l', 0.5, h), h) == 0.5)
+
+    # 9 取色：sRGB → LCh(ab) D50 色相 + 自动节点位置
+    # 参考值来自 babl「CIE LCH(ab) alpha float」实测（脚本对拍 7 个色，
+    # 色相最大差 0.015°）
+    for name, rgb, want in (
+            ('红', (1.0, 0.0, 0.0), (54.29, 106.84, 40.85)),
+            ('绿', (0.0, 1.0, 0.0), (87.82, 113.33, 134.39)),
+            ('蓝', (0.0, 0.0, 1.0), (29.57, 131.23, 301.36))):
+        L, C, hh = EM.rgb_to_lch(*rgb)
+        ok("%s 的 LCh(ab) 与 babl 一致" % name,
+           abs(L - want[0]) < 0.05 and abs(C - want[1]) < 0.15
+           and abs(hh - want[2]) < 0.05,
+           "%.3f %.3f %.3f" % (L, C, hh))
+    ok("中性白 C* ≈ 0（低于取色门槛）",
+       EM.rgb_to_lch(1.0, 1.0, 1.0)[1] < 0.05)
+    ok("中性灰 C* ≈ 0",
+       EM.rgb_to_lch(0.5, 0.5, 0.5)[1] < 0.05)
+    rt_rgb = EM.lch_to_rgb(*EM.rgb_to_lch(0.78, 0.35, 0.28))
+    ok("LCh → sRGB 往返（长条配色）",
+       all(abs(a - b) < 1e-4 for a, b in zip(rt_rgb, (0.78, 0.35, 0.28))),
+       rt_rgb)
+
+    test_hues = [0.0, 10.0, 22.5, 40.849, 45.0, 100.0, 180.0, 270.0,
+                 350.0, 359.9]
+    in_range, exact = True, True
+    for hh in test_hues:
+        pos = EM.placement_for_hue(hh)
+        if not (-EM.PLACEMENT - 1e-9 <= pos <= EM.PLACEMENT + 1e-9):
+            in_range = False
+        idx = EM.aligned_node(hh, pos)
+        node_h = EM.node_hues({'pos': pos})[idx]
+        d = abs(((node_h - hh + 180.0) % 360.0) - 180.0)
+        if d > 1e-3:
+            exact = False
+    ok("自动偏移总在 ±22.5° 内", in_range)
+    ok("自动偏移后有节点正好压在取色色相上", exact)
+    ok("0° → 偏移 0°（节点 0）",
+       EM.placement_for_hue(0.0) == 0.0
+       and EM.aligned_node(0.0, 0.0) == 0)
+    ok("45° / 100° / 350° 的偏移与节点",
+       EM.placement_for_hue(45.0) == 0.0
+       and EM.aligned_node(45.0, 0.0) == 1
+       and abs(EM.placement_for_hue(100.0) - 10.0) < 1e-9
+       and EM.aligned_node(100.0, 10.0) == 2
+       and abs(EM.placement_for_hue(350.0) + 10.0) < 1e-9
+       and EM.aligned_node(350.0, -10.0) == 0)
+    ok("半格边界 22.5° 取 −22.5°（节点 1）",
+       EM.placement_for_hue(22.5) == -22.5
+       and EM.aligned_node(22.5, -22.5) == 1)
+
+    st_al = EM.blank_state()
+    EM.set_node(st_al, 'l', 3, 20.0)
+    pos_r, idx_r = EM.align_hue(st_al, 40.849)
+    ok("align_hue 只改 pos、节点数值保留",
+       st_al['pos'] == pos_r and abs(pos_r + 4.151) < 1e-3
+       and idx_r == 1 and st_al['l'][3] == 20.0
+       and EM.node_hues(st_al)[idx_r] == pos_r + 45.0)
+    ok("红色取色对齐：节点 2 压在 40.85°",
+       abs(((EM.node_hues(st_al)[idx_r] - 40.849 + 180.0) % 360.0)
+           - 180.0) < 1e-3)
 
     print("\n%s  %d assertions" % ("OK" if not FAIL else "FAIL", PASS))
     if FAIL:

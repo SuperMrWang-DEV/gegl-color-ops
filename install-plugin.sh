@@ -101,7 +101,7 @@ echo "    SuperMrWang → Layer      图层样式（投影/内阴影/外发光/�
                              结果是一组可编辑图层，投影在外、内阴影在内；
                              对话框底部「Style code」可复制/粘贴整份样式到别的图层）"
 echo "    SuperMrWang → Color/Hue  色相 / 饱和度（全图 + 六个色环区间，一排色块选组 + 三个滑块 + 会变的色相环）"
-echo "                              色彩均衡器（Color Equalizer：三条彩虹长条 × 8 节点，色相 / 饱和度 / 明度，节点位置整体平移，拖动即预览）"
+echo "                              色彩均衡器（Color Equalizer：三条彩虹长条 × 8 节点，色相 / 饱和度 / 明度，节点位置整体平移，取色自动对齐，拖动即预览）"
 echo "    SuperMrWang → Color/Look 清晰度 / 去朦胧（中频对比 + 暗通道去雾，一个算子两个滑块）"
 echo "    SuperMrWang → Color/Grade 色阶（直方图 + 通道切换 + 输入黑白灰 / 输出黑白，预设与 Auto，非破坏滤镜，可平铺所有通道）
                              分量色阶（Lab / LCh / HSL / HSB / HSI / HSY / CMYK 七支，同一套 PS 版式，可平铺所有通道）

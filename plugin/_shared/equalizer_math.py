@@ -317,3 +317,117 @@ def value_from_y(kind, y, height, pad=9.0):
     step = STEP[kind]
     v = round(v / step) * step
     return max(-span, min(span, v))
+
+
+# ---- 取色：sRGB → CIE LCh(ab) D50 色相，节点对齐 ---------------------------
+#
+# 算子 lb:lch-pull 落在 babl 的 "CIE LCH(ab) alpha float"（D50）上，所以
+# 「取一个颜色 → 把某个节点压到这个颜色上」得用同一套 LCh 色相，而不是
+# 界面底图那圈 HSV 彩虹。sRGB 先线性化，再乘 Lindbloom 的 sRGB→XYZ(D50)
+# 矩阵（Bradford 适应），最后 Lab 极坐标取 atan2(b, a)。
+# babl / darktable 的转换矩阵与此只在末位有差异（实测 < 0.1°）。
+
+_SRGB_D50 = (
+    (0.4360747, 0.3850649, 0.1430804),
+    (0.2225045, 0.7168786, 0.0606169),
+    (0.0139322, 0.0971045, 0.7141733),
+)
+_D50_WHITE = (0.9642, 1.0, 0.8249)
+_LAB_E = 216.0 / 24389.0
+_LAB_K = 24389.0 / 27.0
+
+
+def _srgb_to_linear(c):
+    c = max(0.0, min(1.0, float(c)))
+    if c <= 0.04045:
+        return c / 12.92
+    return ((c + 0.055) / 1.055) ** 2.4
+
+
+def _lab_f(t):
+    if t > _LAB_E:
+        return t ** (1.0 / 3.0)
+    return (_LAB_K * t + 16.0) / 116.0
+
+
+def rgb_to_lch(r, g, b):
+    """sRGB (0…1，0=黑 1=白) → (L*, C*, h°)，与 babl 的 CIE LCH(ab) 同口径。"""
+    rl, gl, bl = (_srgb_to_linear(v) for v in (r, g, b))
+    x = _SRGB_D50[0][0] * rl + _SRGB_D50[0][1] * gl + _SRGB_D50[0][2] * bl
+    y = _SRGB_D50[1][0] * rl + _SRGB_D50[1][1] * gl + _SRGB_D50[1][2] * bl
+    z = _SRGB_D50[2][0] * rl + _SRGB_D50[2][1] * gl + _SRGB_D50[2][2] * bl
+    fx = _lab_f(x / _D50_WHITE[0])
+    fy = _lab_f(y / _D50_WHITE[1])
+    fz = _lab_f(z / _D50_WHITE[2])
+    L = 116.0 * fy - 16.0
+    a = 500.0 * (fx - fy)
+    bb = 200.0 * (fy - fz)
+    C = math.hypot(a, bb)
+    h = math.degrees(math.atan2(bb, a)) % 360.0
+    return L, C, h
+
+
+def placement_for_hue(hue):
+    """自动选偏移：把某个节点正好压到 hue 上的唯一 pos ∈ [−22.5°, 22.5°)。
+
+    节点在 pos + i·45°，所以 pos ≡ hue (mod 45°)；在半个步长的区间里
+    只有一个解。hue = 22.5° 这种边界取 −22.5°（与 +22.5° 几何上同一组
+    节点位置，节点序号保持连续）。
+    """
+    half = STEP_DEG / 2.0
+    pos = ((float(hue) % 360.0 + half) % STEP_DEG) - half
+    if pos >= half - 1e-9:
+        pos = -half
+    pos = round(pos, 4)
+    return 0.0 if abs(pos) < 1e-9 else pos
+
+
+def aligned_node(hue, pos):
+    """平移 pos 下，正好压在 hue 上的节点序号（0…7）。"""
+    t = ((float(hue) - float(pos)) % 360.0) / STEP_DEG
+    return int(round(t)) % N_NODES
+
+
+def align_hue(state, hue):
+    """把状态里的 pos 挪到让一个节点压住 hue；返回 (pos, 节点序号)。"""
+    pos = placement_for_hue(hue)
+    state['pos'] = pos
+    return pos, aligned_node(hue, pos)
+
+
+# 反向矩阵 = _SRGB_D50 的逆（XYZ D50 → 线性 sRGB），用来给长条底图与节点上色：
+# 色相轴的 x 坐标是 LCh 色相角，底图颜色也按同一个角取 LCh → sRGB，吸管取色
+# 的指示线与节点才能压在视觉上同色的色带上。
+_SRGB_D50_INV = (
+    (3.1338564, -1.6168668, -0.4906148),
+    (-0.9787686, 1.9161416, 0.0334541),
+    (0.0719452, -0.2289913, 1.4052427),
+)
+
+
+def _linear_to_srgb(c):
+    c = max(0.0, min(1.0, c))
+    if c <= 0.0031308:
+        return c * 12.92
+    return 1.055 * (c ** (1.0 / 2.4)) - 0.055
+
+
+def lch_to_rgb(L, C, h):
+    """(L*, C*, h°) → sRGB (0…1)；以色域裁剪收尾（LCh 高彩度落在 sRGB 外）。"""
+    a = C * math.cos(math.radians(h))
+    bb = C * math.sin(math.radians(h))
+    fy = (L + 16.0) / 116.0
+    fx = fy + a / 500.0
+    fz = fy - bb / 200.0
+
+    def inv_f(t):
+        t3 = t * t * t
+        return t3 if t3 > _LAB_E else (116.0 * t - 16.0) / _LAB_K
+
+    X = _D50_WHITE[0] * inv_f(fx)
+    Y = _D50_WHITE[1] * inv_f(fy)
+    Z = _D50_WHITE[2] * inv_f(fz)
+    rl = _SRGB_D50_INV[0][0] * X + _SRGB_D50_INV[0][1] * Y + _SRGB_D50_INV[0][2] * Z
+    gl = _SRGB_D50_INV[1][0] * X + _SRGB_D50_INV[1][1] * Y + _SRGB_D50_INV[1][2] * Z
+    bl = _SRGB_D50_INV[2][0] * X + _SRGB_D50_INV[2][1] * Y + _SRGB_D50_INV[2][2] * Z
+    return _linear_to_srgb(rl), _linear_to_srgb(gl), _linear_to_srgb(bl)

@@ -3807,8 +3807,10 @@ PLUGIN_EN["color-equalizer"] = dict(
     lede="""Modelled on darktable's Color Equalizer: the horizontal axis is the hue
    ring, and three long strips are stacked — hue, saturation, lightness — each
    with eight equally spaced nodes. Drag a node to push that hue band up or down;
-   the node-placement slider slides all eight together. No new C kernel: it
-   reuses <code>lb:lch-pull</code>'s three hue-indexed offset curves.""",
+   the node-placement slider slides all eight together — or hit Pick and sample
+   a colour with GIMP's canvas eyedropper to snap a node onto it automatically.
+   No new C kernel: it reuses <code>lb:lch-pull</code>'s three hue-indexed
+   offset curves.""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>Three strips, one job each</h3><span class="pill">8 nodes</span></div>
@@ -3837,6 +3839,15 @@ PLUGIN_EN["color-equalizer"] = dict(
          original untouched. Apply attaches an editable <b>live filter</b>; the
          next run reads the nodes and placement back. "Bake into this layer"
          merges the result into the pixels instead.</p>
+      <p><b>Pick to align</b>: toggle Pick and drop a sample with GIMP's canvas
+         eyedropper; the dialog converts the colour to its CIE LCh(ab) hue (the
+         same space babl feeds the operator — pure sRGB red sits at about 40.8°,
+         not HSV's 0°) and sets node placement so one node lands exactly on it:
+         <code>pos = ((h + 22.5°) mod 45°) − 22.5°</code>. A white indicator line
+         is drawn across all three strips and that node is highlighted. Neutrals
+         below C* 2 leave the placement alone. The strip backdrop, node dots and
+         colour names all use the same LCh hue angle, so the indicator sits over
+         the colour it names.</p>
     </div>
   </div>
 
@@ -3863,12 +3874,13 @@ PLUGIN_EN["color-equalizer"] = dict(
       <p>If the layer already carries an <code>lb:lch-pull</code> filter written
          by the Curves plug-in and has no parasite yet, the dialog samples that
          curve at the eight default node hues and keeps editing the same filter.</p>
-      <p>Regressions: <code>check_color_equalizer.py</code>, 62 checks (pure
+      <p>Regressions: <code>check_color_equalizer.py</code>, 75 checks (pure
          Python: node accuracy, periodicity and monotonicity, state round-trip,
-         curve string and ranges, read-back) plus
-         <code>check_color_equalizer_gimp.py</code>, 43 checks (real GIMP: skin,
-         live copy, node placement, filter round-trip, byte-identical identity,
-         red saturation up / down direction).</p>
+         curve string and ranges, read-back, sRGB→LCh parity with babl,
+         uniqueness of the auto placement) plus
+         <code>check_color_equalizer_gimp.py</code>, 61 checks (real GIMP: skin,
+         live copy, node placement, pick-to-align, filter round-trip,
+         byte-identical identity, red saturation up / down direction).</p>
     </div>
   </div>""",
 )

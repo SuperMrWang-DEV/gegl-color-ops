@@ -63,13 +63,14 @@
   <p class="lede">照着 darktable 的 Color Equalizer 做的：横轴是色相彩虹带，三条长条
        上下排开 —— 色相、饱和度、明度，每条上有 8 个等距节点，拖节点就是给
        那一段色相加减。底下「节点位置」把 8 个节点一起左右挪，想调哪个色相
-       就把它挪到节点下面。内核没有新写 C：复用 <code>lb:lch-pull</code> 的
-       三条按色相偏移曲线。</p>
+       就把它挪到节点下面；也可以点「取色」用 GIMP 画布吸管点一个颜色，
+       自动把节点位置挪到让某个节点正好压住它。内核没有新写 C：复用
+       <code>lb:lch-pull</code> 的三条按色相偏移曲线。</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/color-equalizer/dialog.png" width="618" height="610"
+  <img src="../assets/plugins/color-equalizer/dialog.png" width="618" height="612"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>插件真实的参数对话框 —— 三条上下堆叠的色相彩虹长条，每条 8 个节点分别调色相 / 饱和度 / 明度，底部是节点位置滑块。</figcaption>
+  <figcaption>插件真实的参数对话框 —— 三条上下堆叠的色相彩虹长条，每条 8 个节点分别调色相 / 饱和度 / 明度，底部有节点位置与取色自动对齐按钮。</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -106,6 +107,13 @@
          关窗（含取消）副本消失，原图零改动。点「应用」后变成图层上的
          <b>活滤镜</b>，重开对话框会把上次的节点与平移读回来；选「写入本层」
          则把结果烘焙进像素。</p>
+      <p><b>取色自动对齐</b>：底部「取色」开关打开后用 GIMP 画布吸管点一个
+         颜色，对话框算出它的 LCh(ab) 色相（与 babl 同口径；纯红 ≈ 40.8°，
+         不是 HSV 的 0°），把「节点位置」挪到让某个节点正好压住它：
+         <code>pos = ((h + 22.5°) mod 45°) − 22.5°</code>，并在三条长条上画出
+         白色取色指示线、高亮这个节点。C* &lt; 2 的中性灰不挪位置。长条底图、
+         节点圆点与颜色名都按同一个 LCh 色相角取值，指示线底下就是它代表的
+         颜色。</p>
     </div>
   </div>
 
@@ -129,10 +137,12 @@
       <p>如果图层上已经有曲线插件写的 <code>lb:lch-pull</code> 滤镜而还没有
          寄生数据，对话框会在 0° / 45° / … 八个节点色相上读回曲线，接着改
          同一条滤镜。</p>
-      <p>回归 <code>check_color_equalizer.py</code> 62 项（纯 Python：节点精度、
-         周期与单调、状态往返、曲线串与量程、读回）+
-         <code>check_color_equalizer_gimp.py</code> 43 项（真 GIMP：贴皮、实时
-         副本、节点平移、滤镜读写、恒等逐字节不变、红色提饱和 / 降饱和方向）。</p>
+      <p>回归 <code>check_color_equalizer.py</code> 75 项（纯 Python：节点精度、
+         周期与单调、状态往返、曲线串与量程、读回、sRGB→LCh 对拍 babl、
+         自动偏移唯一性）+
+         <code>check_color_equalizer_gimp.py</code> 61 项（真 GIMP：贴皮、实时
+         副本、节点平移、取色自动对齐、滤镜读写、恒等逐字节不变、红色提饱和 /
+         降饱和方向）。</p>
     </div>
   </div>
 
@@ -142,7 +152,7 @@
     <div class="dl-head"><h3>色彩均衡器（UI）…</h3><span class="pill">含 1 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、1 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-color-equalizer.zip">下载 色彩均衡器（UI）…</a>
-    <p class="muted small">165.3 KB · 校验：<code>SHA256 fa4d79eb11cf6bfe148e9ed3d79146fd…</code></p>
+    <p class="muted small">168.8 KB · 校验：<code>SHA256 62381da0102094822d53604446945adb…</code></p>
   </div>
 </section>
 
@@ -176,13 +186,15 @@
   <p class="lede">Modelled on darktable's Color Equalizer: the horizontal axis is the hue
    ring, and three long strips are stacked — hue, saturation, lightness — each
    with eight equally spaced nodes. Drag a node to push that hue band up or down;
-   the node-placement slider slides all eight together. No new C kernel: it
-   reuses <code>lb:lch-pull</code>'s three hue-indexed offset curves.</p>
+   the node-placement slider slides all eight together — or hit Pick and sample
+   a colour with GIMP's canvas eyedropper to snap a node onto it automatically.
+   No new C kernel: it reuses <code>lb:lch-pull</code>'s three hue-indexed
+   offset curves.</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/color-equalizer/dialog.png" width="618" height="610"
+  <img src="../assets/plugins/color-equalizer/dialog.png" width="618" height="612"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>The real parameter dialog — three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, and a node-placement slider.</figcaption>
+  <figcaption>The real parameter dialog — three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, node placement, and a picker that snaps a node to the sampled hue.</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -223,6 +235,15 @@
          original untouched. Apply attaches an editable <b>live filter</b>; the
          next run reads the nodes and placement back. "Bake into this layer"
          merges the result into the pixels instead.</p>
+      <p><b>Pick to align</b>: toggle Pick and drop a sample with GIMP's canvas
+         eyedropper; the dialog converts the colour to its CIE LCh(ab) hue (the
+         same space babl feeds the operator — pure sRGB red sits at about 40.8°,
+         not HSV's 0°) and sets node placement so one node lands exactly on it:
+         <code>pos = ((h + 22.5°) mod 45°) − 22.5°</code>. A white indicator line
+         is drawn across all three strips and that node is highlighted. Neutrals
+         below C* 2 leave the placement alone. The strip backdrop, node dots and
+         colour names all use the same LCh hue angle, so the indicator sits over
+         the colour it names.</p>
     </div>
   </div>
 
@@ -249,12 +270,13 @@
       <p>If the layer already carries an <code>lb:lch-pull</code> filter written
          by the Curves plug-in and has no parasite yet, the dialog samples that
          curve at the eight default node hues and keeps editing the same filter.</p>
-      <p>Regressions: <code>check_color_equalizer.py</code>, 62 checks (pure
+      <p>Regressions: <code>check_color_equalizer.py</code>, 75 checks (pure
          Python: node accuracy, periodicity and monotonicity, state round-trip,
-         curve string and ranges, read-back) plus
-         <code>check_color_equalizer_gimp.py</code>, 43 checks (real GIMP: skin,
-         live copy, node placement, filter round-trip, byte-identical identity,
-         red saturation up / down direction).</p>
+         curve string and ranges, read-back, sRGB→LCh parity with babl,
+         uniqueness of the auto placement) plus
+         <code>check_color_equalizer_gimp.py</code>, 61 checks (real GIMP: skin,
+         live copy, node placement, pick-to-align, filter round-trip,
+         byte-identical identity, red saturation up / down direction).</p>
     </div>
   </div>
 
@@ -264,7 +286,7 @@
     <div class="dl-head"><h3>Color Equalizer (UI)</h3><span class="pill">1 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 1 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-color-equalizer.zip">Download Color Equalizer (UI)</a>
-    <p class="muted small">165.3 KB · checksum: <code>SHA256 fa4d79eb11cf6bfe148e9ed3d79146fd…</code></p>
+    <p class="muted small">168.8 KB · checksum: <code>SHA256 62381da0102094822d53604446945adb…</code></p>
   </div>
 </section>
 
@@ -299,7 +321,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">88970345</span>
+    <span class="muted">2553f594</span>
   </div>
 </footer>
 <script>

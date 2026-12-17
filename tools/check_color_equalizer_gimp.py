@@ -195,6 +195,92 @@ def main():
            cf.get_config().get_property("curves") ==
            EM.curves_string(EM.blank_state()))
 
+    print("\n[4b] 取色：吸管色相 → 自动选节点位置（offset）")
+    report("取色按钮存在且是开关按钮",
+           isinstance(ctx["pick_btn"], Gtk.ToggleButton)
+           and ctx["pick_btn"].get_label() == "取色")
+    ctx["pick_btn"].set_active(True)
+    pump(2)
+    report("打开取色模式 / 按钮激活",
+           ctx["pick"]["mode"] and ctx["pick_btn"].get_active())
+    report("打开提示说明画布吸管取色",
+           "吸管" in ctx["hint"].get_text(), ctx["hint"].get_text())
+    ctx["set_node"]("l", 2, 12.5)
+    res = ctx["pick_from_rgb"]((255, 0, 0))
+    red_h = EM.rgb_to_lch(1.0, 0.0, 0.0)[2]
+    report("取红色得到 LCh 色相 ≈ 40.85°",
+           abs(res["hue"] - red_h) < 1e-9 and abs(red_h - 40.85) < 0.1,
+           "%.3f°" % res["hue"])
+    pos_r = ctx["state"]["pos"]
+    report("自动偏移 = placement_for_hue(红)",
+           abs(pos_r - EM.placement_for_hue(red_h)) < 1e-9
+           and -22.5 <= pos_r <= 22.5, "%.4f°" % pos_r)
+    node_r = res["node"]
+    report("节点序号 = aligned_node(红)",
+           node_r == EM.aligned_node(red_h, pos_r), node_r)
+    report("对齐节点的色相正好压在红色上",
+           abs(EM.node_hues(ctx["state"])[node_r] - red_h) < 1e-3,
+           "%.4f°" % EM.node_hues(ctx["state"])[node_r])
+    report("滑块与读数跟着自动偏移走",
+           abs(ctx["pos_scale"].get_value() - pos_r) < 1e-9
+           and ctx["pos_lbl"].get_text().endswith("°"),
+           "%s / %s" % (ctx["pos_scale"].get_value(),
+                        ctx["pos_lbl"].get_text()))
+    report("底栏提示写出 红 / 41° / 节点位置 / 节点号",
+           "红" in ctx["hint"].get_text()
+           and "41°" in ctx["hint"].get_text()
+           and ("节点 %d" % (node_r + 1)) in ctx["hint"].get_text(),
+           ctx["hint"].get_text())
+    report("取色后被选中的节点高亮",
+           ctx["pick"]["node"] == node_r and ctx["pick"]["hue"] == res["hue"])
+    report("节点数值不因换偏移而丢",
+           ctx["state"]["l"][2] == 12.5)
+
+    pos_before = ctx["state"]["pos"]
+    res_g = ctx["pick_from_rgb"]((128, 128, 128))
+    report("中性灰不挪节点位置、不选中节点",
+           bool(res_g["neutral"]) and res_g["node"] is None
+           and ctx["state"]["pos"] == pos_before
+           and ctx["pick"]["node"] is None and ctx["pick"]["hue"] is None)
+    report("中性灰提示说明色相不可靠",
+           "中性灰" in ctx["hint"].get_text(), ctx["hint"].get_text())
+
+    res_b = ctx["pick_from_rgb"]((0, 0, 255))
+    blue_h = EM.rgb_to_lch(0.0, 0.0, 1.0)[2]
+    report("再取蓝色 → 偏移重算、蓝压在另一点上",
+           abs(ctx["state"]["pos"] - EM.placement_for_hue(blue_h)) < 1e-9
+           and abs(EM.node_hues(ctx["state"])[res_b["node"]] - blue_h)
+           < 1e-3 and res_b["node"] != node_r,
+           "%.2f° node %d" % (ctx["state"]["pos"], res_b["node"]))
+    report("第二次取色仍保留节点数值", ctx["state"]["l"][2] == 12.5)
+
+    ctx["refresh"]()
+    pump(2)
+    cf_pick = mod.find_filter(copy) if copy else None
+    report("取色改偏移后副本曲线重新采样",
+           cf_pick is not None and
+           cf_pick.get_config().get_property("curves") ==
+           EM.curves_string(ctx["state"]))
+
+    ctx["pick_btn"].set_active(False)
+    pump(2)
+    report("关闭取色：清指示线与高亮、恢复底栏提示",
+           not ctx["pick"]["mode"] and ctx["pick"]["hue"] is None
+           and ctx["pick"]["node"] is None
+           and ctx["hint"].get_text() == ctx["base_hint"])
+
+    # 长条能画出取色指示线（不抛错且画面有变化）
+    surf_p = cairo.ImageSurface(cairo.FORMAT_ARGB32, 560, 96)
+    cr_p = cairo.Context(surf_p)
+    mod._draw_strip(cr_p, 560, 96, "s", ctx["state"], active_id=None,
+                    pick_hue=40.85)
+    surf_p.flush()
+    report("_draw_strip 支持取色指示线",
+           len(set(bytes(surf_p.get_data()))) > 50)
+    ctx["reset_all"]()
+    ctx["refresh"]()
+    pump(2)
+
     # 关窗：副本消失，原层不动
     LC = mod.LC
     LC.end(ctx.get("live"))

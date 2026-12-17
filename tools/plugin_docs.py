@@ -3085,7 +3085,7 @@ BRIEF = {
     "color-scope": "把整幅图的像素搬进 Lab，画成能转的三维点云——歪的虚线框是 sRGB 色域，聚类直接标出占画面多少。",
     "filter-graph": "把当前图层的非破坏滤镜画成一条链：算子名、改过的参数、混合模式与不透明度，关掉的画虚线。",
     "cmyk-primary-correction": "PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。",
-    "color-equalizer": "照 darktable Color Equalizer 做的：三条彩虹长条上下排开，每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，复用 lb:lch-pull。",
+    "color-equalizer": "照 darktable Color Equalizer 做的：三条彩虹长条上下排开，每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，取色自动对齐，复用 lb:lch-pull。",
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
@@ -3227,7 +3227,7 @@ BRIEF_EN = {
     "color-scope": "Move every pixel into CIELAB and draw a rotatable 3-D point cloud: the skewed box is the sRGB gamut, clusters are named with their share of the image.",
     "filter-graph": "Draw the layer's live filters as a chain: operator, parameters you actually changed, blend mode and opacity; disabled filters are dashed.",
     "cmyk-primary-correction": "Selective Color like Photoshop's: nine colour bands each keep their own C/M/Y/K, four sliders at a time, with a dot on the cells you changed.",
-    "color-equalizer": "A darktable Color Equalizer clone: three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, a node-placement slider; backed by lb:lch-pull.",
+    "color-equalizer": "A darktable Color Equalizer clone: three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, a node-placement slider and an eyedropper that aligns a node to the picked hue; backed by lb:lch-pull.",
     "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
@@ -3929,8 +3929,9 @@ PAGES.append(dict(
     lede="""照着 darktable 的 Color Equalizer 做的：横轴是色相彩虹带，三条长条
        上下排开 —— 色相、饱和度、明度，每条上有 8 个等距节点，拖节点就是给
        那一段色相加减。底下「节点位置」把 8 个节点一起左右挪，想调哪个色相
-       就把它挪到节点下面。内核没有新写 C：复用 <code>lb:lch-pull</code> 的
-       三条按色相偏移曲线。""",
+       就把它挪到节点下面；也可以点「取色」用 GIMP 画布吸管点一个颜色，
+       自动把节点位置挪到让某个节点正好压住它。内核没有新写 C：复用
+       <code>lb:lch-pull</code> 的三条按色相偏移曲线。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>三条长条，各管一件事</h3><span class="pill">8 个节点</span></div>
@@ -3955,6 +3956,13 @@ PAGES.append(dict(
          关窗（含取消）副本消失，原图零改动。点「应用」后变成图层上的
          <b>活滤镜</b>，重开对话框会把上次的节点与平移读回来；选「写入本层」
          则把结果烘焙进像素。</p>
+      <p><b>取色自动对齐</b>：底部「取色」开关打开后用 GIMP 画布吸管点一个
+         颜色，对话框算出它的 LCh(ab) 色相（与 babl 同口径；纯红 ≈ 40.8°，
+         不是 HSV 的 0°），把「节点位置」挪到让某个节点正好压住它：
+         <code>pos = ((h + 22.5°) mod 45°) − 22.5°</code>，并在三条长条上画出
+         白色取色指示线、高亮这个节点。C* &lt; 2 的中性灰不挪位置。长条底图、
+         节点圆点与颜色名都按同一个 LCh 色相角取值，指示线底下就是它代表的
+         颜色。</p>
     </div>
   </div>
 
@@ -3978,10 +3986,12 @@ PAGES.append(dict(
       <p>如果图层上已经有曲线插件写的 <code>lb:lch-pull</code> 滤镜而还没有
          寄生数据，对话框会在 0° / 45° / … 八个节点色相上读回曲线，接着改
          同一条滤镜。</p>
-      <p>回归 <code>check_color_equalizer.py</code> 62 项（纯 Python：节点精度、
-         周期与单调、状态往返、曲线串与量程、读回）+
-         <code>check_color_equalizer_gimp.py</code> 43 项（真 GIMP：贴皮、实时
-         副本、节点平移、滤镜读写、恒等逐字节不变、红色提饱和 / 降饱和方向）。</p>
+      <p>回归 <code>check_color_equalizer.py</code> 75 项（纯 Python：节点精度、
+         周期与单调、状态往返、曲线串与量程、读回、sRGB→LCh 对拍 babl、
+         自动偏移唯一性）+
+         <code>check_color_equalizer_gimp.py</code> 61 项（真 GIMP：贴皮、实时
+         副本、节点平移、取色自动对齐、滤镜读写、恒等逐字节不变、红色提饱和 /
+         降饱和方向）。</p>
     </div>
   </div>""",
 ))
