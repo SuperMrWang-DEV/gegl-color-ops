@@ -3804,9 +3804,10 @@ PLUGIN_EN["cmyk-primary-correction"] = dict(
 )
 
 PLUGIN_EN["color-equalizer"] = dict(
-    lede="""Modelled on darktable's Color Equalizer: the horizontal axis is the hue
-   ring, and three long strips are stacked — hue, saturation, lightness — each
-   with eight equally spaced nodes. Drag a node to push that hue band up or down;
+    lede="""Modelled on darktable's Color Equalizer: three long strips are stacked —
+   hue, saturation, lightness — each with its own backdrop (a diagonal hue
+   rainbow; saturation fading from neutral gray to full chroma; lightness from
+   black to bright colour) and eight equally spaced nodes. Drag a node to push that hue band up or down;
    the node-placement slider slides all eight together — or hit Pick and sample
    a colour with GIMP's canvas eyedropper to snap a node onto it automatically.
    No new C kernel: it reuses <code>lb:lch-pull</code>'s three hue-indexed
@@ -3814,11 +3815,16 @@ PLUGIN_EN["color-equalizer"] = dict(
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
       <div class="dl-head"><h3>Three strips, one job each</h3><span class="pill">8 nodes</span></div>
-      <p>The strip background is the hue ring itself. The <b>hue</b> strip rotates
-         hue (±180°), the <b>saturation</b> strip scales chroma (×0.2…1.8) and
-         the <b>lightness</b> strip adds an L* offset (±50). Nodes are joined by
-         periodic monotone cubic interpolation, so 0° and 360° meet without a
-         seam and no new peaks appear between nodes.</p>
+      <p>Each channel gets its own backdrop, computed the way darktable's
+         <code>_init_graph_backgrounds()</code> does (dt UCS HSB → XYZ → sRGB): the <b>hue</b> strip is a diagonal
+         rainbow (the hue turns a full circle vertically, pure hue in the middle),
+         the <b>saturation</b> strip runs from full chroma at the top to neutral
+         gray at the bottom, and the <b>lightness</b> strip from bright colour at
+         the top to black at the bottom. Each strip edits its own channel: the
+         <b>hue</b> strip rotates hue (±180°), the <b>saturation</b> strip scales
+         chroma (×0.2…1.8) and the <b>lightness</b> strip adds an L* offset (±50).
+         Nodes are joined by periodic monotone cubic interpolation, so 0° and 360°
+         meet without a seam and no new peaks appear between nodes.</p>
       <p>Left-drag a node to change it, right-click a node to zero it; each
          strip has its own reset and the bottom button clears all 24 nodes.
          Hovering a node shows "colour name angle · value" on the right.</p>
@@ -3874,13 +3880,14 @@ PLUGIN_EN["color-equalizer"] = dict(
       <p>If the layer already carries an <code>lb:lch-pull</code> filter written
          by the Curves plug-in and has no parasite yet, the dialog samples that
          curve at the eight default node hues and keeps editing the same filter.</p>
-      <p>Regressions: <code>check_color_equalizer.py</code>, 75 checks (pure
+      <p>Regressions: <code>check_color_equalizer.py</code>, 89 checks (pure
          Python: node accuracy, periodicity and monotonicity, state round-trip,
          curve string and ranges, read-back, sRGB→LCh parity with babl,
-         uniqueness of the auto placement) plus
-         <code>check_color_equalizer_gimp.py</code>, 61 checks (real GIMP: skin,
-         live copy, node placement, pick-to-align, filter round-trip,
-         byte-identical identity, red saturation up / down direction).</p>
+         uniqueness of the auto placement, strip backdrop semantics) plus
+         <code>check_color_equalizer_gimp.py</code>, 70 checks (real GIMP: skin,
+         live copy, node placement, pick-to-align, pixel samples of the three
+         backdrops, filter round-trip, byte-identical identity, red saturation
+         up / down direction).</p>
     </div>
   </div>""",
 )

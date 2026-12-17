@@ -3,8 +3,10 @@
 """===========================================================================
  SuperMrWang · 色彩均衡器（darktable Color Equalizer 风格） —— GIMP 3 插件
  ---------------------------------------------------------------------------
- purpose   darktable 的 Color Equalizer：横轴是色相彩虹带，三条长条上下
-           堆叠，每条上有 8 个等距节点，分别拖 色相 / 饱和度 / 明度；节点
+ purpose   darktable 的 Color Equalizer：横轴是色相，三条长条上下堆叠，底图
+           各画各的（对照 darktable colorequal.c：色相条斜向彩虹、饱和度条
+           竖向灰→彩、明度条竖向黑→亮），每条上有 8 个等距节点，分别拖
+           色相 / 饱和度 / 明度；节点
            位置滑块把 8 个节点一起左右挪，压到任意一个色相上。
            算子侧不需要新内核：lb:lch-pull 本来就是「同一个色相，三条按
            色相索引的偏移曲线分别改明度 / 彩度 / 色相」，这里只是把它包装
@@ -147,11 +149,52 @@ def _set_font(cr, size, bold=False):
     cr.set_font_size(size)
 
 
+# 底图缓存：每个 (kind, w, h) 只画一次，拖动节点时直接贴图。
+_BG_CACHE = {}
+_BG_COLS = 120            # 横向色相采样列（约 4.5 px 一列，列内竖向线性渐变）
+_BG_STOPS = 13            # 竖向渐变停靠点（色相条 30° 一档，正好覆盖整圈）
+
+
+def _bg_surface(kind, width, height):
+    """按 darktable 的规则生成一条长条的底图（缓存成 ImageSurface）。
+
+    色相条：斜向彩虹，竖向把色相整圈转一圈；
+    饱和度条：横向色相 × 竖向彩度（底边中性灰 → 顶边高彩度）；
+    明度条：横向色相 × 竖向亮度（底边黑 → 顶边亮）。
+    列内用竖向 LinearGradient 过渡，列与列之间按色相角 3° 左右衔接。
+    """
+    w = max(60, int(round(width)))
+    h = max(40, int(round(height)))
+    key = (kind, w, h)
+    surf = _BG_CACHE.get(key)
+    if surf is not None:
+        return surf
+    if len(_BG_CACHE) >= 12:
+        _BG_CACHE.clear()
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    cr = cairo.Context(surf)
+    cols = max(24, min(_BG_COLS, w))
+    col_w = w / float(cols)
+    for i in range(cols):
+        hue = _x_to_hue((i + 0.5) * col_w, w)
+        grad = cairo.LinearGradient(0.0, 0.0, 0.0, float(h))
+        for j in range(_BG_STOPS):
+            t = j / float(_BG_STOPS - 1)          # 0 = 顶边 → 1 = 底边
+            r, g, b = EM.strip_bg_rgb(kind, hue, 1.0 - t)
+            grad.add_color_stop_rgb(t, r, g, b)
+        cr.set_source(grad)
+        cr.rectangle(i * col_w, 0.0, col_w + 1.0, float(h))
+        cr.fill()
+    surf.flush()
+    _BG_CACHE[key] = surf
+    return surf
+
+
 # ---- 自绘：一条长条 ---------------------------------------------------------
 
 def _draw_strip(cr, width, height, kind, state, active_id=None,
                 hot_id=None, pick_hue=None):
-    """彩虹底 + 网格 + 周期曲线 + 8 个节点；active/hot 是高亮节点序号。
+    """底图（按 kind 不同）+ 网格 + 周期曲线 + 8 个节点；active/hot 是高亮节点序号。
 
     pick_hue 非 None 时在对应色相画一条竖直取色指示线（白线 + 黑边）。
     """
@@ -163,14 +206,9 @@ def _draw_strip(cr, width, height, kind, state, active_id=None,
     ST.round_path(cr, 0.5, 0.5, width - 1.0, height - 1.0, 9.0)
     cr.clip()
 
-    # 色相彩虹底（15° 一个色标）
-    grad = cairo.LinearGradient(0.0, 0.0, width, 0.0)
-    for k in range(25):
-        r, g, b = _hue_rgb(k * 15.0)
-        grad.add_color_stop_rgb(k / 24.0, r, g, b)
-    cr.set_source(grad)
-    cr.rectangle(0.0, 0.0, width, height)
-    cr.fill()
+    # 底图：色相斜彩虹 / 饱和度竖向灰→彩 / 明度竖向黑→亮，各画各的
+    cr.set_source_surface(_bg_surface(kind, width, height), 0.0, 0.0)
+    cr.paint()
 
     # 轻微压暗，白线才立得住
     cr.set_source_rgba(0.02, 0.02, 0.04, 0.10)

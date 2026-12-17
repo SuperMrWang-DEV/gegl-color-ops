@@ -48,7 +48,7 @@
   <ul class="facts">
     <li><span class="l-zh"><b>59</b> 个插件</span><span class="l-en"><b>59</b> plug-ins</span></li>
     <li><span class="l-zh"><b>59</b> 个 PDB 过程</span><span class="l-en"><b>59</b> PDB procedures</span></li>
-    <li><span class="l-zh"><b>9387</b> 条插件回归断言</span><span class="l-en"><b>9387</b> plug-in regression assertions</span></li>
+    <li><span class="l-zh"><b>—</b> 条插件回归断言</span><span class="l-en"><b>—</b> plug-in regression assertions</span></li>
     <li><span class="l-zh"><b>0</b> 编译 · 纯 Python</span><span class="l-en"><b>0</b> to compile · pure Python</span></li>
   </ul>
 </section>
@@ -73,7 +73,7 @@
     <tbody>
     <tr><td><a href="plugins/clarity-dehaze.html"><b><span class="l-zh">清晰度 / 去朦胧（UI）</span><span class="l-en">Clarity &amp; Dehaze (UI)</span></b></a></td><td><code>lb-plugin-clarity-dehaze</code></td><td class="nowrap"><span class="l-zh">影调</span><span class="l-en">Tone</span></td><td><span class="l-zh">清晰度推中频局部对比、去朦胧用暗通道先验反解大气散射，两组参数一个算子。</span><span class="l-en">Mid-frequency local contrast and dark-channel dehazing: the two Camera Raw sliders that fix flat, hazy pictures.</span></td></tr>
 <tr><td><a href="plugins/cmyk-primary-correction.html"><b><span class="l-zh">可选颜色（Selective Color，UI）</span><span class="l-en">Selective Color (UI)</span></b></a></td><td><code>lb-plugin-cmyk-primary-correction</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。</span><span class="l-en">Selective Color like Photoshop's: nine colour bands each keep their own C/M/Y/K, four sliders at a time, with a dot on the cells you changed.</span></td></tr>
-<tr><td><a href="plugins/color-equalizer.html"><b><span class="l-zh">色彩均衡器（Color Equalizer，UI）</span><span class="l-en">Color Equalizer (UI)</span></b></a></td><td><code>lb-plugin-color-equalizer</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">照 darktable Color Equalizer 做的：三条彩虹长条上下排开，每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，取色自动对齐，复用 lb:lch-pull。</span><span class="l-en">A darktable Color Equalizer clone: three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, a node-placement slider and an eyedropper that aligns a node to the picked hue; backed by lb:lch-pull.</span></td></tr>
+<tr><td><a href="plugins/color-equalizer.html"><b><span class="l-zh">色彩均衡器（Color Equalizer，UI）</span><span class="l-en">Color Equalizer (UI)</span></b></a></td><td><code>lb-plugin-color-equalizer</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">照 darktable Color Equalizer 做的：三条长条上下排开（色相条斜向彩虹、饱和度条竖向灰→彩、明度条竖向黑→亮），每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，取色自动对齐，复用 lb:lch-pull。</span><span class="l-en">A darktable Color Equalizer clone: three stacked strips with per-channel backdrops (diagonal hue rainbow; saturation fading from neutral gray to full chroma; lightness from black to bright), eight nodes each for hue / saturation / lightness, a node-placement slider and an eyedropper that aligns a node to the picked hue; backed by lb:lch-pull.</span></td></tr>
 <tr><td><a href="plugins/hue-saturation.html"><b><span class="l-zh">色相 / 饱和度（Hue/Saturation，UI）</span><span class="l-en">Hue/Saturation (UI)</span></b></a></td><td><code>lb-plugin-hue-saturation</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。</span><span class="l-en">One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.</span></td></tr>
 <tr><td><a href="plugins/black-white.html"><b><span class="l-zh">黑白（Black &amp; White，UI）</span><span class="l-en">Black &amp; White (UI)</span></b></a></td><td><code>lb-plugin-black-white</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的黑白：六个色相滑块加权转灰，13 个预设 + 自定，可着色；着色走编码域 SetLum，不是「灰度×颜色」。</span><span class="l-en">Photoshop's Black & White: six hue weights, 13 presets, optional tint — the tint is an encoding-domain SetLum, not grey × colour.</span></td></tr>
 <tr><td><a href="plugins/channel-mixer.html"><b><span class="l-zh">通道混合器（Channel Mixer，UI）</span><span class="l-en">Channel Mixer (UI)</span></b></a></td><td><code>lb-plugin-channel-mixer</code></td><td class="nowrap"><span class="l-zh">调色</span><span class="l-en">Color</span></td><td><span class="l-zh">PS 的通道混合器：每路输出 = R/G/B 加权和 + 常数，单色一组系数转灰，六个官方预设逐位对齐。</span><span class="l-en">Photoshop's Channel Mixer: each output is a weighted R/G/B sum plus a constant, six presets copied from Adobe's published table.</span></td></tr>
@@ -223,7 +223,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">2553f594</span>
+    <span class="muted">2fc7915e</span>
   </div>
 </footer>
 <script>

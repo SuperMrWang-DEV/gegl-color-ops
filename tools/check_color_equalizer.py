@@ -10,7 +10,9 @@
   · 曲线串 25 点 × 3 段、量程映射（明度 ±50 / 饱和 ×0.2…1.8 / 色相 ±180°）；
   · 从已有 lb:lch-pull 曲线串读回节点值（接手曲线插件写的滤镜）；
   · 长条画布的 y ↔ 值换算；
-  · 取色：sRGB → LCh(ab) D50 色相（与 babl 实测对拍）、自动节点位置。
+  · 取色：sRGB → LCh(ab) D50 色相（与 babl 实测对拍）、自动节点位置；
+  · 三条长条底图：色相斜彩虹 / 饱和度竖向灰→彩 / 明度竖向黑→亮
+    （照 darktable colorequal.c 的 _init_graph_backgrounds + dt UCS HSB）。
 
 结束打印 `OK  N assertions`，供 tools/run_plugin_checks.py 计数。
 """
@@ -278,6 +280,79 @@ def main():
     ok("红色取色对齐：节点 2 压在 40.85°",
        abs(((EM.node_hues(st_al)[idx_r] - 40.849 + 180.0) % 360.0)
            - 180.0) < 1e-3)
+
+    # 10 三条长条底图（照 darktable colorequal.c 的 _init_graph_backgrounds + dt UCS HSB）
+    def spread(rgb):
+        return max(rgb) - min(rgb)
+
+    def hue_of(rgb):
+        return EM.rgb_to_lch(rgb[0], rgb[1], rgb[2])[2]
+
+    def dh(a, b):
+        return abs((a - b + 180.0) % 360.0 - 180.0)
+
+    d_ucs = EM._ucs_tables()
+    ok("dt UCS 最大饱和度 S_max 与 darktable 色域表一致（≈0.1146）",
+       abs(d_ucs['s_max'] - 0.11461) < 5e-4, str(d_ucs['s_max']))
+    ok("色相条中段 y=0.5 的 LCh 色相 = 横轴刻度、明度约 L* 63",
+       all(dh(hue_of(EM.strip_bg_rgb('h', h, 0.5)), h) < 0.6
+           and abs(EM.rgb_to_lch(*EM.strip_bg_rgb('h', h, 0.5))[0] - 63.5) < 2.0
+           for h in (0.0, 40.85, 98.0, 134.39, 220.0, 301.36)))
+    h_mid = EM.strip_bg_rgb('h', 40.0, 0.5)
+    h_top = EM.strip_bg_rgb('h', 40.0, 1.0)
+    h_bot = EM.strip_bg_rgb('h', 40.0, 0.0)
+    ok("色相条竖向转整圈：顶 / 底同色（色相 ±180°）",
+       all(abs(a - b) < 1e-9 for a, b in zip(h_top, h_bot))
+       and dh(hue_of(h_top), hue_of(h_mid) + 180.0) < 0.8,
+       str((hue_of(h_top), hue_of(h_mid))))
+    h_q1 = EM.strip_bg_rgb('h', 40.0, 0.25)
+    h_q3 = EM.strip_bg_rgb('h', 40.0, 0.75)
+    ok("色相条斜向彩虹：四分之一 / 四分之三处各偏 ±90°",
+       dh(hue_of(h_q1), hue_of(h_mid) + 90.0) < 0.8
+       and dh(hue_of(h_q3), hue_of(h_mid) - 90.0) < 0.8
+       and spread(h_q1) > 0.2 and h_q1 != h_top)
+    s_bot = EM.strip_bg_rgb('s', 40.0, 0.0)
+    s_mid = EM.strip_bg_rgb('s', 40.0, 0.5)
+    s_top = EM.strip_bg_rgb('s', 40.0, 1.0)
+    ok("饱和度条底边是中性灰（0.65 亮度的 dt UCS 灰，R=G=B≈0.615）",
+       spread(s_bot) < 1e-3 and 0.60 < s_bot[0] < 0.63, str(s_bot))
+    ok("饱和度条竖向彩度 0 → 满（灰 → 彩）",
+       EM.rgb_to_lch(*s_bot)[1] < 0.5
+       and EM.rgb_to_lch(*s_bot)[1] < EM.rgb_to_lch(*s_mid)[1]
+       < EM.rgb_to_lch(*s_top)[1]
+       and EM.rgb_to_lch(*s_top)[1] > 45.0,
+       str((EM.rgb_to_lch(*s_bot)[1], EM.rgb_to_lch(*s_mid)[1],
+            EM.rgb_to_lch(*s_top)[1])))
+    ok("饱和度条顶边 = 色相条中段（同 hue / S_max / 0.65 亮度）",
+       all(abs(a - b) < 1e-9 for a, b in zip(s_top, h_mid)))
+    ok("饱和度条中段色相仍落在同一列（dt UCS 等色相，与刻度差 < 6°）",
+       all(dh(hue_of(EM.strip_bg_rgb('s', h, 0.5)), h) < 6.0
+           for h in (0.0, 40.85, 98.0, 134.39, 220.0, 301.36))
+       and 2.0 < dh(hue_of(s_mid), 40.0) < 6.0,
+       str(hue_of(s_mid)))
+    l_bot = EM.strip_bg_rgb('l', 40.0, 0.0)
+    l_mid = EM.strip_bg_rgb('l', 40.0, 0.5)
+    l_top = EM.strip_bg_rgb('l', 40.0, 1.0)
+    ok("明度条底边是黑", max(l_bot) < 1e-9, str(l_bot))
+    ok("明度条竖向黑 → 亮（L* 0 → ≈41 → ≈74）",
+       EM.rgb_to_lch(*l_bot)[0] < 0.5
+       and 38.0 < EM.rgb_to_lch(*l_mid)[0] < 44.0
+       and EM.rgb_to_lch(*l_top)[0] > 70.0,
+       str((EM.rgb_to_lch(*l_bot)[0], EM.rgb_to_lch(*l_mid)[0],
+            EM.rgb_to_lch(*l_top)[0])))
+    ok("明度条顶边亮度 1.25 × 底色（dt UCS B=0.8125）",
+       abs(EM._UCS_BRIGHT_TOP - 1.25 * EM._UCS_BRIGHT) < 1e-12
+       and EM.rgb_to_lch(*l_top)[0] > EM.rgb_to_lch(*l_mid)[0] + 25.0)
+    ok("明度条横向仍随色相变色（不是纯灰阶）",
+       spread(l_top) > 0.2 and spread(l_mid) > 0.2)
+    ok("三条底图互不相同",
+       s_top != l_top and h_top != s_top
+       and EM.strip_bg_rgb('s', 40.0, 0.3)
+       != EM.strip_bg_rgb('l', 40.0, 0.3))
+    ok("色相角 360° 环绕",
+       all(abs(a - b) < 1e-9 for a, b in zip(
+           EM.strip_bg_rgb('s', 0.0, 0.6),
+           EM.strip_bg_rgb('s', 360.0, 0.6))))
 
     print("\n%s  %d assertions" % ("OK" if not FAIL else "FAIL", PASS))
     if FAIL:

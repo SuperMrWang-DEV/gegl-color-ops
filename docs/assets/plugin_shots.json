@@ -77,11 +77,11 @@
   "zh": "两组参数一个算子；半径与窗口都按像素给"
  },
  "color-equalizer": {
-  "en": "three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, node placement, and a picker that snaps a node to the sampled hue",
+  "en": "three stacked strips with per-channel backdrops (diagonal hue rainbow; saturation fading from gray to chroma; lightness from black to bright), eight nodes each for hue / saturation / lightness, node placement, and a picker that snaps a node to the sampled hue",
   "h": 612,
   "title": "色彩均衡器",
   "w": 618,
-  "zh": "三条上下堆叠的色相彩虹长条，每条 8 个节点分别调色相 / 饱和度 / 明度，底部有节点位置与取色自动对齐按钮"
+  "zh": "三条上下堆叠的长条，底图各画各的（色相斜向彩虹 / 饱和度竖向灰→彩 / 明度竖向黑→亮），每条 8 个节点分别调色相 / 饱和度 / 明度，底部有节点位置与取色自动对齐按钮"
  },
  "color-range": {
   "en": "sample colours to build a selection, with a red overlay preview",

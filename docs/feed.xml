@@ -207,11 +207,11 @@
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/color-equalizer.html"/>
     <id>tag:github.com,2026:plugin-color-equalizer</id>
     <updated>2026-11-17T00:00:00Z</updated>
-    <summary>照着 darktable 的 Color Equalizer 做的：横轴是色相彩虹带，三条长条
-       上下排开 —— 色相、饱和度、明度，每条上有 8 个等距节点，拖节点就是给
+    <summary>照着 darktable 的 Color Equalizer 做的：三条长条上下排开 —— 色相、饱和度、
+       明度，底图各画各的（色相条斜向彩虹、饱和度条由中性灰渐变到高彩度、明度条
+       由黑渐变到亮），每条上有 8 个等距节点，拖节点就是给
        那一段色相加减。底下「节点位置」把 8 个节点一起左右挪，想调哪个色相
-       就把它挪到节点下面；也可以点「取色」用 GIMP 画布吸管点一个颜色，
-       自动把节点位置挪到让某个节点</summary>
+       就把它挪到节点下面；也可以点「取色</summary>
   </entry>
   <entry>
     <title>插件 · 可选颜色（Selective Color，UI）</title>

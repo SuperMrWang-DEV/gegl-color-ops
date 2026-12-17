@@ -1180,8 +1180,10 @@ PS 的「木偶变形」在这里是：**在图层上点几个钉子、拖住钉
 
 ### Python 插件：plugin/color-equalizer（色彩均衡器 / Color Equalizer）
 
-照 darktable 的 **Color Equalizer** 做的：横轴是色相彩虹带，三条长条上下排开 ——
-**色相 / 饱和度 / 明度**，每条 8 个等距节点。拖节点给那一段色相加减，底部
+照 darktable 的 **Color Equalizer** 做的：三条长条上下排开 —— **色相 / 饱和度 /
+明度**，底图各画各的（照 darktable `colorequal.c` 的 `_init_graph_backgrounds()` 用
+dt UCS HSB 算：色相条斜向彩虹、饱和度条竖向中性灰→高彩度、明度条竖向黑→亮），每条 8 个等距
+节点。拖节点给那一段色相加减，底部
 「节点位置」在 ±22.5° 内把 8 个节点一起左右平移；节点之间走周期单调三次插值
 （0°/360° 无缝、不过冲）。左键拖节点改值、右键归零、每条可单独归零、底部全部重置。
 
@@ -1198,9 +1200,10 @@ PS 的「木偶变形」在这里是：**在图层上点几个钉子、拖住钉
   自动把「节点位置」挪到让某个节点正好压住它，并在三条长条上画白色指示线、高亮该
   节点；C* < 2 的中性灰不挪位置。长条底图、节点圆点与颜色名都按 LCh 色相取色。
 
-回归：`tools/check_color_equalizer.py`（75 条，纯 Python 数学 + sRGB→LCh 对拍 babl +
-自动偏移唯一性）+ `tools/check_color_equalizer_gimp.py`（61 条，真 GIMP：贴皮、实时副本、
-节点平移、取色自动对齐、滤镜读写、恒等逐字节不变、红色提 / 降饱和方向）。
+回归：`tools/check_color_equalizer.py`（89 条，纯 Python 数学 + sRGB→LCh 对拍 babl +
+自动偏移唯一性 + 三条底图语义）+ `tools/check_color_equalizer_gimp.py`（70 条，真 GIMP：
+贴皮、实时副本、节点平移、取色自动对齐、三条底图像素取样、滤镜读写、恒等逐字节不变、
+红色提 / 降饱和方向）。
 
 ### Python 插件：plugin/hue-saturation（色相 / 饱和度）
 

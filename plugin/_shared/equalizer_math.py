@@ -431,3 +431,199 @@ def lch_to_rgb(L, C, h):
     gl = _SRGB_D50_INV[1][0] * X + _SRGB_D50_INV[1][1] * Y + _SRGB_D50_INV[1][2] * Z
     bl = _SRGB_D50_INV[2][0] * X + _SRGB_D50_INV[2][1] * Y + _SRGB_D50_INV[2][2] * Z
     return _linear_to_srgb(rl), _linear_to_srgb(gl), _linear_to_srgb(bl)
+
+
+# ---- 长条底图：三条各画各的（照 darktable Color Equalizer 的 dt UCS HSB）------
+#
+# darktable src/iop/colorequal.c 的 _init_graph_backgrounds()：像素 (x 色相,
+# y 竖向 0=底 1=顶) 取 dt UCS 的 HSB：
+#   色相    (hue − (y−0.5)·360°, S_max, 0.65)   竖向把色相整圈转一圈（斜向彩虹）
+#   饱和度  (hue, S_max·y, 0.65)                竖向彩度 0 → 满（中性灰 → 彩）
+#   明度    (hue, S_max, 1.25·0.65·y)           竖向黑 → 亮（顶端比底色亮 25%）
+# S_max = get_minimum_saturation(gamut_LUT, 0.2, 1)：sRGB 色域边界在色相环上
+# 最窄处的饱和度（实算 ≈ 0.1146）；每个像素再经 gamut_map_HSB 软限幅。
+# HSB → JCH → xyY → XYZ(D65) → 线性 sRGB → sRGB 的公式与常量逐字取自 darktable
+# common/colorspaces_inline_conversions.h 与 darktable_ucs_22_helpers.h。
+# 我们横轴是 CIE LCh 色相角，所以另建 LCh 色相 → dt UCS 色相 的对照表，
+# 让同一列渲染出的颜色 LCh 色相正好等于横轴刻度（取色指示线、节点对得上）。
+
+_UCS_UF = (0.167171472114775, -0.150959086409163, 0.940254742367256)
+_UCS_VF = (0.141299802443708, -0.155185060382272, 1.0)
+_UCS_OFF = (-0.00801531300850582, -0.00843312433578007, -0.0256325967652889)
+_UCS_FAC = (1.39656225667, 1.4513954287)
+_UCS_HALF = (1.49217352929, 1.52488637914)
+_UCS_M_SRGB = ((3.2404542, -1.5371385, -0.4985314),
+               (-0.9692660, 1.8760108, 0.0415560),
+               (0.0556434, -0.2040259, 1.0572252))
+_UCS_EXP = 1.33654221029386
+_UCS_CHROMA_K = 15.932993652962535
+_UCS_L_EXP = 0.6523997524738018
+_UCS_C_EXP = 0.6007557017508491
+_UCS_M_EXP = 0.8322850678616855
+_UCS_BRIGHT = 0.65                      # darktable SLIDER_BRIGHTNESS
+_UCS_BRIGHT_TOP = 1.25 * _UCS_BRIGHT    # 明度条顶边
+_UCS_TABLES = {}
+
+
+def _ucs_uv_prime(x, y):
+    """xyY 的色品坐标 (x, y) → dt UCS 的 (U'*, V'*)（同 xyY_to_dt_UCS_UV）。"""
+    xf = (-0.783941002840055, 0.745273540913283, 0.318707282433486)
+    yf = (0.277512987809202, -0.205375866083878, 2.16743692732158)
+    of = (0.153836578598858, -0.165478376301988, 0.291320554395942)
+    uvd = [xf[c] * x + yf[c] * y + of[c] for c in range(3)]
+    div = uvd[2] if uvd[2] >= 0.0 else min(-1e-30, uvd[2])
+    uvd = (uvd[0] / div, uvd[1] / div)
+    us = [_UCS_FAC[c] * uvd[c] / (abs(uvd[c]) + _UCS_HALF[c]) for c in range(2)]
+    return (-1.124983854323892 * us[0] - 0.980483721769325 * us[1],
+            1.86323315098672 * us[0] + 1.971853092390862 * us[1])
+
+
+def _ucs_gamut_lut():
+    """sRGB 色域边界在 dt UCS 色相环上的色度上限（M²，每 1° 一格，5 点平滑）。"""
+    rim = ((0.64, 0.33), (0.30, 0.60), (0.15, 0.06))     # sRGB 三原色 xy
+    raw = [0.0] * 360
+    for a, b in ((rim[0], rim[1]), (rim[1], rim[2]), (rim[2], rim[0])):
+        for i in range(721):
+            t = i / 720.0
+            u0, u1 = _ucs_uv_prime(a[0] + (b[0] - a[0]) * t,
+                                   a[1] + (b[1] - a[1]) * t)
+            hue = math.atan2(u1, u0)
+            k = int(round(359 * (hue + math.pi) / (2.0 * math.pi))) % 360
+            m2 = u0 * u0 + u1 * u1
+            if m2 > raw[k]:
+                raw[k] = m2
+    return [sum(raw[(k + d) % 360] for d in (-2, -1, 0, 1, 2)) / 5.0
+            for k in range(360)]
+
+
+def _ucs_gamut_sat(lut, hue_rad, sat, bright):
+    """gamut_map_HSB：亮度不变，把饱和度软限幅到色域边界内。"""
+    chroma = sat * bright
+    j = bright / (chroma ** _UCS_EXP + 1.0) if bright > 0.0 else 0.0
+    x = 360.0 * (hue_rad + math.pi) / (2.0 * math.pi)
+    xp = math.floor(x)
+    xn = math.ceil(x)
+    xi = int(xp) % 360
+    xii = int(xn) % 360
+    m2 = lut[xi]
+    if xn != xp:
+        m2 += (x - xp) * (lut[xii] - lut[xi]) / (xn - xp)
+    max_c = _UCS_CHROMA_K * (j ** _UCS_L_EXP) * (m2 ** _UCS_C_EXP)
+    b_b = j * (max_c ** _UCS_EXP + 1.0)
+    s_b = max_c / b_b if b_b > 0.0 else 0.0
+    thr = 0.8 * s_b
+    if sat > thr:
+        norm = s_b - thr
+        if norm > 0.0:
+            sat = thr + (1.0 - math.exp(-(sat - thr) / norm)) * norm
+        else:
+            sat = s_b
+    return sat
+
+
+def _ucs_hsb_to_rgb(hue_rad, sat, bright, lut=None):
+    """dt UCS 的 HSB → sRGB（0…1）；对应 darktable _build_dt_UCS_HSB_gradients。"""
+    if bright <= 0.0:
+        return (0.0, 0.0, 0.0)
+    if lut is not None:
+        sat = _ucs_gamut_sat(lut, hue_rad, sat, bright)
+    chroma = sat * bright
+    j = bright / (chroma ** _UCS_EXP + 1.0)
+    l_star = min(max(j, 0.0), 2.09885)
+    m = 0.0
+    if l_star > 0.0 and chroma > 0.0:
+        m = (chroma / (_UCS_CHROMA_K * (l_star ** _UCS_L_EXP))) ** _UCS_M_EXP
+    up = m * math.cos(hue_rad)
+    vp = m * math.sin(hue_rad)
+    us0 = -5.037522385190711 * up - 2.504856328185843 * vp
+    us1 = 4.760029407436461 * up + 2.874012963239247 * vp
+    uv = [-_UCS_HALF[c] * u / (abs(u) - _UCS_FAC[c])
+          for c, u in ((0, us0), (1, us1))]
+    xyd = [_UCS_UF[c] * uv[0] + _UCS_VF[c] * uv[1] + _UCS_OFF[c]
+           for c in range(3)]
+    div = xyd[2] if xyd[2] >= 0.0 else min(-1e-30, xyd[2])
+    x = xyd[0] / div
+    y = xyd[1] / div
+    yy = (1.12426773749357 * l_star / (2.098883786377 - l_star)) ** 1.5831518565279648
+    if y != 0.0:
+        xx = yy * x / y
+        zz = yy * (1.0 - x - y) / y
+    else:
+        xx = zz = 0.0
+    lin = [_UCS_M_SRGB[i][0] * xx + _UCS_M_SRGB[i][1] * yy
+           + _UCS_M_SRGB[i][2] * zz for i in range(3)]
+    out = []
+    for v in lin:
+        v = min(max(v, 0.0), 1.0)
+        out.append(12.92 * v if v <= 0.0031308
+                   else 1.055 * (v ** (1.0 / 2.4)) - 0.055)
+    return (out[0], out[1], out[2])
+
+
+def _ucs_tables():
+    if _UCS_TABLES:
+        return _UCS_TABLES
+    lut = _ucs_gamut_lut()
+    m2min = min(lut)
+    smax = ((_UCS_CHROMA_K * (0.2 ** _UCS_L_EXP) * (m2min ** _UCS_C_EXP))
+            / (0.2 * ((_UCS_CHROMA_K * (0.2 ** _UCS_L_EXP)
+                       * (m2min ** _UCS_C_EXP)) ** _UCS_EXP + 1.0)))
+    # dt UCS 色相 → 渲染颜色的 LCh 色相（解卷绕，单调），反查即得对照表
+    pts = []
+    prev = None
+    for k in range(721):
+        h = -180.0 + k * 0.5
+        r, g, b = _ucs_hsb_to_rgb(math.radians(h), smax, _UCS_BRIGHT, lut)
+        lh = rgb_to_lch(r, g, b)[2]
+        if prev is not None:
+            while lh < prev - 180.0:
+                lh += 360.0
+            while lh > prev + 180.0:
+                lh -= 360.0
+        prev = lh
+        pts.append((lh, h))
+    _UCS_TABLES.update(lut=lut, s_max=smax, pts=pts)
+    return _UCS_TABLES
+
+
+def _ucs_hue_rad(hue_lch):
+    """横轴 CIE LCh 色相角（度）→ 渲染用的 dt UCS 色相角（弧度）。"""
+    d = _ucs_tables()
+    h = float(hue_lch) % 360.0
+    pts = d['pts']
+    h0 = pts[0][0]
+    h1 = pts[-1][0]
+    while h < h0:
+        h += 360.0
+    while h > h1:
+        h -= 360.0
+    lo, hi = 0, len(pts) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if pts[mid][0] <= h:
+            lo = mid
+        else:
+            hi = mid
+    (xa, ha), (xb, hb) = pts[lo], pts[hi]
+    t = 0.0 if xb == xa else (h - xa) / (xb - xa)
+    return math.radians(ha + (hb - ha) * t)
+
+
+def strip_bg_rgb(kind, hue, y):
+    """长条底图在 (LCh 色相角 hue, 纵向 y) 的 sRGB 颜色（0…1）；y=0 底边、1 顶边。
+
+    照 darktable _init_graph_backgrounds()：色相条斜向彩虹、饱和度条竖向
+    灰→彩、明度条竖向黑→亮。
+    """
+    hue = float(hue) % 360.0
+    y = max(0.0, min(1.0, float(y)))
+    d = _ucs_tables()
+    if kind == 'h':
+        hh = hue - (y - 0.5) * 360.0
+        return _ucs_hsb_to_rgb(_ucs_hue_rad(hh), d['s_max'], _UCS_BRIGHT,
+                               d['lut'])
+    if kind == 's':
+        return _ucs_hsb_to_rgb(_ucs_hue_rad(hue), d['s_max'] * y,
+                               _UCS_BRIGHT, d['lut'])
+    return _ucs_hsb_to_rgb(_ucs_hue_rad(hue), d['s_max'],
+                           _UCS_BRIGHT_TOP * y, d['lut'])

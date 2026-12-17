@@ -140,7 +140,52 @@ def main():
     except Exception as exc:
         report("_draw_strip 抛错", False, repr(exc))
         drew = False
-    report("彩虹底 + 曲线 + 节点画出多色画面", drew)
+    report("底图 + 曲线 + 节点画出多色画面", drew)
+
+    print("\n[2b] 三条长条底图各画各的（色相斜彩虹 / 饱和度竖向灰→彩 / 明度竖向黑→亮）")
+
+    def strip_shot(kind):
+        s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 560, 96)
+        c = cairo.Context(s)
+        mod._draw_strip(c, 560, 96, kind, EM.blank_state())
+        s.flush()
+        return s
+
+    def shot_rgb(surf, x, y):
+        d = bytes(surf.get_data())
+        o = y * surf.get_stride() + x * 4
+        return d[o + 2], d[o + 1], d[o]      # ARGB32 小端：B G R A
+
+    def spread3(px):
+        return max(px) - min(px)
+
+    shot_h, shot_s, shot_l = strip_shot("h"), strip_shot("s"), strip_shot("l")
+    X = 120                                   # 避开节点竖线与网格线
+    h12, h40, h56, h84 = (shot_rgb(shot_h, X, y) for y in (12, 40, 56, 84))
+    s12, s56, s84 = (shot_rgb(shot_s, X, y) for y in (12, 56, 84))
+    l12, l40, l56, l84 = (shot_rgb(shot_l, X, y) for y in (12, 40, 56, 84))
+
+    report("色相条竖向变色（斜向彩虹：上下不同色）",
+           max(abs(a - b) for a, b in zip(h40, h56)) > 60 and
+           max(abs(a - b) for a, b in zip(h12, h84)) > 60,
+           (h40, h56))
+    report("饱和度条顶边是彩色（彩度高）",
+           spread3(s12) > 50, s12)
+    report("饱和度条底边褪成中性灰（R≈G≈B）",
+           spread3(s84) <= 32 and min(s84) > 90, s84)
+    report("饱和度条竖向确实有彩度渐变（上彩下灰）",
+           spread3(s12) > spread3(s56) > spread3(s84))
+    report("明度条底边近黑", max(l84) < 50, l84)
+    report("明度条顶边亮且带色相", max(l12) > 150 and spread3(l12) > 40, l12)
+    report("明度条竖向越来越亮（底→顶）",
+           sum(l84) < sum(l56) < sum(l40) < sum(l12),
+           (sum(l84), sum(l56), sum(l40), sum(l12)))
+    report("三条底图互不相同（同坐标底/中/顶位置均不同）",
+           s84 != l84 and s56 != l56 and l56 != h56 and h12 != s12,
+           (s84, l84, s56, l56))
+    report("底图只在 (kind,w,h) 尺寸变化时重画（缓存命中）",
+           mod._bg_surface("s", 560, 96) is mod._bg_surface("s", 560, 96)
+           and mod._bg_surface("s", 560, 96) is not mod._bg_surface("l", 560, 96))
 
     print("\n[3] 打开即实时预览，改节点只动副本")
     copy = live_layer(img)
