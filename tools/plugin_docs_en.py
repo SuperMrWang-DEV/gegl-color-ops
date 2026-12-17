@@ -2915,13 +2915,15 @@ PLUGIN_EN["curves"] = dict(
   <div class="dl primary-dl">
     <div class="dl-head"><h3>A Photoshop-style gradient backdrop</h3><span class="pill">per component</span></div>
     <p>The graph background is no longer flat black: it is a gradient from the
-       <b>bottom-right ((1, 0), the low end) to the top-left ((0, 1), the high end)</b>. L / V / K run black to
-       white; Lab's a runs green to magenta through grey, b runs blue to yellow through
-       grey; CMYK runs white to cyan / magenta / yellow / ink; hue components and LCh Pull
-       lay a horizontal rainbow across the x axis. The gradient axis is perpendicular to
-       the diagonal, so the colour stays the same along the diagonal. Whatever colour sits
-       behind a point of the curve is the output it maps to — no need to read the ticks to
-       know which way you pushed it.</p>
+       <b>bottom-right ((1, 0), the low end) to the top-left ((0, 1), the high end)</b>. L / V run black to
+       white and K runs white to black; Lab's a runs green to magenta through grey, b runs blue to
+       yellow through grey; the CMYK chromatic inks use complementary gradients like Photoshop —
+       cyan↔red, magenta↔green, yellow↔blue through neutral grey (complement at the low end, ink
+       at the high end) — and K stays white to black; hue components and LCh Pull lay a
+       horizontal rainbow across the x axis. The gradient axis is perpendicular to the diagonal,
+       so the colour stays the same along the diagonal. Whatever colour sits behind a point of
+       the curve is the output it maps to — no need to read the ticks to know which way you
+       pushed it.</p>
     <p>The yellow curve would vanish against white or yellow regions, so a dark backing
        stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
        underlay plus a light core, so both ends of the gradient stay legible. The single
@@ -4475,6 +4477,6 @@ PLUGIN_EN["levels"] = dict(
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
      186 for the seven component builds (property names against the operators, ranges and
      defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
-     and <code>check_tile_ui.py</code>, 69 assertions for the tiled view (checkbox off by default,
-     per-card editing, blue frame follows the active card, values kept when switching back)
-     and the curve backdrop's histogram and grid sizes.</p>""")
+     and <code>check_tile_ui.py</code>, 71 assertions for the tiled view (checkbox off by default,
+     per-card editing, blue frame follows the active card, values kept when switching back),
+     the curve backdrop's histogram and grid sizes, and the CMYK complementary gradients.</p>""")

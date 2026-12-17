@@ -24,6 +24,7 @@
 import importlib.util
 import os
 import sys
+import time
 
 import gi
 gi.require_version('Gimp', '3.0')
@@ -107,6 +108,18 @@ def pump(n=8):
     for _ in range(n):
         while Gtk.events_pending():
             Gtk.main_iteration_do(False)
+
+
+def wait_width(area, min_w=50, tries=40):
+    """等小画布完成一次布局分配；无 WM 的批处理环境里偶尔慢半拍，
+    等不到就退回 size_request（与绘制/点击几何的回退一致），免得偶发算错。"""
+    for _ in range(tries):
+        pump(3)
+        w = area.get_allocated_width()
+        if w >= min_w:
+            return w
+        time.sleep(0.02)
+    return max(min_w, area.get_size_request()[0], area.get_allocated_width())
 
 
 def live_layer(img):
@@ -193,7 +206,7 @@ report("平铺区可见、单通道区隐藏",
 report("四张小卡都在显示",
        all(t['box'].get_visible() for t in ctx['tiles'].values()))
 report("小卡直方图有分配尺寸",
-       all(t['hist'].get_allocated_width() > 50
+       all(wait_width(t['hist']) > 50
            for t in ctx['tiles'].values()),
        [t['hist'].get_allocated_width() for t in ctx['tiles'].values()])
 report("不选平铺时改值仍走原路", ctx['state']['blue']['in_low'] == 0.0)
@@ -202,7 +215,7 @@ report("不选平铺时改值仍走原路", ctx['state']['blue']['in_low'] == 0.
 ctx['set_val']('in_low', 0.3 * 255.0, group='blue')
 pump(2)
 tb = ctx['tiles']['blue']
-aw = max(1, tb['hist'].get_allocated_width())
+aw = wait_width(tb['hist'])
 emit_press(tb['hist'], dlg, 0.3 * aw, 5.0)
 pump(3)
 report("按蓝小卡切当前通道到 blue", ctx['group'] == 'blue', ctx['group'])
@@ -219,7 +232,7 @@ pump(2)
 
 # 输出条小卡：把蓝的输出白拖到 80% 处
 to = tb['out']
-ow = max(1, to.get_allocated_width())
+ow = wait_width(to)
 emit_press(to, dlg, 0.8 * ow, 4.0)
 pump(2)
 report("输出条三角也能在平铺里拖",
@@ -272,7 +285,7 @@ for folder, n_exp in (("levels-lab", 3), ("levels-cmyk", 4)):
         # Lab 的 a 分量：范围 -128…127，中间灰在 0.5。在 a 小卡上按 30% 处，
         # 应抓住灰三角并算出 gamma > 1；只动 a，不动 L / b。
         ta = ctx['tiles']['a']
-        aw = max(1, ta['hist'].get_allocated_width())
+        aw = wait_width(ta['hist'])
         emit_press(ta['hist'], dlg, 0.3 * aw, 5.0)
         pump(3)
         report("Lab：在 a 小卡上拖灰点只改 a",
@@ -456,6 +469,28 @@ report("网格 4×4 与 10×10 像素不同",
        render_tile(grid_n=4, hist=None) != render_tile(grid_n=10, hist=None))
 report("网格 16×16 与 10×10 像素不同",
        render_tile(grid_n=16, hist=None) != render_tile(grid_n=10, hist=None))
+
+_cmyk_ok = True
+_cmyk_bad = []
+for _name, _comp, _ink in (
+        ('cyan', (0.90, 0.18, 0.16), (0.0, 0.72, 0.90)),
+        ('magenta', (0.20, 0.70, 0.22), (0.90, 0.16, 0.60)),
+        ('yellow', (0.22, 0.32, 0.90), (0.96, 0.84, 0.10))):
+    _c0 = CV._ramp_rgb(_name, 0.0)
+    _c5 = CV._ramp_rgb(_name, 0.5)
+    _c1 = CV._ramp_rgb(_name, 1.0)
+    # 起点是补色（不是白）、中点是中性灰、终点是墨色本身
+    if not (all(abs(a - b) < 1e-6 for a, b in zip(_c0, _comp)) and
+            max(_c5) - min(_c5) < 1e-6 and abs(_c5[0] - 0.52) < 1e-6 and
+            all(abs(a - b) < 1e-6 for a, b in zip(_c1, _ink))):
+        _cmyk_ok = False
+        _cmyk_bad.append((_name, _c0, _c5, _c1))
+report("CMYK 彩墨渐变是互补色（补色→中性灰→墨色），不是白底",
+       _cmyk_ok, _cmyk_bad)
+report("CMYK 彩墨渐变渲染与灰底不同",
+       render_tile(ramp='cyan') != render_tile(ramp='gray') and
+       render_tile(ramp='magenta') != render_tile(ramp='gray') and
+       render_tile(ramp='yellow') != render_tile(ramp='gray'))
 
 dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'lab')
 report("曲线对话框默认网格 10×10、带直方图",

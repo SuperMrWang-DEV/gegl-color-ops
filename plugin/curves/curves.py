@@ -394,12 +394,20 @@ def _ramp_rgb(ramp, t):
                       (t - 0.5) * 2.0)
     if ramp == 'sat':
         return _lerp3((0.55, 0.55, 0.55), _hue_rgb(0.0), t)
+    # CMYK 的彩墨通道和 PS 一样走互补色渐变：起点（右下）是补色，中点中性灰，
+    # 终点（左上）是墨色本身；K 的补色是白，所以白→黑不变。
     if ramp == 'cyan':
-        return _lerp3((1.0, 1.0, 1.0), (0.0, 0.72, 0.90), t)
+        if t < 0.5:
+            return _lerp3((0.90, 0.18, 0.16), (0.52, 0.52, 0.52), t * 2.0)
+        return _lerp3((0.52, 0.52, 0.52), (0.0, 0.72, 0.90), (t - 0.5) * 2.0)
     if ramp == 'magenta':
-        return _lerp3((1.0, 1.0, 1.0), (0.90, 0.16, 0.60), t)
+        if t < 0.5:
+            return _lerp3((0.20, 0.70, 0.22), (0.52, 0.52, 0.52), t * 2.0)
+        return _lerp3((0.52, 0.52, 0.52), (0.90, 0.16, 0.60), (t - 0.5) * 2.0)
     if ramp == 'yellow':
-        return _lerp3((1.0, 1.0, 1.0), (0.96, 0.84, 0.10), t)
+        if t < 0.5:
+            return _lerp3((0.22, 0.32, 0.90), (0.52, 0.52, 0.52), t * 2.0)
+        return _lerp3((0.52, 0.52, 0.52), (0.96, 0.84, 0.10), (t - 0.5) * 2.0)
     if ramp == 'ink':
         return _lerp3((1.0, 1.0, 1.0), (0.09, 0.09, 0.10), t)
     return (t, t, t)
@@ -509,7 +517,7 @@ def _grid(cr, s, ring, ramp=None, hist=None, grid_n=GRID_DEFAULT):
             # 是 (0, 1) 终点；把原来的渐变轴顺时针转 90°。
             grad = cairo.LinearGradient(s, s, 0, 0)
             grad.add_color_stop_rgb(0.0, *_ramp_rgb(ramp, 0.0))
-            if ramp in ('a', 'b', 'sat'):
+            if ramp in ('a', 'b', 'sat', 'cyan', 'magenta', 'yellow'):
                 grad.add_color_stop_rgb(0.5, *_ramp_rgb(ramp, 0.5))
             grad.add_color_stop_rgb(1.0, *_ramp_rgb(ramp, 1.0))
             cr.set_source(grad)
