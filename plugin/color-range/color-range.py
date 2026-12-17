@@ -230,9 +230,19 @@ class ColorRangeDialog(Gtk.Dialog):
         self.add_button(_("OK"), Gtk.ResponseType.OK)
         self.set_default_response(Gtk.ResponseType.OK)
 
+        ST.install_css()
+        self.get_style_context().add_class('lb-dialog')
         area = self.get_content_area()
-        area.set_spacing(8)
-        area.set_border_width(10)
+        area.set_spacing(0)
+        outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+        outer.set_border_width(14)
+        area.pack_start(outer, True, True, 0)
+        outer.pack_start(ST.header(
+            "RANGE", _("Color Range"),
+            _("select by colour or tone, written into the layer alpha")),
+            False, False, 0)
+        card = ST.card(8)
+        outer.pack_start(card, True, True, 0)
 
         # —— 选择模式 ——
         head = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
@@ -245,7 +255,7 @@ class ColorRangeDialog(Gtk.Dialog):
         for value, text, _kind in MODES:
             self.combo.append(value, text)
         head.pack_start(self.combo, True, True, 0)
-        area.pack_start(head, False, False, 0)
+        card.pack_start(head, False, False, 0)
 
         # —— 每个模式一页，各自从自己的默认值起步 ——
         self.stack = Gtk.Stack()
@@ -254,9 +264,9 @@ class ColorRangeDialog(Gtk.Dialog):
         self.state = {}          # mode → dict(控件)
         for value, _text, kind in MODES:
             self.stack.add_named(self._build_page(value, kind), value)
-        area.pack_start(self.stack, False, False, 0)
+        card.pack_start(self.stack, False, False, 0)
 
-        area.pack_start(Gtk.Separator(), False, False, 4)
+        card.pack_start(Gtk.Separator(), False, False, 4)
 
         # —— 公共参数 ——
         common = Gtk.Grid()
@@ -266,7 +276,7 @@ class ColorRangeDialog(Gtk.Dialog):
         r = 0
         self.feather = self._row(common, r, _("Feather"), _scale(0, 100, DEFAULTS['feather']))
         r += 1
-        area.pack_start(common, False, False, 0)
+        card.pack_start(common, False, False, 0)
 
         checks = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
         self.invert = Gtk.CheckButton(label=_("Invert"))
@@ -274,13 +284,13 @@ class ColorRangeDialog(Gtk.Dialog):
         self.preview.set_active(True)
         checks.pack_start(self.invert, False, False, 0)
         checks.pack_start(self.preview, False, False, 0)
-        area.pack_start(checks, False, False, 0)
+        card.pack_start(checks, False, False, 0)
 
-        hint = Gtk.Label()
-        hint.set_xalign(0.0)
+        hint = ST.label(
+            _("On OK the mask is written into the layer alpha (the red overlay "
+              "is preview only and is never baked in)."), dim=True)
         hint.set_line_wrap(True)
-        hint.set_markup(_("<small>On OK the mask is written into the layer alpha (the red overlay is preview only and is never baked in).</small>"))
-        area.pack_start(hint, False, False, 0)
+        card.pack_start(hint, False, False, 0)
 
         # —— 信号 ——
         self.combo.connect('changed', self._on_mode_changed)
@@ -293,6 +303,7 @@ class ColorRangeDialog(Gtk.Dialog):
 
         self.combo.set_active_id('red')
         self._on_mode_changed(self.combo)
+        ST._style_action_buttons(self)
 
         area.show_all()
 

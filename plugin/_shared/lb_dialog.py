@@ -71,10 +71,13 @@ def run_dialog(procedure, run_mode, config, title=None):
         if title is None:
             title = procedure.get_menu_label() or procedure.get_name()
             title = title.rstrip('…').rstrip('.').strip()
+        title_plain = title
         # 标题是按 Pango 标记解析的：菜单名里带 & 时（"双曲线磨皮 (Dodge & Burn)"）
         # 不转义就会解析失败，标题退化成空或半截
         from gi.repository import GLib as _GLib
         title = _GLib.markup_escape_text(title)
+        # 徽标取过程名第一段：lb-plugin-split-channels → SPLIT
+        badge = procedure.get_name().replace('lb-plugin-', '').split('-')[0].upper()
 
         dialog = GimpUi.ProcedureDialog.new(procedure, config, title)
         dialog.fill()
@@ -82,7 +85,8 @@ def run_dialog(procedure, run_mode, config, title=None):
         try:
             import lb_style
             lb_style.hide_internal_params(dialog, config)
-            lb_style.skin_procedure_dialog(dialog)
+            lb_style.skin_procedure_dialog(dialog, badge=badge,
+                                           title=title_plain)
         except Exception:
             pass
         try:

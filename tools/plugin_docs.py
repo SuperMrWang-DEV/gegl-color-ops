@@ -3088,7 +3088,7 @@ BRIEF = {
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
-    "curves": "四个空间各一条任意曲线（Lab / LCh / HSV / CMYK），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
+    "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
     "stack-denoise": "把连拍的 N 张作为图层，平均或中值合成一张：噪点按 √N 衰减，中值还能抹掉移动的路人。带平移对齐。",
     "curves-presets": "26 个常用曲线形状做成菜单：影调、偏色、色相旋转、按色相定向。点一下挂到图层，和对话框同一条活滤镜，撤得掉也能接着改。",
     "selection": "右键任意图层，把它转成当前选区：Gray / R / G / B / Alpha，"
@@ -3230,7 +3230,7 @@ BRIEF_EN = {
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
     "super-palette": "A dockable colour panel: pick a base colour and it lays out a whole family; click a swatch to set the foreground colour.",
-    "curves": "Four spaces, one arbitrary curve each (Lab / LCh / HSV / CMYK); the custom editor previews as you drag and the canvas follows. Hue is an offset curve, so the whole ring rotates without a seam.",
+    "curves": "Seven colour spaces with one arbitrary curve each (Lab / LCh / HSV / HSB / HSI / HSY / CMYK) plus LCh Pull — eight entries; the custom editor previews as you drag and the canvas follows. Hue is an offset curve, so the whole ring rotates without a seam. HSI and HSY have no babl format and are computed straight from RGB.",
     "stack-denoise": "Average or median a burst of frames into one layer: noise falls by √N, the median also erases moving subjects. Includes translation alignment.",
     "curves-presets": "26 common curve shapes as menu items: tone, tint, hue rotation, by hue. One click attaches the same live filter the dialog edits — undoable, still tweakable.",
     "selection": "Right-click any layer and turn it into the current selection: "
@@ -3483,9 +3483,8 @@ DEPS = {
     "channel-to-mask": [],
     "max-min": ["lb:max-min"],
     "curves": ["lb:lab-curves", "lb:lch-curves", "lb:hsv-curves",
-               "lb:cmyk-curves"],
-    "curves": ["lb:lab-curves", "lb:lch-curves", "lb:hsv-curves",
-               "lb:cmyk-curves"],
+               "lb:hsb-curves", "lb:hsi-curves", "lb:hsy-curves",
+               "lb:cmyk-curves", "lb:lch-pull"],
     "curves-presets": ["lb:lab-curves", "lb:lch-curves", "lb:lch-pull"],
     "convert": [],
     "layer-style": [],
@@ -3562,20 +3561,21 @@ PAGES.append(dict(
     slug='curves',
     title='曲线（Curves，UI）',
     tag=('调色', 't-curves'),
-    count='四个空间',
-    menu='SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…',
-    menus=['SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…'],
-    menus_en=['SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…'],
+    count='八个空间',
+    menu='SuperMrWang → Curves → LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…',
+    menus=['SuperMrWang → Curves → LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…'],
+    menus_en=['SuperMrWang → Curves → LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…'],
     pdb='lb-plugin-curves-lab(image, drawable, curves, output)',
     lede="""色阶只有三个点，曲线是任意形状——所以曲线才是调色的第一入口。本项目已经有
        六个色彩空间的<b>色阶</b>家族，却一条<b>曲线</b>都没有：这是这套算子最明显的缺口。
        GIMP 3 自带 <code>gegl:curves</code>，但它只有复合通道与单色通道两档，给不了
-       Lab 的 a/b 轴，也给不了 LCh 的彩度与色相。这里补齐四个空间，一条内核。""",
+       Lab 的 a/b 轴，也给不了 LCh 的彩度与色相。这里补齐八个空间，一条内核；其中 HSI / HSY 没有 babl 格式，算子在 RGB 域直接计算。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>一个内核，四个空间</h3><span class="pill">common/curve.h</span></div>
+      <div class="dl-head"><h3>一个内核，八个空间</h3><span class="pill">common/curve.h</span></div>
       <p><code>lb:lab-curves</code> / <code>lch-curves</code> / <code>hsv-curves</code> /
-         <code>cmyk-curves</code> 共用同一份曲线内核：控制点解析、单调三次插值、1024 点
+         <code>hsb-curves</code> / <code>hsi-curves</code> / <code>hsy-curves</code> /
+         <code>cmyk-curves</code> / <code>lch-pull</code> 共用同一份曲线内核：控制点解析、单调三次插值、1024 点
          LUT、采样。每个算子只负责声明 babl 格式与分量量程。</p>
       <p>量程按 babl 的真实内部单位走，这一条踩过坑：<code>CIE LCH(ab) float</code> 是
          物理量（L 0–100、C 0–132、h 0–360），而 <code>HSVA</code> 与 <code>CMYKA</code>
@@ -3599,7 +3599,7 @@ PAGES.append(dict(
       <p>色相是环形的，这两条路都走不通：照对角线画，首尾映射到不同高度，0° 与 360°
          之间会撞出一条硬接缝；把首尾强行对齐，又做不了整体旋转——而整体旋转恰恰是
          色相最常用的用法。</p>
-      <p>所以 LCh 与 HSV 的色相分量改用<b>偏移曲线</b>：横轴是输入色相，纵轴 0.5 表示
+      <p>所以 LCh 与 HSV / HSB / HSI / HSY 的色相分量改用<b>偏移曲线</b>：横轴是输入色相，纵轴 0.5 表示
          不偏。<b>水平线换高度</b> = 整体旋转（±180°），<b>曲线在中间弯</b> = 只动某几个
          色带。两种用法都天然连续，不存在接缝。偏移量夹在 ±0.5，再多就等价于反着转。</p>
       <p>零彩度像素直接跳过：灰阶没有色相，给它算一个随机角度只会引入噪点。</p>
@@ -3652,7 +3652,8 @@ PAGES.append(dict(
     <div class="dl-head"><h3>直方图与网格大小</h3><span class="pill">像 PS 一样读分布</span></div>
     <p>底板里还叠着当前分量的<b>直方图剪影</b>：打开对话框时按 babl 的目标格式读图层
        像素，和分量色阶的直方图走同一条路（Lab 的 D50 白点、CMYK 的分色口径都交给
-       babl）。剪影用中灰半透明压在渐变之上、曲线之下，深底浅底都看得见；单画布跟着
+       babl）；HSI / HSY 没有 babl 格式，按 <code>common/color-levels.h</code> 的公式
+       从 RGB 直接算。剪影用中灰半透明压在渐变之上、曲线之下，深底浅底都看得见；单画布跟着
        当前通道换，平铺时每格画自己那一份，LCh Pull 三格共用色相直方图。</p>
     <p>通道下拉右侧多了 <b>Grid</b> 下拉，网格分格可选 4×4 / 8×8 / <b>10×10</b>（默认）/
        16×16，和 PS 曲线图的 10×10 一致；分格越密线越淡，不盖住直方图和曲线。单画布与
@@ -3672,9 +3673,9 @@ PAGES.append(dict(
   </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
-     <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
+     <code>check_curves.py</code> 36 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
      <code>check_curves_live_sync.py</code> 19 项（临时层 / 同步 / 清理 / 不叠两遍），
-     平铺视图的曲线部分在 <code>check_tile_ui.py</code>（五空间的开关、逐格加点 / 拖动 / 删点、
+     平铺视图的曲线部分在 <code>check_tile_ui.py</code>（八个空间的开关、逐格加点 / 拖动 / 删点、
      复位全部通道）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>""",

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-"""验收四个曲线算子：lb:lab-curves / lb:lch-curves / lb:hsv-curves /
-lb:cmyk-curves。
+"""验收曲线算子：lb:lab-curves / lb:lch-curves / lb:hsv-curves /
+lb:hsb-curves / lb:hsi-curves / lb:hsy-curves / lb:cmyk-curves。
 
     python tools/check_curves.py            # 跑全部
     python tools/check_curves.py hue        # 只跑某组
@@ -20,6 +20,7 @@ lb:cmyk-curves。
 
 算子直接用 gegl 命令行跑，和 check_color_levels.py 同一套调用方式。
 """
+import math
 import os
 import subprocess
 import sys
@@ -146,8 +147,9 @@ def test_identity(env):
     print("\n[A] 恒等：空曲线串原样返回")
     src = os.path.join(TMP, "hues.png")
     base = render(env, "lb:lab-curves", src, "id0", "")
-    for op in ("lb:lab-curves", "lb:lch-curves",
-               "lb:hsv-curves", "lb:cmyk-curves"):
+    for op in ("lb:lab-curves", "lb:lch-curves", "lb:hsv-curves",
+               "lb:hsb-curves", "lb:hsi-curves", "lb:hsy-curves",
+               "lb:cmyk-curves"):
         got = render(env, op, src, "id-%s" % op.split(":")[1], "")
         check("%s 空串逐像素不变" % op, maxdiff(base, got) == 0,
               maxdiff(base, got))
@@ -192,6 +194,35 @@ def test_semantics(env):
     check("HSV 色相 +90° 红转黄绿",
           px(hv, 0)[1] > 200 and px(hv, 0)[0] < 180,
           px(hv, 0))
+
+    # HSB 与 HSV 是同一个模型（B 就是 V），色相 +90° 应得到同一结果
+    hb = render(env, "lb:hsb-curves", hues, "s-hsbh", "H 0,0.75 1,0.75")
+    check("HSB 色相 +90° 与 HSV 一致", maxdiff(hb, hv) <= 1,
+          maxdiff(hb, hv))
+
+    # HSI 色相 +90°：纯红（H=0）转成 H=90°，G 主导
+    hi = render(env, "lb:hsi-curves", hues, "s-hsih", "H 0,0.75 1,0.75")
+    check("HSI 色相 +90° 红转黄绿",
+          px(hi, 0)[1] > 120 and px(hi, 0)[0] < 160 and px(hi, 0)[2] < 40,
+          px(hi, 0))
+
+    # HSY 色相 -90°：纯红转成 H=270°，B 主导
+    hy = render(env, "lb:hsy-curves", hues, "s-hsyh", "H 0,0.25 1,0.25")
+    check("HSY 色相 -90° 红转蓝紫",
+          px(hy, 0)[2] > 150 and px(hy, 0)[1] < 80,
+          px(hy, 0))
+
+    # HSI 的 I 曲线抬亮灰阶中间：I 就是三通道均值
+    ghi = render(env, "lb:hsi-curves", gray, "s-hsii", "I 0,0 0.5,0.72 1,1")
+    check("HSI I 曲线抬亮中间",
+          px(ghi, 32)[0] > px(g0, 32)[0] + 20,
+          "%d -> %d" % (px(g0, 32)[0], px(ghi, 32)[0]))
+
+    # HSY 的 Y 曲线抬亮灰阶中间：Y 是 Rec.601 亮度，灰上等于通道值
+    ghy = render(env, "lb:hsy-curves", gray, "s-hsyy", "Y 0,0 0.5,0.72 1,1")
+    check("HSY Y 曲线抬亮中间",
+          px(ghy, 32)[0] > px(g0, 32)[0] + 20,
+          "%d -> %d" % (px(g0, 32)[0], px(ghy, 32)[0]))
 
     # LCh 减彩度：变淡（R 与 B 靠近），中性灰不动
     lc = render(env, "lb:lch-curves", hues, "s-lchc", "C 0,0 1,0.5")
@@ -329,6 +360,129 @@ def test_parity(env):
             worst, worst_at = d, (i, want, got[i * 3])
     check("C 算子与 Python 曲线逐点一致（≤2 码）", worst <= 2,
           "最大差 %d 在 %s" % (worst, worst_at))
+
+    # ---- HSI / HSY：没有 babl 格式，对拍按 common/color-levels.h 的公式复算 ----
+    def rgb_to_hsi(r, g, b):
+        i = (r + g + b) / 3.0
+        mx, mn = max(r, g, b), min(r, g, b)
+        if i <= 1e-9 or mx - mn <= 1e-9:
+            return 0.0, 0.0, i
+        s = 1.0 - mn / i
+        num = 0.5 * ((r - g) + (r - b))
+        den = math.sqrt((r - g) ** 2 + (r - b) * (g - b))
+        if den <= 1e-9:
+            return 0.0, s, i
+        th = math.degrees(math.acos(max(-1.0, min(1.0, num / den))))
+        h = th if b <= g else 360.0 - th
+        return h % 360.0, s, i
+
+    def hsi_to_rgb(h, s, i):
+        h = h % 360.0
+        s = min(max(s, 0.0), 1.0)
+        i = min(max(i, 0.0), 1.0)
+        if h < 120.0:
+            lo = i * (1.0 - s)
+            hi = i * (1.0 + s * math.cos(math.radians(h))
+                      / math.cos(math.radians(60.0 - h)))
+            rgb = (hi, 3.0 * i - lo - hi, lo)
+        elif h < 240.0:
+            a = h - 120.0
+            lo = i * (1.0 - s)
+            hi = i * (1.0 + s * math.cos(math.radians(a))
+                      / math.cos(math.radians(60.0 - a)))
+            rgb = (lo, hi, 3.0 * i - lo - hi)
+        else:
+            a = h - 240.0
+            lo = i * (1.0 - s)
+            hi = i * (1.0 + s * math.cos(math.radians(a))
+                      / math.cos(math.radians(60.0 - a)))
+            rgb = (3.0 * i - lo - hi, lo, hi)
+        return tuple(min(1.0, max(0.0, c)) for c in rgb)
+
+    def rgb_to_hsy(r, g, b):
+        mx, mn = max(r, g, b), min(r, g, b)
+        c = mx - mn
+        y = min(1.0, max(0.0, 0.30 * r + 0.59 * g + 0.11 * b))
+        if c <= 1e-9:
+            return 0.0, 0.0, y
+        if mx == r:
+            h = 60.0 * math.fmod((g - b) / c, 6.0)
+        elif mx == g:
+            h = 60.0 * ((b - r) / c + 2.0)
+        else:
+            h = 60.0 * ((r - g) / c + 4.0)
+        return h % 360.0, c, y
+
+    def hsy_to_rgb(h, s, y):
+        h = h % 360.0
+        s = min(max(s, 0.0), 1.0)
+        y = min(max(y, 0.0), 1.0)
+        if s <= 1e-9:
+            return (y, y, y)
+        f = h / 60.0
+        i = min(int(f), 5)
+        f -= i
+        w = (0.30 + 0.59 * f,
+             0.59 + 0.30 * (1.0 - f),
+             0.59 + 0.11 * f,
+             0.11 + 0.59 * (1.0 - f),
+             0.11 + 0.30 * f,
+             0.30 + 0.11 * (1.0 - f))[i]
+        m = min(max(y - s * w, 0.0), 1.0 - s)
+        if i == 0:
+            return (m + s, m + s * f, m)
+        if i == 1:
+            return (m + s * (1.0 - f), m + s, m)
+        if i == 2:
+            return (m, m + s, m + s * f)
+        if i == 3:
+            return (m, m + s * (1.0 - f), m + s)
+        if i == 4:
+            return (m + s * f, m, m + s)
+        return (m + s, m, m + s * (1.0 - f))
+
+    def space_parity(op, space, src, cur, to_comp, to_rgb, tag):
+        got = render(env, op, src, tag, cur)
+        parsed = CM.parse_set(space, cur)
+        rings = dict(CM.SPACES[space]['parts'])
+        luts = dict((n, (CM.build(pts)[0], rings[n]))
+                    for n, pts in parsed.items())
+        parts = [n for n, _ in CM.SPACES[space]['parts']]
+        w, h, rows = read_png(src)
+        worst_p, worst_idx = 0, 0
+        idx = 0
+        for row in rows:
+            for p in row:
+                r, g, b = [c / 255.0 for c in p[:3]]
+                comps = to_comp(r, g, b)
+                out = []
+                for k, name in enumerate(parts):
+                    lut, ring = luts[name]
+                    v = comps[k]
+                    if ring:
+                        if comps[1] > 1e-4:
+                            out.append(CM.sample_offset(lut, v / 360.0) * 360.0)
+                        else:
+                            out.append(v)
+                    else:
+                        out.append(CM.sample(lut, v))
+                rgb = to_rgb(*out)
+                for c in range(3):
+                    want = int(round(min(1.0, max(0.0, rgb[c])) * 255.0))
+                    d = abs(got[idx * 3 + c] - want)
+                    if d > worst_p:
+                        worst_p, worst_idx = d, idx
+                idx += 1
+        check("%s 与 Python 复算逐点一致（≤2 码）" % op, worst_p <= 2,
+              "最大差 %d 在像素 %d" % (worst_p, worst_idx))
+
+    hues = os.path.join(TMP, "hues.png")
+    space_parity("lb:hsi-curves", "hsi", hues,
+                 "H 0,0.75 1,0.75|S 0,0 0.5,0.55 1,1|I 0,0 0.5,0.6 1,1",
+                 rgb_to_hsi, hsi_to_rgb, "p-hsi")
+    space_parity("lb:hsy-curves", "hsy", hues,
+                 "H 0,0.25 1,0.25|S 0,0 0.5,0.55 1,1|Y 0,0 0.5,0.6 1,1",
+                 rgb_to_hsy, hsy_to_rgb, "p-hsy")
 
 
 def main():

@@ -39,6 +39,7 @@ except Exception:                  # helper 不在：保持可用，只是不翻
         return GLib.dgettext(None, message)
 
 import mask_io as MI              # noqa: E402
+import lb_style as ST             # noqa: E402
 
 try:
     import cairo
@@ -209,19 +210,26 @@ def build_dialog(layers, order, scores, tile=TILE, title=None, note=None,
         tw_sum = max(tw_sum, w)
         th_sum = max(th_sum, h)
 
+    ST.install_css()
     dlg = Gtk.Dialog.new()
     dlg.set_title(title or _("Pick a candidate"))
     dlg.add_button(_("Keep the _best"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("_Use selected"), Gtk.ResponseType.OK)
     dlg.set_default_response(Gtk.ResponseType.OK)
     dlg.set_resizable(False)
+    dlg.get_style_context().add_class('lb-dialog')
 
-    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
-    outer.set_border_width(10)
+    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    outer.set_border_width(14)
     dlg.get_content_area().add(outer)
+    outer.add(ST.header("PICK", title or _("Pick a candidate"),
+                        _("click a thumbnail to choose")))
+
+    card = ST.card(10)
+    outer.add(card)
 
     row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, GAP)
-    outer.add(row)
+    card.add(row)
 
     area_w, area_h = tw_sum + PAD * 2, th_sum + PAD * 2
     ctx = {"tiles": tiles, "selected": best, "order": order,
@@ -275,17 +283,18 @@ def build_dialog(layers, order, scores, tile=TILE, title=None, note=None,
     keep.set_tooltip_text(
         _("Unchecked: the candidates you did not pick are deleted. Either way "
           "this is one undo step."))
-    outer.add(keep)
+    card.add(keep)
 
     hint = Gtk.Label.new("")
     hint.set_xalign(0.0)
     hint.set_line_wrap(True)
     hint.set_max_width_chars(78)
+    hint.get_style_context().add_class('lb-hint')
     hint.set_markup("<small>%s</small>" % GLib.markup_escape_text(
         note or _("Click a thumbnail to choose it. The numbers are penalty "
                   "scores — lower is better; the smallest one is the pick the "
                   "plug-in would have made on its own.")))
-    outer.add(hint)
+    card.add(hint)
 
     def refresh_labels():
         for i, t in enumerate(tiles):
@@ -332,6 +341,7 @@ def build_dialog(layers, order, scores, tile=TILE, title=None, note=None,
     ctx["values"] = values
     ctx["keep"] = keep
     refresh_labels()
+    ST._style_action_buttons(dlg)
     outer.show_all()
     return dlg, ctx
 

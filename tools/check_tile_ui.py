@@ -8,7 +8,7 @@
 验的是三支带通道选择的对话框：
   · RGB 色阶（plugin/levels/levels.py）
   · 分量色阶（plugin/_shared/levels_ui.py，Lab / LCh / HSL / HSB / HSI / HSY / CMYK）
-  · 曲线（plugin/curves/curves.py，Lab / LCh / HSV / CMYK / LCh Pull）
+  · 曲线（plugin/curves/curves.py，Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull）
 
 每组都验：
   1. 默认不勾选：保持原状（单通道画布 / 单直方图可见，平铺区隐藏）；
@@ -427,6 +427,9 @@ def curve_case(space, n_exp, shot=None):
 curve_case('lab', 3, shot="tile-curves-lab.png")
 curve_case('lch', 3)
 curve_case('hsv', 3)
+curve_case('hsb', 3)
+curve_case('hsi', 3)
+curve_case('hsy', 3)
 curve_case('cmyk', 4, shot="tile-curves-cmyk.png")
 curve_case('lchpull', 3, shot="tile-curves-lchpull.png")
 
@@ -441,6 +444,8 @@ report("Lab 直方图三个分量都有、256 桶、归一化到 1",
            min(hists[k]) >= 0.0 for k in hists),
        {k: (len(v), round(max(v), 2)) for k, v in hists.items()})
 for sp, keys in (('lch', ['C', 'L', 'h']), ('hsv', ['H', 'S', 'V']),
+                 ('hsb', ['B', 'H', 'S']), ('hsi', ['H', 'I', 'S']),
+                 ('hsy', ['H', 'S', 'Y']),
                  ('cmyk', ['C', 'K', 'M', 'Y']), ('lchpull', ['C', 'L', 'h'])):
     hs = CV._space_hists(lay, sp)
     report("%s 直方图分量齐全" % sp,
@@ -736,7 +741,9 @@ img.delete()
 
 # HSV / LCh：横坐标按各自量程归一化（色相 /360，S/V /100）
 for _sp, _part, _den in (('hsv', 'H', 360.0), ('hsv', 'S', 100.0),
-                         ('lch', 'h', 360.0)):
+                         ('hsb', 'B', 100.0), ('hsi', 'S', 100.0),
+                         ('hsi', 'I', 100.0), ('hsy', 'H', 360.0),
+                         ('hsy', 'Y', 100.0), ('lch', 'h', 360.0)):
     img, lay = make_image()
     dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, _sp)
     dlg.show_all()

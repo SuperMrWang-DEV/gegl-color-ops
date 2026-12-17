@@ -267,14 +267,8 @@ def build_dialog(image, drawable, st0):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
-    title = Gtk.Label.new()
-    title.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Black & White")))
-    head.add(title)
-    hint = ST.label(_("six hue weights · optional tint"), dim=True)
-    hint.set_valign(Gtk.Align.END)
-    head.add(hint)
-    outer.add(head)
+    outer.add(ST.header("B&W", _("Black & White"),
+                        _("six hue weights · optional tint")))
 
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)

@@ -24,8 +24,10 @@ windows-x64,dither.dll,lb:dither,Dither,120247,30ecd6c15cb7612e53920a332829f4816
 windows-x64,dust-scratches.dll,lb:dust-scratches,Dust & Scratches,107580,44afdc4d3b00ea9e13c93679656d5a3c6b11b567834789199d6f521ae535625a
 windows-x64,equations.dll,lb:equations,Equations,170227,124824f82bb1ab21ca29fc69e6b71ec082e3ccba2f53c73aade753438192bff3
 windows-x64,gray-to-component.dll,lb:gray-to-component,Gray To Component,115187,f464d6bfb727ce024ee62e684a5d0269ab9d0817acdc23e6f7c2aa0a342e549e
+windows-x64,hsb-curves.dll,lb:hsb-curves,HSB Curves,111790,ffabcb361f8d00add277481cd6f8ff9999eb7d7913424d08e5d31f7aa615d5a8
 windows-x64,hsb-levels.dll,lb:hsb-levels,HSB Levels,134416,545a63020237438a451f8294a780b1e4d8590b41ea2c11d95770942496db89d7
 windows-x64,hsi-compose.dll,lb:hsi-compose,HSI Compose,109644,2af4abb46059d4d6ddb139b4f657b2a6eb66b87a659fedbcd87f13c8816aea8a
+windows-x64,hsi-curves.dll,lb:hsi-curves,HSI Curves,125336,e858286c3441221a76e5a778bcde82d97242fa6bba93d07829341c1322c09cb8
 windows-x64,hsi-dual.dll,lb:hsi-dual,HSI Dual Extract,108702,6be97bb96fe143711feafb8effe7c00921da2e25b67596453e3eba8f61168782
 windows-x64,hsi-levels.dll,lb:hsi-levels,HSI Levels,146402,ac2eac40e7d31b8b07440c0f00817600da761f58be805a464d305f8b7d0aff75
 windows-x64,hsl-bands.dll,lb:hsl-bands,HSL 8 Bands,114212,59227f0d1e9731f5fb7898599c7b32d608f42687773370a80c6145a7c9be383e
@@ -36,6 +38,7 @@ windows-x64,hsv-compose.dll,lb:hsv-compose,HSV Compose,102527,faf067d78774f656bc
 windows-x64,hsv-curves.dll,lb:hsv-curves,HSV Curves,111278,4bfa35898ac27fd722b053fa0442c73fe2a0ffdc36c5e2ea17054c8539cc538a
 windows-x64,hsv-dual.dll,lb:hsv-dual,HSV Dual Extract,102509,d7ea90b5693d1a7724821d269c2c91c55c64e917466e747bf8004a2fe7458b5a
 windows-x64,hsy-compose.dll,lb:hsy-compose,HSY Compose,101894,61529b7af6e04b3409977971cf75555b1c1da5f89884c442776d4c6c38c5a53d
+windows-x64,hsy-curves.dll,lb:hsy-curves,HSY Curves,113326,69b5b9d1c44416674fe58f2af05109090a6b041b65b51e3de71ceb647dcb27dd
 windows-x64,hsy-dual.dll,lb:hsy-dual,HSY Dual Extract,101876,e7c786e4c0e247c46aac61dd7914c63ffef89f6b700c66116561661a6a63fc6d
 windows-x64,hsy-levels.dll,lb:hsy-levels,HSY Levels,135934,f4a2b2585de26a369bee7ee1a6cc88989286588bd56effedb68a71c5cf5c57c8
 windows-x64,hue-range-basic.dll,lb:hue-range-basic,Hue/Saturation Range,112406,799446c455cf123770d0f76f75cb3bac9e32fb56fbbe2d98d7b863377a8b3160

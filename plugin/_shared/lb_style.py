@@ -294,6 +294,28 @@ def card(spacing=10):
     return box
 
 
+def header(badge, title, hint=None, spacing=10):
+    """统一标题行：徽标 + 标题（+ 可选说明），所有插件弹窗共用。
+
+    返回一个水平 Gtk.Box，调用方可以继续往里 add 控件（比如曲线对话框把
+    预设下拉接在同一行）。徽标走 .lb-badge，标题走 .lb-title，说明走
+    .lb-hint——和曲线对话框的头部是同一套视觉语言。
+    """
+    import gi
+    gi.require_version('Gtk', '3.0')
+    from gi.repository import Gtk
+    row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, spacing)
+    if badge:
+        row.add(label(str(badge), bold=True, cls='lb-badge'))
+    if title:
+        row.add(label(title, bold=True, cls='lb-title'))
+    if hint:
+        h = label(hint, cls='lb-hint')
+        h.set_valign(Gtk.Align.CENTER)
+        row.add(h)
+    return row
+
+
 def ghost(button):
     """把按钮刷成低调样式（用于 Reset / Clear / Defaults 这类次要动作）。"""
     button.get_style_context().add_class('lb-ghost')
@@ -521,7 +543,8 @@ def _is_settings_box(w):
     return isinstance(w, Gtk.ButtonBox)
 
 
-def skin_procedure_dialog(dlg, label_width=104):
+def skin_procedure_dialog(dlg, label_width=104, badge=None, title=None,
+                          hint=None):
     """给 GimpUi.ProcedureDialog 贴一层皮。
 
     结构是固定的（GIMP 3.2 实测）：内容区是竖排 GtkBox，每个参数一个
@@ -530,7 +553,8 @@ def skin_procedure_dialog(dlg, label_width=104):
 
     做法：把参数控件原样搬进一张卡片（不重建、不改它们的配置绑定），
     再把标签压到统一宽度、动作按钮分主次。控件本身一个都没换，所以
-    ProcedureDialog 自己的取值/回写逻辑完全不受影响。
+    ProcedureDialog 自己的取值/回写逻辑完全不受影响。可选传 badge /
+    title / hint 时，在卡片上方补一行统一的标题行（徽标 + 标题）。
     """
     install_css()
     _mark_dialog(dlg)
@@ -550,6 +574,19 @@ def skin_procedure_dialog(dlg, label_width=104):
 
     for child in params:
         body.remove(child)
+
+    head_title = title
+    if head_title is None:
+        try:
+            head_title = dlg.get_title()
+        except Exception:
+            head_title = None
+    if head_title:
+        try:
+            body.pack_start(header(badge or "TOOL", head_title, hint),
+                            False, False, 0)
+        except Exception:
+            pass
 
     box = card(8)
     for child in params:

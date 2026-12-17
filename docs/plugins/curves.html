@@ -63,29 +63,30 @@
   <p class="lede">色阶只有三个点，曲线是任意形状——所以曲线才是调色的第一入口。本项目已经有
        六个色彩空间的<b>色阶</b>家族，却一条<b>曲线</b>都没有：这是这套算子最明显的缺口。
        GIMP 3 自带 <code>gegl:curves</code>，但它只有复合通道与单色通道两档，给不了
-       Lab 的 a/b 轴，也给不了 LCh 的彩度与色相。这里补齐四个空间，一条内核。</p>
+       Lab 的 a/b 轴，也给不了 LCh 的彩度与色相。这里补齐八个空间，一条内核；其中 HSI / HSY 没有 babl 格式，算子在 RGB 域直接计算。</p>
 </section>
 <figure class="shot plugin-shot">
   <img src="../assets/plugins/curves/dialog.png" width="1041" height="722"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>插件真实的参数对话框 —— 四个色彩空间（Lab / LCh / HSV / CMYK）各三条曲线，右侧是实时预览。</figcaption>
+  <figcaption>插件真实的参数对话框 —— 七个色彩空间（Lab / LCh / HSV / HSB / HSI / HSY / CMYK）各三条曲线，外加 LCh 牵引，右侧是实时预览。</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
 <dl class="spec" id="zh-overview">
   <dt>菜单位置</dt>
-  <dd><ul class="menu-list"><li>SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dd><ul class="menu-list"><li>SuperMrWang → Curves → LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
   <dt>脚本调用</dt>
   <dd><code class="pdb">lb-plugin-curves-lab(image, drawable, curves, output)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
   <dt>依赖</dt>
   <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p>
-      <ul class="deps"><li><code>lb:lab-curves</code></li><li><code>lb:lch-curves</code></li><li><code>lb:hsv-curves</code></li><li><code>lb:cmyk-curves</code></li></ul></dd>
+      <ul class="deps"><li><code>lb:lab-curves</code></li><li><code>lb:lch-curves</code></li><li><code>lb:hsv-curves</code></li><li><code>lb:hsb-curves</code></li><li><code>lb:hsi-curves</code></li><li><code>lb:hsy-curves</code></li><li><code>lb:cmyk-curves</code></li><li><code>lb:lch-pull</code></li></ul></dd>
 </dl>
 <div class="dl-grid">
     <div class="dl" id="zh-sec-1">
-      <div class="dl-head"><h3>一个内核，四个空间</h3><span class="pill">common/curve.h</span></div>
+      <div class="dl-head"><h3>一个内核，八个空间</h3><span class="pill">common/curve.h</span></div>
       <p><code>lb:lab-curves</code> / <code>lch-curves</code> / <code>hsv-curves</code> /
-         <code>cmyk-curves</code> 共用同一份曲线内核：控制点解析、单调三次插值、1024 点
+         <code>hsb-curves</code> / <code>hsi-curves</code> / <code>hsy-curves</code> /
+         <code>cmyk-curves</code> / <code>lch-pull</code> 共用同一份曲线内核：控制点解析、单调三次插值、1024 点
          LUT、采样。每个算子只负责声明 babl 格式与分量量程。</p>
       <p>量程按 babl 的真实内部单位走，这一条踩过坑：<code>CIE LCH(ab) float</code> 是
          物理量（L 0–100、C 0–132、h 0–360），而 <code>HSVA</code> 与 <code>CMYKA</code>
@@ -109,7 +110,7 @@
       <p>色相是环形的，这两条路都走不通：照对角线画，首尾映射到不同高度，0° 与 360°
          之间会撞出一条硬接缝；把首尾强行对齐，又做不了整体旋转——而整体旋转恰恰是
          色相最常用的用法。</p>
-      <p>所以 LCh 与 HSV 的色相分量改用<b>偏移曲线</b>：横轴是输入色相，纵轴 0.5 表示
+      <p>所以 LCh 与 HSV / HSB / HSI / HSY 的色相分量改用<b>偏移曲线</b>：横轴是输入色相，纵轴 0.5 表示
          不偏。<b>水平线换高度</b> = 整体旋转（±180°），<b>曲线在中间弯</b> = 只动某几个
          色带。两种用法都天然连续，不存在接缝。偏移量夹在 ±0.5，再多就等价于反着转。</p>
       <p>零彩度像素直接跳过：灰阶没有色相，给它算一个随机角度只会引入噪点。</p>
@@ -162,7 +163,8 @@
     <div class="dl-head"><h3>直方图与网格大小</h3><span class="pill">像 PS 一样读分布</span></div>
     <p>底板里还叠着当前分量的<b>直方图剪影</b>：打开对话框时按 babl 的目标格式读图层
        像素，和分量色阶的直方图走同一条路（Lab 的 D50 白点、CMYK 的分色口径都交给
-       babl）。剪影用中灰半透明压在渐变之上、曲线之下，深底浅底都看得见；单画布跟着
+       babl）；HSI / HSY 没有 babl 格式，按 <code>common/color-levels.h</code> 的公式
+       从 RGB 直接算。剪影用中灰半透明压在渐变之上、曲线之下，深底浅底都看得见；单画布跟着
        当前通道换，平铺时每格画自己那一份，LCh Pull 三格共用色相直方图。</p>
     <p>通道下拉右侧多了 <b>Grid</b> 下拉，网格分格可选 4×4 / 8×8 / <b>10×10</b>（默认）/
        16×16，和 PS 曲线图的 10×10 一致；分格越密线越淡，不盖住直方图和曲线。单画布与
@@ -182,9 +184,9 @@
   </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
-     <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
+     <code>check_curves.py</code> 36 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
      <code>check_curves_live_sync.py</code> 19 项（临时层 / 同步 / 清理 / 不叠两遍），
-     平铺视图的曲线部分在 <code>check_tile_ui.py</code>（五空间的开关、逐格加点 / 拖动 / 删点、
+     平铺视图的曲线部分在 <code>check_tile_ui.py</code>（八个空间的开关、逐格加点 / 拖动 / 删点、
      复位全部通道）。
      算子本身也能从命令行单独跑：<code>gegl in.png -o out.png -- lb:lab-curves
      curves="L 0,0 0.5,0.7 1,1"</code>。</p>
@@ -192,10 +194,10 @@
 <section class="download" id="zh-download">
   <h2>下载这一个</h2>
   <div class="dl primary-dl">
-    <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
-    <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
-    <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">425.7 KB · 校验：<code>SHA256 3800b3d3316ca4fd36d096985b56a333…</code></p>
+    <div class="dl-head"><h3>LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…</h3><span class="pill">含 8 个模块 · 免编译</span></div>
+    <p>包里有一个 <code>.py</code>、8 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。 Linux 端的 hsb-curves.so、hsi-curves.so、hsy-curves.so 还没进预编译包，要用 Linux 就 <code>./build.sh</code> 自己编一份（Windows 端齐全）。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…</a>
+    <p class="muted small">549.0 KB · 校验：<code>SHA256 12f5d46ff7f2f03d0c19f873c0822dac…</code></p>
   </div>
 </section>
 
@@ -208,7 +210,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li><li><a href="#zh-sec-7">PS 式渐变底板</a></li><li><a href="#zh-sec-8">直方图与网格大小</a></li><li><a href="#zh-sec-9">取色器</a></li>
+<li><a href="#zh-sec-1">一个内核，八个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li><li><a href="#zh-sec-7">PS 式渐变底板</a></li><li><a href="#zh-sec-8">直方图与网格大小</a></li><li><a href="#zh-sec-9">取色器</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -230,31 +232,34 @@
    is the first thing anyone reaches for. This project already had a <b>levels</b> family across
    six colour spaces and not a single <b>curve</b>: the most obvious gap in the set. GIMP ships
    <code>gegl:curves</code>, but it only offers the composite and one channel — no Lab a/b, no
-   LCh chroma or hue. Four spaces here, one kernel.</p>
+   LCh chroma or hue. Eight entries here, one kernel; HSI and HSY have no babl format,
+   so their operators compute straight in the RGB domain.</p>
 </section>
 <figure class="shot plugin-shot">
   <img src="../assets/plugins/curves/dialog.png" width="1041" height="722"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>The real parameter dialog — one curve per component in Lab / LCh / HSV / CMYK, with a live preview.</figcaption>
+  <figcaption>The real parameter dialog — one curve per component in Lab / LCh / HSV / HSB / HSI / HSY / CMYK plus LCh Pull, with a live preview.</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
 <dl class="spec" id="en-overview">
   <dt>Menu location</dt>
-  <dd><ul class="menu-list"><li>SuperMrWang → Curves → LAB / LCh / HSV / CMYK Curves (UI)…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dd><ul class="menu-list"><li>SuperMrWang → Curves → LAB / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull (UI)…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
   <dt>Scripting</dt>
   <dd><code class="pdb">lb-plugin-curves-lab(image, drawable, curves, output)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
   <dt>Dependencies</dt>
   <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p>
-      <ul class="deps"><li><code>lb:lab-curves</code></li><li><code>lb:lch-curves</code></li><li><code>lb:hsv-curves</code></li><li><code>lb:cmyk-curves</code></li></ul></dd>
+      <ul class="deps"><li><code>lb:lab-curves</code></li><li><code>lb:lch-curves</code></li><li><code>lb:hsv-curves</code></li><li><code>lb:hsb-curves</code></li><li><code>lb:hsi-curves</code></li><li><code>lb:hsy-curves</code></li><li><code>lb:cmyk-curves</code></li><li><code>lb:lch-pull</code></li></ul></dd>
 </dl>
   <div class="dl-grid">
     <div class="dl" id="en-sec-1">
-      <div class="dl-head"><h3>One kernel, four spaces</h3><span class="pill">common/curve.h</span></div>
-      <p><code>lb:lab-curves</code>, <code>lch-curves</code>, <code>hsv-curves</code> and
-         <code>cmyk-curves</code> share one kernel: point parsing, monotone cubic interpolation,
+      <div class="dl-head"><h3>One kernel, eight spaces</h3><span class="pill">common/curve.h</span></div>
+      <p><code>lb:lab-curves</code> / <code>lch-curves</code> / <code>hsv-curves</code> /
+         <code>hsb-curves</code> / <code>hsi-curves</code> / <code>hsy-curves</code> /
+         <code>cmyk-curves</code> / <code>lch-pull</code> share one kernel: point parsing, monotone cubic interpolation,
          a 1024-entry LUT, sampling. Each operator only declares its babl format and the range of
-         its components.</p>
+         its components. HSI and HSY have no babl format at all, so those two read RGB and run
+         the <code>common/color-levels.h</code> conversion per pixel before looking up the curve.</p>
       <p>Ranges follow babl's real internal units, and that cost an afternoon:
          <code>CIE LCH(ab) float</code> holds physical values (L 0–100, C 0–132, h 0–360) while
          <code>HSVA</code> and <code>CMYKA</code> are <b>0–1</b> internally. Writing to HSV as if
@@ -277,7 +282,7 @@
       <p>Hue is circular, and both obvious approaches fail: a diagonal curve maps 0 and 1 to
          different heights and leaves a hard seam where 0° meets 360°; forcing the ends together
          kills whole-ring rotation, which is the main thing you want from a hue curve.</p>
-      <p>So the hue component of LCh and HSV uses an <b>offset curve</b>: x is the input hue,
+      <p>So the hue component of LCh and HSV / HSB / HSI / HSY uses an <b>offset curve</b>: x is the input hue,
          0.5 means no shift. <b>A flat line at another height</b> rotates the whole ring (±180°);
          <b>a bent line</b> moves only some bands. Both stay continuous by construction. The shift
          is clamped to ±0.5 — beyond that it is just turning the other way.</p>
@@ -347,7 +352,8 @@
     <p>A <b>histogram silhouette</b> of the current component sits on the backdrop: when the
        dialog opens it reads the layer through babl's target format, the same path the
        component Levels histograms use (Lab's D50 white point and CMYK separation come from
-       babl). The silhouette is mid-grey and semi-transparent, above the gradient and below
+       babl); HSI and HSY have no babl format, so their histogram is computed straight from RGB
+       with the <code>common/color-levels.h</code> formulas. The silhouette is mid-grey and semi-transparent, above the gradient and below
        the curve, so it stays legible on both dark and light ends. The single canvas follows
        the active channel; in tiled view each cell draws its own, and LCh Pull's three cells
        share one hue histogram.</p>
@@ -376,21 +382,21 @@
   </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
-     pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
+     pixels instead. Regression: <code>check_curves.py</code>, 36 checks (identity, semantics,
      no overshoot, alpha, tolerance, C–Python parity), plus
      <code>check_curves_live_sync.py</code>, 19 checks (temporary layer, sync, cleanup,
      no double application), and the tiled view of the curve dialog in
-     <code>check_tile_ui.py</code> (the checkbox in all five spaces, per-tile add / drag / delete,
+     <code>check_tile_ui.py</code> (the checkbox in all eight entries, per-tile add / drag / delete,
      resetting all channels at once). The operators also run from the command
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>
 
 <section class="download" id="en-download">
   <h2>Download this one</h2>
   <div class="dl primary-dl">
-    <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
-    <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
+    <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">8 modules included · no compile</span></div>
+    <p>The archive holds one <code>.py</code>, 8 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English. The Linux side of hsb-curves.so, hsi-curves.so, hsy-curves.so is not in the prebuilt bundle yet; if you need Linux, build it with <code>./build.sh</code> (Windows is complete).</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">425.7 KB · checksum: <code>SHA256 3800b3d3316ca4fd36d096985b56a333…</code></p>
+    <p class="muted small">549.0 KB · checksum: <code>SHA256 12f5d46ff7f2f03d0c19f873c0822dac…</code></p>
   </div>
 </section>
 
@@ -404,7 +410,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li><li><a href="#en-sec-7">A Photoshop-style gradient backdrop</a></li><li><a href="#en-sec-8">Histogram and grid size</a></li><li><a href="#en-sec-9">Colour picker</a></li>
+<li><a href="#en-sec-1">One kernel, eight spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li><li><a href="#en-sec-7">A Photoshop-style gradient backdrop</a></li><li><a href="#en-sec-8">Histogram and grid size</a></li><li><a href="#en-sec-9">Colour picker</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -425,7 +431,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">a4a96367</span>
+    <span class="muted">5dec13b0</span>
   </div>
 </footer>
 <script>

@@ -38,6 +38,12 @@ SPACES = {
              'parts': [('L', False), ('C', False), ('h', True)]},
     'hsv':  {'op': 'lb:hsv-curves',  'title': 'HSV Curves',
              'parts': [('H', True), ('S', False), ('V', False)]},
+    'hsb':  {'op': 'lb:hsb-curves',  'title': 'HSB Curves',
+             'parts': [('H', True), ('S', False), ('B', False)]},
+    'hsi':  {'op': 'lb:hsi-curves',  'title': 'HSI Curves',
+             'parts': [('H', True), ('S', False), ('I', False)]},
+    'hsy':  {'op': 'lb:hsy-curves',  'title': 'HSY Curves',
+             'parts': [('H', True), ('S', False), ('Y', False)]},
     'cmyk': {'op': 'lb:cmyk-curves', 'title': 'CMYK Curves',
              'parts': [('C', False), ('M', False), ('Y', False), ('K', False)]},
     # 三条曲线的横轴都是**色相**（不是各自的量），纵轴都是偏移（0.5 = 不动）。

@@ -479,6 +479,9 @@ def build_dialog(config, image, drawable, w, h):
     outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
     dlg.get_content_area().pack_start(outer, True, True, 0)
     ST.skin_panel(dlg, outer)
+    outer.pack_start(ST.header("STYLE", _("Layer Style"),
+                               _("preview · presets · parameters")),
+                     False, False, 0)
 
     # ---- 预设栏（PS Styles 面板的组织方式：一组精选 + 用户自己的）----------
     preset_bar = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 6)
@@ -748,10 +751,16 @@ def build_dialog(config, image, drawable, w, h):
         name_dlg.set_title(_("Save style"))
         name_dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
         name_dlg.add_button(_("Save"), Gtk.ResponseType.OK)
+        name_dlg.set_default_response(Gtk.ResponseType.OK)
+        ST.install_css()
+        name_dlg.get_style_context().add_class('lb-dialog')
         box = name_dlg.get_content_area()
+        box.set_border_width(14)
+        box.add(ST.header("STYLE", _("Save style")))
         entry = Gtk.Entry.new()
         entry.set_text(_("My style"))
         box.pack_start(entry, False, False, 6)
+        ST._style_action_buttons(name_dlg)
         name_dlg.show_all()
         ST.attach_dialog(name_dlg, PROC)
         resp = name_dlg.run()

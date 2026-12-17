@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="HSB Curves · gegl-color-ops" data-title-en="HSB Curves · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSB Curves · gegl-color-ops</title>
+<meta name="description" content="HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）" data-desc-zh="HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）" data-desc-en="HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）">
+<meta property="og:title" content="HSB Curves · gegl-color-ops" data-title-zh="HSB Curves · gegl-color-ops" data-title-en="HSB Curves · gegl-color-ops">
+<meta property="og:description" content="HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）" data-desc-zh="HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）" data-desc-en="HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）">
+<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../menu.html"><span class="l-zh">菜单</span><span class="l-en">Menu</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 曲线</p>
+  <h1>HSB Curves</h1>
+  <div class="meta">
+    <code>lb:hsb-curves</code>
+    <span class="tag t-curves">曲线</span>
+    <span>整块区域</span>
+  </div>
+  <p class="lede">HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）</p>
+</section><figure class="shot">
+  <img src="../assets/ops/hsb-curves/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>左：原图　右：同一张测试卡经 <code>lb:hsb-curves</code> 处理后的输出 —— S 中段抬到 0.66（HSB 与 HSV 同义，B = V）。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p>菜单：<code>SuperMrWang → Curves → HSB → HSB Curves</code>（Filter 类）</p>
+<h2 id="概述">概述</h2>
+<p>HSB 三个分量各自一条曲线（H 色相、S 饱和度、B 明度/值）。<strong>HSB 与 HSV 是同一个模型</strong>（B 就是 V），和 <code>lb:hsv-curves</code> 走同一套 babl <code>HSVA float</code> 口径，只是分量名与菜单分开，方便按 HSB 习惯找。</p>
+<p>曲线与色阶的分工：色阶是三点映射（黑场、灰点、白场），曲线是任意形状。</p>
+<h2 id="色彩空间">色彩空间</h2>
+<p>直接工作在 babl 的 <code>HSVA float</code> 上，<strong>babl 的 HSVA 内部是 0…1</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>分量</th><th>量程</th><th>说明</th></tr></thead><tbody><tr><td>H</td><td>0…1</td><td>色相，<strong>环形</strong>，用偏移曲线（0.5 = 不偏）</td></tr><tr><td>S</td><td>0…1</td><td>饱和度</td></tr><tr><td>B</td><td>0…1</td><td>明度（值，即 HSV 的 V）</td></tr></tbody></table></div>
+<h2 id="参数">参数</h2>
+<p>只有一个字符串参数 <code>curves</code>，按分量分段，段间用 <code>|</code>，段内是 <code>x,y</code> 控制点：</p>
+<pre><code>curves="H 0,0.5 1,0.5|S 0,0 0.85,0.52 1,0.7|B 0,0 1,1"</code></pre>
+<ul><li>坐标一律<strong>归一到 0…1</strong>；物理量程的换算在算子内部完成。</li><li>没写到的分量保持恒等（环形分量保持零偏移）。</li><li>端点缺失自动补 <code>(0,0)</code> / <code>(1,1)</code>；同 <code>x</code> 只留后一个；坏 token 跳过而不是整体 失效；少于两个有效点时整条退化为恒等。</li></ul>
+<h2 id="坑">坑</h2>
+<ul><li><strong>量程按 babl 的内部单位走</strong>：<code>HSVA</code> 内部是 0–1，不是 0–360 / 0–100。</li><li><strong>灰阶（S=0）没有色相</strong>：色相曲线不作用在它们身上。</li><li><strong>透明像素原样透传</strong>：alpha ≤ 0 的像素不做映射。</li><li>曲线是 0…1 的严格映射，要负片请用色阶。</li></ul>
+<h2 id="回归">回归</h2>
+<p><code>tools/check_curves.py</code>：恒等、语义方向（与 HSV 结果一致）、不过冲、透明、解析容错与 Python 对拍。</p>
+<pre><code class="language-bash">python tools/check_curves.py
+gegl in.png -o out.png -- lb:hsb-curves curves="S 0,0 0.85,0.52 1,0.7"</code></pre><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>Windows 模块 <code>hsb-curves.dll</code>，放进 <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsb-curves.dll">下载 hsb-curves.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="hsv-curves.html"><span>上一个</span>HSV Curves</a><a class="next" href="hsi-curves.html"><span>下一个</span>HSI Curves</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#概述">概述</a></li>
+<li class="l2"><a href="#色彩空间">色彩空间</a></li>
+<li class="l2"><a href="#参数">参数</a></li>
+<li class="l2"><a href="#坑">坑</a></li>
+<li class="l2"><a href="#回归">回归</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Curves</p>
+  <h1>HSB Curves</h1>
+  <div class="meta">
+    <code>lb:hsb-curves</code>
+    <span class="tag t-curves">Curves</span>
+    <span>area</span>
+  </div>
+  <p class="lede">Curves on H, S and B (brightness) — HSB is the same model as HSV, with B as value.</p>
+</section><figure class="shot">
+  <img src="../assets/ops/hsb-curves/shot.png" width="950" height="323" loading="lazy"
+       alt="原图 / 结果 · original / result">
+  <figcaption>Left: the shared test card. Right: the same card through <code>lb:hsb-curves</code> — S raised to 0.66 in the low/mid range (HSB = HSV, B = V).</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<p>Menu: <code>SuperMrWang → Curves → HSB → HSB Curves</code> (a filter op)</p>
+<h2 id="overview">Overview</h2>
+<p>One curve per HSB component (hue, saturation, brightness). <strong>HSB is the same model as HSV</strong> (B is V); this operator uses the same babl <code>HSVA float</code> basis as <code>lb:hsv-curves</code>, with the component names and menu entry kept separate for people who look for HSB.</p>
+<h2 id="colour-space">Colour space</h2>
+<p>Works directly in babl's <code>HSVA float</code>; <strong>babl keeps HSVA in 0…1</strong>, not 0–360 / 0–100.</p>
+<div class="table-wrap"><table><thead><tr><th>Component</th><th>Range</th><th>Notes</th></tr></thead><tbody><tr><td>H</td><td>0…1</td><td>hue, <strong>circular</strong>, uses an offset curve (0.5 = no shift)</td></tr><tr><td>S</td><td>0…1</td><td>saturation</td></tr><tr><td>B</td><td>0…1</td><td>brightness (value, HSV's V)</td></tr></tbody></table></div>
+<h2 id="parameters">Parameters</h2>
+<p>One string argument, <code>curves</code>, split into components by <code>|</code>, each holding <code>x,y</code> control points:</p>
+<pre><code>curves="H 0,0.5 1,0.5|S 0,0 0.85,0.52 1,0.7|B 0,0 1,1"</code></pre>
+<ul><li>Coordinates are always normalised to 0…1; the operator does the physical mapping.</li><li>An omitted component stays unchanged (a circular one stays at zero shift).</li><li>Missing ends are filled with <code>(0,0)</code> / <code>(1,1)</code>; duplicate <code>x</code> keeps the last point; a bad token is skipped; fewer than two points falls back to identity.</li></ul>
+<h2 id="notes">Notes</h2>
+<ul><li><strong>Ranges follow babl's internal units</strong>: HSVA is 0–1 internally.</li><li><strong>Grey (S=0) has no hue</strong>: the hue curve skips those pixels.</li><li><strong>Transparent pixels pass through</strong>: alpha ≤ 0 is left untouched.</li></ul>
+<h2 id="regression">Regression</h2>
+<p><code>tools/check_curves.py</code>: identity, semantic direction (matches HSV), no overshoot, alpha, parse tolerance and Python parity.</p>
+<pre><code class="language-bash">python tools/check_curves.py
+gegl in.png -o out.png -- lb:hsb-curves curves="S 0,0 0.85,0.52 1,0.7"</code></pre><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>Windows module <code>hsb-curves.dll</code>, drop it into <code>%LOCALAPPDATA%\gegl-0.4\plug-ins</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"><a class="btn" href="https://github.com/SuperMrWang-DEV/gegl-color-ops/raw/main/dist/windows-x64/hsb-curves.dll">Download hsb-curves.dll<span class="size">Windows x64</span></a></div>
+</div><nav class="pager"><a class="prev" href="hsv-curves.html"><span>Previous</span>HSV Curves</a><a class="next" href="hsi-curves.html"><span>Next</span>HSI Curves</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#overview">Overview</a></li>
+<li class="l2"><a href="#colour-space">Colour space</a></li>
+<li class="l2"><a href="#parameters">Parameters</a></li>
+<li class="l2"><a href="#notes">Notes</a></li>
+<li class="l2"><a href="#regression">Regression</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">5dec13b0</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

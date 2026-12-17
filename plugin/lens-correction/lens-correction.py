@@ -155,17 +155,24 @@ def build_dialog(procedure, config, image, drawable):
     """搭界面但不 run()。单独拆出来是为了能在无头环境里截图验收。"""
     settings = load_settings(drawable)
 
+    ST.install_css()
     dlg = Gtk.Dialog(title=_("镜头校正"))
+    dlg.get_style_context().add_class('lb-dialog')
     ST.adapt_size(dlg)      # 高度半屏、换屏跟随；边框锁住
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)
     okb = dlg.add_button(_("应用"), Gtk.ResponseType.OK)
     okb.get_style_context().add_class('suggested-action')
+    dlg.set_default_response(Gtk.ResponseType.OK)
 
+    vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    vbox.add(ST.header("LENS", _("镜头校正"), _("畸变 · 暗角 · 色差")))
     outer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-    outer.set_border_width(10)
-    dlg.get_content_area().add(outer)
+    outer.set_border_width(0)
+    vbox.pack_start(outer, True, True, 0)
+    dlg.get_content_area().add(vbox)
+    ST.skin_panel(dlg, vbox)
 
     # ---- 左侧：三个页签 --------------------------------------------------
     left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -325,6 +332,7 @@ def build_dialog(procedure, config, image, drawable):
                   'resample': rs, 'abyss': ab}
     ctx['refresh'] = refresh_preview
     ctx['live'] = LC.attach(image, drawable, OP, lambda: values())
+    ST._style_action_buttons(dlg, adaptive=True)
     return dlg, ctx
 
 

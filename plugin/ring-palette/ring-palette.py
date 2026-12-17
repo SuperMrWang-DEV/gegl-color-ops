@@ -50,6 +50,7 @@ for _cand in (os.path.join(_HERE, '..', '_shared'),
 
 import ring_math as RM                               # noqa: E402
 import palette_math as PM                            # noqa: E402
+import lb_style as ST                                # noqa: E402
 from lb_i18n import _                                # noqa: E402
 
 
@@ -457,13 +458,19 @@ def build_panel(base_rgb, mode='macaron', count=None):
     }
     state['family'] = RM.build(state['base'], mode, count)
 
+    ST.install_css()
     win = Gtk.Window.new(Gtk.WindowType.TOPLEVEL)
     win.set_title(_("环形色板"))
     win.set_border_width(12)
     win.set_resizable(False)
+    win.get_style_context().add_class('lb-dialog')
 
-    root = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
+    root = ST.card(8)
     win.add(root)
+
+    root.pack_start(ST.header("RING", _("环形色板"),
+                              _("基色 · 模式 · 明度 / 饱和度")),
+                    False, False, 0)
 
     # -- 基色行 ------------------------------------------------------------
     top = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)

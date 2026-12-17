@@ -391,8 +391,12 @@ def build_dialog(config, image, drawable, w, h, mask):
     area.set_spacing(6)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
-    area.add(outer)
-    ST.skin_panel(dlg, outer)
+    wrap = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    wrap.add(ST.header("REFINE", _("Select and Mask — refine the edge"),
+                       _("brush the edge and preview against a backdrop")))
+    wrap.add(outer)
+    area.add(wrap)
+    ST.skin_panel(dlg, wrap)
 
     # ---- 左：预览 ----
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)

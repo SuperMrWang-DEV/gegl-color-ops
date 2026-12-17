@@ -238,7 +238,7 @@
     <summary>色阶只有三个点，曲线是任意形状——所以曲线才是调色的第一入口。本项目已经有
        六个色彩空间的色阶家族，却一条曲线都没有：这是这套算子最明显的缺口。
        GIMP 3 自带 gegl:curves，但它只有复合通道与单色通道两档，给不了
-       Lab 的 a/b 轴，也给不了 LCh 的彩度与色相。这里补齐四个空间，一条内核。</summary>
+       Lab 的 a/b 轴，也给不了 LCh 的彩度与色相。这里补齐八个空间，一条内核；其中 HSI / HSY 没有 babl 格</summary>
   </entry>
   <entry>
     <title>插件 · 导出 3D LUT</title>
@@ -1009,6 +1009,27 @@
     <id>tag:github.com,2026:lb:cmyk-curves</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>CMYK 四版各自一条曲线</summary>
+  </entry>
+  <entry>
+    <title>HSY Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsy-curves/README.md"/>
+    <id>tag:github.com,2026:lb:hsy-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSY 三通道各自一条曲线（色相用偏移曲线），直接计算</summary>
+  </entry>
+  <entry>
+    <title>HSI Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsi-curves/README.md"/>
+    <id>tag:github.com,2026:lb:hsi-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSI 三通道各自一条曲线（色相用偏移曲线），直接计算</summary>
+  </entry>
+  <entry>
+    <title>HSB Curves</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/hsb-curves/README.md"/>
+    <id>tag:github.com,2026:lb:hsb-curves</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）</summary>
   </entry>
   <entry>
     <title>HSV Curves</title>

@@ -449,6 +449,8 @@ def build_dialog(spec, image, drawable, st0):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
+    outer.add(ST.header(title.split()[0].upper(), title,
+                        _("input / output black, gray and white points")))
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 

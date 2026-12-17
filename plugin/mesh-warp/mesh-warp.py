@@ -322,8 +322,12 @@ def build_dialog(config, image, drawable, w, h):
     dlg.set_resizable(False)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
-    dlg.get_content_area().add(outer)
-    ST.skin_panel(dlg, outer)
+    wrap = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    wrap.add(ST.header("MESH", _("Free Transform (Mesh + Handles)"),
+                       _("drag the mesh points or the handles")))
+    wrap.add(outer)
+    dlg.get_content_area().add(wrap)
+    ST.skin_panel(dlg, wrap)
 
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
     frame = Gtk.Frame.new()

@@ -3,10 +3,12 @@
 """===========================================================================
  SuperMrWang · 曲线 / Curves
  ---------------------------------------------------------------------------
- 菜单     SuperMrWang → Curves → <空间> → LAB / LCh / HSV / CMYK / LCh Pull（UI 与算子成对）…
- 过程     lb-plugin-curves-lab / -lch / -hsv / -cmyk / -lchpull
- 算子     lb:lab-curves / lb:lch-curves / lb:hsv-curves / lb:cmyk-curves
-          / lb:lch-pull
+ 菜单     SuperMrWang → Curves → <空间> → LAB / LCh / HSV / HSB / HSI / HSY /
+          CMYK / LCh Pull（UI 与算子成对）…
+ 过程     lb-plugin-curves-lab / -lch / -hsv / -hsb / -hsi / -hsy / -cmyk /
+          -lchpull
+ 算子     lb:lab-curves / lb:lch-curves / lb:hsv-curves / lb:hsb-curves /
+          lb:hsi-curves / lb:hsy-curves / lb:cmyk-curves / lb:lch-pull
 
  LCh Pull 是同一个对话框的第五个空间，但曲线的含义不同：那个空间的三条
  曲线横轴**都是色相**，纵轴是偏移（0.5 = 不动），所以它上面多一行「牵引」
@@ -90,6 +92,9 @@ PROCS = [
     ('lb-plugin-curves-lab', 'lab'),
     ('lb-plugin-curves-lch', 'lch'),
     ('lb-plugin-curves-hsv', 'hsv'),
+    ('lb-plugin-curves-hsb', 'hsb'),
+    ('lb-plugin-curves-hsi', 'hsi'),
+    ('lb-plugin-curves-hsy', 'hsy'),
     ('lb-plugin-curves-cmyk', 'cmyk'),
     ('lb-plugin-curves-lchpull', 'lchpull'),
 ]
@@ -107,6 +112,9 @@ CURVE_MENU = {
     'lch': 'Curves/LCh/LCh Curves',
     'lchpull': 'Curves/LCh/LCh Pull',
     'hsv': 'Curves/HSV/HSV Curves',
+    'hsb': 'Curves/HSB/HSB Curves',
+    'hsi': 'Curves/HSI/HSI Curves',
+    'hsy': 'Curves/HSY/HSY Curves',
     'cmyk': 'Curves/CMYK/CMYK Curves',
 }
 
@@ -423,6 +431,9 @@ CURVE_RAMP = {
     ('lab', 'L'): 'gray', ('lab', 'a'): 'a', ('lab', 'b'): 'b',
     ('lch', 'L'): 'gray', ('lch', 'C'): 'sat', ('lch', 'h'): 'hue',
     ('hsv', 'H'): 'hue', ('hsv', 'S'): 'sat', ('hsv', 'V'): 'gray',
+    ('hsb', 'H'): 'hue', ('hsb', 'S'): 'sat', ('hsb', 'B'): 'gray',
+    ('hsi', 'H'): 'hue', ('hsi', 'S'): 'sat', ('hsi', 'I'): 'gray',
+    ('hsy', 'H'): 'hue', ('hsy', 'S'): 'sat', ('hsy', 'Y'): 'gray',
     ('cmyk', 'C'): 'cyan', ('cmyk', 'M'): 'magenta',
     ('cmyk', 'Y'): 'yellow', ('cmyk', 'K'): 'ink',
     ('lchpull', 'L'): 'hue', ('lchpull', 'C'): 'hue', ('lchpull', 'h'): 'hue',
@@ -446,6 +457,15 @@ CURVE_LINE = {
     ('hsv', 'H'): (0.96, 0.96, 0.96),
     ('hsv', 'S'): (1.00, 0.58, 0.26),
     ('hsv', 'V'): (0.96, 0.96, 0.96),
+    ('hsb', 'H'): (0.96, 0.96, 0.96),
+    ('hsb', 'S'): (1.00, 0.58, 0.26),
+    ('hsb', 'B'): (0.96, 0.96, 0.96),
+    ('hsi', 'H'): (0.96, 0.96, 0.96),
+    ('hsi', 'S'): (1.00, 0.58, 0.26),
+    ('hsi', 'I'): (0.96, 0.96, 0.96),
+    ('hsy', 'H'): (0.96, 0.96, 0.96),
+    ('hsy', 'S'): (1.00, 0.58, 0.26),
+    ('hsy', 'Y'): (0.96, 0.96, 0.96),
     ('cmyk', 'C'): (0.42, 0.94, 1.00),
     ('cmyk', 'M'): (1.00, 0.44, 0.84),
     ('cmyk', 'Y'): (1.00, 0.92, 0.32),
@@ -470,10 +490,58 @@ _HIST_SPEC = {
             (('L', 0.0, 100.0), ('C', 0.0, 132.0), ('h', 0.0, 360.0))),
     'hsv': ('HSVA float', (360.0, 100.0, 100.0),
             (('H', 0.0, 360.0), ('S', 0.0, 100.0), ('V', 0.0, 100.0))),
+    'hsb': ('HSVA float', (360.0, 100.0, 100.0),
+            (('H', 0.0, 360.0), ('S', 0.0, 100.0), ('B', 0.0, 100.0))),
+    # HSI / HSY 没有 babl 格式：格式写 None，直方图与取色走下面
+    # _rgb_to_components() 的直接计算（与 common/color-levels.h 同公式）。
+    'hsi': (None, (360.0, 100.0, 100.0),
+            (('H', 0.0, 360.0), ('S', 0.0, 100.0), ('I', 0.0, 100.0))),
+    'hsy': (None, (360.0, 100.0, 100.0),
+            (('H', 0.0, 360.0), ('S', 0.0, 100.0), ('Y', 0.0, 100.0))),
     'cmyk': ('CMYK float', (100.0, 100.0, 100.0, 100.0),
              (('C', 0.0, 100.0), ('M', 0.0, 100.0),
               ('Y', 0.0, 100.0), ('K', 0.0, 100.0))),
 }
+
+
+def _rgb_to_components(space, r, g, b):
+    """RGB 0…1 → HSI / HSY 的物理分量 [H°, S%, I%|Y%]。
+
+    公式与 common/color-levels.h 的 lb_cl_rgb_to_hsi / lb_cl_rgb_to_hsy
+    完全一致；只在没有 babl 格式的两个空间上用。
+    """
+    if space == 'hsi':
+        tot = r + g + b
+        i = tot / 3.0
+        mn = min(r, g, b)
+        c = max(r, g, b) - mn
+        if i <= 1e-9 or c <= 1e-9:
+            return [0.0, 0.0, i * 100.0]
+        s = 1.0 - mn / i
+        num = 0.5 * ((r - g) + (r - b))
+        den = _math.sqrt((r - g) ** 2 + (r - b) * (g - b))
+        if den <= 1e-9:
+            h = 0.0
+        else:
+            theta = _math.degrees(_math.acos(max(-1.0, min(1.0, num / den))))
+            h = theta if b <= g else 360.0 - theta
+        h = h % 360.0
+        return [h, s * 100.0, i * 100.0]
+    # hsy
+    mx = max(r, g, b)
+    mn = min(r, g, b)
+    c = mx - mn
+    y = max(0.0, min(1.0, 0.30 * r + 0.59 * g + 0.11 * b))
+    if c <= 1e-9:
+        h = 0.0
+    elif mx == r:
+        h = 60.0 * _math.fmod((g - b) / c, 6.0)
+    elif mx == g:
+        h = 60.0 * ((b - r) / c + 2.0)
+    else:
+        h = 60.0 * ((r - g) / c + 4.0)
+    h = h % 360.0
+    return [h, c * 100.0, y * 100.0]
 
 
 def _norm_hist(bins):
@@ -493,7 +561,48 @@ def _space_hists(drawable, space):
         return {}
     try:
         import numpy as np
-        fmt, scale, comps = _HIST_SPEC['lch' if space == PULL_SPACE else space]
+        key = 'lch' if space == PULL_SPACE else space
+        fmt, scale, comps = _HIST_SPEC[key]
+        if fmt is None:
+            # HSI / HSY：读 RGB 浮点，按 color-levels.h 的公式向量化算分量
+            w, h, data = MI.read_drawable_format(
+                drawable, "R'G'B'A float", HIST_EDGE)
+            arr = np.frombuffer(data, dtype='<f4').reshape(h * w, 4)
+            r, g, b = arr[:, 0], arr[:, 1], arr[:, 2]
+            if space == 'hsi':
+                i = (r + g + b) / 3.0
+                mn = np.minimum(np.minimum(r, g), b)
+                mx = np.maximum(np.maximum(r, g), b)
+                c = mx - mn
+                s = np.where(i > 1e-9, 1.0 - mn / np.maximum(i, 1e-9), 0.0)
+                num = 0.5 * ((r - g) + (r - b))
+                den = np.sqrt((r - g) ** 2 + (r - b) * (g - b))
+                theta = np.degrees(np.arccos(
+                    np.clip(num / np.where(den > 1e-9, den, 1.0), -1.0, 1.0)))
+                hh = np.where(b <= g, theta, 360.0 - theta)
+                hh = np.where((i <= 1e-9) | (c <= 1e-9), 0.0, hh)
+                hh = np.mod(hh, 360.0)
+                vals_list = [hh, np.clip(s, 0.0, 1.0) * 100.0,
+                             np.clip(i, 0.0, 1.0) * 100.0]
+            else:
+                mx = np.maximum(np.maximum(r, g), b)
+                mn = np.minimum(np.minimum(r, g), b)
+                c = mx - mn
+                safe = np.where(c > 1e-9, c, 1.0)
+                hh = np.where(
+                    mx == r, 60.0 * np.mod((g - b) / safe, 6.0),
+                    np.where(mx == g, 60.0 * ((b - r) / safe + 2.0),
+                             60.0 * ((r - g) / safe + 4.0)))
+                hh = np.where(c <= 1e-9, 0.0, np.mod(hh, 360.0))
+                yy = np.clip(0.30 * r + 0.59 * g + 0.11 * b, 0.0, 1.0)
+                vals_list = [hh, np.clip(c, 0.0, 1.0) * 100.0, yy * 100.0]
+            out = {}
+            for i2, (name, lo, hi) in enumerate(comps):
+                nb = _norm_hist(np.histogram(
+                    vals_list[i2], bins=256, range=(lo, hi))[0].tolist())
+                if nb is not None:
+                    out[name] = nb
+            return out
         w, h, data = MI.read_drawable_format(drawable, fmt, HIST_EDGE)
         arr = np.frombuffer(data, dtype='<f4')
         n = max(1, len(arr) // max(1, w * h))
@@ -538,7 +647,14 @@ def _read_pixel_bytes(drawable, fmt, x, y):
 
 def _pixel_components(space, drawable, x, y):
     """读图层在 (x, y) 的像素，返回当前空间各分量的物理值。"""
-    fmt, scale, comps = _HIST_SPEC['lch' if space == PULL_SPACE else space]
+    key = 'lch' if space == PULL_SPACE else space
+    fmt, scale, comps = _HIST_SPEC[key]
+    if fmt is None:
+        raw = _read_pixel_bytes(drawable, "R'G'B'A float", x, y)
+        vals = _unpack_floats(raw, 3)
+        if len(vals) < 3:
+            raise ValueError("pixel too short")
+        return _rgb_to_components(space, vals[0], vals[1], vals[2])
     raw = _read_pixel_bytes(drawable, fmt, x, y)
     vals = _unpack_floats(raw, min(len(raw) // 4, len(comps)))
     return [vals[i] * scale[i] for i in range(len(vals))]
@@ -553,7 +669,11 @@ def _pixel_rgb(drawable, x, y):
 
 def _color_components(space, rgb):
     """RGB 0…255 → 当前空间各分量的物理值（babl 换算，和直方图同口径）。"""
-    fmt, scale, comps = _HIST_SPEC['lch' if space == PULL_SPACE else space]
+    key = 'lch' if space == PULL_SPACE else space
+    fmt, scale, comps = _HIST_SPEC[key]
+    if fmt is None:
+        return _rgb_to_components(space, rgb[0] / 255.0, rgb[1] / 255.0,
+                                  rgb[2] / 255.0)
     try:
         gi.require_version('Babl', '0.1')
         from gi.repository import Babl
@@ -584,7 +704,7 @@ def _part_x(space, part, phys):
 def _format_part_value(space, part, value):
     if space == PULL_SPACE or part in ('h', 'H'):
         return "%.0f°" % value
-    if space == 'cmyk' or (space == 'hsv' and part in ('S', 'V')):
+    if space in ('cmyk', 'hsi', 'hsy') or part in ('S', 'V', 'B', 'I', 'Y'):
         return "%.0f%%" % value
     return "%.1f" % value
 
@@ -1027,10 +1147,8 @@ def build_dialog(procedure, config, image, drawable, space):
     # 选了就整套替换控制点——PS 的 Preset 也是这个语义；之后再自己拖，
     # 下拉会退回 Custom，不会假装还挂着原预设。
     # 标题行：空间徽标 + 标题 +（有预设时）预设下拉，同占一行，不额外吃高度
-    head_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
     _badge_txt = 'PULL' if space == PULL_SPACE else space.upper()
-    head_row.add(_label(_badge_txt, bold=True, cls='lb-badge'))
-    head_row.add(_label(_("Curves"), bold=True, cls='lb-title'))
+    head_row = ST.header(_badge_txt, _("Curves"))
     right.add(head_row)
 
     combo_preset = None

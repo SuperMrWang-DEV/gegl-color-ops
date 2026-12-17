@@ -81,7 +81,7 @@ GROUP_ZH = {
 GROUP_DESC = {
     "Levels": "色阶一个不落，全收在一级目录 Levels 里：基础色阶，以及 HSL / HSB / "
               "HSI / LCH / LAB / CMYK 六条分量色阶——同一个黑白场+伽马模型，换个色彩空间。",
-    "Curves": "曲线：Lab / LCh / HSV / CMYK 四个空间的任意形状曲线，外加 LCh 牵引；菜单里按色彩空间分到各子组。"
+    "Curves": "曲线：Lab / LCh / HSV / HSB / HSI / HSY / CMYK 七个色彩空间的任意形状曲线，外加 LCh 牵引（八个入口）；菜单里按色彩空间分到各子组。"
               "Python 那边的五个拆分曲线插件也挂在这个菜单下——单通道改整幅，"
               "多通道只改选中的色带。",
     "Component": "把分量打包成一张数据图、再解回来：HSL / Lab / HSI 各自成对的 "
@@ -109,8 +109,8 @@ GROUP_DESC_EN = {
     "Levels": "Every levels flavour in one top-level Levels submenu: basic Levels plus "
               "six component levels — HSL / HSB / HSI / LCh / Lab / CMYK. One "
               "black-point / white-point + gamma model, six colour spaces.",
-    "Curves": "Curves: an arbitrary shape in four spaces — Lab / LCh / HSV / CMYK — "
-              "plus the LCh pull. The five split-curve plug-ins register in the same "
+    "Curves": "Curves: an arbitrary shape in seven colour spaces — Lab / LCh / HSV / HSB / HSI / HSY / CMYK — "
+              "plus the LCh pull (eight entries). The five split-curve plug-ins register in the same "
               "submenu: single channel edits the whole frame, multi-channel edits one "
               "selected band.",
     "Component": "Pack components into one data image and unpack it again: paired "
@@ -2321,7 +2321,7 @@ def build_guide(version, stats):
   </ul>
   <p>要改同名里靠下那条，就在滤镜列表里双击它，用 GIMP 的通用算子框改。顺带一句：同一个
      色彩空间挂两条曲线本身也不划算——叠两条等于把同一套映射连做两次；要两种效果，换一个
-     空间（Lab / LCh / HSV / CMYK 各一条）或复制图层各挂一条，都比同名叠着更可控。</p>
+     空间（Lab / LCh / HSV / HSB / HSI / HSY / CMYK 各一条）或复制图层各挂一条，都比同名叠着更可控。</p>
 
   <h2 id="size">对话框的大小</h2>
   <p>色阶、曲线、黑白、通道混合器这些对话框的高度统一成<b>当前显示器可用高度的一半</b>
@@ -2559,7 +2559,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <p>To edit the lower one, double-click it in the filter list and use GIMP's own
      operator options. Worth saying too: stacking two curves of the same colour space is
      not a good deal anyway — it applies the same mapping twice. For two different looks,
-     use two spaces (one each in Lab / LCh / HSV / CMYK) or put one on a copied layer.</p>
+     use two spaces (one each in Lab / LCh / HSV / HSB / HSI / HSY / CMYK) or put one on a copied layer.</p>
 
   <h2 id="size">How big the dialogs are</h2>
   <p>Levels, curves, black &amp; white, channel mixer and the rest all open at <b>half the
@@ -3147,6 +3147,7 @@ PLUGIN_SPECS = [
              pdb="lb-plugin-bg-eraser(image, drawables, tolerance, softness, "
                  "protect,\n    contiguous, sample, output, work-size)"),
         dict(key="curves", ops=["lab-curves", "lch-curves", "hsv-curves",
+                                "hsb-curves", "hsi-curves", "hsy-curves",
                                 "cmyk-curves", "lch-pull"],
              name="gegl-color-ops-plugin-curves.zip",
              src_dir=os.path.join(ROOT, "plugin", "curves"),
@@ -3157,14 +3158,14 @@ PLUGIN_SPECS = [
              files=["presets/curves-presets/presets_data.py"],
              menu="曲线 (Curves, UI)",
              menus="    SuperMrWang → Curves → RGB → 曲线 (Curves, UI)…",
-             desc="曲线：四个空间各一条任意曲线，自绘编辑器可直接在图上加点、拖点、"
+             desc="曲线：七个空间各一条任意曲线（外加 LCh 牵引），自绘编辑器可直接在图上加点、拖点、"
                   "右键删点，预览随拖动实时更新。像素计算全在 GEGL 算子那一侧，"
                   "所以对话框画出来的曲线和最终结果必然是同一条。色相分量是"
                   "<b>偏移曲线</b>（0.5 = 不偏），整体旋转不会在 0°/360° 留接缝。"
                   "结果是图层上的活滤镜，重开对话框能读回来接着改。",
              shared=["curve_math.py", "mask_io.py"],
              pdb="lb-plugin-curves-lab(image, drawable, curves, output)\n"
-                 "    lb-plugin-curves-lch / -hsv / -cmyk 同签名"),
+                 "    lb-plugin-curves-lch / -hsv / -hsb / -hsi / -hsy / -cmyk 同签名"),
         dict(key="stack-denoise", ops=[],
              name="gegl-color-ops-plugin-stack-denoise.zip",
              src_dir=os.path.join(ROOT, "plugin", "stack-denoise"),
@@ -4148,12 +4149,12 @@ def build_plugins(version, stats=None):
                                "dodge & burn, neutral grey — each with an AI twin that "
                                "hands the selection to Stable Diffusion on your machine."),
         curves=group("curves", "Curves", "t-curves",
-                     "同一张图按四个空间画曲线：Lab / LCh / HSV 各来一份，"
-                     "外加 HSL 与 HSI 的分量拆分。单通道和多通道是两条路，"
+                     "同一张图按七个空间画曲线：Lab / LCh / HSV / HSB / HSI / HSY / CMYK 各来一份，"
+                     "外加 LCh 牵引与 HSL 的分量拆分。单通道和多通道是两条路，"
                      "一条改整幅，一条只改选中的那个色带。",
                      curves, tag_en="Curves",
-                     desc_en="The same curve drawn in four colour spaces — Lab, LCh, "
-                             "HSV, plus HSL and HSI component splits. Single-channel "
+                     desc_en="The same curve drawn in seven colour spaces — Lab, LCh, HSV, "
+                             "HSB, HSI, HSY, CMYK — plus LCh Pull and HSL component splits. Single-channel "
                              "edits the whole frame; multi-channel edits one band."),
         tricks=group("tricks", "Tricks 花招", "t-blend",
                      "六个「一步调不出来、几步叠起来就能」的配方：红外、线稿、漂白、"

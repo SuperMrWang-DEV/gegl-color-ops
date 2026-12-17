@@ -661,14 +661,8 @@ def build_dialog(procedure, config, image, drawable):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
-    title = Gtk.Label.new()
-    title.set_markup("<b>%s</b>" % GLib.markup_escape_text(_('色相 / 饱和度')))
-    head.add(title)
-    hint = ST.label(_('全图 + 六个色环区间，各自记忆 · 同时生效'), dim=True)
-    hint.set_valign(Gtk.Align.END)
-    head.add(hint)
-    outer.add(head)
+    outer.add(ST.header("HUE/SAT", _('色相 / 饱和度'),
+                        _('全图 + 六个色环区间，各自记忆 · 同时生效')))
 
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)

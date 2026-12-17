@@ -92,11 +92,11 @@
   "zh": "选区转通道：圆选区变成一条黑白通道"
  },
  "curves": {
-  "en": "one curve per component in Lab / LCh / HSV / CMYK, with a live preview",
+  "en": "one curve per component in Lab / LCh / HSV / HSB / HSI / HSY / CMYK plus LCh Pull, with a live preview",
   "h": 722,
   "title": "曲线",
   "w": 1041,
-  "zh": "四个色彩空间（Lab / LCh / HSV / CMYK）各三条曲线，右侧是实时预览"
+  "zh": "七个色彩空间（Lab / LCh / HSV / HSB / HSI / HSY / CMYK）各三条曲线，外加 LCh 牵引，右侧是实时预览"
  },
  "cutout": {
   "en": "background threshold, seeds per edge, edge shrink and feather, how the background is output",

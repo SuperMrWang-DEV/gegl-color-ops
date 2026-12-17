@@ -1,10 +1,11 @@
 /* ===========================================================================
  * SuperMrWang · 共用曲线内核 / shared curve kernel
  * ---------------------------------------------------------------------------
- * purpose    四个曲线算子（lb:lab-curves / lch-curves / hsv-curves /
- *            cmyk-curves）共用的控制点解析与单调三次插值
+ * purpose    曲线算子（lb:lab-curves / lch-curves / hsv-curves / hsb-curves /
+ *            hsi-curves / hsy-curves / cmyk-curves / lch-pull）共用的控制点
+ *            解析与单调三次插值
  *            Point-list parsing and monotone cubic interpolation shared by
- *            the four lb:*-curves operations.
+ *            the lb:*-curves operations.
  * note       所有函数 static inline，随每个算子各自编译一份，不做成独立库
  *            Everything is static inline and compiled into each op, so no
  *            separate shared library is needed.

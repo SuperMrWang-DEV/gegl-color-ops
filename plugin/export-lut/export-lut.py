@@ -169,20 +169,27 @@ def show_dialog(image, layer, rows):
 
 def build_dialog(image, layer, rows):
     """搭界面但不 run()。单独拆出来是为了能在无头环境里截图验收。"""
+    ST.install_css()
     dlg = Gtk.Dialog(title=_("导出 3D LUT"))
+    dlg.get_style_context().add_class('lb-dialog')
     dlg.set_default_size(560, -1)
     dlg.set_modal(True)
     dlg.set_keep_above(True)
     dlg.add_button(_("取消"), Gtk.ResponseType.CANCEL)
     okb = dlg.add_button(_("导出"), Gtk.ResponseType.OK)
     okb.get_style_context().add_class("suggested-action")
+    dlg.set_default_response(Gtk.ResponseType.OK)
 
     box = dlg.get_content_area()
-    box.set_margin_start(18)
-    box.set_margin_end(18)
-    box.set_margin_top(14)
-    box.set_margin_bottom(6)
-    box.set_spacing(10)
+    box.set_spacing(0)
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    outer.set_border_width(14)
+    box.pack_start(outer, True, True, 0)
+    outer.pack_start(ST.header("LUT", _("导出 3D LUT"),
+                               _("把图层滤镜栈烘成 .cube 文件")), False, False, 0)
+    card = ST.card(10)
+    outer.pack_start(card, True, True, 0)
+    box = card
 
     head = Gtk.Label()
     head.set_xalign(0)
@@ -268,6 +275,7 @@ def build_dialog(image, layer, rows):
         fc.destroy()
 
     browse.connect("clicked", on_browse)
+    ST._style_action_buttons(dlg)
     ST.attach_dialog(dlg, PROC)       # init + 挂主窗口（别藏在后面）+ show_all + present
     return dlg, combo, entry
 

@@ -682,6 +682,8 @@ def build_dialog(image, drawable, key='lab'):
     # content area 里塞散件的话，贴皮拿不到「一块内容」，只能退回裸 GTK 表单。
     body = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
     area.add(body)
+    body.add(ST.header("SCOPE", _("Histogram Scope"),
+                       _("histogram and statistics per colour space")))
 
     top = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
     body.add(top)

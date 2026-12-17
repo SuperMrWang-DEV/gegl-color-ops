@@ -597,16 +597,11 @@ def build_panel(image, drawable, model):
     win.set_border_width(10)
     win.set_resizable(True)
 
-    root = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
+    root = ST.card(8)
     root.get_style_context().add_class('lb-dialog')
     win.add(root)
 
-    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    ttl = Gtk.Label.new()
-    ttl.set_xalign(0.0)
-    ttl.set_markup("<b>%s</b>" % GLib.markup_escape_text(_('Filter Stack')))
-    head.pack_start(ttl, False, False, 0)
-
+    head = ST.header("STACK", _('Filter Stack'))
     sub = Gtk.Label.new()
     sub.get_style_context().add_class('lb-hint')
     sub.set_xalign(0.0)

@@ -91,6 +91,10 @@
   "zh": "灰度图按默认映射编码成彩色分量",
   "en": "Encode a greyscale image into colour components (default mapping)"
  },
+ "hsb-curves": {
+  "zh": "S 中段抬到 0.66（HSB 与 HSV 同义，B = V）",
+  "en": "S raised to 0.66 in the low/mid range (HSB = HSV, B = V)"
+ },
  "hsb-levels": {
   "zh": "S 输入黑场 12、B 输入白场 240、H gamma 1.3",
   "en": "S black point 12, B white point 240, H gamma 1.3"
@@ -98,6 +102,10 @@
  "hsi-compose": {
   "zh": "把 (S, I, H/360) 数据图还原成颜色",
   "en": "Turn the packed (S, I, H/360) data back into colour"
+ },
+ "hsi-curves": {
+  "zh": "H 整体 +90°（余弦色相）、I 中段抬到 0.6",
+  "en": "H rotated +90° (cosine hue), I lifted to 0.6 mid-range"
  },
  "hsi-dual": {
   "zh": "打包成数据图：R=饱和度、G=强度、B=色相/360",
@@ -134,6 +142,10 @@
  "hsv-dual": {
   "zh": "打包成数据图：R=饱和度、G=明度、B=色相/360",
   "en": "Packed data image: R=S, G=V, B=H/360"
+ },
+ "hsy-curves": {
+  "zh": "H 整体 −90°、Y 中段抬到 0.6",
+  "en": "H rotated −90°, Y lifted to 0.6 mid-range"
  },
  "hue-range-basic": {
   "zh": "锁定红色域：色相 −45°、饱和 +25、明度 +8",

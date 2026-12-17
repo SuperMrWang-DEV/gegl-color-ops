@@ -54,6 +54,7 @@ for _cand in (os.path.join(_HERE, '..', '_shared'),
         _sys.path.insert(0, _cand)
 
 import palette_math as PM                            # noqa: E402
+import lb_style as ST                                # noqa: E402
 from lb_i18n import _                                # noqa: E402
 
 
@@ -272,15 +273,21 @@ def build_panel(base_rgb, mode='mono', count=16):
         'toast_id': 0,
     }
 
+    ST.install_css()
     win = Gtk.Window.new(Gtk.WindowType.TOPLEVEL)
     win.set_title(_("超级色板"))
     win.set_border_width(12)
     win.set_resizable(False)
     win.set_keep_above(False)
     win.set_skip_taskbar_hint(False)
+    win.get_style_context().add_class('lb-dialog')
 
-    box = Gtk.Box.new(Gtk.Orientation.VERTICAL, 9)
+    box = ST.card(9)
     win.add(box)
+
+    box.pack_start(ST.header("PALETTE", _("超级色板"),
+                             _("基色 · 模式 · 色数")),
+                   False, False, 0)
 
     # -- 基色行 ------------------------------------------------------------
     top = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 9)

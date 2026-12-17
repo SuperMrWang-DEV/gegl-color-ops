@@ -257,14 +257,8 @@ def build_dialog(image, drawable, st0):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
-    title = Gtk.Label.new()
-    title.set_markup("<b>%s</b>" % GLib.markup_escape_text(_("Channel Mixer")))
-    head.add(title)
-    hint = ST.label(_("each output channel is a weighted sum of R/G/B"), dim=True)
-    hint.set_valign(Gtk.Align.END)
-    head.add(hint)
-    outer.add(head)
+    outer.add(ST.header("MIXER", _("Channel Mixer"),
+                        _("each output channel is a weighted sum of R/G/B")))
 
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)

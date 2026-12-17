@@ -2837,14 +2837,17 @@ PLUGIN_EN["curves"] = dict(
    is the first thing anyone reaches for. This project already had a <b>levels</b> family across
    six colour spaces and not a single <b>curve</b>: the most obvious gap in the set. GIMP ships
    <code>gegl:curves</code>, but it only offers the composite and one channel — no Lab a/b, no
-   LCh chroma or hue. Four spaces here, one kernel.""",
+   LCh chroma or hue. Eight entries here, one kernel; HSI and HSY have no babl format,
+   so their operators compute straight in the RGB domain.""",
     body="""  <div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>One kernel, four spaces</h3><span class="pill">common/curve.h</span></div>
-      <p><code>lb:lab-curves</code>, <code>lch-curves</code>, <code>hsv-curves</code> and
-         <code>cmyk-curves</code> share one kernel: point parsing, monotone cubic interpolation,
+      <div class="dl-head"><h3>One kernel, eight spaces</h3><span class="pill">common/curve.h</span></div>
+      <p><code>lb:lab-curves</code> / <code>lch-curves</code> / <code>hsv-curves</code> /
+         <code>hsb-curves</code> / <code>hsi-curves</code> / <code>hsy-curves</code> /
+         <code>cmyk-curves</code> / <code>lch-pull</code> share one kernel: point parsing, monotone cubic interpolation,
          a 1024-entry LUT, sampling. Each operator only declares its babl format and the range of
-         its components.</p>
+         its components. HSI and HSY have no babl format at all, so those two read RGB and run
+         the <code>common/color-levels.h</code> conversion per pixel before looking up the curve.</p>
       <p>Ranges follow babl's real internal units, and that cost an afternoon:
          <code>CIE LCH(ab) float</code> holds physical values (L 0–100, C 0–132, h 0–360) while
          <code>HSVA</code> and <code>CMYKA</code> are <b>0–1</b> internally. Writing to HSV as if
@@ -2867,7 +2870,7 @@ PLUGIN_EN["curves"] = dict(
       <p>Hue is circular, and both obvious approaches fail: a diagonal curve maps 0 and 1 to
          different heights and leaves a hard seam where 0° meets 360°; forcing the ends together
          kills whole-ring rotation, which is the main thing you want from a hue curve.</p>
-      <p>So the hue component of LCh and HSV uses an <b>offset curve</b>: x is the input hue,
+      <p>So the hue component of LCh and HSV / HSB / HSI / HSY uses an <b>offset curve</b>: x is the input hue,
          0.5 means no shift. <b>A flat line at another height</b> rotates the whole ring (±180°);
          <b>a bent line</b> moves only some bands. Both stay continuous by construction. The shift
          is clamped to ±0.5 — beyond that it is just turning the other way.</p>
@@ -2937,7 +2940,8 @@ PLUGIN_EN["curves"] = dict(
     <p>A <b>histogram silhouette</b> of the current component sits on the backdrop: when the
        dialog opens it reads the layer through babl's target format, the same path the
        component Levels histograms use (Lab's D50 white point and CMYK separation come from
-       babl). The silhouette is mid-grey and semi-transparent, above the gradient and below
+       babl); HSI and HSY have no babl format, so their histogram is computed straight from RGB
+       with the <code>common/color-levels.h</code> formulas. The silhouette is mid-grey and semi-transparent, above the gradient and below
        the curve, so it stays legible on both dark and light ends. The single canvas follows
        the active channel; in tiled view each cell draws its own, and LCh Pull's three cells
        share one hue histogram.</p>
@@ -2966,11 +2970,11 @@ PLUGIN_EN["curves"] = dict(
   </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
-     pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
+     pixels instead. Regression: <code>check_curves.py</code>, 36 checks (identity, semantics,
      no overshoot, alpha, tolerance, C–Python parity), plus
      <code>check_curves_live_sync.py</code>, 19 checks (temporary layer, sync, cleanup,
      no double application), and the tiled view of the curve dialog in
-     <code>check_tile_ui.py</code> (the checkbox in all five spaces, per-tile add / drag / delete,
+     <code>check_tile_ui.py</code> (the checkbox in all eight entries, per-tile add / drag / delete,
      resetting all channels at once). The operators also run from the command
      line: <code>gegl in.png -o out.png -- lb:lab-curves curves="L 0,0 0.5,0.7 1,1"</code>.</p>""",
 )

@@ -571,10 +571,13 @@ def _run_dialog(title, build, collect):
     grid = Gtk.Grid.new()
     grid.set_column_spacing(8)
     grid.set_row_spacing(6)
-    box.add(grid)
+    wrap = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    wrap.add(ST.header("BLEND", title))
+    wrap.add(grid)
+    box.add(wrap)
     widgets = build(grid)
-    # 贴皮：整块 grid 收进一张卡片，按钮分主次（控件与取值逻辑不动）
-    ST.skin_dialog(dlg, grid)
+    # 贴皮：整块收进一张卡片，按钮分主次（控件与取值逻辑不动）
+    ST.skin_dialog(dlg, wrap)
     grid.show_all()
     ST.attach_dialog(dlg, 'lb-plugin-blend')   # 挂到主窗口，别藏在它后面
     resp = dlg.run()

@@ -92,7 +92,7 @@ echo "    SuperMrWang → Convert    按起点分 Channel / Selection / Mask / P
 echo "                             Channel / Selection / Mask / Path 十二向互转（零参数，点一下直接跑）"
 echo "    SuperMrWang → Mask       Alpha Curves（通道 → Alpha + alpha 曲线）/ Color Range（色彩范围）"
 echo "                             Channel to Mask（通道 → 图层蒙版）"
-echo "    SuperMrWang → Curves     LAB / LCh / HSV / CMYK Curves（自绘曲线编辑器，渐变底板 + 直方图 + 可调网格 + 取色器，拖动即预览，可平铺所有通道，主线按分量配色）"
+echo "    SuperMrWang → Curves     LAB / LCh / HSV / HSB / HSI / HSY / CMYK Curves + LCh Pull（自绘曲线编辑器，渐变底板 + 直方图 + 可调网格 + 取色器，拖动即预览，可平铺所有通道，主线按分量配色）"
 echo "                             最大值 / 最小值（膨胀 / 腐蚀，半径 1–100，蒙版扩边收边）"
 echo "                             抠图 / 移除背景（本地：四边泛洪；AI：ComfyUI 的 RMBG-2.0）"
 echo "                             选择并遮住（精修边缘：吸附/平滑/羽化/对比度/移动边缘/去色边）"
@@ -121,8 +121,8 @@ echo "    SuperMrWang → Tools      超级色板（常驻取色面板：基色 
 echo "    滤镜 / 图层菜单顶层      以插件界面编辑（与 SuperMrWang 组平级；双击滤镜只会开算子
                               通用框，这一项认出图层上的 lb: 滤镜，再把对应的插件对话框
                               拉起来。覆盖色阶八支 / 色相饱和度 / 黑白 / 通道混合器 /
-                              清晰度去朦胧 / 可选颜色 / 曲线五支 / 镜头校正 /
-                              照片滤镜 / 分离色调 / 网格变形 / 木偶变形，共 23 个算子）"
+                              清晰度去朦胧 / 可选颜色 / 曲线八支 / 镜头校正 /
+                              照片滤镜 / 分离色调 / 网格变形 / 木偶变形，共 26 个算子）"
 echo "    SuperMrWang → Retouch          三个磨皮各自成对子菜单（普通版 + AI 预修）：Neutral Grey / Dodge & Burn / Frequency Separation"
 echo "    SuperMrWang → Observe    观察层（黑白 / 陡峭曲线 / 波浪曲线 / 饱和度 / 阈值 / 海报化，零参数点了就建）
                              直方图观察（九个色彩空间切着看分布 + 取色联动，可插入为图层）

@@ -42,10 +42,13 @@ TARGETS = {
     'lb:clarity-dehaze':       'lb-plugin-clarity-dehaze',
     # 可选颜色
     'lb:cmyk-primary-correction': 'lb-plugin-cmyk-primary-correction',
-    # 曲线五支（含 LCh Pull）
+    # 曲线八支（Lab / LCh / HSV / HSB / HSI / HSY / CMYK + LCh Pull）
     'lb:lab-curves':     'lb-plugin-curves-lab',
     'lb:lch-curves':     'lb-plugin-curves-lch',
     'lb:hsv-curves':     'lb-plugin-curves-hsv',
+    'lb:hsb-curves':     'lb-plugin-curves-hsb',
+    'lb:hsi-curves':     'lb-plugin-curves-hsi',
+    'lb:hsy-curves':     'lb-plugin-curves-hsy',
     'lb:cmyk-curves':    'lb-plugin-curves-cmyk',
     'lb:lch-pull':       'lb-plugin-curves-lchpull',
     # 镜头校正

@@ -32,10 +32,11 @@ BASE = "<Image>/SuperMrWang"
 GROUPS = {
     "Levels": ["levels", "lab-levels", "hsl-levels", "hsb-levels", "lch-levels",
                "cmyk-levels", "hsi-levels", "hsy-levels"],
-    # 曲线：四个空间的曲线算子 + LCh 牵引。Python 那边的五个 split-curves
+    # 曲线：七个空间的曲线算子 + LCh 牵引。Python 那边的五个 split-curves
     # 插件也挂在同一个 Curves 子菜单里（单通道与多通道拆分），两边合起来才是
     # 完整的「曲线」入口——所以这个组名不要改。
-    "Curves": ["lab-curves", "lch-curves", "hsv-curves", "cmyk-curves", "lch-pull"],
+    "Curves": ["lab-curves", "lch-curves", "hsv-curves", "hsb-curves",
+               "hsi-curves", "hsy-curves", "cmyk-curves", "lch-pull"],
     # 分量：把几个分量打包成一张数据图、再解回来。dual 与 compose 成对使用，
     # gray-to-component 是单分量的编码器（HSV / LCh 的分量曲线插件用它）。
     "Component": ["hsl-dual", "hsl-compose", "hsv-dual", "hsv-compose",
@@ -91,6 +92,9 @@ SUBMENU = {
     "lch-curves":  "Curves/LCh/LCh Curves",
     "lch-pull":    "Curves/LCh/LCh Pull",
     "hsv-curves":  "Curves/HSV/HSV Curves",
+    "hsb-curves":  "Curves/HSB/HSB Curves",
+    "hsi-curves":  "Curves/HSI/HSI Curves",
+    "hsy-curves":  "Curves/HSY/HSY Curves",
     "cmyk-curves": "Curves/CMYK/CMYK Curves",
     "lab-dual":    "Curves/Lab/Lab Split Curves",
     "lab-compose": "Curves/Lab/Lab Split Curves",

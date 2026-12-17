@@ -43,7 +43,7 @@
 <main id="main">
 <section class="page-head">
   <p class="eyebrow"><a href="index.html"><span class="l-zh">首页</span><span class="l-en">Home</span></a> / <span class="l-zh">算子清单</span><span class="l-en">Operators</span></p>
-  <h1><span class="l-zh">74 个算子</span><span class="l-en">74 operators</span></h1>
+  <h1><span class="l-zh">77 个算子</span><span class="l-en">77 operators</span></h1>
   <p class="lede"><span class="l-zh">按 GIMP 菜单里的分组排列。点名字进算法说明。</span><span class="l-en">Grouped the way the GIMP menu is. Open a name for the algorithm notes.</span></p>
 </section>
 <section class="prose wide">
@@ -61,12 +61,15 @@
 <tr><td><a href="ops/hsy-levels.html"><b><span class="l-zh">HSY Levels</span><span class="l-en">HSY Levels</span></b></a></td><td><code>lb:hsy-levels</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">HSY 三个分量各自设输入 / 输出黑白场与伽马</span><span class="l-en">Levels on H, S and Y — the hue-class model whose brightness is…</span></td></tr>
 </tbody></table></div>
 <h2 id="g-Curves"><span class="tag t-curves"><span class="l-zh">曲线</span><span class="l-en">Curves</span></span></h2>
-<p class="group-desc"><span class="l-zh">曲线：Lab / LCh / HSV / CMYK 四个空间的任意形状曲线，外加 LCh 牵引；菜单里按色彩空间分到各子组。Python 那边的五个拆分曲线插件也挂在这个菜单下——单通道改整幅，多通道只改选中的色带。</span><span class="l-en">Curves: an arbitrary shape in four spaces — Lab / LCh / HSV / CMYK — plus the LCh pull. The five split-curve plug-ins register in the same submenu: single channel edits the whole frame, multi-channel edits one selected band.</span></p>
+<p class="group-desc"><span class="l-zh">曲线：Lab / LCh / HSV / HSB / HSI / HSY / CMYK 七个色彩空间的任意形状曲线，外加 LCh 牵引（八个入口）；菜单里按色彩空间分到各子组。Python 那边的五个拆分曲线插件也挂在这个菜单下——单通道改整幅，多通道只改选中的色带。</span><span class="l-en">Curves: an arbitrary shape in seven colour spaces — Lab / LCh / HSV / HSB / HSI / HSY / CMYK — plus the LCh pull (eight entries). The five split-curve plug-ins register in the same submenu: single channel edits the whole frame, multi-channel edits one selected band.</span></p>
 <div class="table-wrap"><table class="op-table">
 <thead><tr><th><span class="l-zh">菜单名</span><span class="l-en">Menu name</span></th><th>GEGL id</th><th><span class="l-zh">类型</span><span class="l-en">Type</span></th><th><span class="l-zh">做什么</span><span class="l-en">What it does</span></th></tr></thead><tbody>
 <tr><td><a href="ops/lab-curves.html"><b><span class="l-zh">LAB Curves</span><span class="l-en">LAB Curves</span></b></a></td><td><code>lb:lab-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">LAB 三通道各自一条任意曲线</span><span class="l-en">One free-form curve per LAB channel.</span></td></tr>
 <tr><td><a href="ops/lch-curves.html"><b><span class="l-zh">LCh Curves</span><span class="l-en">LCh Curves</span></b></a></td><td><code>lb:lch-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">LCh 三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">One curve per LCh component; hue uses an offset curve.</span></td></tr>
 <tr><td><a href="ops/hsv-curves.html"><b><span class="l-zh">HSV Curves</span><span class="l-en">HSV Curves</span></b></a></td><td><code>lb:hsv-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">HSV 三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">One curve per HSV component; hue uses an offset curve.</span></td></tr>
+<tr><td><a href="ops/hsb-curves.html"><b><span class="l-zh">HSB Curves</span><span class="l-en">HSB Curves</span></b></a></td><td><code>lb:hsb-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">HSB（=HSV）三通道各自一条曲线（色相用偏移曲线）</span><span class="l-en">Curves on H, S and B (brightness) — HSB is the same model as HSV…</span></td></tr>
+<tr><td><a href="ops/hsi-curves.html"><b><span class="l-zh">HSI Curves</span><span class="l-en">HSI Curves</span></b></a></td><td><code>lb:hsi-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">HSI 三通道各自一条曲线（色相用偏移曲线），直接计算</span><span class="l-en">Curves on H, S and I — the image-analysis model whose intensity is…</span></td></tr>
+<tr><td><a href="ops/hsy-curves.html"><b><span class="l-zh">HSY Curves</span><span class="l-en">HSY Curves</span></b></a></td><td><code>lb:hsy-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">HSY 三通道各自一条曲线（色相用偏移曲线），直接计算</span><span class="l-en">Curves on H, S and Y — hue, raw chroma and Rec.601 luma, computed…</span></td></tr>
 <tr><td><a href="ops/cmyk-curves.html"><b><span class="l-zh">CMYK Curves</span><span class="l-en">CMYK Curves</span></b></a></td><td><code>lb:cmyk-curves</code></td><td class="nowrap"><span class="l-zh">整块区域</span><span class="l-en">area</span></td><td><span class="l-zh">CMYK 四版各自一条曲线</span><span class="l-en">One curve per ink plate.</span></td></tr>
 </tbody></table></div>
 <h2 id="g-Component"><span class="tag t-component"><span class="l-zh">分量</span><span class="l-en">Component</span></span></h2>
@@ -194,7 +197,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">a4a96367</span>
+    <span class="muted">5dec13b0</span>
   </div>
 </footer>
 <script>

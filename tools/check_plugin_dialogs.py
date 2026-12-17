@@ -243,7 +243,8 @@ def test_skin():
         rel = os.path.relpath(path, ROOT).replace("\\", "/")
         if "run_dialog(procedure, run_mode, config)" in src:
             continue          # 自动参数框由 lb_dialog 统一贴皮
-        if "Gtk.Dialog.new()" in src:
+        if ("Gtk.Dialog.new()" in src or "Gtk.Dialog(title=" in src
+                or "Gtk.Dialog)" in src or "Gtk.Window.new(" in src):
             # 两种贴法都算：套 skin_dialog/skin_panel（整块内容收进卡片），
             # 或者自己用 lb_style.card() 拼（curves 这种多栏布局）。只看
             # 「有没有用共享皮肤」，不规定用哪个函数。
@@ -251,6 +252,15 @@ def test_skin():
                ("skin_dialog(" in src or "skin_panel(" in src
                 or ("import lb_style" in src and "card(" in src)),
                "不贴皮就退回裸 GTK 表单")
+            # 视觉统一：所有自建弹窗/面板都带 .lb-dialog（让按钮/输入框规则
+            # 生效）和统一的标题行（徽标 + 标题，lb_style.header）。
+            ok("%s 自建的对话框带 lb-dialog" % rel,
+               ("'lb-dialog'" in src or '"lb-dialog"' in src
+                or "skin_dialog(" in src or "skin_panel(" in src),
+               "缺 .lb-dialog 类，按钮/输入框样式不生效")
+            ok("%s 自建的对话框有统一标题行" % rel,
+               "header(" in src,
+               "缺 lb_style.header(badge, title) 标题行")
 
     helper_path = os.path.join(ROOT, "plugin", "_shared", "lb_dialog.py")
     helper = open(helper_path, encoding="utf-8").read()

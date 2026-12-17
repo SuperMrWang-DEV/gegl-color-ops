@@ -123,7 +123,7 @@ Python 插件走另一条线，两种取法都行：
 不用再单独找算子。`.py` 放进 GIMP 的 `plug-ins`，附带的模块放进 GEGL 的
 `gegl-0.4/plug-ins`——两个目录不同，包内 `安装说明.txt` 分步写了。
 
-> 三个平台现在都是齐的：算子包 75 个模块（Windows `.dll` / Linux `.so` /
+> 三个平台现在都是齐的：算子包 78 个模块（Windows `.dll` / Linux `.so` /
 > macOS arm64 `.dylib`），单个插件包里也按 `modules-windows-x64` /
 > `modules-linux-x64` / `modules-macos-arm64` 三个目录给全。五个
 > **Split (Curves)** 插件在 Linux 和 macOS 上装完即用，不用自己编。
@@ -208,6 +208,9 @@ Python 插件走另一条线，两种取法都行：
 | `lb:lab-curves` | LAB Curves | LAB Curves | Curves | Point | LAB 三通道各一条任意曲线：L 管明暗、a/b 管色轴，**动 L 不带动色偏**。单调三次插值（Fritsch–Carlson），不过冲 |
 | `lb:lch-curves` | LCh Curves | LCh Curves | Curves | Point | LCh 三通道各一条曲线：改彩度不串色相。**色相是偏移曲线**（0.5 = 不偏，水平线换高度即整体旋转），环形上不留接缝 |
 | `lb:hsv-curves` | HSV Curves | HSV Curves | Curves | Point | HSV 三通道各一条曲线；babl 内部量程是 0…1（不是 0–360/100）。色相同样走偏移曲线 |
+| `lb:hsb-curves` | HSB Curves | HSB Curves | Curves | Point | HSB 三通道各一条曲线；HSB 与 HSV 同义（B 就是 V），复用 HSVA 格式与同一套 0…1 量程 |
+| `lb:hsi-curves` | HSI Curves | HSI Curves | Curves | Point | HSI 三通道各一条曲线；babl 没有 HSI 格式，算子在 RGB 域逐像素按 color-levels.h 的余弦式色相直接换算 |
+| `lb:hsy-curves` | HSY Curves | HSY Curves | Curves | Point | HSY 三通道各一条曲线；babl 没有 HSY 格式，算子在 RGB 域按六扇区 + Rec.601 亮度直接换算 |
 | `lb:cmyk-curves` | CMYK Curves | CMYK Curves | Curves | Point | CMYK 四版各一条曲线，可只改一版的形状（色阶只能改黑白场）；babl 分色，非 ICC |
 
 每个算子的算法说明、参数含义见 `ops/<算子名>/README.md`（原始文档）。
@@ -2261,7 +2264,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 75 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 78 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2650,7 +2653,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-75 个算子注册在同一个菜单目录下，按「找算子时的念头」分一级组（Levels / Curves /
+78 个算子注册在同一个菜单目录下，按「找算子时的念头」分一级组（Levels / Curves /
 Component / Tone / Color / Blend / Mask / Sharpen / Noise / Distort / Layer / Pixel）。
 
 **成对子菜单（2026-12）**：凡是 Python 界面插件和它驱动的 GEGL 算子成对的工具，
@@ -2712,12 +2715,12 @@ SuperMrWang → Retouch → Neutral Grey          → { 中性灰磨皮 (Neutral
 下的共享助手（灰度 → 分量、分量观察层）。其中 Convert 按起点再分一级（见上），
 Retouch 的三个磨皮各自成对子菜单、其余在 Classic 下，都不属于「成对子菜单」。
 
-75 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
+78 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|
 | `Levels` | 拉黑白场 / 调中间调（gamma） | Levels、LAB / HSL / HSB / LCH / CMYK / HSI / HSY 色阶——一级目录 |
-| `Curves` | 任意形状的曲线 | Lab / LCh / HSV / CMYK 曲线，加 LCh 牵引 |
+| `Curves` | 任意形状的曲线 | Lab / LCh / HSV / HSB / HSI / HSY / CMYK 曲线，加 LCh 牵引 |
 | `Component` | 把分量拆开 / 拼回来 | HSV / HSL / Lab / LCh / HSI 的 `dual` + `compose` 成对，加灰度 → 分量编码——一级目录 |
 | `Tone` | 太暗 / 太灰 / 反差不对 | 曝光、亮度/对比度、阴影-高光、黑白、min-mid-max |
 | `Color` | 颜色不对 / 想加味道 | 色相饱和度、HSL 8 Bands、色彩平衡、颜色分级、色温色调、自然饱和度、Vibrance、可选颜色、着色 |
@@ -2757,7 +2760,7 @@ python tools/set_menu_group.py           # 写入
 
 ## 色阶 / 曲线的平铺视图（2026-12）
 
-Levels（RGB 与七支分量色阶）和 Curves（Lab / LCh / HSV / CMYK / LCh Pull）的对话框
+Levels（RGB 与七支分量色阶）和 Curves（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull）的对话框
 在 Channel 下拉旁多了一个 **Tile all channels** 复选框，默认不勾，界面和原来完全一样。
 勾上后：
 

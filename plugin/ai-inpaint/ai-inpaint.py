@@ -983,6 +983,8 @@ def run_env_dialog(server=""):
     box = dlg.get_content_area()
     box.set_spacing(8)
     ST.skin_panel(dlg, box, pad=14)
+    box.add(ST.header("AI", _("SuperMrWang AI — ComfyUI"),
+                      _("local ComfyUI backend")))
 
     hint = Gtk.Label.new("")
     hint.set_halign(Gtk.Align.START)

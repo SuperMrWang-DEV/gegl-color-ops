@@ -53,24 +53,29 @@ def pick(items):
     """栈里有多条时让用户挑一条。返回算子名，取消返回 None。"""
     # Gtk 控件要在 GimpUi 初始化之后才能建；attach_dialog 同时负责 init、
     # 把框挂到 GIMP 主窗口（别藏在主窗后面）和显示。
+    ST.install_css()
     dlg = Gtk.Dialog(title=_("Edit as Plug-in"))
+    dlg.get_style_context().add_class('lb-dialog')
     dlg.set_default_size(440, 210)
     dlg.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
     dlg.add_button(_("Open"), Gtk.ResponseType.OK)
+    dlg.set_default_response(Gtk.ResponseType.OK)
 
     area = dlg.get_content_area()
-    area.set_spacing(8)
-    area.set_margin_top(10)
-    area.set_margin_bottom(10)
-    area.set_margin_start(10)
-    area.set_margin_end(10)
+    area.set_spacing(0)
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    outer.set_border_width(14)
+    area.pack_start(outer, True, True, 0)
+    outer.pack_start(ST.header("EDIT", _("Edit as Plug-in"),
+                               _("pick the filter to open")), False, False, 0)
+    card = ST.card(8)
+    outer.pack_start(card, True, True, 0)
 
-    hint = Gtk.Label(
-        label=_("This layer has more than one SuperMrWang filter. "
-                "Pick the one to open:"))
-    hint.set_xalign(0.0)
+    hint = ST.label(
+        _("This layer has more than one SuperMrWang filter. "
+          "Pick the one to open:"), dim=True)
     hint.set_line_wrap(True)
-    area.pack_start(hint, False, False, 0)
+    card.pack_start(hint, False, False, 0)
 
     lst = Gtk.ListBox()
     lst.set_selection_mode(Gtk.SelectionMode.SINGLE)
@@ -91,8 +96,9 @@ def pick(items):
         row.add(hbox)
         row.set_data('op', op)
         lst.add(row)
-    area.pack_start(lst, True, True, 0)
+    card.pack_start(lst, True, True, 0)
     lst.select_row(lst.get_row_at_index(0))
+    ST._style_action_buttons(dlg)
 
     ST.attach_dialog(dlg, PROC)          # init + transient + show_all + present
     resp = dlg.run()
@@ -166,7 +172,8 @@ def selftest():
         'lb:hue-saturation', 'lb:rgb-domain-grayscale',
         'lb:channel-mixer-plus', 'lb:clarity-dehaze',
         'lb:cmyk-primary-correction',
-        'lb:lab-curves', 'lb:lch-curves', 'lb:hsv-curves', 'lb:cmyk-curves',
+        'lb:lab-curves', 'lb:lch-curves', 'lb:hsv-curves', 'lb:hsb-curves',
+        'lb:hsi-curves', 'lb:hsy-curves', 'lb:cmyk-curves',
         'lb:lch-pull', 'lb:lens-correction', 'lb:xyz-multiply',
         'lb:color-grading', 'lb:mesh-warp', 'lb:puppet-warp',
         'lb:layer-style', 'lb:max-min',

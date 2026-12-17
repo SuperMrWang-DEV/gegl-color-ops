@@ -336,8 +336,8 @@ def build_dialog(image, drawable, st0):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    # PS 的 Levels 没有额外标题行：窗口标题已经写着 Levels，进来第一眼
-    # 就是 Preset / Channel 两个下拉
+    outer.add(ST.header("LEVELS", _("Levels"),
+                        _("input / output black, gray and white points")))
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)
 

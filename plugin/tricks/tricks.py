@@ -514,15 +514,7 @@ def build_dialog(recipe, image, drawable, st0, run_modal=True):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
-    title = Gtk.Label.new()
-    title.set_markup("<b>%s</b>" % GLib.markup_escape_text(recipe['title']))
-    head.add(title)
-    hint = Gtk.Label.new(recipe['blurb'])
-    hint.set_valign(Gtk.Align.END)
-    hint.get_style_context().add_class('dim-label')
-    head.add(hint)
-    outer.add(head)
+    outer.add(lb_style.header("TRICKS", recipe['title'], recipe['blurb']))
 
     # 图层栈示意：先让人看清会多出哪几层，再谈参数。
     stack = lb_style.card(4)

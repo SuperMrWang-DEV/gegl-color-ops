@@ -326,14 +326,7 @@ def build_dialog(procedure, config, image, drawable):
     outer.set_border_width(16)
     dlg.get_content_area().add(outer)
 
-    head = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
-    title = Gtk.Label.new()
-    title.set_markup("<b>%s</b>" % GLib.markup_escape_text(_('可选颜色')))
-    head.add(title)
-    hint = ST.label(_('九组色域各自记忆 · 同时生效'), dim=True)
-    hint.set_valign(Gtk.Align.END)
-    head.add(hint)
-    outer.add(head)
+    outer.add(ST.header("CMYK", _('可选颜色'), _('九组色域各自记忆 · 同时生效')))
 
     body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
     outer.add(body)

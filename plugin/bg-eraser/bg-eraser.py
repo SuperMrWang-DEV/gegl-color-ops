@@ -242,8 +242,12 @@ def build_dialog(config, image, drawable):
     area.set_spacing(6)
 
     outer = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
-    area.add(outer)
-    ST.skin_panel(dlg, outer)
+    wrap = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    wrap.add(ST.header("ERASER", _("Background Eraser"),
+                       _("brush over the background to remove it")))
+    wrap.add(outer)
+    area.add(wrap)
+    ST.skin_panel(dlg, wrap)
 
     # ---- 左：预览 ----
     left = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
