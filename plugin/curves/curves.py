@@ -431,6 +431,33 @@ def _ramp_of(space, part):
     return CURVE_RAMP.get((space, part), 'gray')
 
 
+# 曲线主线颜色：调哪个分量就用哪个分量的代表色（和 PS 一样，青 / 品红 / 黄
+# 各用本色，明度 / 色相 / 黑版这些中性分量用白）。比底板墨色略亮一档，加上
+# 深色衬底，在渐变的两头都立得住。
+CURVE_LINE = {
+    ('lab', 'L'): (0.96, 0.96, 0.96),
+    ('lab', 'a'): (1.00, 0.50, 0.90),      # 绿↔品红轴：品红端
+    ('lab', 'b'): (1.00, 0.90, 0.30),      # 蓝↔黄轴：黄端
+    ('lch', 'L'): (0.96, 0.96, 0.96),
+    ('lch', 'C'): (1.00, 0.58, 0.26),      # 彩度：橙红
+    ('lch', 'h'): (0.96, 0.96, 0.96),
+    ('hsv', 'H'): (0.96, 0.96, 0.96),
+    ('hsv', 'S'): (1.00, 0.58, 0.26),
+    ('hsv', 'V'): (0.96, 0.96, 0.96),
+    ('cmyk', 'C'): (0.42, 0.94, 1.00),
+    ('cmyk', 'M'): (1.00, 0.44, 0.84),
+    ('cmyk', 'Y'): (1.00, 0.92, 0.32),
+    ('cmyk', 'K'): (0.92, 0.92, 0.94),
+    ('lchpull', 'L'): (0.96, 0.96, 0.96),
+    ('lchpull', 'C'): (1.00, 0.58, 0.26),
+    ('lchpull', 'h'): (0.96, 0.96, 0.96),
+}
+
+
+def _line_of(space, part):
+    return CURVE_LINE.get((space, part), (0.96, 0.96, 0.96))
+
+
 # 直方图：每个空间读哪种 babl 格式、单位→属性量程的系数、分量顺序与量程。
 # 走 babl 的目标格式，和分量色阶的直方图同一条路：Lab 的 D50 白点、CMYK 的
 # 分色口径都在 babl 里，自己从 RGB 转必然对不上算子。
@@ -511,7 +538,7 @@ def _grid(cr, s, ring, ramp=None, hist=None, grid_n=GRID_DEFAULT):
                 r, g, b = _hue_rgb(k * 30.0)
                 grad.add_color_stop_rgb(k / 12.0, r, g, b)
             cr.set_source(grad)
-            cr.paint_with_alpha(0.58)       # 压暗一档，亮黄曲线仍立得住
+            cr.paint_with_alpha(0.58)       # 压暗一档，浅色曲线仍立得住
         else:
             # 屏幕坐标 y 向下：右下 (s, s) 是数据坐标 (1, 0) 起点，左上 (0, 0)
             # 是 (0, 1) 终点；把原来的渐变轴顺时针转 90°。
@@ -600,12 +627,12 @@ def _curve_path(cr, s, lut):
     cr.line_to(s, s - lut[-1] * s)
 
 
-def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25), ramp=None,
+def draw_graph(cr, s, points, lut, ring, accent=(0.96, 0.96, 0.96), ramp=None,
                hist=None, grid_n=GRID_DEFAULT):
     _grid(cr, s, ring, ramp, hist, grid_n)
 
     _curve_path(cr, s, lut)
-    # 渐变底板上亮黄线碰到白/黄端会糊：先描一道深色衬底再上主线
+    # 渐变底板上主线碰到同色端会糊：先描一道深色衬底再上主线
     cr.set_line_width(4.6)
     cr.set_source_rgba(0.0, 0.0, 0.0, 0.42)
     cr.stroke_preserve()
@@ -1227,6 +1254,7 @@ def build_dialog(procedure, config, image, drawable, space):
         name = parts[ctx['chan']][0]
         cr.translate(x0 + GPAD, y0 + GPAD)
         draw_graph(cr, side, current(), lut, ring_of(ctx['chan']),
+                   accent=_line_of(space, name),
                    ramp=_ramp_of(space, name),
                    hist=ctx['hists'].get(name),
                    grid_n=ctx.get('grid_n', GRID_DEFAULT))
@@ -1367,6 +1395,7 @@ def build_dialog(procedure, config, image, drawable, space):
             x0, y0, side = tile_geom(t['area'])
             cr.translate(x0 + GPAD, y0 + GPAD)
             draw_graph(cr, side, pts, lut, t['ring'],
+                       accent=_line_of(space, t['part']),
                        ramp=_ramp_of(space, t['part']),
                        hist=ctx['hists'].get(t['part']),
                        grid_n=ctx.get('grid_n', GRID_DEFAULT))

@@ -153,7 +153,9 @@
        K 仍是白→黑；色相与 LCh Pull 是水平的彩虹（横轴就是色相）。渐变轴与对角线垂直，
        沿对角线方向颜色不变；曲线偏离对角线的位置身后是什么颜色，输出就落在什么颜色上，
        不用读刻度也知道拉向了哪一档。</p>
-    <p>亮黄曲线在白 / 黄端会糊，所以主线下面先描一道深色衬底；网格线取中灰、参考线
+    <p>曲线主线也按分量配色，和 PS 一样调哪个通道就用哪个颜色：CMYK 的 C / M / Y 各用
+       青 / 品红 / 黄，K、L、V 与色相用中性白；Lab 的 a 用品红、b 用黄；LCh / HSV / LCh Pull
+       的彩度用橙红。主线下面先描一道深色衬底，碰到同色端也不糊；网格线取中灰、参考线
        用暗衬 + 亮芯，深底浅底两头都看得见。单画布与平铺小格用的是同一套配色。</p>
   </div>
   <div class="dl" id="zh-sec-8">
@@ -181,7 +183,7 @@
     <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">419.7 KB · 校验：<code>SHA256 563655376716a5225a01499e5bb4496a…</code></p>
+    <p class="muted small">420.1 KB · 校验：<code>SHA256 37c6052c4dc5071fb37be44f2dc20073…</code></p>
   </div>
 </section>
 
@@ -320,9 +322,12 @@
        so the colour stays the same along the diagonal. Whatever colour sits behind a point of
        the curve is the output it maps to — no need to read the ticks to know which way you
        pushed it.</p>
-    <p>The yellow curve would vanish against white or yellow regions, so a dark backing
-       stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
-       underlay plus a light core, so both ends of the gradient stay legible. The single
+    <p>The curve line itself is coloured per component, like Photoshop: you edit a channel and
+       the line takes its colour — C / M / Y in CMYK draw cyan / magenta / yellow, while K, L, V
+       and hue components use neutral white; Lab's a is magenta and b is yellow; chroma in LCh /
+       HSV / LCh Pull is orange-red. A dark backing stroke sits underneath the line so it stays
+       legible even against its own hue; grid lines are mid-grey and the reference line has a
+       dark underlay plus a light core, so both ends of the gradient stay legible. The single
        canvas and the tiled cells share the same palette.</p>
   </div>
   <div class="dl" id="en-sec-8">
@@ -355,7 +360,7 @@
     <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">419.7 KB · checksum: <code>SHA256 563655376716a5225a01499e5bb4496a…</code></p>
+    <p class="muted small">420.1 KB · checksum: <code>SHA256 37c6052c4dc5071fb37be44f2dc20073…</code></p>
   </div>
 </section>
 
@@ -390,7 +395,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">e2c4f446</span>
+    <span class="muted">1c8f56c6</span>
   </div>
 </footer>
 <script>

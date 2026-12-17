@@ -492,6 +492,55 @@ report("CMYK 彩墨渐变渲染与灰底不同",
        render_tile(ramp='magenta') != render_tile(ramp='gray') and
        render_tile(ramp='yellow') != render_tile(ramp='gray'))
 
+
+def render_curve(accent, ramp='gray', s=160):
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, s, s)
+    cr = cairo.Context(surf)
+    pts = [(0.0, 0.0), (1.0, 1.0)]
+    lut, _id = CV.CM.build(pts)
+    CV.draw_graph(cr, s, pts, lut, False, accent=accent, ramp=ramp,
+                  hist=None, grid_n=10)
+    surf.flush()
+    return bytes(surf.get_data())
+
+
+_line_bad = []
+for _sp, _info in CV.CM.SPACES.items():
+    for _part, _ring in _info['parts']:
+        _c = CV.CURVE_LINE.get((_sp, _part))
+        if not (_c and len(_c) == 3 and
+                all(0.0 <= v <= 1.0 for v in _c)):
+            _line_bad.append((_sp, _part, _c))
+report("每个空间每个分量都有合法的曲线主线颜色", not _line_bad, _line_bad)
+
+_cc = CV._line_of('cmyk', 'C')
+_cm_ = CV._line_of('cmyk', 'M')
+_cy = CV._line_of('cmyk', 'Y')
+_ck = CV._line_of('cmyk', 'K')
+report("CMYK 主线各用本色（青 / 品红 / 黄），黑版用中性白",
+       _cc[1] > 0.8 and _cc[2] > 0.9 and _cc[0] < 0.6 and
+       _cm_[0] > 0.9 and _cm_[2] > 0.7 and _cm_[1] < 0.6 and
+       _cy[0] > 0.9 and _cy[1] > 0.8 and _cy[2] < 0.5 and
+       max(_ck) - min(_ck) < 0.1 and min(_ck) > 0.85,
+       (_cc, _cm_, _cy, _ck))
+
+report("Lab a 用品红、b 用黄，L 用中性白，三者互不相同",
+       CV._line_of('lab', 'a') != CV._line_of('lab', 'b') and
+       CV._line_of('lab', 'a') != CV._line_of('lab', 'L') and
+       CV._line_of('lab', 'b') != CV._line_of('lab', 'L') and
+       max(CV._line_of('lab', 'L')) - min(CV._line_of('lab', 'L')) < 0.1)
+
+_old_yellow = (0.95, 0.78, 0.25)
+report("主线不再统一用黄色",
+       CV._line_of('cmyk', 'C') != _old_yellow and
+       CV._line_of('cmyk', 'M') != _old_yellow and
+       CV._line_of('lab', 'L') != _old_yellow and
+       CV._line_of('lch', 'C') != _old_yellow)
+
+report("换主线颜色后曲线像素随之改变",
+       render_curve(_cc, ramp='cyan') != render_curve(_old_yellow, ramp='cyan') and
+       render_curve(_cm_, ramp='magenta') != render_curve(_old_yellow, ramp='magenta'))
+
 dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'lab')
 report("曲线对话框默认网格 10×10、带直方图",
        ctx.get('grid_n') == 10 and

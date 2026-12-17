@@ -2924,9 +2924,12 @@ PLUGIN_EN["curves"] = dict(
        so the colour stays the same along the diagonal. Whatever colour sits behind a point of
        the curve is the output it maps to — no need to read the ticks to know which way you
        pushed it.</p>
-    <p>The yellow curve would vanish against white or yellow regions, so a dark backing
-       stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
-       underlay plus a light core, so both ends of the gradient stay legible. The single
+    <p>The curve line itself is coloured per component, like Photoshop: you edit a channel and
+       the line takes its colour — C / M / Y in CMYK draw cyan / magenta / yellow, while K, L, V
+       and hue components use neutral white; Lab's a is magenta and b is yellow; chroma in LCh /
+       HSV / LCh Pull is orange-red. A dark backing stroke sits underneath the line so it stays
+       legible even against its own hue; grid lines are mid-grey and the reference line has a
+       dark underlay plus a light core, so both ends of the gradient stay legible. The single
        canvas and the tiled cells share the same palette.</p>
   </div>
   <div class="dl primary-dl">
@@ -4477,6 +4480,7 @@ PLUGIN_EN["levels"] = dict(
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
      186 for the seven component builds (property names against the operators, ranges and
      defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
-     and <code>check_tile_ui.py</code>, 71 assertions for the tiled view (checkbox off by default,
+     and <code>check_tile_ui.py</code>, 76 assertions for the tiled view (checkbox off by default,
      per-card editing, blue frame follows the active card, values kept when switching back),
-     the curve backdrop's histogram and grid sizes, and the CMYK complementary gradients.</p>""")
+     the curve backdrop's histogram and grid sizes, the CMYK complementary gradients and
+     per-component curve line colours.</p>""")
