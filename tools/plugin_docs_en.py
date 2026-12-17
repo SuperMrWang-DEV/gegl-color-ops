@@ -1026,7 +1026,8 @@ PLUGIN_EN["convert"] = dict(
       <p>Paths are the same story: <b>path → selection</b> lives in the Paths context menu and
          <b>selection → path</b> in the Select menu, while <b>channel / mask ↔ path</b> has no
          native entry at all and has to be assembled by hand. All of it now sits in one
-         submenu, named by destination.</p>
+         Convert menu, first split <b>by source</b> (Channel / Selection / Mask / Path /
+         Layer) and each item named by its destination.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Thirteen directions</h3><span class="pill">zero arguments</span></div>
@@ -1110,7 +1111,7 @@ PLUGIN_EN["convert"] = dict(
       <p><b>Channel to Mask...</b> (in the Mask group, with an ellipsis) is the
          <b>configurable</b> version of the same action: channel by name, invert, several
          layers at once.</p>
-      <p><b>Convert → Channel to Mask</b> (no ellipsis) is the one-click version: it takes the
+      <p><b>Convert → Channel → Channel to Mask</b> (no ellipsis) is the one-click version: it takes the
          channel you clicked in the dock and does not invert. Use the quick one day to day, the
          parameterised one when you need to adjust.</p>
     </div>

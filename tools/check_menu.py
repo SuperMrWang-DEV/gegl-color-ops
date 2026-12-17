@@ -107,6 +107,43 @@ PAIRS = [
      [("plugin/layer-style/layer-style.py", "explicit", False)]),
 ]
 
+# Convert 按起点分组的表：子菜单名 -> PDB 过程名（2026-12：Convert 再分一级）
+CONVERT_GROUPS = [
+    ("Channel", [
+        "lb-plugin-conv-channel-to-selection",
+        "lb-plugin-conv-channel-to-mask",
+        "lb-plugin-conv-channel-to-path",
+    ]),
+    ("Selection", [
+        "lb-plugin-conv-selection-to-channel",
+        "lb-plugin-conv-selection-to-mask",
+        "lb-plugin-conv-selection-to-path",
+    ]),
+    ("Mask", [
+        "lb-plugin-conv-mask-to-channel",
+        "lb-plugin-conv-mask-to-selection",
+        "lb-plugin-conv-mask-to-path",
+    ]),
+    ("Path", [
+        "lb-plugin-conv-path-to-selection",
+        "lb-plugin-conv-path-to-channel",
+        "lb-plugin-conv-path-to-mask",
+        "lb-plugin-conv-path-to-bitmap",
+    ]),
+    ("Layer", [
+        "lb-plugin-layer-to-channel",
+        "lb-plugin-layer-to-selection",
+        "lb-plugin-split-channels",
+    ]),
+]
+
+# 未走 convert.py 的三条：过程名 -> 源码路径（字面写 add_menu_path）
+CONVERT_FILES = {
+    "lb-plugin-layer-to-channel": "plugin/layer-to-channel/layer-to-channel.py",
+    "lb-plugin-layer-to-selection": "plugin/layer-to-selection/layer-to-selection.py",
+    "lb-plugin-split-channels": "plugin/split-channels/split-channels.py",
+}
+
 # 已配对工具不该继续写的旧扁平路径
 STALE = {
     "plugin/black-white/black-white.py": "Color/Look",
@@ -184,6 +221,74 @@ def check_pairs():
     print("%d 对成对子菜单一致，%d 个有问题%s"
           % (ok, len(bad), ("；旧路径残留 %d" % len(stale)) if stale else ""))
     return ok, len(bad) + len(stale)
+
+
+def check_convert_groups():
+    """Convert 按起点分组：插件侧菜单路径与菜单结构图（menu_map）一致。"""
+    import menu_map as MM
+
+    problems = []
+    conv = open(os.path.join(PLUGIN, "convert", "convert.py"),
+                encoding="utf-8").read()
+    # convert.py 用 MENU_BASE + SOURCE_MENU[起点] 拼路径，检查拼法还在
+    for frag in ('"<Image>/%s" % sub', '"<Layers>/%s" % sub',
+                 'sub = "%s/%s" % (MENU_BASE, SOURCE_MENU[key.split(',
+                 'MENU_BASE = "SuperMrWang/Convert"'):
+        if frag not in conv:
+            problems.append("convert.py 缺少拼路径片段：%s" % frag)
+
+    seen_conv = set()
+    for grp, procs in CONVERT_GROUPS:
+        for proc in procs:
+            if proc in CONVERT_FILES:
+                rel = CONVERT_FILES[proc]
+                src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+                for root in ("Image", "Layers"):
+                    lit = 'add_menu_path("<%s>/SuperMrWang/Convert/%s")' % (root, grp)
+                    if lit not in src:
+                        problems.append("%s 未挂到 <%s>/SuperMrWang/Convert/%s"
+                                        % (rel, root, grp))
+                if ("'%s'" % proc) not in src:
+                    problems.append("%s 缺过程 %s" % (rel, proc))
+                continue
+            seen_conv.add(proc)
+            key = proc[len("lb-plugin-conv-"):]
+            source = key.split("-to-", 1)[0]
+            if ("'%s': '%s'" % (source, grp)) not in conv:
+                problems.append("convert.py 的 SOURCE_MENU 缺 '%s': '%s'" % (source, grp))
+            if ("('%s'" % proc) not in conv:
+                problems.append("convert.py 缺过程 %s" % proc)
+
+    # convert.py 里的全部过程都要在表里（新增方向时提醒同步）
+    in_src = set(re.findall(r"\('(lb-plugin-conv-[a-z-]+)'", conv))
+    for proc in sorted(in_src - seen_conv):
+        problems.append("convert.py 的过程 %s 不在 CONVERT_GROUPS 表里" % proc)
+    for proc in sorted(seen_conv - in_src):
+        problems.append("CONVERT_GROUPS 的过程 %s 不在 convert.py 里" % proc)
+
+    # 菜单结构图：Convert 组的 cat 与表一致
+    grp = [g for g in MM.tree() if g["name"] == "Convert"]
+    if not grp:
+        problems.append("menu_map 里没有 Convert 组")
+    else:
+        cats, flat = {}, []
+        for it in grp[0]["items"]:
+            if it["kind"] == "cat":
+                cats[it["en"]] = [lf.get("proc") for lf in it["items"]]
+            else:
+                flat.append(it.get("proc") if isinstance(it, dict) else it)
+        want = {name: procs for name, procs in CONVERT_GROUPS}
+        if cats != want:
+            problems.append("menu_map 的 Convert 子菜单与分组表不一致：%s" % sorted(cats))
+        if flat:
+            problems.append("menu_map 的 Convert 组有未归组的顶层项：%s" % flat)
+
+    for p in problems[:20]:
+        print("FAIL convert %s" % p)
+    print("Convert 按起点分组：%d 个子菜单 / %d 项，%d 个问题"
+          % (len(CONVERT_GROUPS), sum(len(v) for _k, v in CONVERT_GROUPS),
+             len(problems)))
+    return len(problems)
 
 
 def check_menu_map():
@@ -348,8 +453,9 @@ def main():
         print("FAIL %-24s %-22s %s" % (d, op_id, "；".join(problems)))
     print("\n%d 个算子菜单齐全，%d 个有问题" % (ok, len(bad)))
     _n_pairs, n_pair_bad = check_pairs()
+    n_conv_bad = check_convert_groups()
     n_map_bad = check_menu_map()
-    return 1 if (bad or n_pair_bad or n_map_bad) else 0
+    return 1 if (bad or n_pair_bad or n_conv_bad or n_map_bad) else 0
 
 
 if __name__ == "__main__":

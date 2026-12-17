@@ -88,7 +88,7 @@ if [ -f "$ROOT/tools/setup-ai.bat" ] && [ -f "$ROOT/tools/setup_ai.py" ]; then
   echo "· 已复制 AI 安装器 → $DST/plug-ins/ai-setup/（菜单 SuperMrWang → AI → AI Environment）"
 fi
 echo "· 重启 GIMP 后生效（菜单栏顶层多一个 SuperMrWang，与「颜色」「图层」平级）："
-echo "    SuperMrWang → Convert    图层 → 选区 / 通道 / 一次拆出 R·G·B·Alpha（原始像素，彩色按亮度）"
+echo "    SuperMrWang → Convert    按起点分 Channel / Selection / Mask / Path / Layer 五个子菜单"
 echo "                             Channel / Selection / Mask / Path 十二向互转（零参数，点一下直接跑）"
 echo "    SuperMrWang → Mask       Alpha Curves（通道 → Alpha + alpha 曲线）/ Color Range（色彩范围）"
 echo "                             Channel to Mask（通道 → 图层蒙版）"

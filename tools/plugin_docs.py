@@ -12,9 +12,9 @@ PAGES = [
         title='Layer to Selection',
         tag=('选区', 't-mask'),
         count='图层 → 选区',
-        menu='图层右键 → SuperMrWang → Convert → Layer to Selection',
-        menus=['图层右键 → SuperMrWang → Convert → Layer to Selection',
-               'SuperMrWang → Convert → Layer to Selection'],
+        menu='图层右键 → SuperMrWang → Convert → Layer → Layer to Selection',
+        menus=['图层右键 → SuperMrWang → Convert → Layer → Layer to Selection',
+               'SuperMrWang → Convert → Layer → Layer to Selection'],
         pdb='lb-plugin-layer-to-selection(\n    image, drawables, channel, invert, operation)',
         lede="""右键点一个图层，就把它转成当前选区。GEGL 算子跑完往往留下一张灰度图，
        它往后的用途多半是当蒙版——原生流程要点四步（复制 → 建通道 → 粘贴 →
@@ -63,9 +63,9 @@ PAGES = [
         title='Layer to Channel',
         tag=('通道', 't-mask'),
         count='图层 → 通道',
-        menu='图层右键 → SuperMrWang → Convert → Layer to Channel',
-        menus=['图层右键 → SuperMrWang → Convert → Layer to Channel',
-               'SuperMrWang → Convert → Layer to Channel'],
+        menu='图层右键 → SuperMrWang → Convert → Layer → Layer to Channel',
+        menus=['图层右键 → SuperMrWang → Convert → Layer → Layer to Channel',
+               'SuperMrWang → Convert → Layer → Layer to Channel'],
         pdb='lb-plugin-layer-to-channel(\n    image, drawables, invert, name)',
         lede="""右键点一个图层，就把它变成一条新的 Alpha 通道，留档复用。恒为灰度：
        黑 = 不选中、白 = 完全选中、中间灰 = 部分选中。想拿它当蒙版，就在通道
@@ -116,9 +116,9 @@ PAGES = [
         title='Split Channels',
         tag=('通道', 't-mask'),
         count='图层 → R/G/B/A',
-        menu='SuperMrWang → Convert → Split Channels',
-        menus=['SuperMrWang → Convert → Split Channels',
-               '图层右键 → SuperMrWang → Convert → Split Channels'],
+        menu='SuperMrWang → Convert → Layer → Split Channels',
+        menus=['SuperMrWang → Convert → Layer → Split Channels',
+               '图层右键 → SuperMrWang → Convert → Layer → Split Channels'],
         pdb='lb-plugin-split-channels(\n    image, drawables, include-alpha, hide-source, prefix)',
         lede="""一个图层一次拆成多条通道：R、G、B、Alpha 各存一条，通道面板里排好，
        原图层自动隐藏留作对照。原生做法是逐条「新建通道 → 复制 → 粘贴 → 合并」，
@@ -2634,10 +2634,12 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
         tag=('转换', 't-mask'),
         count='十二向 + 位图',
         area='图层转换',
-        menu='SuperMrWang → Convert → 十三项',
-        menus=['SuperMrWang → Convert → 十三项，按目标命名',
-               '图层右键 → SuperMrWang → Convert',
-               '通道右键 / 路径右键 → SuperMrWang → Convert'],
+        menu='SuperMrWang → Convert → Channel / Selection / Mask / Path / Layer',
+        menus=['SuperMrWang → Convert → Channel → Channel to Selection / to Mask / to Path',
+               'SuperMrWang → Convert → Selection / Mask → 从它出发的三项',
+               'SuperMrWang → Convert → Path → Path to Selection / to Channel / to Mask / to Bitmap',
+               '图层右键 → SuperMrWang → Convert → 同样按起点分组',
+               '通道右键 / 路径右键 → SuperMrWang → Convert（已按源过滤，平铺）'],
         pdb='lb-plugin-conv-* 十三个过程，全部零参数',
         lede="""通道、选区、蒙版、路径四者两两互转，十二个方向各占一个菜单项，点下去
        直接执行、不弹参数框；另外一条 <b>Path to Bitmap</b> 把路径或矢量图层落成像素。原生菜单里这些路分散在四处，而且「蒙版 → 通道」
@@ -2653,7 +2655,8 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
          再「选区存通道」，两步、两处菜单。这个插件把它做成一步。</p>
       <p>路径也一样：<b>路径 → 选区</b>在路径右键里、<b>选区 → 路径</b>在选择菜单里，
          而<b>通道 / 蒙版 ↔ 路径</b>两个方向原生压根没有入口，只能自己拼两步。
-         现在这些全在同一个子菜单里，按目标命名。</p>
+         现在这些全在同一个 Convert 菜单里：先按<b>起点</b>分 Channel / Selection /
+         Mask / Path / Layer 五个子菜单，打开某一组只看到从它出发的几条，项名再按目标写。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>十三个方向</h3><span class="pill">全零参数</span></div>
@@ -2725,7 +2728,7 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
       <div class="dl-head"><h3>和 Channel to Mask 的关系</h3></div>
       <p><b>Channel to Mask...</b>（Mask 组，带省略号）是同一个动作的<b>可配置版</b>：
          能指定通道名、能反相、能一次挂多个图层。</p>
-      <p><b>Convert → Channel to Mask</b>（无省略号）是一键版：取通道面板里点中的
+      <p><b>Convert → Channel → Channel to Mask</b>（无省略号）是一键版：取通道面板里点中的
          那条、不反相。日常右键直接跑一键版，需要细调时走带参数的那个。</p>
     </div>
   </div>

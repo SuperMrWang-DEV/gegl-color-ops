@@ -10,7 +10,8 @@
 * 成对工具用 pair 节点：虚线「工具名」子菜单里，UI（Python 界面插件）
   与 OP（它驱动的 GEGL 算子）各自是一个叶子，各带跳转目标；
 * 原有分类子目录（Color → Grade / Hue / Look、Curves → Lab / LCh / …、
-  Retouch → AI / Classic）用 cat 节点，共 3 级左右；
+  Retouch → AI / Classic、Convert → Channel / Selection / Mask / Path / Layer）
+  用 cat 节点，共 3 级左右；
 * 没有配对的条目保持平铺（leaf 直接放在组里 / cat 里）；
 * 曲线预设是再一级子目录（Curves → Presets → 影调 / 色相 / 偏色 / 按色相），
   26 条都链到 plugins/curves-presets.html。
@@ -244,27 +245,43 @@ def _build():
     })
 
     # ---------------- Convert ----------------
+    # 按起点再分一级：Channel / Selection / Mask / Path / Layer。
+    # Split Channels 拆的是图层分量，起点是图层，归在 Layer 下。
     _conv = [
-        ("lb-plugin-conv-channel-to-selection", "Channel to Selection", "Channel to Selection"),
-        ("lb-plugin-conv-selection-to-channel", "Selection to Channel", "Selection to Channel"),
-        ("lb-plugin-conv-channel-to-mask", "Channel to Mask", "Channel to Mask"),
-        ("lb-plugin-conv-mask-to-channel", "Mask to Channel", "Mask to Channel"),
-        ("lb-plugin-conv-selection-to-mask", "Selection to Mask", "Selection to Mask"),
-        ("lb-plugin-conv-mask-to-selection", "Mask to Selection", "Mask to Selection"),
-        ("lb-plugin-conv-path-to-selection", "Path to Selection", "Path to Selection"),
-        ("lb-plugin-conv-selection-to-path", "Selection to Path", "Selection to Path"),
-        ("lb-plugin-conv-path-to-channel", "Path to Channel", "Path to Channel"),
-        ("lb-plugin-conv-channel-to-path", "Channel to Path", "Channel to Path"),
-        ("lb-plugin-conv-path-to-mask", "Path to Mask", "Path to Mask"),
-        ("lb-plugin-conv-mask-to-path", "Mask to Path", "Mask to Path"),
-        ("lb-plugin-conv-path-to-bitmap", "路径转位图", "Path to Bitmap"),
-        ("lb-plugin-layer-to-channel", "Layer to Channel", "Layer to Channel"),
-        ("lb-plugin-layer-to-selection", "Layer to Selection", "Layer to Selection"),
-        ("lb-plugin-split-channels", "Split Channels", "Split Channels"),
+        ("Channel", "Channel", [
+            ("lb-plugin-conv-channel-to-selection", "Channel to Selection", "Channel to Selection", "convert"),
+            ("lb-plugin-conv-channel-to-mask", "Channel to Mask", "Channel to Mask", "convert"),
+            ("lb-plugin-conv-channel-to-path", "Channel to Path", "Channel to Path", "convert"),
+        ]),
+        ("Selection", "Selection", [
+            ("lb-plugin-conv-selection-to-channel", "Selection to Channel", "Selection to Channel", "convert"),
+            ("lb-plugin-conv-selection-to-mask", "Selection to Mask", "Selection to Mask", "convert"),
+            ("lb-plugin-conv-selection-to-path", "Selection to Path", "Selection to Path", "convert"),
+        ]),
+        ("Mask", "Mask", [
+            ("lb-plugin-conv-mask-to-channel", "Mask to Channel", "Mask to Channel", "convert"),
+            ("lb-plugin-conv-mask-to-selection", "Mask to Selection", "Mask to Selection", "convert"),
+            ("lb-plugin-conv-mask-to-path", "Mask to Path", "Mask to Path", "convert"),
+        ]),
+        ("Path", "Path", [
+            ("lb-plugin-conv-path-to-selection", "Path to Selection", "Path to Selection", "convert"),
+            ("lb-plugin-conv-path-to-channel", "Path to Channel", "Path to Channel", "convert"),
+            ("lb-plugin-conv-path-to-mask", "Path to Mask", "Path to Mask", "convert"),
+            ("lb-plugin-conv-path-to-bitmap", "路径转位图", "Path to Bitmap", "convert"),
+        ]),
+        ("Layer", "Layer", [
+            ("lb-plugin-layer-to-channel", "Layer to Channel", "Layer to Channel", "layer-to-channel"),
+            ("lb-plugin-layer-to-selection", "Layer to Selection", "Layer to Selection", "layer-to-selection"),
+            ("lb-plugin-split-channels", "Split Channels", "Split Channels", "split-channels"),
+        ]),
     ]
     groups.append({
         "name": "Convert", "en": "Convert", "paired": False,
-        "items": [PL(p, z, e, "convert") for p, z, e in _conv],
+        "items": [
+            cat(gzh, gen, "%d 个" % len(rows), str(len(rows)),
+                [PL(p, z, e, href) for p, z, e, href in rows])
+            for gzh, gen, rows in _conv
+        ],
     })
 
     # ---------------- Curves ----------------

@@ -12,21 +12,15 @@
            masks and paths. No parameter dialog: every direction reads its
            source from the current context and lands in the obvious place.
 
- menu      SuperMrWang → Convert → Channel to Selection
-                              → Selection to Channel
-                              → Channel to Mask
-                              → Mask to Channel
-                              → Selection to Mask
-                              → Mask to Selection
-                              → Path to Selection
-                              → Selection to Path
-                              → Path to Channel
-                              → Channel to Path
-                              → Path to Mask
-                              → Mask to Path
-           图层右键 → SuperMrWang → Convert（同样十二项）
-           通道右键 → SuperMrWang → Convert（以通道为源的那三项）
-           路径右键 → SuperMrWang → Convert（以路径为源的那三项）
+ menu      SuperMrWang → Convert → Channel    Channel to Selection / to Mask / to Path
+                              → Selection  Selection to Channel / to Mask / to Path
+                              → Mask       Mask to Channel / to Selection / to Path
+                              → Path       Path to Selection / to Channel / to Mask / to Bitmap
+           起点（通道 / 选区 / 蒙版 / 路径）是 Convert 下的第一级子菜单，
+           打开某一组只看到「从它出发」的几条。
+           图层右键 → SuperMrWang → Convert → Channel / Selection / Mask / Path
+           通道右键 → SuperMrWang → Convert（以通道为源的那三项，平铺）
+           路径右键 → SuperMrWang → Convert（以路径为源的那四项，平铺）
 
  usage     源从上下文推断，全自动：
            · 通道 = 通道面板里右键点中的那条；没有就用面板里选中的那条，
@@ -616,6 +610,17 @@ DIRECTIONS = [
 
 BY_KEY = dict((d[2], d) for d in DIRECTIONS)
 
+# 起点（key 里 -to- 前那一段）→ Convert 下的二级子菜单名。
+# The source — the part before "-to-" — picks the Convert submenu.
+MENU_BASE = "SuperMrWang/Convert"
+
+SOURCE_MENU = {
+    'channel': 'Channel',
+    'selection': 'Selection',
+    'mask': 'Mask',
+    'path': 'Path',
+}
+
 
 class ConvertPlugin(Gimp.PlugIn):
 
@@ -628,6 +633,7 @@ class ConvertPlugin(Gimp.PlugIn):
     def do_create_procedure(self, name):
         key = name[len('lb-plugin-conv-'):]
         proc_name, label, _direction, doc_en, doc_zh = BY_KEY[key]
+        sub = "%s/%s" % (MENU_BASE, SOURCE_MENU[key.split('-to-', 1)[0]])
 
         procedure = Gimp.ImageProcedure.new(
             self, name, Gimp.PDBProcType.PLUGIN, self.run, None)
@@ -641,18 +647,21 @@ class ConvertPlugin(Gimp.PlugIn):
         # menu item runs straight away instead of opening a dialog.
         procedure.set_documentation(doc_en, doc_zh, name)
         procedure.set_menu_label(_(label))
-        procedure.add_menu_path("<Image>/SuperMrWang/Convert")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Convert")
+        # 主菜单与图层右键：按起点再分一级（Convert → Channel / Selection / …）。
+        # Image menu and Layers dock: one more level, grouped by source.
+        procedure.add_menu_path("<Image>/%s" % sub)
+        procedure.add_menu_path("<Layers>/%s" % sub)
         if key.startswith('channel-to'):
             # 以通道为源的三条也挂到通道面板右键：GIMP 会把点中的那条作为
-            # drawable 传进来，取源不用再去别处点一下。
+            # drawable 传进来，取源不用再去别处点一下。面板里本来就只有这
+            # 三条，不再套 Channel 子菜单。
             # The three channel-source directions also live in the Channels
             # dock context menu, where GIMP hands the clicked channel over.
-            procedure.add_menu_path("<Channels>/SuperMrWang/Convert")
+            procedure.add_menu_path("<Channels>/%s" % MENU_BASE)
         if key.startswith('path-to'):
             # 路径右键同理：点中的那条直接在上下文里。
             # Same for the Paths dock: the clicked path arrives in context.
-            procedure.add_menu_path("<Paths>/SuperMrWang/Convert")
+            procedure.add_menu_path("<Paths>/%s" % MENU_BASE)
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

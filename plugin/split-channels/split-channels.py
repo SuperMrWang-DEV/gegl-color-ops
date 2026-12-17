@@ -10,8 +10,8 @@
            step; the source layer is hidden so it stays available as a
            reference.
 
- menu      SuperMrWang → Convert → Split Channels
-           也挂在图层右键 SuperMrWang → Convert 下，点哪个拆哪个。
+ menu      SuperMrWang → Convert → Layer → Split Channels
+           也挂在图层右键 SuperMrWang → Convert → Layer 下，点哪个拆哪个。
 
  usage     默认拆 R / G / B / Alpha 四路，命名为「图层名 R」「图层名 G」
            「图层名 B」「图层名 Alpha」，同名通道已存在时自动加序号。灰度图
@@ -303,8 +303,8 @@ class SplitChannelsPlugin(Gimp.PlugIn):
 
         procedure.set_menu_label(_("Split Channels"))
         # 两个入口：图层右键菜单（点哪个拆哪个）+ 图像菜单
-        procedure.add_menu_path("<Layers>/SuperMrWang/Convert")
-        procedure.add_menu_path("<Image>/SuperMrWang/Convert")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Convert/Layer")
+        procedure.add_menu_path("<Image>/SuperMrWang/Convert/Layer")
 
         procedure.set_documentation(
             _("Split Channels: store each component of the layer as its own "

@@ -110,7 +110,7 @@
   <p>菜单栏顶层多了 <code>SuperMrWang</code>（和「颜色」「图层」平级），算子按
      <b>Levels</b>（色阶家族）/ <b>Component</b>（dual + compose 与 gray-to-component）/
      <b>Tone</b> / <b>Color</b> / <b>Blend</b> / <b>Mask</b> 归组；Python 插件另占
-     <b>Convert</b>（图层 → 选区 / 通道 / 拆分量）、<b>Mask</b>（Alpha Curves、Color Range）、
+     <b>Convert</b>（按起点分 Channel / Selection / Mask / Path / Layer：图层 → 选区 / 通道 / 拆分量等）、<b>Mask</b>（Alpha Curves、Color Range）、
      <b>Blend</b>（应用图像、计算）、<b>Retouch</b>（五个分量曲线 + 三个磨皮）。
      图层右键菜单用同一套 Convert / Mask / Retouch，只列对单层能用的。
      也可以在 <code>/</code>（搜索动作）里直接输算子名。</p>
@@ -334,8 +334,9 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <p>A top-level <code>SuperMrWang</code> menu appears next to Colors and Layers.
      Operators are grouped as <b>Levels</b> (the levels family), <b>Component</b>
      (dual + compose plus gray-to-component), <b>Tone</b>, <b>Color</b>, <b>Blend</b>
-     and <b>Mask</b>; the Python plug-ins take <b>Convert</b> (layer → selection /
-     channel, or one split into R/G/B/A), <b>Mask</b> (Alpha Curves, Color Range), <b>Blend</b> (Apply Image,
+     and <b>Mask</b>; the Python plug-ins take <b>Convert</b> (split by source into
+     Channel / Selection / Mask / Path / Layer: layer → selection / channel, or one
+     split into R/G/B/A), <b>Mask</b> (Alpha Curves, Color Range), <b>Blend</b> (Apply Image,
      Calculations) and <b>Retouch</b> (five component curves plus three retouching
      tools). The layer context menu uses the same Convert / Mask / Retouch split and
      only lists what works on a single layer. You can also type an operator name into
@@ -533,7 +534,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">76fcad22</span>
+    <span class="muted">d79270d0</span>
   </div>
 </footer>
 <script>

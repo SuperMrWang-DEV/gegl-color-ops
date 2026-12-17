@@ -1391,8 +1391,15 @@ def build_menu_map(ops, version):
             badge = '<span class="mm-badge paired">%s</span>' % t(
                 "%d 对子菜单" % np_, "%d paired submenus" % np_)
         else:
-            badge = '<span class="mm-badge">%s</span>' % t(
-                "保持平铺 · %d 项" % nf, "Flat · %d items" % nf)
+            nc = sum(1 for it in g["items"] if it["kind"] in ("cat", "details"))
+            if nc:
+                # 未配对但有分类子目录（Convert 按起点、Retouch 的 AI / Classic）
+                badge = '<span class="mm-badge">%s</span>' % t(
+                    "%d 个子菜单 · %d 项" % (nc, nf),
+                    "%d submenus · %d items" % (nc, nf))
+            else:
+                badge = '<span class="mm-badge">%s</span>' % t(
+                    "保持平铺 · %d 项" % nf, "Flat · %d items" % nf)
         if g.get("subgrid"):
             # Curves：7 个色彩空间各占一块，两列排；Presets 的 <details> 单独一行
             cats = [it for it in g["items"] if it["kind"] == "cat"]
@@ -2291,7 +2298,7 @@ def build_guide(version, stats):
   <p>菜单栏顶层多了 <code>SuperMrWang</code>（和「颜色」「图层」平级），算子按
      <b>Levels</b>（色阶家族）/ <b>Component</b>（dual + compose 与 gray-to-component）/
      <b>Tone</b> / <b>Color</b> / <b>Blend</b> / <b>Mask</b> 归组；Python 插件另占
-     <b>Convert</b>（图层 → 选区 / 通道 / 拆分量）、<b>Mask</b>（Alpha Curves、Color Range）、
+     <b>Convert</b>（按起点分 Channel / Selection / Mask / Path / Layer：图层 → 选区 / 通道 / 拆分量等）、<b>Mask</b>（Alpha Curves、Color Range）、
      <b>Blend</b>（应用图像、计算）、<b>Retouch</b>（五个分量曲线 + 三个磨皮）。
      图层右键菜单用同一套 Convert / Mask / Retouch，只列对单层能用的。
      也可以在 <code>/</code>（搜索动作）里直接输算子名。</p>
@@ -2517,8 +2524,9 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <p>A top-level <code>SuperMrWang</code> menu appears next to Colors and Layers.
      Operators are grouped as <b>Levels</b> (the levels family), <b>Component</b>
      (dual + compose plus gray-to-component), <b>Tone</b>, <b>Color</b>, <b>Blend</b>
-     and <b>Mask</b>; the Python plug-ins take <b>Convert</b> (layer → selection /
-     channel, or one split into R/G/B/A), <b>Mask</b> (Alpha Curves, Color Range), <b>Blend</b> (Apply Image,
+     and <b>Mask</b>; the Python plug-ins take <b>Convert</b> (split by source into
+     Channel / Selection / Mask / Path / Layer: layer → selection / channel, or one
+     split into R/G/B/A), <b>Mask</b> (Alpha Curves, Color Range), <b>Blend</b> (Apply Image,
      Calculations) and <b>Retouch</b> (five component curves plus three retouching
      tools). The layer context menu uses the same Convert / Mask / Retouch split and
      only lists what works on a single layer. You can also type an operator name into
@@ -2746,8 +2754,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-layer-to-selection.zip",
              src_dir=os.path.join(ROOT, "plugin", "layer-to-selection"),
              py="layer-to-selection.py", menu="Layer to Selection",
-             menus="    图层右键 → SuperMrWang → Convert → Layer to Selection\n"
-                   "    SuperMrWang → Convert → Layer to Selection",
+             menus="    图层右键 → SuperMrWang → Convert → Layer → Layer to Selection\n"
+                   "    SuperMrWang → Convert → Layer → Layer to Selection",
              desc="Layer to Selection：右键任意图层，把它转成当前选区"
                   "（Gray/R/G/B/Alpha、四种组合方式、可反相）。",
              pdb="lb-plugin-layer-to-selection(image, layer, channel, invert, operation)"),
@@ -2755,8 +2763,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-layer-to-channel.zip",
              src_dir=os.path.join(ROOT, "plugin", "layer-to-channel"),
              py="layer-to-channel.py", menu="Layer to Channel",
-             menus="    图层右键 → SuperMrWang → Convert → Layer to Channel\n"
-                   "    SuperMrWang → Convert → Layer to Channel",
+             menus="    图层右键 → SuperMrWang → Convert → Layer → Layer to Channel\n"
+                   "    SuperMrWang → Convert → Layer → Layer to Channel",
              desc="Layer to Channel：右键任意图层，把它变成一条新的 Alpha 通道"
                   "（恒为灰度：彩色图层先按亮度转灰度，再把灰度值写进通道）。",
              pdb="lb-plugin-layer-to-channel(image, layer, invert, name)"),
@@ -2764,8 +2772,8 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-split-channels.zip",
              src_dir=os.path.join(ROOT, "plugin", "split-channels"),
              py="split-channels.py", menu="Split Channels",
-             menus="    图层右键 → SuperMrWang → Convert → Split Channels\n"
-                   "    SuperMrWang → Convert → Split Channels",
+             menus="    图层右键 → SuperMrWang → Convert → Layer → Split Channels\n"
+                   "    SuperMrWang → Convert → Layer → Split Channels",
              desc="Split Channels：右键任意图层，一次拆出 R / G / B / Alpha 四条"
                   "通道（灰度图只出 Gray），原图层自动隐藏留作对照，通道恒为画布"
                   "大小、偏移图层界外补黑。",
@@ -3316,9 +3324,12 @@ PLUGIN_SPECS = [
              name="gegl-color-ops-plugin-convert.zip",
              src_dir=os.path.join(ROOT, "plugin", "convert"),
              py="convert.py", menu="Convert（通道 / 选区 / 蒙版 / 路径 十二向转换）",
-             menus="    SuperMrWang → Convert → 十二项，通道 / 选区 / 蒙版 / 路径两两互转\n"
-                   "    图层右键 / 通道右键 / 路径右键 → SuperMrWang → Convert",
+             menus="    SuperMrWang → Convert → Channel → Channel to Selection / to Mask / to Path\n"
+                   "    SuperMrWang → Convert → Selection / Mask / Path → 从该起点出发的各项\n"
+                   "    图层右键 → SuperMrWang → Convert → 同样按起点分组\n"
+                   "    通道右键 / 路径右键 → SuperMrWang → Convert（已按源过滤，平铺）",
              desc="Convert：通道、选区、蒙版、路径四者两两互转，十二个方向各一个菜单项，"
+                  "按起点分 Channel / Selection / Mask / Path 四个子菜单，"
                   "零参数、点一下直接执行。源全从上下文取：通道 / 路径面板选中那条、"
                   "当前选区、当前图层的蒙版。原生缺的「蒙版 → 通道」「通道 / 蒙版 ↔ 路径」"
                   "也补成一步；路径只管几何，位图进路径按 50% 等值线取轮廓。",
@@ -3832,7 +3843,7 @@ def build_plugin_bundle(out_dir):
     SuperMrWang → AI        AI Inpaint（简版 / 高级版）、AI Environment（装/起 ComfyUI）
     SuperMrWang → Retouch   传统 / AI 两组：高低频 / 双曲线 / 中性灰磨皮
     SuperMrWang → Mask       Alpha Curves
-    SuperMrWang → Convert    Layer to Selection / Layer to Channel / Split Channels
+    SuperMrWang → Convert    按起点分 Channel / Selection / Mask / Path / Layer 五个子菜单
     图层右键 → SuperMrWang   同上全部
 
 AI 局部重绘还要一个在跑的 ComfyUI。没装的话：

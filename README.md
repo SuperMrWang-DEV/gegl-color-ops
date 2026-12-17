@@ -258,7 +258,7 @@ GEGL 算子只接住了像素计算那一半；**输入选择**（任意打开�
   - **Load result as selection（同时载入为选区）**：结果写成通道/灰度图层/
     图层 alpha 的同时，把同一份灰度也载入为活动选区，一步到位。批处理参数
     `load-selection`。已经存在的灰度图层可以用 layer-to-selection 插件的
-    **SuperMrWang → Convert → Layer to Selection** 事后转
+    **SuperMrWang → Convert → Layer → Layer to Selection** 事后转
 - 写入通道/灰度图层时会**临时挂起当前选区**（shadow buffer 的合并会遵守选区，
   否则新通道在选区外是黑的），写完后按需恢复旧选区或换成新结果
 - 像素内核 `tools/blend_core.c` 编成 `blend_core.dll` 由 ctypes 调用，公式
@@ -315,16 +315,14 @@ R 通道**、**有选区时转通道不被截断**、四种组合方式）。
 ### Python 插件：plugin/convert（十二向转换 + 路径转位图）
 
 ```
-SuperMrWang → Convert → Channel to Selection / Selection to Channel
-                      → Channel to Mask / Mask to Channel
-                      → Selection to Mask / Mask to Selection
-                      → Path to Selection / Selection to Path
-                      → Path to Channel / Channel to Path
-                      → Path to Mask / Mask to Path
-                      → Path to Bitmap
-图层右键 → SuperMrWang → Convert（同样十三项）
-通道右键 → SuperMrWang → Convert（以通道为源的三项）
-路径右键 → SuperMrWang → Convert（以路径为源的四项）
+SuperMrWang → Convert → Channel    Channel to Selection / to Mask / to Path
+                      → Selection  Selection to Channel / to Mask / to Path
+                      → Mask       Mask to Channel / to Selection / to Path
+                      → Path       Path to Selection / to Channel / to Mask / to Bitmap
+                      → Layer      Layer to Channel / Layer to Selection / Split Channels
+图层右键 → SuperMrWang → Convert → Channel / Selection / Mask / Path / Layer（同样按起点分组）
+通道右键 → SuperMrWang → Convert（以通道为源的三项，平铺）
+路径右键 → SuperMrWang → Convert（以路径为源的四项，平铺）
 ```
 
 **只是原生方式的便捷实现**：不新增任何算法，十二个方向全部转调 GIMP 自带的 PDB 过程，
@@ -464,7 +462,7 @@ python-fu-eval 里，不要求插件已安装）。
 **一个图层拆成多条通道。** 和 `layer-to-channel` 是一对：那个把整层压成**一条**
 灰度通道，这个保留**分量本身**、一次出多条。
 
-- 入口：**SuperMrWang → Convert → Split Channels**，也挂在图层右键同一个位置
+- 入口：**SuperMrWang → Convert → Layer → Split Channels**，也挂在图层右键同一个位置
 - 默认拆 **R / G / B / Alpha** 四路，命名「图层名 R」「图层名 G」「图层名 B」
   「图层名 Alpha」；同名通道已存在自动加序号，不覆盖已有内容
 - 灰度图 R = G = B，拆三路是三条一样的通道，没有意义——这种图只出 **Gray**，
@@ -2669,6 +2667,20 @@ SuperMrWang → Curves → Lab → Lab Split Curves → { Lab 分量曲线（UI�
 网页版结构图在 `docs/menu.html`（源数据 `tools/menu_map.py`）：17 个分组、35 对子菜单，
 每个条目都链到对应的算子页或插件页，带搜索与分组跳转。
 
+**Convert 按起点分组（2026-12）**：Convert 菜单再分一级，起点（从什么转出来）就是
+子菜单，打开某一组只看到从它出发的几条：
+
+```
+SuperMrWang → Convert → Channel    → { Channel to Selection, Channel to Mask, Channel to Path }
+                      → Selection  → { Selection to Channel, Selection to Mask, Selection to Path }
+                      → Mask       → { Mask to Channel, Mask to Selection, Mask to Path }
+                      → Path       → { Path to Selection, Path to Channel, Path to Mask, Path to Bitmap }
+                      → Layer      → { Layer to Channel, Layer to Selection, Split Channels }
+```
+
+图层右键的 `SuperMrWang → Convert` 同样按起点分组；通道右键、路径右键本来就只列
+以自己为源的几条，保持平铺。分组表见 `tools/check_menu.py` 的 `CONVERT_GROUPS`。
+
 35 对完整清单见 `tools/check_menu.py` 的 `PAIRS`（C 侧 `tools/set_menu_group.py`
 的 `SUBMENU` 与插件侧 `add_menu_path` 必须一致，CI 会校验）：
 
@@ -2681,9 +2693,10 @@ SuperMrWang → Curves → Lab → Lab Split Curves → { Lab 分量曲线（UI�
 - Mask：`Mask/Alpha Curves`、`Mask/Color Range`、`Mask/Max-Min`；
 - Distort：`Distort/{Puppet Warp, Mesh Warp, Lens Correction}`；Layer：`Layer/Layer Style`。
 
-没有配对的条目保持平铺：纯插件（AI / Convert / Observe / Retouch / Tools / 消失点等）、
+没有配对的条目保持平铺：纯插件（AI / Observe / Retouch / Tools / 消失点等）、
 没有界面的算子（Displace、Dither、Tone 全家、Sharpen / Noise 等）和 `Component`
-下的共享助手（灰度 → 分量、分量观察层）。
+下的共享助手（灰度 → 分量、分量观察层）。其中 Convert 按起点再分一级（见上），
+Retouch 分 AI / Classic 两组，都不属于「成对子菜单」。
 
 75 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
