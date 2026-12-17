@@ -49,6 +49,9 @@ SUITES = [
     ("check_curves_presets", "python"),
     ("check_curves_presets_gimp", "gimp"),
     ("check_curves_live_sync", "gimp"),
+    # 色彩均衡器（darktable Color Equalizer 风格）：数学内核 + 真 GIMP 对话框
+    ("check_color_equalizer", "python"),
+    ("check_color_equalizer_gimp", "gimp"),
     # 无预览变体：同一份对话框的另一个入口，验「没有缩略图」与实时画布不退化
     # 八个「套壳」参数对话框的无预览入口：黑白 / 通道混合 / 照片滤镜 /
     # 可选颜色 / 色相饱和度 / 清晰度去朦胧 / 镜头校正 / 分离色调

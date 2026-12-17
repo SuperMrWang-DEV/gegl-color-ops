@@ -74,6 +74,7 @@ gegl-color-ops/
 ├── plugin/black-white/       # Python 插件：黑白（六色权重转灰 + 色调，13 组预设）
 ├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
+├── plugin/color-equalizer/   # Python 插件：色彩均衡器（darktable Color Equalizer 风格：三条长条 × 8 节点，色相 / 饱和度 / 明度，复用 lb:lch-pull）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -89,9 +90,9 @@ gegl-color-ops/
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 五十七个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 五十八个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  五十七个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  五十八个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
@@ -1176,6 +1177,26 @@ PS 的「木偶变形」在这里是：**在图层上点几个钉子、拖住钉
 `tools/check_warp_gimp.py`（65 条，真 GIMP：过程注册与参数表、像素真的搬走、圈外
 逐像素字节相等、alpha、无 alpha 图层的写回格式、新图层输出、四种守卫、对话框与
 预览、**ARAP 档真的改像素且不碰远处、切档时滑杆联动**、768×1024 全流程）。
+
+### Python 插件：plugin/color-equalizer（色彩均衡器 / Color Equalizer）
+
+照 darktable 的 **Color Equalizer** 做的：横轴是色相彩虹带，三条长条上下排开 ——
+**色相 / 饱和度 / 明度**，每条 8 个等距节点。拖节点给那一段色相加减，底部
+「节点位置」在 ±22.5° 内把 8 个节点一起左右平移；节点之间走周期单调三次插值
+（0°/360° 无缝、不过冲）。左键拖节点改值、右键归零、每条可单独归零、底部全部重置。
+
+- 打开就插临时副本层，节点一拖主画布实时变；应用后是图层上的**活滤镜**
+  （`lb:lch-pull`），重开读回节点与平移；选「写入本层」把结果烘焙进像素。
+- 内核复用 `lb:lch-pull`：8 个节点插值成三条周期曲线（各 25 个采样点）写进
+  `curves` 属性。落地 CIE LCh(ab)（D50）：色相旋转 ±180°、饱和度乘性 ×0.2…1.8、
+  明度加性 ±50 L*；彩度 < 6 的中性灰不吃偏移。
+- 状态串 `pos=…|h=…|s=…|l=…` 同时写进图层寄生数据 `supermrwang-color-equalizer`；
+  若图层上已有曲线插件的 `lb:lch-pull` 滤镜且无寄生数据，会在 8 个默认节点色相
+  上读回曲线接着改同一条滤镜。
+
+回归：`tools/check_color_equalizer.py`（62 条，纯 Python 数学）+ 
+`tools/check_color_equalizer_gimp.py`（43 条，真 GIMP：贴皮、实时副本、节点平移、
+滤镜读写、恒等逐字节不变、红色提 / 降饱和方向）。
 
 ### Python 插件：plugin/hue-saturation（色相 / 饱和度）
 

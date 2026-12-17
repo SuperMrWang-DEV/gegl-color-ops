@@ -203,6 +203,17 @@
        原版对话框的好几倍。</summary>
   </entry>
   <entry>
+    <title>插件 · 色彩均衡器（Color Equalizer，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/color-equalizer.html"/>
+    <id>tag:github.com,2026:plugin-color-equalizer</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>照着 darktable 的 Color Equalizer 做的：横轴是色相彩虹带，三条长条
+       上下排开 —— 色相、饱和度、明度，每条上有 8 个等距节点，拖节点就是给
+       那一段色相加减。底下「节点位置」把 8 个节点一起左右挪，想调哪个色相
+       就把它挪到节点下面。内核没有新写 C：复用 lb:lch-pull 的
+       三条按色相偏移曲线。</summary>
+  </entry>
+  <entry>
     <title>插件 · 可选颜色（Selective Color，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/cmyk-primary-correction.html"/>
     <id>tag:github.com,2026:plugin-cmyk-primary-correction</id>

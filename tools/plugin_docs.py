@@ -3085,6 +3085,7 @@ BRIEF = {
     "color-scope": "把整幅图的像素搬进 Lab，画成能转的三维点云——歪的虚线框是 sRGB 色域，聚类直接标出占画面多少。",
     "filter-graph": "把当前图层的非破坏滤镜画成一条链：算子名、改过的参数、混合模式与不透明度，关掉的画虚线。",
     "cmyk-primary-correction": "PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。",
+    "color-equalizer": "照 darktable Color Equalizer 做的：三条彩虹长条上下排开，每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，复用 lb:lch-pull。",
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
@@ -3168,6 +3169,7 @@ TAG_EN = {"曲线": "Curves", "调色": "Color", "磨皮": "Retouching", "工具
           "影调": "Tone", "合成": "Composite", "降噪": "Denoise"}
 
 TITLE_EN = {
+    "color-equalizer": "Color Equalizer (UI)",
     "cmyk-primary-correction": "Selective Color (UI)",
     "hue-saturation": "Hue/Saturation (UI)",
     "ring-palette": "Ring Palette",
@@ -3225,6 +3227,7 @@ BRIEF_EN = {
     "color-scope": "Move every pixel into CIELAB and draw a rotatable 3-D point cloud: the skewed box is the sRGB gamut, clusters are named with their share of the image.",
     "filter-graph": "Draw the layer's live filters as a chain: operator, parameters you actually changed, blend mode and opacity; disabled filters are dashed.",
     "cmyk-primary-correction": "Selective Color like Photoshop's: nine colour bands each keep their own C/M/Y/K, four sliders at a time, with a dot on the cells you changed.",
+    "color-equalizer": "A darktable Color Equalizer clone: three stacked hue-rainbow strips, eight nodes each for hue / saturation / lightness, a node-placement slider; backed by lb:lch-pull.",
     "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
@@ -3404,6 +3407,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "convert": "图层转换",
         "cmyk-primary-correction": "Color",
         "hue-saturation": "Color",
+        "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
         "ai-expand": "AI",
@@ -3444,6 +3448,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
 DEPS = {
     "cmyk-primary-correction": ["lb:cmyk-primary-correction"],
     "hue-saturation": ["lb:hue-saturation"],
+    "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
     "ai-upscale": [],
@@ -3906,6 +3911,77 @@ PAGES.append(dict(
       <p>结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框把九组读回来接着改。
          回归 <code>check_cmyk_primary.py</code> 26 项：九组全零逐字节等于原图、红组
          加青只动红区、滑块与数值框同步、状态串往返、重开读回。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='color-equalizer',
+    slug='color-equalizer',
+    title='色彩均衡器（Color Equalizer，UI）',
+    tag=('调色', 't-color'),
+    count='三条长条 · 8 节点',
+    area='Color',
+    menu='SuperMrWang → Color → Hue → 色彩均衡器（UI）…',
+    menus=['SuperMrWang → Color → Hue → 色彩均衡器（UI）…'],
+    menus_en=['SuperMrWang → Color → Hue → Color Equalizer (UI)…'],
+    pdb='lb-plugin-color-equalizer(image, drawable, params, output)',
+    lede="""照着 darktable 的 Color Equalizer 做的：横轴是色相彩虹带，三条长条
+       上下排开 —— 色相、饱和度、明度，每条上有 8 个等距节点，拖节点就是给
+       那一段色相加减。底下「节点位置」把 8 个节点一起左右挪，想调哪个色相
+       就把它挪到节点下面。内核没有新写 C：复用 <code>lb:lch-pull</code> 的
+       三条按色相偏移曲线。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>三条长条，各管一件事</h3><span class="pill">8 个节点</span></div>
+      <p>横轴是整个色相环，底色就是色相本身。<b>色相</b>条上下拖是旋转色相
+         （±180°），<b>饱和度</b>条是乘性缩放（×0.2…×1.8），<b>明度</b>条是
+         加性的 L* 偏移（±50）。节点之间走周期单调三次插值：0° 和 360° 接缝
+         连续，也不会在节点之间冒出新峰。</p>
+      <p>左键拖节点改值，右键点节点归零；每条右上有「归零」，底部「全部重置」
+         清空 24 个节点。悬停节点时右上角会写出「颜色名 角度 · 当前值」。</p>
+      <ul class="deps">
+        <li><b>换季</b> · 把黄色那一段色相往橙红转，其余不动</li>
+        <li><b>压天空</b> · 只把蓝色 / 青色那一段明度压低</li>
+        <li><b>肤色退红</b> · 红橙一段饱和度往下拖一点</li>
+        <li><b>统一冷调</b> · 整体饱和度轻抬，蓝紫一段明度加一点</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>节点位置与实时预览</h3></div>
+      <p>8 个节点默认落在 0° / 45° / … / 315°；「节点位置」在 ±22.5° 内整体
+         平移，等于把 8 个节点按到任意半格位置，节点上的数值跟着节点走。</p>
+      <p>打开对话框就在原图层上方插一条临时副本，节点一拖主画布立刻变；
+         关窗（含取消）副本消失，原图零改动。点「应用」后变成图层上的
+         <b>活滤镜</b>，重开对话框会把上次的节点与平移读回来；选「写入本层」
+         则把结果烘焙进像素。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>内核：复用 LCh Pull，而不是另写算子</h3><span class="pill">lb:lch-pull</span></div>
+      <p><code>lb:lch-pull</code> 原本就是「同一个色相，三条按色相取值的偏移曲线
+         分别给出明度偏移、彩度乘数、色相旋转」，和 Color Equalizer 的三条长条
+         是同一张映射；界面把 8 个节点插值成三条周期曲线（各 25 个采样点），
+         写进它的 <code>curves</code> 属性。</p>
+      <p>落地空间是 CIE LCh(ab)（D50），不是 darktable 的 dt UCS HSB：明度加性、
+         彩度乘性、色相旋转，彩度低于 6 的中性灰不吃偏移（色相在那里是数值
+         噪声）。8 个节点映射：明度 ±50 L*、饱和 −100…+100%（×0.2…×1.8）、
+         色相 ±180°。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>状态与读回</h3></div>
+      <p>状态串是 <code>pos=…|h=…|s=…|l=…</code>，每段 8 个值；同一份串同时写进
+         图层寄生数据 <code>supermrwang-color-equalizer</code>，所以关掉 GIMP
+         再开、或 XCF 换机都还在。</p>
+      <p>如果图层上已经有曲线插件写的 <code>lb:lch-pull</code> 滤镜而还没有
+         寄生数据，对话框会在 0° / 45° / … 八个节点色相上读回曲线，接着改
+         同一条滤镜。</p>
+      <p>回归 <code>check_color_equalizer.py</code> 62 项（纯 Python：节点精度、
+         周期与单调、状态往返、曲线串与量程、读回）+
+         <code>check_color_equalizer_gimp.py</code> 43 项（真 GIMP：贴皮、实时
+         副本、节点平移、滤镜读写、恒等逐字节不变、红色提饱和 / 降饱和方向）。</p>
     </div>
   </div>""",
 ))

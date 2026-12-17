@@ -3803,6 +3803,76 @@ PLUGIN_EN["cmyk-primary-correction"] = dict(
   </div>""",
 )
 
+PLUGIN_EN["color-equalizer"] = dict(
+    lede="""Modelled on darktable's Color Equalizer: the horizontal axis is the hue
+   ring, and three long strips are stacked — hue, saturation, lightness — each
+   with eight equally spaced nodes. Drag a node to push that hue band up or down;
+   the node-placement slider slides all eight together. No new C kernel: it
+   reuses <code>lb:lch-pull</code>'s three hue-indexed offset curves.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Three strips, one job each</h3><span class="pill">8 nodes</span></div>
+      <p>The strip background is the hue ring itself. The <b>hue</b> strip rotates
+         hue (±180°), the <b>saturation</b> strip scales chroma (×0.2…1.8) and
+         the <b>lightness</b> strip adds an L* offset (±50). Nodes are joined by
+         periodic monotone cubic interpolation, so 0° and 360° meet without a
+         seam and no new peaks appear between nodes.</p>
+      <p>Left-drag a node to change it, right-click a node to zero it; each
+         strip has its own reset and the bottom button clears all 24 nodes.
+         Hovering a node shows "colour name angle · value" on the right.</p>
+      <ul class="deps">
+        <li><b>Season shift</b> · rotate the yellow band toward orange-red, leave the rest</li>
+        <li><b>Darker sky</b> · pull lightness down on the blue / cyan band only</li>
+        <li><b>Calm skin</b> · nudge saturation down around red-orange</li>
+        <li><b>Cooler overall</b> · lift saturation a touch, brighten blue-violet slightly</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Node placement and live preview</h3></div>
+      <p>The eight nodes sit at 0° / 45° / … / 315° by default; node placement
+         shifts the whole set within ±22.5°, so any hue can be brought under a
+         node. Values stay attached to the nodes.</p>
+      <p>Opening the dialog inserts a temporary copy above the layer, so the main
+         canvas updates while you drag. Cancel removes the copy and leaves the
+         original untouched. Apply attaches an editable <b>live filter</b>; the
+         next run reads the nodes and placement back. "Bake into this layer"
+         merges the result into the pixels instead.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Kernel: reuse LCh Pull, not a new operator</h3><span class="pill">lb:lch-pull</span></div>
+      <p><code>lb:lch-pull</code> already means "for one hue, three offset curves
+         indexed by hue give a lightness shift, a chroma multiplier and a hue
+         rotation" — the same mapping as the Color Equalizer strips. The dialog
+         interpolates eight nodes into three periodic curves (25 sample points
+         each) and writes them into its <code>curves</code> property.</p>
+      <p>The colour space is CIE LCh(ab) (D50), not darktable's dt UCS HSB:
+         lightness is additive, chroma multiplicative, hue a rotation, and
+         neutrals below C* 6 are left alone (their hue is numerical noise).
+         Node ranges: lightness ±50 L*, saturation −100…+100% (×0.2…1.8), hue
+         ±180°.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>State and read-back</h3></div>
+      <p>The state string is <code>pos=…|h=…|s=…|l=…</code> with eight values per
+         strip. The same string is stored as the layer parasite
+         <code>supermrwang-color-equalizer</code>, so it survives closing GIMP
+         or moving the XCF to another machine.</p>
+      <p>If the layer already carries an <code>lb:lch-pull</code> filter written
+         by the Curves plug-in and has no parasite yet, the dialog samples that
+         curve at the eight default node hues and keeps editing the same filter.</p>
+      <p>Regressions: <code>check_color_equalizer.py</code>, 62 checks (pure
+         Python: node accuracy, periodicity and monotonicity, state round-trip,
+         curve string and ranges, read-back) plus
+         <code>check_color_equalizer_gimp.py</code>, 43 checks (real GIMP: skin,
+         live copy, node placement, filter round-trip, byte-identical identity,
+         red saturation up / down direction).</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["hue-saturation"] = dict(
     lede="""The classic Hue/Saturation: one global hue / saturation / lightness set plus
    six hue ranges — red, yellow, green, cyan, blue, magenta — each keeping its own values,
