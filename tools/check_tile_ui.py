@@ -565,13 +565,16 @@ img, lay = make_image()
 dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'lab')
 dlg.show_all()
 pump()
-report("取色器默认收起、Pick 未按下",
-       not ctx['pick_mode'] and not ctx['pick_card'].get_visible() and
-       not ctx['pick_btn'].get_active())
-ctx['pick_btn'].set_active(True)
+report("取色器默认收起、Pick 与 Preview 都未按下",
+       not ctx['pick_mode'] and not ctx['preview_open'] and
+       not ctx['pick_card'].get_visible() and
+       not ctx['pick_btn'].get_active() and
+       not ctx['preview_btn'].get_active())
+ctx['preview_btn'].set_active(True)
 pump()
-report("按下 Pick 展开预览卡并载入缩略图",
-       ctx['pick_mode'] and ctx['pick_card'].get_visible() and
+report("按下 Preview 只展开预览卡并载入缩略图，不进入 Pick 模式",
+       ctx['preview_open'] and ctx['pick_card'].get_visible() and
+       not ctx['pick_mode'] and not ctx['pick_btn'].get_active() and
        bool(ctx['pick_thumb']) and ctx['pick_thumb']['w'] == 96 and
        ctx['pick_thumb']['h'] == 72 and
        len(ctx['pick_thumb']['data']) == 96 * 72 * 4,
@@ -628,6 +631,17 @@ report("预览图点击映射到对应像素并加 L 点",
        len(ctx['state']['L']) == 3 and
        any(abs(px - exp_l) < 1e-6 for px, py in ctx['state']['L']),
        (sx, sy, round(exp_l, 4), len(ctx['state']['L'])))
+report("预览卡点击取色不需要 Pick 模式", not ctx['pick_mode'])
+
+ctx['preview_btn'].set_active(False)
+pump(2)
+report("取消 Preview 收起预览卡",
+       not ctx['preview_open'] and not ctx['pick_card'].get_visible())
+ctx['pick_btn'].set_active(True)
+pump(2)
+report("按下 Pick 不展开预览卡（两者独立）",
+       ctx['pick_mode'] and not ctx['pick_card'].get_visible() and
+       not ctx['preview_btn'].get_active())
 
 # 跟 GIMP 取色器联动：前景色一变（在画布上用取色器点一下）就加点
 old_fg = Gimp.context_get_foreground()
@@ -670,10 +684,20 @@ report("平铺模式取色加到当前小卡通道",
 ctx['tile_chk'].set_active(False)
 pump(3)
 
+ctx['preview_btn'].set_active(True)
+pump(3)
+report("Pick 模式下仍可单独展开预览卡",
+       ctx['pick_mode'] and ctx['preview_open'] and
+       ctx['pick_card'].get_visible())
 ctx['pick_btn'].set_active(False)
 pump(3)
-report("取消 Pick 收起预览卡",
-       not ctx['pick_mode'] and not ctx['pick_card'].get_visible())
+report("取消 Pick 不收起预览卡",
+       not ctx['pick_mode'] and ctx['preview_open'] and
+       ctx['pick_card'].get_visible())
+ctx['preview_btn'].set_active(False)
+pump(3)
+report("取消 Preview 收起预览卡",
+       not ctx['preview_open'] and not ctx['pick_card'].get_visible())
 Gimp.context_set_foreground(old_fg)
 CV.live_end(ctx.get('live'))
 dlg.destroy()

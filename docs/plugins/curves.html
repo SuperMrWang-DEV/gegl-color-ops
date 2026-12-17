@@ -170,14 +170,15 @@
   </div>
   <div class="dl" id="zh-sec-9">
     <div class="dl-head"><h3>取色器</h3><span class="pill">从画面加点</span></div>
-    <p>通道行多了 <b>Pick</b> 按钮：点开后在右侧展开当前图层的缩略预览，在预览上点哪个
-       颜色，就在当前通道的曲线上、该颜色分量值对应的横坐标处加一个控制点（纵坐标取曲线
-       当前值，形状先不变，再拖这个点就能只改这一档）。同一颜色重复点不会叠点，邻近已有
-       点时直接复用；预览上的白圈标出取过的位置，下方显示分量读数与色块。平铺时加到当前
-       激活的小卡通道；LCh Pull 三条曲线的横轴都是色相，取色按色相定位。</p>
-    <p>也可以先在 GIMP 里切到<b>取色器</b>（O 键）再点主画布：对话框会盯着前景色，颜色一变
-       同样在曲线上加点（按 babl 口径换算到当前空间）。取的是当前图层原始像素，也就是曲线
-       的输入；不点 Pick 时对话框和原来完全一样。</p>
+    <p>通道行有两个按钮，各管一件事：<b>Preview</b> 展开 / 收起当前图层的缩略预览，在预览上
+       点哪个颜色，就在当前通道的曲线上、该颜色分量值对应的横坐标处加一个控制点（纵坐标取
+       曲线当前值，形状先不变，再拖这个点就能只改这一档）；同一颜色重复点不会叠点，邻近
+       已有点时直接复用；预览上的白圈标出取过的位置，下方显示分量读数与色块。平铺时加到
+       当前激活的小卡通道；LCh Pull 三条曲线的横轴都是色相，取色按色相定位。</p>
+    <p><b>Pick</b> 是单独的画布取色开关：按下后切到 GIMP 的<b>取色器</b>（O 键）点主画布，
+       对话框盯着前景色，颜色一变同样在曲线上加点（按 babl 口径换算到当前空间）。取的是
+       当前图层原始像素，也就是曲线的输入。两个按钮互不影响：不展开预览也能用画布取色，
+       开着 Pick 也可以单独收起预览；两个都不按，对话框和原来完全一样。</p>
   </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
@@ -194,7 +195,7 @@
     <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">424.5 KB · 校验：<code>SHA256 e717781f7435c2786aa1a9c71804714e…</code></p>
+    <p class="muted small">424.9 KB · 校验：<code>SHA256 b13fe3f507af1ec74303eb402196e096…</code></p>
   </div>
 </section>
 
@@ -357,18 +358,21 @@
   </div>
   <div class="dl" id="en-sec-9">
     <div class="dl-head"><h3>Colour picker</h3><span class="pill">add a point from the image</span></div>
-    <p>A <b>Pick</b> button sits in the channel row: it opens a preview of the current layer on
-       the right, and clicking any colour in the preview adds a control point on the current
-       channel's curve at that colour's component value (its y comes from the curve itself, so
-       the shape does not jump — drag the point to move just that tone). Picking the same colour
-       twice does not stack points, and a nearby existing point is reused; white rings mark
-       picked spots and the readout below shows the component value with a colour swatch. In
-       tiled view the point goes to the active card's channel; in LCh Pull all three curves use
-       hue as the x axis, so picking positions by hue.</p>
-    <p>You can also switch to GIMP's own <b>Color Picker</b> (press O) and click the main canvas:
-       the dialog watches the foreground colour and adds the same point whenever it changes
-       (converted into the current space through babl). Sampling reads the layer's original
-       pixels, i.e. the curve's input; with Pick off the dialog is exactly as before.</p>
+    <p>Two buttons share the channel row, each with one job. <b>Preview</b> opens or closes a
+       preview of the current layer; clicking any colour in it adds a control point on the
+       current channel's curve at that colour's component value (its y comes from the curve
+       itself, so the shape does not jump — drag the point to move just that tone). Picking the
+       same colour twice does not stack points, and a nearby existing point is reused; white
+       rings mark picked spots and the readout below shows the component value with a colour
+       swatch. In tiled view the point goes to the active card's channel; in LCh Pull all three
+       curves use hue as the x axis, so picking positions by hue.</p>
+    <p><b>Pick</b> is a separate canvas-sampling switch: press it, switch to GIMP's own
+       <b>Color Picker</b> (press O) and click the main canvas. The dialog watches the
+       foreground colour and adds the same point whenever it changes (converted into the
+       current space through babl). Sampling reads the layer's original pixels, i.e. the
+       curve's input. The two buttons are independent: canvas sampling works with the preview
+       closed, and the preview can be closed while Pick stays on; with both off the dialog is
+       exactly as before.</p>
   </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
@@ -386,7 +390,7 @@
     <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">424.5 KB · checksum: <code>SHA256 e717781f7435c2786aa1a9c71804714e…</code></p>
+    <p class="muted small">424.9 KB · checksum: <code>SHA256 b13fe3f507af1ec74303eb402196e096…</code></p>
   </div>
 </section>
 
@@ -421,7 +425,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">28e9e812</span>
+    <span class="muted">1c4fa6a3</span>
   </div>
 </footer>
 <script>

@@ -1088,8 +1088,16 @@ def build_dialog(procedure, config, image, drawable, space):
     pick_btn = Gtk.ToggleButton.new_with_label(_("Pick"))
     pick_btn.get_style_context().add_class('lb-ghost')
     pick_btn.set_tooltip_text(
-        _("Pick a colour from the image and add its point to the curve"))
+        _("Sample colours with GIMP's Color Picker (O) on the canvas and "
+          "add them to the curve"))
     chan_row.add(pick_btn)
+
+    preview_btn = Gtk.ToggleButton.new_with_label(_("Preview"))
+    preview_btn.get_style_context().add_class('lb-ghost')
+    preview_btn.set_tooltip_text(
+        _("Show or hide the preview thumbnail; click a colour in it to add "
+          "its point to the curve"))
+    chan_row.add(preview_btn)
 
     reset = Gtk.Button.new_with_label(_("Reset"))
     reset.get_style_context().add_class('lb-ghost')
@@ -1171,7 +1179,7 @@ def build_dialog(procedure, config, image, drawable, space):
     # 两行短句：底栏左边是提示、右边是输出方式，第一行太长会被挤成三行
     hint_text = "%s\n%s" % (
         _("Click to add · drag to bend · right-click to remove"),
-        _("Pick shows a preview to sample colours · the canvas is the live preview"))
+        _("Preview samples a thumbnail · Pick follows GIMP's picker (O)"))
     hint = _label(hint_text, dim=True, cls='lb-hint')
     hint.set_hexpand(True)
     # 不换行：带 wrap 的 Label 最小高度按「极窄宽度下折几行」算，实测 156 px
@@ -1215,7 +1223,7 @@ def build_dialog(procedure, config, image, drawable, space):
         'grid_n': GRID_DEFAULT, 'grid_combo': grid_combo,
         'hists': _space_hists(drawable, space),
         'combo': combo, 'combo_out': combo_out, 'config': config,
-        'reset_btn': reset, 'pick_btn': pick_btn,
+        'reset_btn': reset, 'pick_btn': pick_btn, 'preview_btn': preview_btn,
         'preset': combo_preset, 'presets': space_presets,
         'pull': pull,
         'limit': lambda: (dict(pull['limit']) if space == PULL_SPACE else None),
@@ -1264,15 +1272,16 @@ def build_dialog(procedure, config, image, drawable, space):
     pick_info_row.add(pick_info)
     pick_card.add(pick_info_row)
     pick_card.add(_label(
-        _("Click the preview, or switch to GIMP's Color Picker (O) and "
-          "click the canvas"),
+        _("Click the preview, or press Pick and use GIMP's Color Picker (O) "
+          "on the canvas"),
         dim=True, cls='lb-hint'))
     pick_card.show_all()
     pick_card.set_no_show_all(True)
     pick_card.hide()
     top.pack_start(pick_card, False, False, 0)
     ctx.update({
-        'pick_mode': False, 'pick_card': pick_card, 'pick_area': pick_area,
+        'pick_mode': False, 'preview_open': False,
+        'pick_card': pick_card, 'pick_area': pick_area,
         'pick_swatch': pick_swatch, 'pick_info': pick_info,
         'pick_marks': [], 'pick_rgb': None, 'pick_thumb': None,
         'pick_timer': None, 'pick_fg': None,
@@ -1617,14 +1626,30 @@ def build_dialog(procedure, config, image, drawable, space):
             ctx['pick_timer'] = GLib.timeout_add(140, poll_fg)
         return False
 
+    def set_preview_open(on):
+        """Preview 按钮：只管缩略预览卡的展开/收起，不碰画布取色模式。"""
+        on = bool(on)
+        if bool(ctx.get('preview_open')) == on:
+            return
+        ctx['preview_open'] = on
+        if on:
+            load_pick_thumb()
+            pick_card.set_visible(True)
+            pick_area.queue_draw()
+        else:
+            pick_card.hide()
+        b = ctx.get('preview_btn')
+        if b is not None and bool(b.get_active()) != on:
+            b.set_active(on)
+        GLib.idle_add(force_fit)
+
     def set_pick_mode(on):
+        """Pick 按钮：只管盯 GIMP 前景色（画布取色器），不展开预览卡。"""
         on = bool(on)
         if bool(ctx.get('pick_mode')) == on:
             return
         ctx['pick_mode'] = on
         if on:
-            load_pick_thumb()
-            pick_card.set_visible(True)
             try:
                 rgba = Gimp.context_get_foreground().get_rgba()
                 ctx['pick_fg'] = (round(rgba.red, 4), round(rgba.green, 4),
@@ -1633,19 +1658,20 @@ def build_dialog(procedure, config, image, drawable, space):
                 ctx['pick_fg'] = None
             if ctx.get('pick_timer') is None:
                 ctx['pick_timer'] = GLib.timeout_add(140, poll_fg)
-            pick_area.queue_draw()
         else:
-            pick_card.hide()
             if ctx.get('pick_timer') is not None:
                 try:
                     GLib.source_remove(ctx['pick_timer'])
                 except Exception:
                     pass
                 ctx['pick_timer'] = None
-        GLib.idle_add(force_fit)
+        b = ctx.get('pick_btn')
+        if b is not None and bool(b.get_active()) != on:
+            b.set_active(on)
 
     def on_destroy(_w):
         ctx['pick_mode'] = False
+        ctx['preview_open'] = False
         if ctx.get('pick_timer') is not None:
             try:
                 GLib.source_remove(ctx['pick_timer'])
@@ -1654,10 +1680,12 @@ def build_dialog(procedure, config, image, drawable, space):
             ctx['pick_timer'] = None
 
     pick_btn.connect('toggled', lambda b: set_pick_mode(b.get_active()))
+    preview_btn.connect('toggled', lambda b: set_preview_open(b.get_active()))
     pick_area.connect('draw', on_draw_pick)
     pick_area.connect('button-press-event', on_pick_press)
     dlg.connect('destroy', on_destroy)
     ctx['set_pick'] = set_pick_mode
+    ctx['set_preview'] = set_preview_open
     ctx['pick_pixel'] = pick_at_pixel
     ctx['pick_from_rgb'] = pick_from_rgb
     ctx['poll_fg'] = poll_fg

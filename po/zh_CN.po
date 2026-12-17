@@ -5988,8 +5988,12 @@ msgid "Pick"
 msgstr "取色"
 
 #: plugin/curves/curves.py
-msgid "Pick a colour from the image and add its point to the curve"
-msgstr "从画面取一个颜色，并在曲线上对应位置加一个点"
+msgid "Sample colours with GIMP's Color Picker (O) on the canvas and add them to the curve"
+msgstr "用 GIMP 取色器（O 键）在画布上点颜色，并在曲线上加点"
+
+#: plugin/curves/curves.py
+msgid "Show or hide the preview thumbnail; click a colour in it to add its point to the curve"
+msgstr "展开或收起预览缩略图；在预览上点颜色即可在曲线上加点"
 
 #: plugin/curves/curves.py
 msgid "Pick from image"
@@ -6000,8 +6004,8 @@ msgid "Pick a colour to add a point"
 msgstr "点一个颜色，在曲线上加一个点"
 
 #: plugin/curves/curves.py
-msgid "Click the preview, or switch to GIMP's Color Picker (O) and click the canvas"
-msgstr "点预览取色，或先切到 GIMP 取色器（O 键）再点画面"
+msgid "Click the preview, or press Pick and use GIMP's Color Picker (O) on the canvas"
+msgstr "点预览取色，或按下 Pick 后用 GIMP 取色器（O 键）点画面"
 
 #: plugin/curves/curves.py
 msgid "Point limit reached (32)"
@@ -6012,5 +6016,5 @@ msgid "hue"
 msgstr "色相"
 
 #: plugin/curves/curves.py
-msgid "Pick shows a preview to sample colours · the canvas is the live preview"
-msgstr "Pick 展开取色预览 · 主画布实时预览"
+msgid "Preview samples a thumbnail · Pick follows GIMP's picker (O)"
+msgstr "Preview 用缩略预览取色 · Pick 跟随 GIMP 取色器（O 键）"
