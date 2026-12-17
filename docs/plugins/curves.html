@@ -147,10 +147,11 @@
   </div>
   <div class="dl" id="zh-sec-7">
     <div class="dl-head"><h3>PS 式渐变底板</h3><span class="pill">按分量配色</span></div>
-    <p>曲线底板的背景不是一块黑，而是从<b>左下（输入 0）到右上（输入 1）</b>的渐变：
+    <p>曲线底板的背景不是一块黑，而是从<b>右下（(1, 0)，最小端）到左上（(0, 1)，最大端）</b>的渐变：
        L / V / K 黑→白，Lab 的 a 绿→灰→品红、b 蓝→灰→黄，CMYK 白→青 / 品红 / 黄 / 墨，
-       色相与 LCh Pull 是水平的彩虹（横轴就是色相）。曲线偏离对角线的位置身后是什么
-       颜色，输出就落在什么颜色上，不用读刻度也知道拉向了哪一档。</p>
+       色相与 LCh Pull 是水平的彩虹（横轴就是色相）。渐变轴与对角线垂直，沿对角线方向
+       颜色不变；曲线偏离对角线的位置身后是什么颜色，输出就落在什么颜色上，不用读刻度
+       也知道拉向了哪一档。</p>
     <p>亮黄曲线在白 / 黄端会糊，所以主线下面先描一道深色衬底；网格线取中灰、参考线
        用暗衬 + 亮芯，深底浅底两头都看得见。单画布与平铺小格用的是同一套配色。</p>
   </div>
@@ -169,7 +170,7 @@
     <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">417.8 KB · 校验：<code>SHA256 360af61be6879eed09181beebb6c838d…</code></p>
+    <p class="muted small">417.9 KB · 校验：<code>SHA256 5505f9b4faa41ff2a4ce755eb33304cd…</code></p>
   </div>
 </section>
 
@@ -299,12 +300,13 @@
   <div class="dl" id="en-sec-7">
     <div class="dl-head"><h3>A Photoshop-style gradient backdrop</h3><span class="pill">per component</span></div>
     <p>The graph background is no longer flat black: it is a gradient from the
-       <b>bottom-left (input 0) to the top-right (input 1)</b>. L / V / K run black to
+       <b>bottom-right ((1, 0), the low end) to the top-left ((0, 1), the high end)</b>. L / V / K run black to
        white; Lab's a runs green to magenta through grey, b runs blue to yellow through
        grey; CMYK runs white to cyan / magenta / yellow / ink; hue components and LCh Pull
-       lay a horizontal rainbow across the x axis. Whatever colour sits behind a point of
-       the curve is the output it maps to — no need to read the ticks to know which way
-       you pushed it.</p>
+       lay a horizontal rainbow across the x axis. The gradient axis is perpendicular to
+       the diagonal, so the colour stays the same along the diagonal. Whatever colour sits
+       behind a point of the curve is the output it maps to — no need to read the ticks to
+       know which way you pushed it.</p>
     <p>The yellow curve would vanish against white or yellow regions, so a dark backing
        stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
        underlay plus a light core, so both ends of the gradient stay legible. The single
@@ -326,7 +328,7 @@
     <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">417.8 KB · checksum: <code>SHA256 360af61be6879eed09181beebb6c838d…</code></p>
+    <p class="muted small">417.9 KB · checksum: <code>SHA256 5505f9b4faa41ff2a4ce755eb33304cd…</code></p>
   </div>
 </section>
 
@@ -361,7 +363,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">08dde41a</span>
+    <span class="muted">6d4be3bf</span>
   </div>
 </footer>
 <script>

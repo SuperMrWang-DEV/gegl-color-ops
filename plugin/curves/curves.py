@@ -377,7 +377,7 @@ def _lerp3(a, b, t):
 
 def _ramp_rgb(ramp, t):
     """分量渐变取色：与分量色阶的直方图 / 输出条同一套配色。
-    t = 0 是输入最小端（左下），t = 1 是最大端（右上）。"""
+    t = 0 是渐变起点（右下 (1, 0)，最小端），t = 1 是终点（左上 (0, 1)，最大端）。"""
     t = max(0.0, min(1.0, float(t)))
     if ramp == 'a':
         if t < 0.5:
@@ -402,7 +402,8 @@ def _ramp_rgb(ramp, t):
     return (t, t, t)
 
 
-# 每个空间的每个分量 → 底板渐变（和 PS 一样：左下 = 输入 0，右上 = 输入 1）。
+# 每个空间的每个分量 → 底板渐变。渐变轴走另一条对角线：起点右下 (1, 0)
+# 是最小端，终点左上 (0, 1) 是最大端（数据坐标，y 向上）。
 # 色相类（环）分量横轴就是色相，铺水平的彩虹；LCh Pull 三条曲线的横轴都是
 # 色相，所以三条一样。
 CURVE_RAMP = {
@@ -420,9 +421,9 @@ def _ramp_of(space, part):
 
 
 def _grid(cr, s, ring, ramp=None):
-    """底板 + 网格。底板按分量铺渐变（左下最小 → 右上最大，色相是水平彩虹），
-    像 PS 的曲线面板：曲线偏离对角线后，身后的底色直接告诉你输出落在哪。
-    没有渐变时退回原来的平灰。"""
+    """底板 + 网格。底板按分量铺渐变：轴从右下 (1, 0) 的最小端走到左上
+    (0, 1) 的最大端（色相是水平彩虹），曲线偏离对角线后，身后的底色直接
+    告诉你输出落在哪。没有渐变时退回原来的平灰。"""
     _round_path(cr, 0, 0, s, s, 8.0)
     cr.set_source_rgb(*GRAPH_BG)
     cr.fill()
@@ -440,7 +441,9 @@ def _grid(cr, s, ring, ramp=None):
             cr.set_source(grad)
             cr.paint_with_alpha(0.58)       # 压暗一档，亮黄曲线仍立得住
         else:
-            grad = cairo.LinearGradient(0, s, s, 0)
+            # 屏幕坐标 y 向下：右下 (s, s) 是数据坐标 (1, 0) 起点，左上 (0, 0)
+            # 是 (0, 1) 终点；把原来的渐变轴顺时针转 90°。
+            grad = cairo.LinearGradient(s, s, 0, 0)
             grad.add_color_stop_rgb(0.0, *_ramp_rgb(ramp, 0.0))
             if ramp in ('a', 'b', 'sat'):
                 grad.add_color_stop_rgb(0.5, *_ramp_rgb(ramp, 0.5))

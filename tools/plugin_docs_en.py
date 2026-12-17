@@ -2915,12 +2915,13 @@ PLUGIN_EN["curves"] = dict(
   <div class="dl primary-dl">
     <div class="dl-head"><h3>A Photoshop-style gradient backdrop</h3><span class="pill">per component</span></div>
     <p>The graph background is no longer flat black: it is a gradient from the
-       <b>bottom-left (input 0) to the top-right (input 1)</b>. L / V / K run black to
+       <b>bottom-right ((1, 0), the low end) to the top-left ((0, 1), the high end)</b>. L / V / K run black to
        white; Lab's a runs green to magenta through grey, b runs blue to yellow through
        grey; CMYK runs white to cyan / magenta / yellow / ink; hue components and LCh Pull
-       lay a horizontal rainbow across the x axis. Whatever colour sits behind a point of
-       the curve is the output it maps to — no need to read the ticks to know which way
-       you pushed it.</p>
+       lay a horizontal rainbow across the x axis. The gradient axis is perpendicular to
+       the diagonal, so the colour stays the same along the diagonal. Whatever colour sits
+       behind a point of the curve is the output it maps to — no need to read the ticks to
+       know which way you pushed it.</p>
     <p>The yellow curve would vanish against white or yellow regions, so a dark backing
        stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
        underlay plus a light core, so both ends of the gradient stay legible. The single
