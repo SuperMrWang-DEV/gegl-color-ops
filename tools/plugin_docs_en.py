@@ -2912,6 +2912,20 @@ PLUGIN_EN["curves"] = dict(
        channel at once. Unchecking returns to the single canvas on the channel you just edited,
        with no point lost.</p>
   </div>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>A Photoshop-style gradient backdrop</h3><span class="pill">per component</span></div>
+    <p>The graph background is no longer flat black: it is a gradient from the
+       <b>bottom-left (input 0) to the top-right (input 1)</b>. L / V / K run black to
+       white; Lab's a runs green to magenta through grey, b runs blue to yellow through
+       grey; CMYK runs white to cyan / magenta / yellow / ink; hue components and LCh Pull
+       lay a horizontal rainbow across the x axis. Whatever colour sits behind a point of
+       the curve is the output it maps to — no need to read the ticks to know which way
+       you pushed it.</p>
+    <p>The yellow curve would vanish against white or yellow regions, so a dark backing
+       stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
+       underlay plus a light core, so both ends of the gradient stay legible. The single
+       canvas and the tiled cells share the same palette.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,

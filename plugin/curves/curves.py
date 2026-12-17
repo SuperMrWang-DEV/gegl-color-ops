@@ -50,6 +50,7 @@ import gi
 gi.require_version('Gimp', '3.0')
 gi.require_version('Gegl', '0.4')
 from gi.repository import Gimp, GLib, GObject, Gegl          # noqa: E402
+import cairo                                    # noqa: E402  底板渐变
 
 _here = _os.path.dirname(_os.path.abspath(__file__))
 for _cand in (_here,
@@ -368,9 +369,60 @@ def _hue_rgb(h):
     return (r + m, g + m, b + m)
 
 
-def _grid(cr, s, ring):
-    """底板 + 网格。原来是一整块 0.20 的平灰，现在收成圆角面板 + 细边，
-    和外面的卡片对得上；色相空间再沿底边标出度数。"""
+def _lerp3(a, b, t):
+    return (a[0] + (b[0] - a[0]) * t,
+            a[1] + (b[1] - a[1]) * t,
+            a[2] + (b[2] - a[2]) * t)
+
+
+def _ramp_rgb(ramp, t):
+    """分量渐变取色：与分量色阶的直方图 / 输出条同一套配色。
+    t = 0 是输入最小端（左下），t = 1 是最大端（右上）。"""
+    t = max(0.0, min(1.0, float(t)))
+    if ramp == 'a':
+        if t < 0.5:
+            return _lerp3((0.20, 0.66, 0.24), (0.52, 0.52, 0.52), t * 2.0)
+        return _lerp3((0.52, 0.52, 0.52), (0.90, 0.30, 0.90),
+                      (t - 0.5) * 2.0)
+    if ramp == 'b':
+        if t < 0.5:
+            return _lerp3((0.22, 0.40, 0.90), (0.52, 0.52, 0.52), t * 2.0)
+        return _lerp3((0.52, 0.52, 0.52), (0.94, 0.88, 0.22),
+                      (t - 0.5) * 2.0)
+    if ramp == 'sat':
+        return _lerp3((0.55, 0.55, 0.55), _hue_rgb(0.0), t)
+    if ramp == 'cyan':
+        return _lerp3((1.0, 1.0, 1.0), (0.0, 0.72, 0.90), t)
+    if ramp == 'magenta':
+        return _lerp3((1.0, 1.0, 1.0), (0.90, 0.16, 0.60), t)
+    if ramp == 'yellow':
+        return _lerp3((1.0, 1.0, 1.0), (0.96, 0.84, 0.10), t)
+    if ramp == 'ink':
+        return _lerp3((1.0, 1.0, 1.0), (0.09, 0.09, 0.10), t)
+    return (t, t, t)
+
+
+# 每个空间的每个分量 → 底板渐变（和 PS 一样：左下 = 输入 0，右上 = 输入 1）。
+# 色相类（环）分量横轴就是色相，铺水平的彩虹；LCh Pull 三条曲线的横轴都是
+# 色相，所以三条一样。
+CURVE_RAMP = {
+    ('lab', 'L'): 'gray', ('lab', 'a'): 'a', ('lab', 'b'): 'b',
+    ('lch', 'L'): 'gray', ('lch', 'C'): 'sat', ('lch', 'h'): 'hue',
+    ('hsv', 'H'): 'hue', ('hsv', 'S'): 'sat', ('hsv', 'V'): 'gray',
+    ('cmyk', 'C'): 'cyan', ('cmyk', 'M'): 'magenta',
+    ('cmyk', 'Y'): 'yellow', ('cmyk', 'K'): 'ink',
+    ('lchpull', 'L'): 'hue', ('lchpull', 'C'): 'hue', ('lchpull', 'h'): 'hue',
+}
+
+
+def _ramp_of(space, part):
+    return CURVE_RAMP.get((space, part), 'gray')
+
+
+def _grid(cr, s, ring, ramp=None):
+    """底板 + 网格。底板按分量铺渐变（左下最小 → 右上最大，色相是水平彩虹），
+    像 PS 的曲线面板：曲线偏离对角线后，身后的底色直接告诉你输出落在哪。
+    没有渐变时退回原来的平灰。"""
     _round_path(cr, 0, 0, s, s, 8.0)
     cr.set_source_rgb(*GRAPH_BG)
     cr.fill()
@@ -379,21 +431,45 @@ def _grid(cr, s, ring):
     _round_path(cr, 0, 0, s, s, 8.0)
     cr.clip()
 
+    if ramp:
+        if ramp == 'hue':
+            grad = cairo.LinearGradient(0, 0, s, 0)
+            for k in range(13):
+                r, g, b = _hue_rgb(k * 30.0)
+                grad.add_color_stop_rgb(k / 12.0, r, g, b)
+            cr.set_source(grad)
+            cr.paint_with_alpha(0.58)       # 压暗一档，亮黄曲线仍立得住
+        else:
+            grad = cairo.LinearGradient(0, s, s, 0)
+            grad.add_color_stop_rgb(0.0, *_ramp_rgb(ramp, 0.0))
+            if ramp in ('a', 'b', 'sat'):
+                grad.add_color_stop_rgb(0.5, *_ramp_rgb(ramp, 0.5))
+            grad.add_color_stop_rgb(1.0, *_ramp_rgb(ramp, 1.0))
+            cr.set_source(grad)
+            cr.paint()
+
+    # 网格线用中灰：在深色底上是浅线、在浅色底上是暗线，两头都看得见
     cr.set_line_width(1.0)
     for i in range(1, 4):
-        cr.set_source_rgba(1, 1, 1, 0.065)
+        cr.set_source_rgba(0.5, 0.5, 0.5, 0.34)
         cr.move_to(i * s / 4.0, 0); cr.line_to(i * s / 4.0, s)
         cr.move_to(0, i * s / 4.0); cr.line_to(s, i * s / 4.0)
         cr.stroke()
 
-    # 参考线：普通分量画对角线；色相画中轴（0.5 = 不偏）
-    cr.set_source_rgba(1, 1, 1, 0.22)
+    # 参考线：普通分量画对角线；色相画中轴（0.5 = 不偏）。暗衬 + 亮芯，
+    # 横跨渐变的两头都不丢。
     cr.set_dash([3, 5])
-    if ring:
-        cr.move_to(0, s * 0.5); cr.line_to(s, s * 0.5)
-    else:
-        cr.move_to(0, s); cr.line_to(s, 0)
-    cr.stroke()
+    for lw, a in ((1.8, 0.26), (1.0, 0.46)):
+        cr.set_line_width(lw)
+        if lw > 1.2:
+            cr.set_source_rgba(0.0, 0.0, 0.0, a)
+        else:
+            cr.set_source_rgba(1.0, 1.0, 1.0, a)
+        if ring:
+            cr.move_to(0, s * 0.5); cr.line_to(s, s * 0.5)
+        else:
+            cr.move_to(0, s); cr.line_to(s, 0)
+        cr.stroke()
     cr.set_dash([])
 
     # 色相空间：底边一条色相带 + 每 60° 一格刻度（0 红 / 120 绿 / 240 蓝）
@@ -415,10 +491,10 @@ def _grid(cr, s, ring):
 
     cr.restore()
 
-    # 细边：让面板和卡片之间有个交代，不然边缘糊在一起
+    # 细边：浅色渐变那头顶在白色卡片上会糊在一起，改用深色细边
     _round_path(cr, 0.5, 0.5, s - 1.0, s - 1.0, 8.0)
     cr.set_line_width(1.0)
-    cr.set_source_rgba(1, 1, 1, 0.10)
+    cr.set_source_rgba(0.0, 0.0, 0.0, 0.28)
     cr.stroke()
 
 
@@ -430,12 +506,13 @@ def _curve_path(cr, s, lut):
     cr.line_to(s, s - lut[-1] * s)
 
 
-def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25)):
-    _grid(cr, s, ring)
+def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25), ramp=None):
+    _grid(cr, s, ring, ramp)
 
     _curve_path(cr, s, lut)
-    cr.set_line_width(6.0)
-    cr.set_source_rgba(accent[0], accent[1], accent[2], 0.15)
+    # 渐变底板上亮黄线碰到白/黄端会糊：先描一道深色衬底再上主线
+    cr.set_line_width(4.6)
+    cr.set_source_rgba(0.0, 0.0, 0.0, 0.42)
     cr.stroke_preserve()
     cr.set_line_width(2.0)
     cr.set_source_rgb(*accent)
@@ -1042,7 +1119,8 @@ def build_dialog(procedure, config, image, drawable, space):
         lut, _id = CM.build(current())
         x0, y0, side = geom(garea)
         cr.translate(x0 + GPAD, y0 + GPAD)
-        draw_graph(cr, side, current(), lut, ring_of(ctx['chan']))
+        draw_graph(cr, side, current(), lut, ring_of(ctx['chan']),
+                   ramp=_ramp_of(space, parts[ctx['chan']][0]))
         return False
 
     # -- 鼠标：加点 / 拖点 / 右键删点
@@ -1171,7 +1249,8 @@ def build_dialog(procedure, config, image, drawable, space):
             lut, _id = CM.build(pts)
             x0, y0, side = tile_geom(t['area'])
             cr.translate(x0 + GPAD, y0 + GPAD)
-            draw_graph(cr, side, pts, lut, t['ring'])
+            draw_graph(cr, side, pts, lut, t['ring'],
+                       ramp=_ramp_of(space, t['part']))
             return False
         return on_draw
 

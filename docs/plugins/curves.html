@@ -145,6 +145,15 @@
        <b>Reset</b> 则一次复位所有通道。取消勾选回到单通道画布，当前通道停在刚才编辑的
        那一条，形状一个点不丢。</p>
   </div>
+  <div class="dl" id="zh-sec-7">
+    <div class="dl-head"><h3>PS 式渐变底板</h3><span class="pill">按分量配色</span></div>
+    <p>曲线底板的背景不是一块黑，而是从<b>左下（输入 0）到右上（输入 1）</b>的渐变：
+       L / V / K 黑→白，Lab 的 a 绿→灰→品红、b 蓝→灰→黄，CMYK 白→青 / 品红 / 黄 / 墨，
+       色相与 LCh Pull 是水平的彩虹（横轴就是色相）。曲线偏离对角线的位置身后是什么
+       颜色，输出就落在什么颜色上，不用读刻度也知道拉向了哪一档。</p>
+    <p>亮黄曲线在白 / 黄端会糊，所以主线下面先描一道深色衬底；网格线取中灰、参考线
+       用暗衬 + 亮芯，深底浅底两头都看得见。单画布与平铺小格用的是同一套配色。</p>
+  </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
      <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
@@ -160,7 +169,7 @@
     <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">416.8 KB · 校验：<code>SHA256 c0d932e6923c5aecde1dd56c57cd5bc6…</code></p>
+    <p class="muted small">417.8 KB · 校验：<code>SHA256 360af61be6879eed09181beebb6c838d…</code></p>
   </div>
 </section>
 
@@ -173,7 +182,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li>
+<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li><li><a href="#zh-sec-7">PS 式渐变底板</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -287,6 +296,20 @@
        channel at once. Unchecking returns to the single canvas on the channel you just edited,
        with no point lost.</p>
   </div>
+  <div class="dl" id="en-sec-7">
+    <div class="dl-head"><h3>A Photoshop-style gradient backdrop</h3><span class="pill">per component</span></div>
+    <p>The graph background is no longer flat black: it is a gradient from the
+       <b>bottom-left (input 0) to the top-right (input 1)</b>. L / V / K run black to
+       white; Lab's a runs green to magenta through grey, b runs blue to yellow through
+       grey; CMYK runs white to cyan / magenta / yellow / ink; hue components and LCh Pull
+       lay a horizontal rainbow across the x axis. Whatever colour sits behind a point of
+       the curve is the output it maps to — no need to read the ticks to know which way
+       you pushed it.</p>
+    <p>The yellow curve would vanish against white or yellow regions, so a dark backing
+       stroke goes underneath it; grid lines are mid-grey and the reference line has a dark
+       underlay plus a light core, so both ends of the gradient stay legible. The single
+       canvas and the tiled cells share the same palette.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
@@ -303,7 +326,7 @@
     <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">416.8 KB · checksum: <code>SHA256 c0d932e6923c5aecde1dd56c57cd5bc6…</code></p>
+    <p class="muted small">417.8 KB · checksum: <code>SHA256 360af61be6879eed09181beebb6c838d…</code></p>
   </div>
 </section>
 
@@ -317,7 +340,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li>
+<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li><li><a href="#en-sec-7">A Photoshop-style gradient backdrop</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -338,7 +361,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">eb41da44</span>
+    <span class="muted">08dde41a</span>
   </div>
 </footer>
 <script>

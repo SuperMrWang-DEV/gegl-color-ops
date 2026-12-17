@@ -2771,6 +2771,10 @@ Levels（RGB 与七支分量色阶）和 Curves（Lab / LCh / HSV / CMYK / LCh P
 （七支分量）、`plugin/curves/curves.py` 各一套，回归 `tools/check_tile_ui.py`。
 取消勾选回到原来的单通道版式，改过的值一个不丢。
 
+曲线底板是 PS 式渐变：左下（输入 0）→ 右上（输入 1）。L / V / K 黑→白，Lab 的 a
+绿→灰→品红、b 蓝→灰→黄，CMYK 白→青 / 品红 / 黄 / 墨，色相类与 LCh Pull 是水平彩虹；
+单画布与平铺小格同一套配色，亮黄曲线下加一道深色衬底，浅底上也看得清。
+
 ## 曲线预设（`plugin/curves/presets/curves-presets/`）
 
 曲线对话框给你任意形状，代价是每次从对角线开始拖。可每天真正要用的形状就那么
