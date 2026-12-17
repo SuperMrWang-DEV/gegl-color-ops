@@ -112,7 +112,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "categories",      "color",
     "description",     _("Turn the data image (R=S, G=Y, B=H/360) back into "
                          "real HSY colour"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Component",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/HSY/HSY Split Curves",
     "gimp:menu-label", _("HSY Compose"),
     NULL);
 }

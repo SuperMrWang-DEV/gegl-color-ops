@@ -9,8 +9,8 @@
            收亮区、啃掉残留的白边。
            Morphological dilate / erode — Photoshop's Maximum / Minimum.
 
- menu      SuperMrWang → Mask → 最大值 / 最小值
-           图层右键 → SuperMrWang → Mask → 最大值 / 最小值
+ menu      SuperMrWang → Mask → Max-Min → 最大值 / 最小值（UI）
+           图层右键 → SuperMrWang → Mask → Max-Min → 最大值 / 最小值（UI）
 
  usage     选一个图层或图层蒙版，点菜单项，在对话框里选：
 
@@ -242,8 +242,8 @@ class MaxMinPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Maximum / Minimum (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Mask")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Mask")
+        procedure.add_menu_path("<Image>/SuperMrWang/Mask/Max-Min")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Mask/Max-Min")
 
         procedure.set_documentation(
             _("Morphological maximum (dilate) and minimum (erode): each pixel "

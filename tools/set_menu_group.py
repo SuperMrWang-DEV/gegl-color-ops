@@ -68,19 +68,45 @@ GROUPS = {
     "Pixel": ["dither", "equations", "procedural-texture"],
 }
 
-# 曲线家族按色彩空间在 GIMP 菜单里再分一级：<Image>/SuperMrWang/Curves/<空间>。
-# 只影响 GIMP 菜单路径；站点分组仍走 GROUPS 的一级组名，两边互不干扰。
-# Python 插件（RGB 曲线本体、五个 split-curves）另在各自 add_menu_path 里改。
+# 两套「再分一级」的规则，只影响 GIMP 菜单路径；站点分组仍走 GROUPS 的一级组名。
+#   · 按色彩空间的（Curves/<空间>）是家族目录；
+#   · 成对的（<组>/<工具名>）是 2026-12 的约定：凡是 Python 界面插件和它驱动的
+#     GEGL 算子成对的工具，两者收进同一个工具名子菜单，打开是一对
+#     （「…（UI）」对话框 + 算子本身）。配对表见 tools/check_menu_pairs.py，
+#     插件侧的 add_menu_path 用同样的路径。
+# Python 插件（RGB 曲线本体、六个 split-curves、各 UI 插件）另在各自
+# add_menu_path 里改，路径必须和这里一致。
 SUBMENU = {
-    # 曲线家族：按色彩空间
-    "lab-curves":  "Curves/Lab",
-    "lch-curves":  "Curves/LCh",
-    "lch-pull":    "Curves/LCh",
-    "hsv-curves":  "Curves/HSV",
-    "cmyk-curves": "Curves/CMYK",
+    # 色阶 8 种：UI 与对应算子各自成对，统一在 Levels 下
+    "levels":      "Levels/Levels",
+    "lab-levels":  "Levels/LAB Levels",
+    "lch-levels":  "Levels/LCH Levels",
+    "hsl-levels":  "Levels/HSL Levels",
+    "hsb-levels":  "Levels/HSB Levels",
+    "hsi-levels":  "Levels/HSI Levels",
+    "hsy-levels":  "Levels/HSY Levels",
+    "cmyk-levels": "Levels/CMYK Levels",
+    # 曲线家族：按色彩空间，UI 与算子成对；拆分曲线的 UI 与它用的 dual/compose 成对
+    "lab-curves":  "Curves/Lab/LAB Curves",
+    "lch-curves":  "Curves/LCh/LCh Curves",
+    "lch-pull":    "Curves/LCh/LCh Pull",
+    "hsv-curves":  "Curves/HSV/HSV Curves",
+    "cmyk-curves": "Curves/CMYK/CMYK Curves",
+    "lab-dual":    "Curves/Lab/Lab Split Curves",
+    "lab-compose": "Curves/Lab/Lab Split Curves",
+    "lch-dual":    "Curves/LCh/LCh Split Curves",
+    "lch-compose": "Curves/LCh/LCh Split Curves",
+    "hsv-dual":    "Curves/HSV/HSV Split Curves",
+    "hsv-compose": "Curves/HSV/HSV Split Curves",
+    "hsl-dual":    "Curves/HSL/HSL Split Curves",
+    "hsl-compose": "Curves/HSL/HSL Split Curves",
+    "hsy-dual":    "Curves/HSY/HSY Split Curves",
+    "hsy-compose": "Curves/HSY/HSY Split Curves",
+    "hsi-dual":    "Curves/HSI/HSI Split Curves",
+    "hsi-compose": "Curves/HSI/HSI Split Curves",
     # Color 家族 19 项太挤，按「找算子时的念头」再分一级。
     # Hue = 改某个颜色本身；Grade = 调整整幅的色调平衡；Look = 套一个风格。
-    "hue-saturation":      "Color/Hue",
+    "hue-saturation":      "Color/Hue/Hue-Saturation",
     "hue-saturation-basic":"Color/Hue",
     "hue-range-basic":     "Color/Hue",
     "colorize-hsl":        "Color/Hue",
@@ -88,18 +114,33 @@ SUBMENU = {
     "vibrance":            "Color/Hue",
     "vibrance-hyper":      "Color/Hue",
     "color-balance":       "Color/Grade",
-    "color-grading":       "Color/Grade",
+    "color-grading":       "Color/Grade/Color Grading",
     "color-temperature-tint": "Color/Grade",
     "match-color":         "Color/Grade",
     "color-warp":          "Color/Grade",
     "orton":               "Color/Look",
     "bleach-bypass":       "Color/Look",
-    "clarity-dehaze":      "Color/Look",
-    "cmyk-primary-correction": "Color/Look",
+    "rgb-domain-grayscale": "Color/Look/Black & White",
+    "clarity-dehaze":      "Color/Look/Clarity & Dehaze",
+    "cmyk-primary-correction": "Color/Look/CMYK Primary",
+    "channel-mixer-plus":  "Color/Look/Channel Mixer",
+    "xyz-multiply":        "Color/Look/Photo Filter",
+    # 混合：两个带界面的算子和各自 UI 成对
+    "apply-image":         "Blend/Apply Image",
+    "calculations":        "Blend/Calculations",
+    # 蒙版
+    "channel-range-to-alpha": "Mask/Alpha Curves",
+    "color-mask-select":   "Mask/Color Range",
+    "max-min":             "Mask/Max-Min",
+    # 变形 / 图层
+    "puppet-warp":         "Distort/Puppet Warp",
+    "mesh-warp":           "Distort/Mesh Warp",
+    "lens-correction":     "Distort/Lens Correction",
+    "layer-style":         "Layer/Layer Style",
 }
 
-# 匹配已有的 menu-path 值（带或不带 /Colors 前缀，可带两级分组后缀）
-PATTERN = re.compile(rb'<Image>/(?:Colors/)?SuperMrWang(?:/[A-Za-z]+){0,2}')
+# 匹配已有的 menu-path 值（带或不带 /Colors 前缀，可带任意级子菜单后缀）
+PATTERN = re.compile(rb'<Image>/(?:Colors/)?SuperMrWang(?:/[^"\r\n]+)?')
 
 
 def group_of(op_dir):
@@ -111,7 +152,7 @@ def group_of(op_dir):
 
 
 def menu_group(op_dir):
-    """GIMP 菜单完整路径（相对 BASE），曲线家族按色彩空间带二级。"""
+    """GIMP 菜单完整路径（相对 BASE）：一级分组 + SUBMENU 里的家族/成对子菜单。"""
     if op_dir in SUBMENU:
         return SUBMENU[op_dir]
     return group_of(op_dir)

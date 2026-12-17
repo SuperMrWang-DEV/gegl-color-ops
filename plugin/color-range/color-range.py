@@ -17,8 +17,8 @@
            controls exist, and each mode starts at its own default. The
            pixels are still computed by lb:color-mask-select.
 
- menu      SuperMrWang → Mask → Color Range（色彩范围）
-           图层右键 → SuperMrWang → Mask → Color Range
+ menu      SuperMrWang → Mask → Color Range → Color Range（UI）（色彩范围）
+           图层右键 → SuperMrWang → Mask → Color Range → Color Range（UI）
 
  usage     选中栅格图层 → 菜单项 → 选模式 → 拖参数（画面上红色叠加实时预览）
            → 确定。确定时把蒙版写进图层 alpha（预览叠加不会烤进去）。
@@ -485,8 +485,8 @@ class ColorRangePlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Color Range (UI)"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Mask")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Mask")
+        procedure.add_menu_path("<Image>/SuperMrWang/Mask/Color Range")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Mask/Color Range")
 
         procedure.set_documentation(
             _("The custom dialog for Color Range: pick a colour type and only that type's parameters stay visible, each mode keeping its own defaults (highlights 192, shadows 64, midtones 64/192). On OK the mask is written into the layer alpha."),

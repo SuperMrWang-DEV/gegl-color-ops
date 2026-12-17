@@ -2042,7 +2042,7 @@ gegl_op_class_init (GeglOpClass *klass)
                          "filter, so nothing is baked into the pixels and every "
                          "slider can be reopened later."),
     "categories",      "light",
-    "gimp:menu-path",  "<Image>/SuperMrWang/Layer",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Layer/Layer Style",
     "gimp:menu-label", _("Layer Style (live)…"),
     NULL);
 }

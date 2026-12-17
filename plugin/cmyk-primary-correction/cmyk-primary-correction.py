@@ -16,7 +16,7 @@
            models that faithfully with 36 properties; what it lacked was a
            dialog that shows one range at a time instead of 36 sliders.
 
- menu      SuperMrWang → Color → 可选颜色
+ menu      SuperMrWang → Color/Look → CMYK Primary → 可选颜色（UI）…
 
  usage     选一个栅格图层 → 菜单项。左边是预览，右边挑色带（红/黄/绿/青/
            蓝/洋红/白/中性/黑九块，改过的格子上有个小点），下面四个滑块：
@@ -629,7 +629,7 @@ class SelectiveColorPlugin(Gimp.PlugIn):
             'output', _('Output'), _('Where the result goes'),
             out, OUTPUT_FILTER, GObject.ParamFlags.READWRITE)
 
-        procedure.add_menu_path('<Image>/SuperMrWang/Color/Look')
+        procedure.add_menu_path('<Image>/SuperMrWang/Color/Look/CMYK Primary')
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

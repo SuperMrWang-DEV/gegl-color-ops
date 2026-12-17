@@ -17,9 +17,9 @@
            Curve CIE LCh itself in two modes: one packed data layer, or the
            three component layers on GIMP's native LCh blend modes.
 
- menu      SuperMrWang → Curves → LCh Split (Curves) · single
-           SuperMrWang → Curves → LCh Split (Curves) · multi
-          图层右键 → SuperMrWang → Curves → 同上两条
+ menu      SuperMrWang → Curves → LCh → LCh Split Curves → LCh Split (Curves, UI) · single
+           SuperMrWang → Curves → LCh → LCh Split Curves → LCh Split (Curves, UI) · multi
+          图层右键 → SuperMrWang → Curves → LCh → LCh Split Curves → 同上两条
           （single 与 multi 是两个独立的过程，不再是对话框里的下拉）
 
  usage     选中一个栅格图层 → 取 single 或 multi 那条。生成的结构（自上而下）：
@@ -718,8 +718,8 @@ class LchSplitPlugin(Gimp.PlugIn):
         multi = name.endswith('-multi')
         procedure.set_menu_label(
             _("LCh Split (Curves, UI) · %s") % (_("multi") if multi else _("single")))
-        procedure.add_menu_path("<Image>/SuperMrWang/Curves/LCh")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Curves/LCh")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves/LCh/LCh Split Curves")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Curves/LCh/LCh Split Curves")
 
         if multi:
             doc_zh = _("Adjust curves in LCh space: multi mode splits the layer into component layers, attaches one curve to each and stacks them back with GIMP's native component blend modes, so every layer can be switched off separately. Identity curves reproduce the original exactly.")

@@ -14,7 +14,7 @@
              · 再调参数就重跑一遍（旧的效果层会被替换，原图层不动）。
              · 没做：纹理、3D 材质、自定义等高线编辑、下一图层的混合颜色带。
 
- menu      SuperMrWang → Layer → 图层样式…
+ menu      SuperMrWang → Layer → Layer Style → 图层样式（UI）…
 
  usage     选一个像素图层 → 菜单 → 左边勾选效果 → 右边调参数 → 应用。
 
@@ -1179,7 +1179,7 @@ class LayerStylePlugin(Gimp.PlugIn):
               "style that layer was last given (it is stored in the XCF), or "
               "the defaults with the drop shadow on for a fresh layer."),
             "", GObject.ParamFlags.READWRITE)
-        procedure.add_menu_path("<Image>/SuperMrWang/Layer")
+        procedure.add_menu_path("<Image>/SuperMrWang/Layer/Layer Style")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

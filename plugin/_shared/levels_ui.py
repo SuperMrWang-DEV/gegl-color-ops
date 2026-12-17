@@ -994,8 +994,8 @@ class LevelsBase(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(spec['menu'])
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Grade")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Grade")
+        procedure.add_menu_path("<Image>/SuperMrWang/" + spec['menu_dir'])
+        procedure.add_menu_path("<Layers>/SuperMrWang/" + spec['menu_dir'])
 
         procedure.set_documentation(spec['doc'], spec['blurb'], name)
 

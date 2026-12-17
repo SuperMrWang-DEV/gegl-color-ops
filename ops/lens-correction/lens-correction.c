@@ -449,7 +449,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "description",     _("Barrel / pincushion distortion, vignetting and "
                          "lateral chromatic aberration in one resample, with an "
                          "auto scale that keeps the corners in frame."),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Distort",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Distort/Lens Correction",
     "gimp:menu-label", _("Lens Correction"),
     NULL);
 }

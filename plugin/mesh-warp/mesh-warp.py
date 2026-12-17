@@ -12,7 +12,7 @@
              木偶变形 = 在内容上放钉子，拖钉子拽内容（MLS/ARAP，局部）；
              自由变形 = 画面整体套一张自由曲面（FFD，全局，带把手）。
 
- menu      SuperMrWang → Distort → 自由变形（网格 + 把手）…
+ menu      SuperMrWang → Distort → Mesh Warp → 自由变形（网格 + 把手，UI）…
 
  usage     选图层 → 菜单 → 拖网格交点 → 选中交点后拖圆点把手 → 应用。
            右键点交点把那个点复位；Delete 键同样。网格密度可以换（2×2～6×6）。
@@ -1045,7 +1045,7 @@ class MeshWarpPlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Distort")
+        procedure.add_menu_path("<Image>/SuperMrWang/Distort/Mesh Warp")
         return procedure
 
     def watch_run(self, procedure, config, data):

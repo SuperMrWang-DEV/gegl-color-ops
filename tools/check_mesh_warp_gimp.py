@@ -150,7 +150,7 @@ def main():
         check("默认覆盖当前图层",
               cfg0.get_property("output") == mod.OUTPUT_REPLACE,
               cfg0.get_property("output"))
-    check("菜单挂在 Distort 下", "<Image>/SuperMrWang/Distort" in src)
+    check("菜单挂在 Distort → Mesh Warp 下", "<Image>/SuperMrWang/Distort/Mesh Warp" in src)
     check("只吃 RGB*", 'set_image_types("RGB*")' in src)
     check("自绘对话框（build + show 都在）",
           "build_dialog(" in src and "show_dialog(" in src)

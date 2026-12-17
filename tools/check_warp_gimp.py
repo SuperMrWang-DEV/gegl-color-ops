@@ -148,7 +148,7 @@ def main():
               cfg0.get_property("mode"))
         check("默认半径 30%", abs(cfg0.get_property("radius") - 30.0) < 0.01,
               cfg0.get_property("radius"))
-    check("菜单挂在 Distort 下", "<Image>/SuperMrWang/Distort" in src)
+    check("菜单挂在 Distort → Puppet Warp 下", "<Image>/SuperMrWang/Distort/Puppet Warp" in src)
     check("只吃 RGB*", 'set_image_types("RGB*")' in src)
     check("自绘对话框（build + show 都在）",
           "build_dialog(" in src and "show_dialog(" in src)

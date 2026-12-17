@@ -1307,7 +1307,7 @@ gegl_op_class_init (GeglOpClass *klass)
                          "are never baked and the mesh can be re-edited at "
                          "any time."),
     "categories",      "distort",
-    "gimp:menu-path",  "<Image>/SuperMrWang/Distort",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Distort/Mesh Warp",
     "gimp:menu-label", _("Mesh Warp (live)…"),
     "position",        "gimp:middle",
     NULL);

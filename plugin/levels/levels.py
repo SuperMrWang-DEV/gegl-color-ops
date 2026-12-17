@@ -8,8 +8,8 @@
            白）压在直方图上，Output Levels 两个框压在渐变条上。**没有滑块**
            ——改值靠拖直方图下面那三个三角、或者拖渐变条两端，和 PS 一样。
 
- menu      SuperMrWang → Color → Grade → 色阶（UI）…
-           SuperMrWang → Color → Grade → 色阶（UI）…
+ menu      SuperMrWang → Levels → Levels → 色阶（UI）…
+           SuperMrWang → Levels → Levels → 色阶（UI）…
 
  usage     选一个图层（或它的蒙版），挑通道（合成 / 红 / 绿 / 蓝），然后：
 
@@ -841,8 +841,8 @@ class LevelsPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Levels (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Grade")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Grade")
+        procedure.add_menu_path("<Image>/SuperMrWang/Levels/Levels")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Levels/Levels")
 
         procedure.set_documentation(
             _("Component levels with a histogram: per-channel input black, "

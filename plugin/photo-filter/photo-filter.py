@@ -8,8 +8,8 @@
            the classic editor's Photo Filter: warm / cool / colour filters with
            density and preserve-luminosity, 18 presets plus a custom colour.
 
- menu      SuperMrWang → Color → 照片滤镜（UI）
-           图层右键 → SuperMrWang → Color → 照片滤镜（UI）
+ menu      SuperMrWang → Color/Look → Photo Filter → 照片滤镜（UI）…
+           图层右键 → SuperMrWang → Color/Look → Photo Filter → 照片滤镜（UI）…
 
  usage     选一个图层，点菜单项：
 
@@ -472,8 +472,8 @@ class PhotoFilterPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Photo Filter (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look/Photo Filter")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look/Photo Filter")
 
         procedure.set_documentation(
             _("Simulates a colour filter in front of the lens: a filter colour "

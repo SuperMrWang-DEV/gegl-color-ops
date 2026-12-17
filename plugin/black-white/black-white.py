@@ -8,8 +8,8 @@
            the classic editor's Black & White: six hue sliders weight the
            grey conversion, with an optional tint.
 
- menu      SuperMrWang → Color → 黑白（UI）
-           图层右键 → SuperMrWang → Color → 黑白（UI）
+ menu      SuperMrWang → Color/Look → Black & White → 黑白（UI）…
+           图层右键 → SuperMrWang → Color/Look → Black & White → 黑白（UI）…
 
  usage     选一个图层（或它的蒙版），点菜单项，在对话框里挑一个预设当起点，
            再拖滑块微调：
@@ -553,8 +553,8 @@ class BlackWhitePlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Black & White (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look/Black & White")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look/Black & White")
 
         procedure.set_documentation(
             _("Six hue sliders (red, yellow, green, cyan, blue, magenta) weight "

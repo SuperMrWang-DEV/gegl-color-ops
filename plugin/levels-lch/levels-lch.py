@@ -8,8 +8,8 @@
 
  量程      L 0…100、C 0…132（sRGB 全色域）、H 0…360（度）。
 
- 菜单      SuperMrWang → Color/Grade → LCh 色阶（UI）…
-           SuperMrWang → Color/Grade → LCh 色阶（UI）…
+ 菜单      SuperMrWang → Levels → LCH Levels → LCh 色阶（UI）…
+           SuperMrWang → Levels → LCH Levels → LCh 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""
@@ -36,6 +36,7 @@ import levels_ui as LU                      # noqa: E402
 
 SPEC = {
     'op': 'lb:lch-levels',
+    'menu_dir': 'Levels/LCH Levels',
     'proc': 'lb-plugin-levels-lch',
     'title': _("LCh Levels"),
     'menu': _("LCh Levels (UI)..."),

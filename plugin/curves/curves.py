@@ -3,7 +3,7 @@
 """===========================================================================
  SuperMrWang · 曲线 / Curves
  ---------------------------------------------------------------------------
- 菜单     SuperMrWang → Curves → LAB / LCh / HSV / CMYK / LCh Pull…
+ 菜单     SuperMrWang → Curves → <空间> → LAB / LCh / HSV / CMYK / LCh Pull（UI 与算子成对）…
  过程     lb-plugin-curves-lab / -lch / -hsv / -cmyk / -lchpull
  算子     lb:lab-curves / lb:lch-curves / lb:hsv-curves / lb:cmyk-curves
           / lb:lch-pull
@@ -98,6 +98,16 @@ PROCS = [
 # 一个空间一个过程名。对话框里没有缩略图：原图层上已经插着临时副本、
 # 主画布跟着拖，缩略图只是同一份信息的第二份拷贝。
 PROC2SPACE = dict(PROCS)
+
+# 每个空间各自的工具子菜单：UI 和它驱动的算子（lb:lab-curves 等）收在同一个
+# 子菜单里，打开是一对。路径必须和 tools/set_menu_group.py 的 SUBMENU 一致。
+CURVE_MENU = {
+    'lab': 'Curves/Lab/LAB Curves',
+    'lch': 'Curves/LCh/LCh Curves',
+    'lchpull': 'Curves/LCh/LCh Pull',
+    'hsv': 'Curves/HSV/HSV Curves',
+    'cmyk': 'Curves/CMYK/CMYK Curves',
+}
 
 PULL_SPACE = 'lchpull'     # 带「吸管牵引」的那个空间 / the space with pulls
 PULL_STRIP_W = 340         # 色相条宽度 / hue strip width
@@ -1220,7 +1230,7 @@ class CurvesPlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Curves/RGB")
+        procedure.add_menu_path("<Image>/SuperMrWang/" + CURVE_MENU[space])
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

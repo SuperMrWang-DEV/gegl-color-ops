@@ -159,7 +159,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "title",           _("HSY Levels"),
     "categories",      "color",
     "description",     _("Independent levels for H, S (chroma) and Y (luma) channels"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Levels",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Levels/HSY Levels",
     "gimp:menu-label", _("HSY Levels"),
     NULL);
 }

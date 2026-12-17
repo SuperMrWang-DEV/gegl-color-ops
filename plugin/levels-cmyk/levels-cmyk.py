@@ -9,8 +9,8 @@
 
  量程      四个分量都是 0…100（% 墨量）。
 
- 菜单      SuperMrWang → Color/Grade → CMYK 色阶（UI）…
-           SuperMrWang → Color/Grade → CMYK 色阶（UI）…
+ 菜单      SuperMrWang → Levels → CMYK Levels → CMYK 色阶（UI）…
+           SuperMrWang → Levels → CMYK Levels → CMYK 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""
@@ -37,6 +37,7 @@ import levels_ui as LU                      # noqa: E402
 
 SPEC = {
     'op': 'lb:cmyk-levels',
+    'menu_dir': 'Levels/CMYK Levels',
     'proc': 'lb-plugin-levels-cmyk',
     'title': _("CMYK Levels"),
     'menu': _("CMYK Levels (UI)..."),

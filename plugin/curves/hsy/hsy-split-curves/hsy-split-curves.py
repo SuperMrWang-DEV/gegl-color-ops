@@ -12,8 +12,8 @@
            Curve HSY itself, by computing all three components in one data
            image (GIMP has no HSY component blend modes).
 
- menu      SuperMrWang → Curves → HSY Split (Curves) · single
-           图层右键 → SuperMrWang → Curves → HSY Split (Curves) · single
+ menu      SuperMrWang → Curves → HSY → HSY Split Curves → HSY Split (Curves, UI) · single
+           图层右键 → SuperMrWang → Curves → HSY → HSY Split Curves → HSY Split (Curves, UI) · single
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -312,8 +312,8 @@ class HsySplitPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("HSY Split (Curves, UI) · %s") % _("single"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Curves/HSY")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Curves/HSY")
+        procedure.add_menu_path("<Image>/SuperMrWang/Curves/HSY/HSY Split Curves")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Curves/HSY/HSY Split Curves")
 
         procedure.set_documentation(
             _("Adjust curves in HSY space: builds a three-channel data image (red = chroma, green = Rec.601 luma, blue = hue) with one curve per component. Identity curves reproduce the original exactly, and editing a curve only moves that HSY component."),

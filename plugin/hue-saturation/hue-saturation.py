@@ -18,7 +18,7 @@
            shows one range at a time, with the two bands and four boundary
            triangles of the classic editor.
 
- menu      SuperMrWang → Color → 色相/饱和度
+ menu      SuperMrWang → Color/Hue → Hue-Saturation → 色相/饱和度（UI）…
 
  usage     选一个栅格图层 → 菜单项。左边是预览，右边先挑一组（全图 / 红 /
            黄 / 绿 / 青 / 蓝 / 洋红，改过的那格右上角有个小点），下面三个
@@ -1047,7 +1047,7 @@ class HueSaturationPlugin(Gimp.PlugIn):
             'output', _('Output'), _('Where the result goes'),
             out, OUTPUT_FILTER, GObject.ParamFlags.READWRITE)
 
-        procedure.add_menu_path('<Image>/SuperMrWang/Color/Hue')
+        procedure.add_menu_path('<Image>/SuperMrWang/Color/Hue/Hue-Saturation')
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

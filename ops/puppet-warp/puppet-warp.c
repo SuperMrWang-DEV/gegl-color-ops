@@ -1547,7 +1547,7 @@ gegl_op_class_init (GeglOpClass *klass)
                          "re-edited at any time. Rigid keeps shapes, free "
                          "allows stretching, ARAP bends best."),
     "categories",      "distort",
-    "gimp:menu-path",  "<Image>/SuperMrWang/Distort",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Distort/Puppet Warp",
     "gimp:menu-label", _("Puppet Warp (live)…"),
     "position",        "gimp:middle",
     NULL);

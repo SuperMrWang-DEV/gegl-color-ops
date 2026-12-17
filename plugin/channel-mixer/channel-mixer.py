@@ -8,8 +8,8 @@
            the classic editor's Channel Mixer: each output channel is a weighted
            sum of R/G/B plus a constant, with a Monochrome switch.
 
- menu      SuperMrWang → Color → 通道混合器（UI）
-           图层右键 → SuperMrWang → Color → 通道混合器（UI）
+ menu      SuperMrWang → Color/Look → Channel Mixer → 通道混合器（UI）…
+           图层右键 → SuperMrWang → Color/Look → Channel Mixer → 通道混合器（UI）…
 
  usage     选一个图层，点菜单项。对话框里：
 
@@ -604,8 +604,8 @@ class ChannelMixerPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Channel Mixer (UI)..."))
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look/Channel Mixer")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look/Channel Mixer")
 
         procedure.set_documentation(
             _("Each output channel is a weighted sum of the R/G/B sources plus a "

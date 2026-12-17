@@ -114,7 +114,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "categories",      "color",
     "description",     _("Turn the data image (R=S, G=L, B=H/360) back into "
                          "real HSL colour"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Component",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/HSL/HSL Split Curves",
     "gimp:menu-label", _("HSL Compose"),
     NULL);
 }

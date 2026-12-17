@@ -7,7 +7,7 @@
            拽过去，钉子之间的像素被平滑地带着走，离钉子远的地方一个字节
            都不动。姿势微调、拉长胳膊、把歪掉的杯子掰正，都不用手动液化。
 
- menu      SuperMrWang → Distort → 木偶变形（网格变形）…
+ menu      SuperMrWang → Distort → Puppet Warp → 木偶变形（UI）…
 
  usage     选一个图层 → 菜单 → 在画布上点一下放钉子（拖动就顺手拽走）→
            需要的话调「影响半径 / 变形方式」→ 应用。
@@ -787,7 +787,7 @@ class PuppetWarpPlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Distort")
+        procedure.add_menu_path("<Image>/SuperMrWang/Distort/Puppet Warp")
         return procedure
 
     def watch_run(self, procedure, config, data):

@@ -11,8 +11,8 @@
            a / b −128…127（输入黑上限 120、输入白下限 −120）。
            写超范围 GEGL 会整条丢弃，不是钳位。
 
- 菜单      SuperMrWang → Color/Grade → Lab 色阶（UI）…
-           SuperMrWang → Color/Grade → Lab 色阶（UI）…
+ 菜单      SuperMrWang → Levels → LAB Levels → Lab 色阶（UI）…
+           SuperMrWang → Levels → LAB Levels → Lab 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""
@@ -39,6 +39,7 @@ import levels_ui as LU                      # noqa: E402
 
 SPEC = {
     'op': 'lb:lab-levels',
+    'menu_dir': 'Levels/LAB Levels',
     'proc': 'lb-plugin-levels-lab',
     'title': _("Lab Levels"),
     'menu': _("Lab Levels (UI)..."),

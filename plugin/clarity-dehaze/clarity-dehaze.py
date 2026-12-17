@@ -3,7 +3,7 @@
 """===========================================================================
  SuperMrWang · 清晰度 / 去朦胧 / Clarity & Dehaze
  ---------------------------------------------------------------------------
- 菜单     SuperMrWang → Color → 清晰度 / 去朦胧…
+ 菜单     SuperMrWang → Color/Look → Clarity & Dehaze → 清晰度 / 去朦胧（UI）…
  过程     lb-plugin-clarity-dehaze
  算子     lb:clarity-dehaze
 
@@ -366,8 +366,8 @@ class ClarityDehazePlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Look/Clarity & Dehaze")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Look/Clarity & Dehaze")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

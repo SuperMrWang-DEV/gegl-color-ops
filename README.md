@@ -2652,37 +2652,35 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-75 个算子注册在同一个菜单目录下；色阶家族与分量家族各自单独收进一级目录，
-避免一长串：
+75 个算子注册在同一个菜单目录下，按「找算子时的念头」分一级组（Levels / Curves /
+Component / Tone / Color / Blend / Mask / Sharpen / Noise / Distort / Layer / Pixel）。
+
+**成对子菜单（2026-12）**：凡是 Python 界面插件和它驱动的 GEGL 算子成对的工具，
+两者再收进同一个「工具名」子菜单，打开就是一对——带界面的那条（名字带 UI）和算子
+本身（走 GEGL 通用参数框 / 可挂在滤镜栈里）：
 
 ```
-SuperMrWang → Levels    → <算子>   （8 个色阶）
-SuperMrWang → Curves    → <算子>   （Lab / LCh / HSV / CMYK 曲线 + LCh 牵引）
-SuperMrWang → Component → <算子>   （12 个 dual / compose + 灰度转分量 + 分量观察层）
-SuperMrWang → Tone / Color / Blend / Mask → <算子>
-SuperMrWang → Sharpen / Noise / Distort → <算子>
-SuperMrWang → AI        → AI Inpaint… / AI Inpaint (Advanced)… /
-                          AI Select by Name… / AI Environment…
-SuperMrWang → Curves    → 六个空间的拆分曲线：HSV / LCh / HSL / Lab / HSI / HSY，
-                          各分单通道与多通道两条（Python 插件，和上面的曲线算子
-                          同一个子菜单——一条改整幅，一条只改选中的色带）
-SuperMrWang → Retouch   → 高低频 / 减淡加深 / 中性灰磨皮
-                          各自再加一个「（AI 预修）」入口
-SuperMrWang → Mask      → 生成七条明度通道（亮部/暗部各 3 档 + 中间调）
-SuperMrWang → Tools     → 3D LUT…（把当前图层的滤镜栈烘成 .cube）/
-                          滤镜栈图…（把非破坏滤镜画成一条链）/ 取色面板 / 六配方
-SuperMrWang → Observe   → 黑白 / 陡峭曲线 / 波浪曲线 / 饱和度 / 阈值 / 海报化
-                          观察层，点了就建（也是 Python 插件）
-SuperMrWang → Color     → 黑白（UI）… / 通道混合器（UI）… / 照片滤镜（UI）…
-                          色相/饱和度（UI）… / 可选颜色（UI）… / 清晰度·去朦胧…
-                          （这些是「给没有对话框的算子套界面」的 Python 插件，
-                           带实时预览，不在算子的短参数框里调）
-                          （以上都是 Python 插件，不在 75 个算子里）
+SuperMrWang → Distort → Puppet Warp → { Puppet Warp (UI), Puppet Warp (live)… }
+SuperMrWang → Color → Look → Black & White → { 黑白（UI）…, Black & White }
+SuperMrWang → Levels → LAB Levels → { Lab 色阶（UI）…, LAB Levels }
+SuperMrWang → Curves → Lab → Lab Split Curves → { Lab 分量曲线（UI）…, Lab Dual Extract, Lab Compose }
 ```
 
-菜单分组的约定：**同一个功能的算子与插件进同一个子菜单**。曲线就是这样——
-四个空间的曲线算子和五个拆分曲线插件都在 `Curves` 下，所以那个子菜单会同时
-出现 C 算子（无对话框、走滤镜栈）和 Python 插件（带对话框、实时预览）。
+35 对完整清单见 `tools/check_menu.py` 的 `PAIRS`（C 侧 `tools/set_menu_group.py`
+的 `SUBMENU` 与插件侧 `add_menu_path` 必须一致，CI 会校验）：
+
+- Levels 8 种：`Levels/<空间> Levels`，每种色阶 UI 与对应算子成对；
+- Curves：`Curves/<空间>/<空间> Curves`、`Curves/LCh/LCh Pull` 以及
+  `Curves/<空间>/<空间> Split Curves`（拆分曲线 UI + dual / compose 算子）；
+- Color：`Color/Hue/Hue-Saturation`、`Color/Grade/Color Grading`（分离色调 UI）、
+  `Color/Look/{Black & White, Clarity & Dehaze, CMYK Primary, Channel Mixer, Photo Filter}`；
+- Blend：`Blend/Apply Image`、`Blend/Calculations`；
+- Mask：`Mask/Alpha Curves`、`Mask/Color Range`、`Mask/Max-Min`；
+- Distort：`Distort/{Puppet Warp, Mesh Warp, Lens Correction}`；Layer：`Layer/Layer Style`。
+
+没有配对的条目保持平铺：纯插件（AI / Convert / Observe / Retouch / Tools / 消失点等）、
+没有界面的算子（Displace、Dither、Tone 全家、Sharpen / Noise 等）和 `Component`
+下的共享助手（灰度 → 分量、分量观察层）。
 
 75 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 

@@ -3,7 +3,7 @@
 """===========================================================================
  SuperMrWang · 镜头校正 / Lens Correction
  ---------------------------------------------------------------------------
- 菜单     SuperMrWang → Distort → 镜头校正…
+ 菜单     SuperMrWang → Distort → Lens Correction → 镜头校正（UI）…
  过程     lb-plugin-lens-correction
  算子     lb:lens-correction
 
@@ -412,8 +412,8 @@ class LensCorrectionPlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Distort")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Distort")
+        procedure.add_menu_path("<Image>/SuperMrWang/Distort/Lens Correction")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Distort/Lens Correction")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

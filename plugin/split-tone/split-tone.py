@@ -3,7 +3,7 @@
 """===========================================================================
  SuperMrWang · 分离色调 / Split Toning
  ---------------------------------------------------------------------------
- 菜单     SuperMrWang → Color → Grade → 分离色调…
+ 菜单     SuperMrWang → Color/Grade → Color Grading → 分离色调（UI）…
  过程     lb-plugin-split-tone
  算子     lb:color-grading（只开放阴影 / 高光两个轮盘）
 
@@ -360,8 +360,8 @@ class SplitTonePlugin(Gimp.PlugIn):
             name)
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
         _add_arguments(procedure)
-        procedure.add_menu_path("<Image>/SuperMrWang/Color/Grade")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Grade")
+        procedure.add_menu_path("<Image>/SuperMrWang/Color/Grade/Color Grading")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Color/Grade/Color Grading")
         return procedure
 
     def run(self, procedure, run_mode, image, drawables, config, data):

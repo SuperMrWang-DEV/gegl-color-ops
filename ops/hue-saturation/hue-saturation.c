@@ -405,7 +405,7 @@ gegl_op_class_init (GeglOpClass *klass)
                                  "categories",      "color:enhance",
                                  "description",     _("Adjust hue, saturation and lightness in HSL, "
                                                       "globally or per hue range (red/yellow/green/cyan/blue/magenta)."),
-                                 "gimp:menu-path",  "<Image>/SuperMrWang/Color/Hue",
+                                 "gimp:menu-path",  "<Image>/SuperMrWang/Color/Hue/Hue-Saturation",
                                  "gimp:menu-label", _("Hue/Saturation"),
                                  NULL);
 }

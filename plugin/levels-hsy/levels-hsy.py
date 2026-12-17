@@ -9,8 +9,8 @@
 
  量程      H 0…360（度，环形）、S 与 Y 0…100（%）。
 
- 菜单      SuperMrWang → Color/Grade → HSY 色阶（UI）…
-           SuperMrWang → Color/Grade → HSY 色阶（UI）…
+ 菜单      SuperMrWang → Levels → HSY Levels → HSY 色阶（UI）…
+           SuperMrWang → Levels → HSY Levels → HSY 色阶（UI）…
 
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""
@@ -37,6 +37,7 @@ import levels_ui as LU                      # noqa: E402
 
 SPEC = {
     'op': 'lb:hsy-levels',
+    'menu_dir': 'Levels/HSY Levels',
     'proc': 'lb-plugin-levels-hsy',
     'title': _("HSY Levels"),
     'menu': _("HSY Levels (UI)..."),

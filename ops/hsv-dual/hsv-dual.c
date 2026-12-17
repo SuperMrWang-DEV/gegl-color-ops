@@ -123,7 +123,7 @@ gegl_op_class_init (GeglOpClass *klass)
     "categories",      "color",
     "description",     _("Pack HSV saturation, value and hue into one "
                          "data image (R=S, G=V, B=H/360) for curve editing"),
-    "gimp:menu-path",  "<Image>/SuperMrWang/Component",
+    "gimp:menu-path",  "<Image>/SuperMrWang/Curves/HSV/HSV Split Curves",
     "gimp:menu-label", _("HSV Dual Extract"),
     NULL);
 }
