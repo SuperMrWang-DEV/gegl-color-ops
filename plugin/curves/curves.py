@@ -1008,8 +1008,8 @@ def build_dialog(procedure, config, image, drawable, space):
     # 尺寸统一和换屏都由本函数自己接线，lb_style 只负责给它开局高度
     ST._style_action_buttons(dlg)
 
-    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 12)
-    outer.set_border_width(16)
+    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    outer.set_border_width(14)
     dlg.get_content_area().add(outer)
 
     top = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
@@ -1026,11 +1026,22 @@ def build_dialog(procedure, config, image, drawable, space):
     # 这里只列当前空间用得上的那几条（Lab 13 / LCh 6 / LCh Pull 7）。
     # 选了就整套替换控制点——PS 的 Preset 也是这个语义；之后再自己拖，
     # 下拉会退回 Custom，不会假装还挂着原预设。
+    # 标题行：空间徽标 + 标题 +（有预设时）预设下拉，同占一行，不额外吃高度
+    head_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
+    _badge_txt = 'PULL' if space == PULL_SPACE else space.upper()
+    head_row.add(_label(_badge_txt, bold=True, cls='lb-badge'))
+    head_row.add(_label(_("Curves"), bold=True, cls='lb-title'))
+    right.add(head_row)
+
     combo_preset = None
     space_presets = [p for p in (PD.PRESETS if PD else [])
                      if p.get('space') == space]
     if space_presets:
+        gap_h = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 0)
+        gap_h.set_hexpand(True)
+        head_row.add(gap_h)
         pre_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        pre_row.set_valign(Gtk.Align.CENTER)
         pre_row.add(_label(_("Preset"), dim=True))
         combo_preset = Gtk.ComboBoxText.new()
         combo_preset.append(PRESET_CUSTOM, _("Custom"))
@@ -1045,11 +1056,10 @@ def build_dialog(procedure, config, image, drawable, space):
         combo_preset.set_row_separator_func(_is_preset_sep, None)
         combo_preset.set_active_id(PRESET_CUSTOM)
         combo_preset.set_size_request(210, -1)
-        combo_preset.set_hexpand(True)
         combo_preset.set_tooltip_text(
             _("Start from a preset, then keep editing by hand"))
         pre_row.add(combo_preset)
-        right.add(pre_row)
+        head_row.add(pre_row)
 
     chan_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
     chan_row.add(_sect(_("Curves")))

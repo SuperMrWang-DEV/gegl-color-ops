@@ -18,6 +18,11 @@
            反过来用最小代价买最大效果——先用布局减控件，再用 CSS 收边角，
            而不是给每个控件刷漆。
 
+           2026-12 视觉刷新：卡片加圆角 12px + 轻阴影，按钮/下拉/输入框统一
+           8px 圆角与 120ms 过渡，选中态（checked）用主题强调色淡染 + 描边，
+           主按钮用强调色渐变；标题/空间徽标走 .lb-title / .lb-badge。
+           全部颜色仍取主题变量，浅色/深色主题通用。
+
            颜色一律取 @theme_fg_color 的 alpha，浅色主题下不会翻车（写死
            #2b2b2b 在浅色主题里就是一块脏斑）。
  ==========================================================================="""
@@ -27,71 +32,173 @@ import math as _math
 _CSS_DONE = []
 
 _CSS = """
+/* ---- 对话框底色与卡片：现代浅浮雕面板，颜色全部取自主题，明暗主题通用 ---- */
+.lb-dialog {
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
+}
+
 .lb-card {
-  background-color: alpha(@theme_fg_color, 0.055);
-  border: 1px solid alpha(@theme_fg_color, 0.090);
-  border-radius: 10px;
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.04);
+  border: 1px solid alpha(@theme_fg_color, 0.085);
+  border-radius: 12px;
   padding: 12px;
+  box-shadow: 0 1px 2px alpha(#000000, 0.07), 0 6px 16px alpha(#000000, 0.04);
 }
-.lb-hint { font-size: 11px; color: alpha(@theme_fg_color, 0.68); }
+.lb-hint { font-size: 11px; color: alpha(@theme_fg_color, 0.60); }
 .lb-dim  { color: alpha(@theme_fg_color, 0.62); }
+.lb-sect { color: alpha(@theme_fg_color, 0.58); }
 
+/* 标题区与空间徽标 */
+.lb-title { font-size: 15px; font-weight: 700; color: @theme_fg_color; }
+.lb-subtitle { font-size: 11px; color: alpha(@theme_fg_color, 0.58); }
+.lb-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 2px 9px; min-height: 18px; border-radius: 999px;
+  background-color: alpha(@theme_selected_bg_color, 0.14);
+  border: 1px solid alpha(@theme_selected_bg_color, 0.34);
+  color: @theme_selected_bg_color;
+}
+
+/* ---- 数值框 ---- */
 entry.lb-num {
-  min-height: 22px; border-radius: 7px; padding: 2px 4px;
-  background-color: alpha(@theme_fg_color, 0.05);
-  border: 1px solid alpha(@theme_fg_color, 0.10);
+  min-height: 22px; border-radius: 8px; padding: 2px 4px;
+  background-color: alpha(@theme_fg_color, 0.045);
+  border: 1px solid alpha(@theme_fg_color, 0.11);
   font-size: 12px; font-weight: 600;
+  box-shadow: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
-entry.lb-num:focus { border-color: @theme_selected_bg_color; }
-
-button.lb-ghost {
-  padding: 3px 10px; min-height: 20px; border-radius: 6px;
-  background-image: none; box-shadow: none;
-  background-color: alpha(@theme_fg_color, 0.06);
-  border: 1px solid alpha(@theme_fg_color, 0.10);
+entry.lb-num:focus {
+  border-color: alpha(@theme_selected_bg_color, 0.80);
+  box-shadow: 0 0 0 2px alpha(@theme_selected_bg_color, 0.20);
 }
-button.lb-ghost:hover { background-color: alpha(@theme_fg_color, 0.11); }
 
-/* ---- 对话框内部：这里动的是「所有弹窗」，所以前缀要收在 .lb-dialog 里，
-   免得同样的选择器把 GIMP 主界面的按钮一起改了。 ------------------- */
+/* ---- 按钮：圆角 + 轻过渡 + 选中态用主题强调色 ---- */
 .lb-dialog button {
   background-image: none; box-shadow: none;
-  background-color: alpha(@theme_fg_color, 0.07);
-  border: 1px solid alpha(@theme_fg_color, 0.12);
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.065);
+  border: 1px solid alpha(@theme_fg_color, 0.11);
   color: @theme_fg_color;
-  border-radius: 7px; padding: 3px 12px; min-height: 22px;
+  border-radius: 8px; padding: 3px 12px; min-height: 22px;
+  transition: background-color 120ms ease, border-color 120ms ease,
+              box-shadow 120ms ease;
 }
-.lb-dialog button:hover { background-color: alpha(@theme_fg_color, 0.13); }
-.lb-dialog button:active { background-color: alpha(@theme_fg_color, 0.18); }
+.lb-dialog button:hover {
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.12);
+  border-color: alpha(@theme_fg_color, 0.18);
+}
+.lb-dialog button:active {
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.17);
+}
+.lb-dialog button:checked {
+  background-color: alpha(@theme_selected_bg_color, 0.16);
+  border-color: alpha(@theme_selected_bg_color, 0.60);
+}
+.lb-dialog button:checked:hover {
+  background-color: alpha(@theme_selected_bg_color, 0.24);
+}
 .lb-dialog button:disabled {
   background-color: transparent;
   border-color: alpha(@theme_fg_color, 0.07);
   color: alpha(@theme_fg_color, 0.40);
 }
+.lb-dialog button.lb-ghost {
+  background-color: transparent;
+  border-color: alpha(@theme_fg_color, 0.14);
+  color: alpha(@theme_fg_color, 0.86);
+}
+.lb-dialog button.lb-ghost:hover {
+  background-color: alpha(@theme_fg_color, 0.07);
+  border-color: alpha(@theme_fg_color, 0.20);
+}
+.lb-dialog button.lb-ghost:checked {
+  background-color: alpha(@theme_selected_bg_color, 0.16);
+  border-color: alpha(@theme_selected_bg_color, 0.60);
+  color: @theme_fg_color;
+}
+.lb-dialog button.lb-ghost:checked:hover {
+  background-color: alpha(@theme_selected_bg_color, 0.24);
+}
 .lb-dialog button.lb-primary {
-  background-color: @theme_selected_bg_color;
+  background-image: linear-gradient(to bottom,
+      shade(@theme_selected_bg_color, 1.08),
+      shade(@theme_selected_bg_color, 0.94));
   color: @theme_selected_fg_color;
-  border-color: transparent;
+  border-color: shade(@theme_selected_bg_color, 0.80);
+  box-shadow: 0 1px 2px alpha(#000000, 0.20);
+  font-weight: 600;
 }
 .lb-dialog button.lb-primary:hover {
-  background-color: shade(@theme_selected_bg_color, 1.08);
+  background-image: linear-gradient(to bottom,
+      shade(@theme_selected_bg_color, 1.14),
+      shade(@theme_selected_bg_color, 1.00));
+}
+.lb-dialog button.lb-primary:active {
+  background-image: none;
+  background-color: shade(@theme_selected_bg_color, 0.92);
 }
 
-.lb-dialog entry {
-  min-height: 20px; padding: 2px 6px; border-radius: 7px;
+/* ---- 下拉框：和按钮同一圆角与留白 ---- */
+.lb-dialog combobox button,
+.lb-dialog combobox button.combo {
+  padding: 3px 9px; min-height: 22px; border-radius: 8px;
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.05);
+  border: 1px solid alpha(@theme_fg_color, 0.11);
+  box-shadow: none;
 }
-.lb-dialog spinbutton { min-height: 24px; border-radius: 7px; }
+.lb-dialog combobox button:hover,
+.lb-dialog combobox button.combo:hover {
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.10);
+  border-color: alpha(@theme_fg_color, 0.18);
+}
+.lb-dialog combobox arrow {
+  min-width: 12px; min-height: 12px;
+  color: alpha(@theme_fg_color, 0.62);
+}
+.lb-dialog combobox button:checked {
+  background-color: alpha(@theme_selected_bg_color, 0.14);
+  border-color: alpha(@theme_selected_bg_color, 0.55);
+}
+
+/* ---- 输入框 ---- */
+.lb-dialog entry {
+  min-height: 20px; padding: 2px 8px; border-radius: 8px;
+  background-color: alpha(@theme_fg_color, 0.045);
+  border: 1px solid alpha(@theme_fg_color, 0.11);
+  box-shadow: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.lb-dialog entry:focus {
+  border-color: alpha(@theme_selected_bg_color, 0.80);
+  box-shadow: 0 0 0 2px alpha(@theme_selected_bg_color, 0.20);
+}
+.lb-dialog spinbutton { min-height: 24px; border-radius: 8px; }
 .lb-dialog spinbutton entry { min-height: 20px; font-size: 12px; font-weight: 600; }
 
-/* 勾选/单选行不要那条通栏底：GIMP 主题给它们在 hover 时铺一层浅色，
-   一行行排下来像三条横幅 */
+/* ---- 勾选/单选：轻量化，圆角小方块 + 强调色选中态 ---- */
 .lb-dialog checkbutton, .lb-dialog radiobutton {
   background-image: none; background-color: transparent;
   box-shadow: none; border: none; padding: 1px 0; min-height: 0;
 }
 .lb-dialog checkbutton label, .lb-dialog radiobutton label { background: none; }
+.lb-dialog checkbutton check {
+  min-width: 15px; min-height: 15px; border-radius: 4px;
+  background-image: none;
+  background-color: mix(@theme_bg_color, @theme_fg_color, 0.04);
+  border: 1px solid alpha(@theme_fg_color, 0.28);
+  box-shadow: none;
+}
+.lb-dialog checkbutton check:hover {
+  border-color: alpha(@theme_fg_color, 0.48);
+}
+.lb-dialog checkbutton check:checked {
+  background-color: @theme_selected_bg_color;
+  border-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
 /* 单选组的外框收成一条细线，别用「凹槽」质感 */
-.lb-dialog frame > border { border-radius: 8px; border-color: alpha(@theme_fg_color, 0.10); }
+.lb-dialog frame > border { border-radius: 9px; border-color: alpha(@theme_fg_color, 0.10); }
 
 /* 参数标签压暗一档，值保持原亮度——一行里就有了主次 */
 .lb-card > box > label,
@@ -170,10 +277,10 @@ def sect(text):
     gi.require_version('Gtk', '3.0')
     from gi.repository import Gtk, GLib
     lbl = Gtk.Label.new()
-    lbl.set_markup("<span size='small' weight='bold' letter_spacing='1200' "
-                   "alpha='55%%'>%s</span>"
+    lbl.set_markup("<span size='small' weight='bold' letter_spacing='1200'>%s</span>"
                    % GLib.markup_escape_text(text.upper()))
     lbl.set_xalign(0.0)
+    lbl.get_style_context().add_class('lb-sect')
     return lbl
 
 

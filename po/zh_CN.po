@@ -6018,3 +6018,6 @@ msgstr "色相"
 #: plugin/curves/curves.py
 msgid "Preview samples a thumbnail · Pick follows GIMP's picker (O)"
 msgstr "Preview 用缩略预览取色 · Pick 跟随 GIMP 取色器（O 键）"
+#: plugin/curves/curves.py
+msgid "Curves"
+msgstr "曲线"
