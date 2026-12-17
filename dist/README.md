@@ -3,7 +3,7 @@
 这里放的是**已经编译好的 GEGL 模块**，下载后扔进 GEGL 插件目录就能用，不需要装
 GCC、MSYS2、meson 那一套。内容与当前分支的源码同步（`tools/make_dist.py` 生成）。
 
-想要一次性拿齐（75 个 `.dll` 打成一个包、附安装说明）：
+想要一次性拿齐（78 个 `.dll` 打成一个包、附安装说明）：
 [`docs/download/gegl-color-ops-windows-x64.zip`](../docs/download/)（约 3.2 MB，
 由 `python tools/site_build.py` 顺带打包）。三个平台打在一起的整包是
 [`gegl-color-ops-all-in-one.zip`](../docs/download/)（5.6 MB）。在线说明页：
@@ -13,13 +13,14 @@ GCC、MSYS2、meson 那一套。内容与当前分支的源码同步（`tools/ma
 
 | 系统 | 下载 | 放到 |
 |---|---|---|
-| Windows x64 | [`windows-x64/`](windows-x64) 里的 75 个 `.dll` | `%LOCALAPPDATA%\gegl-0.4\plug-ins` |
+| Windows x64 | [`windows-x64/`](windows-x64) 里的 78 个 `.dll` | `%LOCALAPPDATA%\gegl-0.4\plug-ins` |
 | Linux x86_64 | [`linux-x64/`](linux-x64) 里的 75 个 `.so` | `~/.local/share/gegl-0.4/plug-ins` |
 | macOS arm64 | [`macos-arm64/`](macos-arm64) 里的 75 个 `.dylib` | `~/Library/Application Support/gegl-0.4/plug-ins` |
 
 > **三端产物同源**：Windows 由本机 MSYS2 交叉编译，Linux 与 macOS 由 GitHub Actions
 > 的 `ubuntu-latest` / `macos-15` 编出后取回（`tools/fetch_ci.py`），模块名与
-> `manifest.csv` 一一对应。三份都是 75 个（`ls dist/<平台>/*.dll|*.so|*.dylib | wc -l`）。
+> `manifest.csv` 一一对应。Windows 已到 78 个（2026-12-17 加入 `hsb-curves` / `hsi-curves` / `hsy-curves`），
+> Linux 与 macOS 的这三个模块等 CI 编出后由 `tools/fetch_ci.py` 补齐（当前 75 个）。
 >
 > 2026-11-19 之前的 Linux / macOS 快照停在 47 个，缺的是那之后新增的锐化 / 杂色 /
 > 置换 / 观察层（`component-observe`）/ HSY 那一批；Windows 更早的包只有 43 个。
