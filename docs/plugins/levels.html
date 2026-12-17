@@ -186,7 +186,8 @@
      端点互顶、预设只改当前通道、Auto 端点、副本实时、应用不叠条）、
      <code>check_levels_family.py</code> 186 条（七支：属性名与算子对拍、量程与默认值、
      直方图 256 桶非空、换分量、关窗干净、14 个入口），
-     <code>check_tile_ui.py</code> 57 条（平铺视图：开关默认关、小卡独立编辑、蓝框跟随、回切保留）。</p>
+     <code>check_tile_ui.py</code> 69 条（平铺视图：开关默认关、小卡独立编辑、蓝框跟随、回切保留；
+     曲线底板的直方图与网格分格）。</p>
 
 <section class="download" id="zh-download">
   <h2>下载这一个</h2>
@@ -194,7 +195,7 @@
     <div class="dl-head"><h3>色阶（UI）</h3><span class="pill">含 8 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、8 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-levels.zip">下载 色阶（UI）</a>
-    <p class="muted small">656.7 KB · 校验：<code>SHA256 b620d34bf3bcbb57b55227e05e4f68ea…</code></p>
+    <p class="muted small">656.8 KB · 校验：<code>SHA256 5edc02bcfda712209dfac779a6b2d3ab…</code></p>
   </div>
 </section>
 
@@ -373,8 +374,9 @@
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
      186 for the seven component builds (property names against the operators, ranges and
      defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
-     and <code>check_tile_ui.py</code>, 57 assertions for the tiled view (checkbox off by default,
-     per-card editing, blue frame follows the active card, values kept when switching back).</p>
+     and <code>check_tile_ui.py</code>, 69 assertions for the tiled view (checkbox off by default,
+     per-card editing, blue frame follows the active card, values kept when switching back)
+     and the curve backdrop's histogram and grid sizes.</p>
 
 <section class="download" id="en-download">
   <h2>Download this one</h2>
@@ -382,7 +384,7 @@
     <div class="dl-head"><h3>Levels (UI)</h3><span class="pill">8 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 8 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-levels.zip">Download Levels (UI)</a>
-    <p class="muted small">656.7 KB · checksum: <code>SHA256 b620d34bf3bcbb57b55227e05e4f68ea…</code></p>
+    <p class="muted small">656.8 KB · checksum: <code>SHA256 5edc02bcfda712209dfac779a6b2d3ab…</code></p>
   </div>
 </section>
 
@@ -417,7 +419,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">6d4be3bf</span>
+    <span class="muted">72858215</span>
   </div>
 </footer>
 <script>

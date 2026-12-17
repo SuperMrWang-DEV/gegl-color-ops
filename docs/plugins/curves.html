@@ -155,6 +155,16 @@
     <p>亮黄曲线在白 / 黄端会糊，所以主线下面先描一道深色衬底；网格线取中灰、参考线
        用暗衬 + 亮芯，深底浅底两头都看得见。单画布与平铺小格用的是同一套配色。</p>
   </div>
+  <div class="dl" id="zh-sec-8">
+    <div class="dl-head"><h3>直方图与网格大小</h3><span class="pill">像 PS 一样读分布</span></div>
+    <p>底板里还叠着当前分量的<b>直方图剪影</b>：打开对话框时按 babl 的目标格式读图层
+       像素，和分量色阶的直方图走同一条路（Lab 的 D50 白点、CMYK 的分色口径都交给
+       babl）。剪影用中灰半透明压在渐变之上、曲线之下，深底浅底都看得见；单画布跟着
+       当前通道换，平铺时每格画自己那一份，LCh Pull 三格共用色相直方图。</p>
+    <p>通道下拉右侧多了 <b>Grid</b> 下拉，网格分格可选 4×4 / 8×8 / <b>10×10</b>（默认）/
+       16×16，和 PS 曲线图的 10×10 一致；分格越密线越淡，不盖住直方图和曲线。单画布与
+       平铺小格同步生效。</p>
+  </div>
   <p class="note">结果是图层上的<b>活滤镜</b>：原像素一个字节不动，重开对话框会把曲线
      读回来接着改；也可以选「烘焙进本层」直接落到像素。回归：
      <code>check_curves.py</code> 26 项（恒等 / 语义 / 不过冲 / 透明 / 容错 / C–Python 对拍），
@@ -170,7 +180,7 @@
     <div class="dl-head"><h3>LAB / LCh / HSV / CMYK Curves (UI)…</h3><span class="pill">含 5 个模块 · 免编译</span></div>
     <p>包里有一个 <code>.py</code>、5 个算子模块和一份安装说明，外加 <code>_shared/</code> 与 <code>locale/</code>。<b>算子依赖已经附在里面，不用另外去下。</b><code>.py</code> 进 GIMP 的 <code>plug-ins</code>，模块进 GEGL 的 <code>gegl-0.4/plug-ins</code>——两个目录不一样，包内说明分步写了。模块按平台分开放（<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>），拿自己系统那份。<code>_shared/</code> 和 <code>locale/</code> 要跟 <code>.py</code> 放同一处，否则菜单文案只能是英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">下载 LAB / LCh / HSV / CMYK Curves (UI)…</a>
-    <p class="muted small">417.9 KB · 校验：<code>SHA256 5505f9b4faa41ff2a4ce755eb33304cd…</code></p>
+    <p class="muted small">419.6 KB · 校验：<code>SHA256 4d069f22f0f6c8cf098878559710dea7…</code></p>
   </div>
 </section>
 
@@ -183,7 +193,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li><li><a href="#zh-sec-7">PS 式渐变底板</a></li>
+<li><a href="#zh-sec-1">一个内核，四个空间</a></li><li><a href="#zh-sec-2">为什么是单调三次，不是样条</a></li><li><a href="#zh-sec-3">色相不是曲线，是偏移曲线</a></li><li><a href="#zh-sec-4">对话框画的 = 算子算的</a></li><li><a href="#zh-sec-5">预览怎么来的</a></li><li><a href="#zh-sec-6">平铺所有通道</a></li><li><a href="#zh-sec-7">PS 式渐变底板</a></li><li><a href="#zh-sec-8">直方图与网格大小</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -312,6 +322,20 @@
        underlay plus a light core, so both ends of the gradient stay legible. The single
        canvas and the tiled cells share the same palette.</p>
   </div>
+  <div class="dl" id="en-sec-8">
+    <div class="dl-head"><h3>Histogram and grid size</h3><span class="pill">read the distribution, like Photoshop</span></div>
+    <p>A <b>histogram silhouette</b> of the current component sits on the backdrop: when the
+       dialog opens it reads the layer through babl's target format, the same path the
+       component Levels histograms use (Lab's D50 white point and CMYK separation come from
+       babl). The silhouette is mid-grey and semi-transparent, above the gradient and below
+       the curve, so it stays legible on both dark and light ends. The single canvas follows
+       the active channel; in tiled view each cell draws its own, and LCh Pull's three cells
+       share one hue histogram.</p>
+    <p>A <b>Grid</b> dropdown next to the Channel selector offers 4×4 / 8×8 / <b>10×10</b>
+       (default) / 16×16 divisions, matching Photoshop's 10×10 curve grid; denser grids are
+       drawn lighter so they never drown the histogram or the curve. Single canvas and tiled
+       cells both follow it.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
@@ -328,7 +352,7 @@
     <div class="dl-head"><h3>Curves (UI)</h3><span class="pill">5 modules included · no compile</span></div>
     <p>The archive holds one <code>.py</code>, 5 operator modules, an install note, plus <code>_shared/</code> and <code>locale/</code>. <b>The operator dependencies are already inside, nothing else to download.</b> The <code>.py</code> goes into GIMP's <code>plug-ins</code>, the modules into GEGL's <code>gegl-0.4/plug-ins</code> — two different directories, and the note inside walks through both. Modules come per platform (<code>modules-windows-x64</code> / <code>-linux-x64</code> / <code>-macos-arm64</code>): take the one for your system. Keep <code>_shared/</code> and <code>locale/</code> next to the <code>.py</code> or the menu labels stay English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-curves.zip">Download Curves (UI)</a>
-    <p class="muted small">417.9 KB · checksum: <code>SHA256 5505f9b4faa41ff2a4ce755eb33304cd…</code></p>
+    <p class="muted small">419.6 KB · checksum: <code>SHA256 4d069f22f0f6c8cf098878559710dea7…</code></p>
   </div>
 </section>
 
@@ -342,7 +366,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li><li><a href="#en-sec-7">A Photoshop-style gradient backdrop</a></li>
+<li><a href="#en-sec-1">One kernel, four spaces</a></li><li><a href="#en-sec-2">Why monotone cubic, not a spline</a></li><li><a href="#en-sec-3">Hue is an offset curve, not a curve</a></li><li><a href="#en-sec-4">What the dialog draws is what the operator computes</a></li><li><a href="#en-sec-5">How the preview works</a></li><li><a href="#en-sec-6">Tile all channels</a></li><li><a href="#en-sec-7">A Photoshop-style gradient backdrop</a></li><li><a href="#en-sec-8">Histogram and grid size</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -363,7 +387,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">6d4be3bf</span>
+    <span class="muted">72858215</span>
   </div>
 </footer>
 <script>

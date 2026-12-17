@@ -203,8 +203,8 @@ msgstr ""
 #: plugin/bg-eraser/bg-eraser.py:453
 #: plugin/channel-mixer/channel-mixer.py:297
 #: plugin/clarity-dehaze/clarity-dehaze.py:329
-#: plugin/curves/curves.py:907
-#: plugin/curves/curves.py:1370
+#: plugin/curves/curves.py:1080
+#: plugin/curves/curves.py:1560
 #: plugin/lens-correction/lens-correction.py:374
 #: plugin/mesh-warp/mesh-warp.py:389
 #: plugin/mesh-warp/mesh-warp.py:1001
@@ -1056,8 +1056,8 @@ msgstr ""
 #: ops/lch-curves/lch-curves.c:27
 #: ops/lch-pull/lch-pull.c:55
 #: plugin/_shared/curve_apply.py:39
-#: plugin/curves/curves.py:785
-#: plugin/curves/curves.py:1358
+#: plugin/curves/curves.py:949
+#: plugin/curves/curves.py:1548
 msgid "Curves"
 msgstr ""
 
@@ -1930,7 +1930,7 @@ msgstr ""
 #: ops/hue-saturation-basic/hue-saturation-basic.c:61
 #: ops/hue-saturation/hue-saturation.c:50
 #: plugin/_shared/levels_ui.py:102
-#: plugin/curves/curves.py:670
+#: plugin/curves/curves.py:834
 msgid "Lightness"
 msgstr ""
 
@@ -4118,6 +4118,7 @@ msgstr ""
 
 #: ops/layer-style/layer-style.c:117
 #: ops/layer-style/layer-style.c:173
+#: plugin/curves/curves.py:973
 #: plugin/mesh-warp/mesh-warp.py:360
 #: plugin/vanishing-point/vanishing-point.py:345
 msgid "Grid"
@@ -5535,7 +5536,7 @@ msgstr ""
 #: plugin/_shared/levels_ui.py:270
 #: plugin/black-white/black-white.py:112
 #: plugin/channel-mixer/channel-mixer.py:84
-#: plugin/curves/curves.py:766
+#: plugin/curves/curves.py:930
 #: plugin/levels/levels.py:113
 #: plugin/photo-filter/photo-filter.py:82
 #: plugin/refine-mask/refine-mask.py:445
@@ -5568,7 +5569,7 @@ msgstr ""
 #: plugin/blend/blend.py:567
 #: plugin/channel-mixer/channel-mixer.py:250
 #: plugin/color-scope/color-scope.py:512
-#: plugin/curves/curves.py:728
+#: plugin/curves/curves.py:892
 #: plugin/levels/levels.py:329
 #: plugin/mesh-warp/mesh-warp.py:319
 #: plugin/photo-filter/photo-filter.py:225
@@ -5583,7 +5584,7 @@ msgstr ""
 #: plugin/bg-eraser/bg-eraser.py:238
 #: plugin/black-white/black-white.py:261
 #: plugin/channel-mixer/channel-mixer.py:251
-#: plugin/curves/curves.py:729
+#: plugin/curves/curves.py:893
 #: plugin/levels/levels.py:330
 #: plugin/mesh-warp/mesh-warp.py:320
 #: plugin/photo-filter/photo-filter.py:226
@@ -5600,7 +5601,7 @@ msgstr ""
 #: plugin/black-white/black-white.py:571
 #: plugin/channel-mixer/channel-mixer.py:281
 #: plugin/channel-mixer/channel-mixer.py:622
-#: plugin/curves/curves.py:764
+#: plugin/curves/curves.py:928
 #: plugin/levels/levels.py:378
 #: plugin/levels/levels.py:1078
 #: plugin/photo-filter/photo-filter.py:489
@@ -5609,7 +5610,7 @@ msgid "Preset"
 msgstr ""
 
 #: plugin/_shared/levels_ui.py:509
-#: plugin/curves/curves.py:803
+#: plugin/curves/curves.py:967
 #: plugin/levels/levels.py:395
 msgid "Tile all channels"
 msgstr ""
@@ -5641,7 +5642,7 @@ msgstr ""
 #: plugin/_shared/levels_ui.py:1049
 #: plugin/black-white/black-white.py:445
 #: plugin/channel-mixer/channel-mixer.py:472
-#: plugin/curves/curves.py:809
+#: plugin/curves/curves.py:982
 #: plugin/histogram-scope/histogram-scope.py:718
 #: plugin/levels/levels.py:899
 #: plugin/photo-filter/photo-filter.py:299
@@ -6477,7 +6478,7 @@ msgstr ""
 #: plugin/channel-to-mask/channel-to-mask.py:214
 #: plugin/color-range/color-range.py:503
 #: plugin/color-scope/color-scope.py:818
-#: plugin/curves/curves.py:1417
+#: plugin/curves/curves.py:1607
 #: plugin/cutout/cutout.py:646
 #: plugin/histogram-scope/histogram-scope.py:1223
 #: plugin/layer-style/layer-style.py:1189
@@ -7759,8 +7760,8 @@ msgid "JSON object with the operator's own property names: clarity, clarity-radi
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:321
-#: plugin/curves/curves.py:909
-#: plugin/curves/curves.py:1364
+#: plugin/curves/curves.py:1082
+#: plugin/curves/curves.py:1554
 #: plugin/lens-correction/lens-correction.py:366
 #: plugin/split-tone/split-tone.py:316
 msgid "Live filter (re-editable)"
@@ -7772,15 +7773,15 @@ msgid "Attach as a live filter: pixels stay untouched and re-running the dialog 
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:324
-#: plugin/curves/curves.py:910
-#: plugin/curves/curves.py:1367
+#: plugin/curves/curves.py:1083
+#: plugin/curves/curves.py:1557
 #: plugin/lens-correction/lens-correction.py:369
 #: plugin/split-tone/split-tone.py:318
 msgid "Bake into this layer"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:325
-#: plugin/curves/curves.py:1368
+#: plugin/curves/curves.py:1558
 #: plugin/lens-correction/lens-correction.py:370
 #: plugin/split-tone/split-tone.py:319
 msgid "Write the result into the layer pixels"
@@ -7799,7 +7800,7 @@ msgid "Bake into a copy above the original, leaving it untouched"
 msgstr ""
 
 #: plugin/clarity-dehaze/clarity-dehaze.py:329
-#: plugin/curves/curves.py:1370
+#: plugin/curves/curves.py:1560
 #: plugin/lens-correction/lens-correction.py:374
 #: plugin/split-tone/split-tone.py:323
 msgid "Where the result goes"
@@ -8199,135 +8200,139 @@ msgstr ""
 msgid "Unknown direction"
 msgstr ""
 
-#: plugin/curves/curves.py:466
+#: plugin/curves/curves.py:630
 msgid "Pull"
 msgstr ""
 
-#: plugin/curves/curves.py:474
+#: plugin/curves/curves.py:638
 msgid "Click to pick the hue centre of the pull"
 msgstr ""
 
-#: plugin/curves/curves.py:554
+#: plugin/curves/curves.py:718
 msgid "Lightness shift in L* units"
 msgstr ""
 
-#: plugin/curves/curves.py:556
+#: plugin/curves/curves.py:720
 msgid "Chroma change in percent, relative to the pixel's own chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:558
+#: plugin/curves/curves.py:722
 msgid "Hue rotation in degrees"
 msgstr ""
 
-#: plugin/curves/curves.py:560
+#: plugin/curves/curves.py:724
 msgid "Half-width of the Gaussian window, in degrees of hue"
 msgstr ""
 
-#: plugin/curves/curves.py:594
+#: plugin/curves/curves.py:758
 msgid "Add"
 msgstr ""
 
-#: plugin/curves/curves.py:595
+#: plugin/curves/curves.py:759
 msgid "Write the window into all three curves"
 msgstr ""
 
-#: plugin/curves/curves.py:599
+#: plugin/curves/curves.py:763
 msgid "Clear"
 msgstr ""
 
-#: plugin/curves/curves.py:603
+#: plugin/curves/curves.py:767
 msgid "one window → L · C · h"
 msgstr ""
 
-#: plugin/curves/curves.py:629
-#: plugin/curves/curves.py:1373
+#: plugin/curves/curves.py:793
+#: plugin/curves/curves.py:1563
 msgid "Limit"
 msgstr ""
 
-#: plugin/curves/curves.py:630
+#: plugin/curves/curves.py:794
 msgid "only pixels inside these ranges are touched"
 msgstr ""
 
-#: plugin/curves/curves.py:644
+#: plugin/curves/curves.py:808
 msgid "Defaults"
 msgstr ""
 
-#: plugin/curves/curves.py:646
+#: plugin/curves/curves.py:810
 msgid "Back to 6–150 / 0–100: the neutral greys are skipped, everything else is free"
 msgstr ""
 
-#: plugin/curves/curves.py:664
+#: plugin/curves/curves.py:828
 msgid "Lower end of the range the pull applies to"
 msgstr ""
 
-#: plugin/curves/curves.py:665
+#: plugin/curves/curves.py:829
 msgid "Upper end of the range the pull applies to"
 msgstr ""
 
-#: plugin/curves/curves.py:666
+#: plugin/curves/curves.py:830
 msgid "Fade width outside the range; 0 is a hard edge"
 msgstr ""
 
-#: plugin/curves/curves.py:669
+#: plugin/curves/curves.py:833
 msgid "Chroma"
 msgstr ""
 
-#: plugin/curves/curves.py:780
+#: plugin/curves/curves.py:944
 msgid "Start from a preset, then keep editing by hand"
 msgstr ""
 
-#: plugin/curves/curves.py:794
-#: plugin/curves/curves.py:846
+#: plugin/curves/curves.py:958
+#: plugin/curves/curves.py:1019
 msgid "  (by hue)"
 msgstr ""
 
-#: plugin/curves/curves.py:796
-#: plugin/curves/curves.py:848
+#: plugin/curves/curves.py:960
+#: plugin/curves/curves.py:1021
 msgid "  (hue shift)"
 msgstr ""
 
-#: plugin/curves/curves.py:805
+#: plugin/curves/curves.py:969
 msgid "Show every channel's curve at once; uncheck to edit one channel at a time"
 msgstr ""
 
-#: plugin/curves/curves.py:811
-#: plugin/curves/curves.py:1282
+#: plugin/curves/curves.py:979
+msgid "Grid size: how many cells the graph is divided into"
+msgstr ""
+
+#: plugin/curves/curves.py:984
+#: plugin/curves/curves.py:1472
 msgid "Reset this channel to a straight line"
 msgstr ""
 
-#: plugin/curves/curves.py:880
+#: plugin/curves/curves.py:1053
 msgid "Pick a hue, drag the three offsets, Add — the window lands on all three curves at once and you can keep editing them by hand"
 msgstr ""
 
-#: plugin/curves/curves.py:884
+#: plugin/curves/curves.py:1057
 msgid "Click to add a point · drag to bend · right-click a point to remove it"
 msgstr ""
 
-#: plugin/curves/curves.py:888
+#: plugin/curves/curves.py:1061
 msgid "Click to add · drag to bend · right-click to remove"
 msgstr ""
 
-#: plugin/curves/curves.py:889
+#: plugin/curves/curves.py:1062
 msgid "No thumbnail — the canvas itself is the preview"
 msgstr ""
 
-#: plugin/curves/curves.py:1275
+#: plugin/curves/curves.py:1465
 msgid "Reset every channel to a straight line"
 msgstr ""
 
-#: plugin/curves/curves.py:1359
+#: plugin/curves/curves.py:1549
 msgid "Control points per component, as \"L 0,0 0.3,0.2 1,1|a 0,0 1,1\". The hue component of LCh and HSV is an offset curve: 0.5 means no shift, a flat line at another height rotates the whole ring."
 msgstr ""
 
-#: plugin/curves/curves.py:1365
+#: plugin/curves/curves.py:1555
 msgid "Attach the curves as a live filter: pixels stay untouched and re-running the dialog reads them back"
 msgstr ""
 
-#: plugin/curves/curves.py:1374
+#: plugin/curves/curves.py:1564
 msgid "Only used by LCh Pull: the parametric gate that decides which pixels may change, as \"c 6 150 5|l 0 100 0\" — a chroma range and a lightness range, each with a feather width. An empty string means the default (everything except near-neutral pixels)."
 msgstr ""
 
-#: plugin/curves/curves.py:1404
+#: plugin/curves/curves.py:1594
 msgid "Drag the curve to remap one component; the picture updates as you drag. The hue component is an offset curve, so a flat line rotates the whole hue ring without a seam."
 msgstr ""
 

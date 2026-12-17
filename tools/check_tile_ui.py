@@ -417,5 +417,62 @@ curve_case('hsv', 3)
 curve_case('cmyk', 4, shot="tile-curves-cmyk.png")
 curve_case('lchpull', 3, shot="tile-curves-lchpull.png")
 
+# =========================================================================
+print("\n[4] 曲线底板的直方图与网格（curves.py）")
+# =========================================================================
+img, lay = make_image()
+hists = CV._space_hists(lay, 'lab')
+report("Lab 直方图三个分量都有、256 桶、归一化到 1",
+       sorted(hists) == ['L', 'a', 'b'] and
+       all(len(hists[k]) == 256 and abs(max(hists[k]) - 1.0) < 1e-9 and
+           min(hists[k]) >= 0.0 for k in hists),
+       {k: (len(v), round(max(v), 2)) for k, v in hists.items()})
+for sp, keys in (('lch', ['C', 'L', 'h']), ('hsv', ['H', 'S', 'V']),
+                 ('cmyk', ['C', 'K', 'M', 'Y']), ('lchpull', ['C', 'L', 'h'])):
+    hs = CV._space_hists(lay, sp)
+    report("%s 直方图分量齐全" % sp,
+           sorted(hs) == keys and
+           all(len(v) == 256 and max(v) > 0.99 for v in hs.values()),
+           sorted(hs))
+hp = CV._space_hists(lay, 'lchpull')
+report("lchpull 三条共用同一张色相直方图",
+       hp.get('L') == hp.get('C') == hp.get('h'))
+
+import cairo  # noqa: E402
+
+
+def render_tile(grid_n=10, hist=None, ramp='gray', ring=False, s=160):
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, s, s)
+    cr = cairo.Context(surf)
+    CV._grid(cr, s, ring, ramp, hist, grid_n)
+    surf.flush()
+    return bytes(surf.get_data())
+
+
+base = render_tile(hist=None)
+withh = render_tile(hist=hists['L'])
+report("底板画上直方图后像素变化", base != withh)
+report("网格 4×4 与 10×10 像素不同",
+       render_tile(grid_n=4, hist=None) != render_tile(grid_n=10, hist=None))
+report("网格 16×16 与 10×10 像素不同",
+       render_tile(grid_n=16, hist=None) != render_tile(grid_n=10, hist=None))
+
+dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'lab')
+report("曲线对话框默认网格 10×10、带直方图",
+       ctx.get('grid_n') == 10 and
+       ctx.get('grid_combo').get_active_id() == '10' and
+       sorted(ctx.get('hists', {})) == ['L', 'a', 'b'],
+       ctx.get('grid_n'))
+ctx['grid_combo'].set_active_id('4')
+pump(2)
+report("网格下拉切到 4×4 写进 ctx", ctx['grid_n'] == 4, ctx['grid_n'])
+ctx['grid_combo'].set_active_id('10')
+pump(2)
+report("网格下拉切回 10×10", ctx['grid_n'] == 10, ctx['grid_n'])
+CV.live_end(ctx.get('live'))
+dlg.destroy()
+pump(2)
+img.delete()
+
 print("\n%s" % ("FAILED: " + "; ".join(FAIL) if FAIL else "ALL PASS"))
 print("OK  %d assertions" % PASS)

@@ -136,6 +136,9 @@ DEBOUNCE_MS = 45       # 拖动时画布同步的去抖间隔（越大越省，�
 
 TILE_SIDE_3 = 220      # 平铺视图：3 个通道排一行，每格边长
 TILE_SIDE_2 = 232      # 4 个通道（CMYK）排 2×2
+GRID_CHOICES = (4, 8, 10, 16)   # 网格分格：4×4 / 8×8 / 10×10 / 16×16
+GRID_DEFAULT = 10               # 默认 10×10，和 PS 的曲线图一致
+HIST_EDGE = 384                 # 直方图最多读这么多像素的缩略
 
 
 # ---- 图层与滤镜 -------------------------------------------------------------
@@ -420,10 +423,71 @@ def _ramp_of(space, part):
     return CURVE_RAMP.get((space, part), 'gray')
 
 
-def _grid(cr, s, ring, ramp=None):
-    """底板 + 网格。底板按分量铺渐变：轴从右下 (1, 0) 的最小端走到左上
-    (0, 1) 的最大端（色相是水平彩虹），曲线偏离对角线后，身后的底色直接
-    告诉你输出落在哪。没有渐变时退回原来的平灰。"""
+# 直方图：每个空间读哪种 babl 格式、单位→属性量程的系数、分量顺序与量程。
+# 走 babl 的目标格式，和分量色阶的直方图同一条路：Lab 的 D50 白点、CMYK 的
+# 分色口径都在 babl 里，自己从 RGB 转必然对不上算子。
+_HIST_SPEC = {
+    'lab': ('CIE Lab alpha float', (1.0, 1.0, 1.0),
+            (('L', 0.0, 100.0), ('a', -128.0, 127.0), ('b', -128.0, 127.0))),
+    'lch': ('CIE LCH(ab) alpha float', (1.0, 1.0, 1.0),
+            (('L', 0.0, 100.0), ('C', 0.0, 132.0), ('h', 0.0, 360.0))),
+    'hsv': ('HSVA float', (360.0, 100.0, 100.0),
+            (('H', 0.0, 360.0), ('S', 0.0, 100.0), ('V', 0.0, 100.0))),
+    'cmyk': ('CMYK float', (100.0, 100.0, 100.0, 100.0),
+             (('C', 0.0, 100.0), ('M', 0.0, 100.0),
+              ('Y', 0.0, 100.0), ('K', 0.0, 100.0))),
+}
+
+
+def _norm_hist(bins):
+    """分桶计数 → 0…1（最高柱 = 1）；全空返回 None。"""
+    mx = max(bins) if bins else 0
+    if mx <= 0:
+        return None
+    return [float(b) / float(mx) for b in bins]
+
+
+def _space_hists(drawable, space):
+    """按当前空间读图层像素，算每个分量的 256 桶直方图（归一化到 0…1）。
+
+    LCh Pull 三条曲线的横轴都是色相，三条共用同一张色相直方图。读不到
+    （无图层 / 缺 numpy）返回 {}，底板只是不画剪影，不影响曲线编辑。"""
+    if drawable is None:
+        return {}
+    try:
+        import numpy as np
+        fmt, scale, comps = _HIST_SPEC['lch' if space == PULL_SPACE else space]
+        w, h, data = MI.read_drawable_format(drawable, fmt, HIST_EDGE)
+        arr = np.frombuffer(data, dtype='<f4')
+        n = max(1, len(arr) // max(1, w * h))
+        arr = arr.reshape(h * w, n)
+        out = {}
+        if space == PULL_SPACE:
+            hue = arr[:, 2] * scale[2]
+            bins = _norm_hist(np.histogram(
+                hue, bins=256, range=(0.0, 360.0))[0].tolist())
+            if bins is not None:
+                for name, _ring in CM.SPACES[space]['parts']:
+                    out[name] = bins
+            return out
+        for i, (name, lo, hi) in enumerate(comps):
+            if i >= n:
+                break
+            vals = arr[:, i] * scale[i]
+            nb = _norm_hist(np.histogram(
+                vals, bins=256, range=(lo, hi))[0].tolist())
+            if nb is not None:
+                out[name] = nb
+        return out
+    except Exception:
+        return {}
+
+
+def _grid(cr, s, ring, ramp=None, hist=None, grid_n=GRID_DEFAULT):
+    """底板 + 直方图 + 网格。底板按分量铺渐变：轴从右下 (1, 0) 的最小端走到
+    左上 (0, 1) 的最大端（色相是水平彩虹），曲线偏离对角线后，身后的底色直接
+    告诉你输出落在哪。直方图（当前分量的像素分布）以中灰剪影压在渐变上、曲线
+    之下；网格按 grid_n 分格（默认 10×10，和 PS 一致）。没有渐变时退回平灰。"""
     _round_path(cr, 0, 0, s, s, 8.0)
     cr.set_source_rgb(*GRAPH_BG)
     cr.fill()
@@ -451,12 +515,31 @@ def _grid(cr, s, ring, ramp=None):
             cr.set_source(grad)
             cr.paint()
 
-    # 网格线用中灰：在深色底上是浅线、在浅色底上是暗线，两头都看得见
+    # 直方图剪影（PS 式）：从底边往上长，最高柱顶到画布上方 94%。
+    # 中灰半透明：深色端看得见、浅色端也看得见，网格和曲线画在它上面。
+    if hist:
+        cr.move_to(0, s)
+        step = s / float(len(hist))
+        for i, v in enumerate(hist):
+            cr.line_to((i + 0.5) * step, s - min(1.0, v) * s * 0.94)
+        cr.line_to(s, s)
+        cr.close_path()
+        cr.set_source_rgba(0.5, 0.5, 0.5, 0.38)
+        cr.fill_preserve()
+        cr.set_line_width(1.0)
+        cr.set_source_rgba(0.5, 0.5, 0.5, 0.52)
+        cr.stroke()
+
+    # 网格线用中灰：在深色底上是浅线、在浅色底上是暗线，两头都看得见。
+    # 分格多（10 / 16）时压淡一点，免得盖住直方图和曲线。
+    n_grid = max(2, int(grid_n or GRID_DEFAULT))
+    ga = 0.26 if n_grid >= 10 else 0.34
     cr.set_line_width(1.0)
-    for i in range(1, 4):
-        cr.set_source_rgba(0.5, 0.5, 0.5, 0.34)
-        cr.move_to(i * s / 4.0, 0); cr.line_to(i * s / 4.0, s)
-        cr.move_to(0, i * s / 4.0); cr.line_to(s, i * s / 4.0)
+    for i in range(1, n_grid):
+        cr.set_source_rgba(0.5, 0.5, 0.5, ga)
+        pos = i * s / float(n_grid)
+        cr.move_to(pos, 0); cr.line_to(pos, s)
+        cr.move_to(0, pos); cr.line_to(s, pos)
         cr.stroke()
 
     # 参考线：普通分量画对角线；色相画中轴（0.5 = 不偏）。暗衬 + 亮芯，
@@ -509,8 +592,9 @@ def _curve_path(cr, s, lut):
     cr.line_to(s, s - lut[-1] * s)
 
 
-def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25), ramp=None):
-    _grid(cr, s, ring, ramp)
+def draw_graph(cr, s, points, lut, ring, accent=(0.95, 0.78, 0.25), ramp=None,
+               hist=None, grid_n=GRID_DEFAULT):
+    _grid(cr, s, ring, ramp, hist, grid_n)
 
     _curve_path(cr, s, lut)
     # 渐变底板上亮黄线碰到白/黄端会糊：先描一道深色衬底再上主线
@@ -886,6 +970,15 @@ def build_dialog(procedure, config, image, drawable, space):
           "at a time"))
     chan_row.add(chk_tile)
 
+    chan_row.add(_label(_("Grid"), dim=True))
+    grid_combo = Gtk.ComboBoxText.new()
+    for _gn in GRID_CHOICES:
+        grid_combo.append(str(_gn), "%d×%d" % (_gn, _gn))
+    grid_combo.set_active_id(str(GRID_DEFAULT))
+    grid_combo.set_tooltip_text(
+        _("Grid size: how many cells the graph is divided into"))
+    chan_row.add(grid_combo)
+
     reset = Gtk.Button.new_with_label(_("Reset"))
     reset.get_style_context().add_class('lb-ghost')
     reset.set_tooltip_text(_("Reset this channel to a straight line"))
@@ -1007,6 +1100,8 @@ def build_dialog(procedure, config, image, drawable, space):
         'garea': garea, 'live': None,
         'tile_mode': False, 'tile_chk': chk_tile, 'tile_box': tile_box,
         'tiles': tile_areas, 'drag_tile': None,
+        'grid_n': GRID_DEFAULT, 'grid_combo': grid_combo,
+        'hists': _space_hists(drawable, space),
         'combo': combo, 'combo_out': combo_out, 'config': config,
         'reset_btn': reset,
         'preset': combo_preset, 'presets': space_presets,
@@ -1121,9 +1216,12 @@ def build_dialog(procedure, config, image, drawable, space):
     def on_draw_graph(_area, cr):
         lut, _id = CM.build(current())
         x0, y0, side = geom(garea)
+        name = parts[ctx['chan']][0]
         cr.translate(x0 + GPAD, y0 + GPAD)
         draw_graph(cr, side, current(), lut, ring_of(ctx['chan']),
-                   ramp=_ramp_of(space, parts[ctx['chan']][0]))
+                   ramp=_ramp_of(space, name),
+                   hist=ctx['hists'].get(name),
+                   grid_n=ctx.get('grid_n', GRID_DEFAULT))
         return False
 
     # -- 鼠标：加点 / 拖点 / 右键删点
@@ -1197,6 +1295,13 @@ def build_dialog(procedure, config, image, drawable, space):
         ctx['chan'] = combo.get_active()
         redraw_graph()
 
+    def on_grid(_combo):
+        try:
+            ctx['grid_n'] = int(_combo.get_active_id() or GRID_DEFAULT)
+        except Exception:
+            ctx['grid_n'] = GRID_DEFAULT
+        redraw_graph()
+
     def on_reset(_btn):
         if ctx.get('tile_mode'):
             for name, ring in parts:
@@ -1212,6 +1317,7 @@ def build_dialog(procedure, config, image, drawable, space):
     garea.connect('motion-notify-event', on_motion)
     garea.connect('button-release-event', on_release)
     combo.connect('changed', on_chan)
+    grid_combo.connect('changed', on_grid)
     if combo_preset is not None:
         combo_preset.connect('changed', on_preset)
     reset.connect('clicked', on_reset)
@@ -1253,7 +1359,9 @@ def build_dialog(procedure, config, image, drawable, space):
             x0, y0, side = tile_geom(t['area'])
             cr.translate(x0 + GPAD, y0 + GPAD)
             draw_graph(cr, side, pts, lut, t['ring'],
-                       ramp=_ramp_of(space, t['part']))
+                       ramp=_ramp_of(space, t['part']),
+                       hist=ctx['hists'].get(t['part']),
+                       grid_n=ctx.get('grid_n', GRID_DEFAULT))
             return False
         return on_draw
 

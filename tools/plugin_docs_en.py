@@ -2927,6 +2927,20 @@ PLUGIN_EN["curves"] = dict(
        underlay plus a light core, so both ends of the gradient stay legible. The single
        canvas and the tiled cells share the same palette.</p>
   </div>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Histogram and grid size</h3><span class="pill">read the distribution, like Photoshop</span></div>
+    <p>A <b>histogram silhouette</b> of the current component sits on the backdrop: when the
+       dialog opens it reads the layer through babl's target format, the same path the
+       component Levels histograms use (Lab's D50 white point and CMYK separation come from
+       babl). The silhouette is mid-grey and semi-transparent, above the gradient and below
+       the curve, so it stays legible on both dark and light ends. The single canvas follows
+       the active channel; in tiled view each cell draws its own, and LCh Pull's three cells
+       share one hue histogram.</p>
+    <p>A <b>Grid</b> dropdown next to the Channel selector offers 4×4 / 8×8 / <b>10×10</b>
+       (default) / 16×16 divisions, matching Photoshop's 10×10 curve grid; denser grids are
+       drawn lighter so they never drown the histogram or the curve. Single canvas and tiled
+       cells both follow it.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
@@ -4461,5 +4475,6 @@ PLUGIN_EN["levels"] = dict(
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
      186 for the seven component builds (property names against the operators, ranges and
      defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
-     and <code>check_tile_ui.py</code>, 57 assertions for the tiled view (checkbox off by default,
-     per-card editing, blue frame follows the active card, values kept when switching back).</p>""")
+     and <code>check_tile_ui.py</code>, 69 assertions for the tiled view (checkbox off by default,
+     per-card editing, blue frame follows the active card, values kept when switching back)
+     and the curve backdrop's histogram and grid sizes.</p>""")

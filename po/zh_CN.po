@@ -5978,3 +5978,7 @@ msgstr "把所有通道复位成一条直线"
 #: plugin/_shared/levels_ui.py
 msgid "Show every channel's histogram side by side; leave unchecked to view one channel at a time"
 msgstr "并排显示所有通道的直方图；不勾选时一次只显示一个通道"
+
+#: plugin/curves/curves.py
+msgid "Grid size: how many cells the graph is divided into"
+msgstr "网格大小：曲线图分几格"
