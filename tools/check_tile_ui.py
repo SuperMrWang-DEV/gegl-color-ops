@@ -558,5 +558,212 @@ dlg.destroy()
 pump(2)
 img.delete()
 
+# =========================================================================
+print("\n[5] 曲线取色器（curves.py）")
+# =========================================================================
+img, lay = make_image()
+dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'lab')
+dlg.show_all()
+pump()
+report("取色器默认收起、Pick 未按下",
+       not ctx['pick_mode'] and not ctx['pick_card'].get_visible() and
+       not ctx['pick_btn'].get_active())
+ctx['pick_btn'].set_active(True)
+pump()
+report("按下 Pick 展开预览卡并载入缩略图",
+       ctx['pick_mode'] and ctx['pick_card'].get_visible() and
+       bool(ctx['pick_thumb']) and ctx['pick_thumb']['w'] == 96 and
+       ctx['pick_thumb']['h'] == 72 and
+       len(ctx['pick_thumb']['data']) == 96 * 72 * 4,
+       ctx['pick_thumb'] and (ctx['pick_thumb']['w'], ctx['pick_thumb']['h']))
+
+ctx['combo'].set_active(1)          # Lab 的 a
+pump(2)
+exp_phys = CV._pixel_components('lab', lay, 48, 18)
+exp_x, exp_lbl, exp_v = CV._part_x('lab', 'a', exp_phys)
+before_lut, _id = CV.CM.build(ctx['state']['a'])
+res = ctx['pick_pixel'](48, 18)
+pump(2)
+report("Lab a：取色在对应横坐标加点、只动 a",
+       res and res['part'] == 'a' and res['added'] and
+       len(ctx['state']['a']) == 3 and
+       abs(ctx['state']['a'][1][0] - exp_x) < 1e-6 and
+       abs(ctx['state']['a'][1][1] - res['y']) < 1e-6 and
+       len(ctx['state']['L']) == 2 and len(ctx['state']['b']) == 2,
+       res and (res['part'], round(res['x'], 4), round(res['y'], 4),
+                len(ctx['state']['a'])))
+after_lut, _id = CV.CM.build(ctx['state']['a'])
+_lut_diff = max(abs(a - b) for a, b in zip(before_lut, after_lut))
+report("取色加点后曲线形状不变（点落在原曲线上）", _lut_diff < 0.01,
+       round(_lut_diff, 5))
+res2 = ctx['pick_pixel'](48, 18)
+pump(2)
+report("同一颜色再点一次不重复加点",
+       res2 and not res2['added'] and len(ctx['state']['a']) == 3,
+       len(ctx['state']['a']))
+ctx['combo'].set_active(2)          # Lab 的 b
+pump(2)
+res3 = ctx['pick_pixel'](20, 50)
+pump(2)
+report("切到 b 通道取色加到 b，a 不动",
+       res3 and res3['part'] == 'b' and res3['added'] and
+       len(ctx['state']['b']) == 3 and len(ctx['state']['a']) == 3,
+       res3 and res3['part'])
+
+# 预览图上点中间：映射回源像素，给当前通道 L 加点
+ctx['combo'].set_active(0)
+pump(2)
+gx0, gy0, gside_, ix, iy, iw, ih = ctx['pick_geom']()
+mx = ix + iw / 2.0
+my = iy + ih / 2.0
+tx = int((mx - ix) / iw * 96)
+ty = int((my - iy) / ih * 72)
+sx = int((tx + 0.5) * 96 / 96.0)
+sy = int((ty + 0.5) * 72 / 72.0)
+exp_l = CV._part_x('lab', 'L',
+                   CV._pixel_components('lab', lay, sx, sy))[0]
+emit_press(ctx['pick_area'], dlg, mx, my)
+pump(2)
+report("预览图点击映射到对应像素并加 L 点",
+       len(ctx['state']['L']) == 3 and
+       any(abs(px - exp_l) < 1e-6 for px, py in ctx['state']['L']),
+       (sx, sy, round(exp_l, 4), len(ctx['state']['L'])))
+
+# 跟 GIMP 取色器联动：前景色一变（在画布上用取色器点一下）就加点
+old_fg = Gimp.context_get_foreground()
+Gimp.context_set_foreground(Gegl.Color.new("rgb(0.8, 0.2, 0.4)"))
+for _ in range(16):
+    pump(2)
+    time.sleep(0.05)
+fg = Gimp.context_get_foreground().get_rgba()
+fg_rgb = (int(round(fg.red * 255)), int(round(fg.green * 255)),
+          int(round(fg.blue * 255)))
+fg_phys = CV._color_components('lab', fg_rgb)
+exp_fg = CV._part_x('lab', 'L', fg_phys)[0] if fg_phys else -1
+report("画布取色器（前景色变化）也在当前曲线加点",
+       len(ctx['state']['L']) == 4 and
+       any(abs(px - exp_fg) < 1e-6 for px, py in ctx['state']['L']),
+       (fg_rgb, round(exp_fg, 4), len(ctx['state']['L'])))
+
+# 平铺模式：取色加到蓝框所在的那张小卡
+ctx['tile_chk'].set_active(True)
+pump(3)
+t1 = ctx['tiles'][1]
+area = t1['area']
+aw, ah = area.get_allocated_width(), area.get_allocated_height()
+if aw <= 1 or ah <= 1:
+    aw = ah = area.get_size_request()[0]
+tside = float(min(aw, ah))
+tg = tside - 2 * CV.GPAD
+emit_press(area, dlg, CV.GPAD + 0.3 * tg, CV.GPAD + 0.6 * tg)
+pump(2)
+counts_before = {p: len(ctx['state'][p]) for p in ('L', 'a', 'b')}
+res_t = ctx['pick_pixel'](70, 30)
+pump(2)
+counts_after = {p: len(ctx['state'][p]) for p in ('L', 'a', 'b')}
+report("平铺模式取色加到当前小卡通道",
+       ctx['chan'] == 1 and res_t and res_t['part'] == 'a' and
+       counts_after['a'] == counts_before['a'] + 1 and
+       counts_after['L'] == counts_before['L'] and
+       counts_after['b'] == counts_before['b'],
+       (ctx['chan'], res_t and res_t['part'], counts_before, counts_after))
+ctx['tile_chk'].set_active(False)
+pump(3)
+
+ctx['pick_btn'].set_active(False)
+pump(3)
+report("取消 Pick 收起预览卡",
+       not ctx['pick_mode'] and not ctx['pick_card'].get_visible())
+Gimp.context_set_foreground(old_fg)
+CV.live_end(ctx.get('live'))
+dlg.destroy()
+pump(2)
+img.delete()
+
+# CMYK：四个通道各取各的点
+img, lay = make_image()
+dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'cmyk')
+dlg.show_all()
+pump()
+ctx['pick_btn'].set_active(True)
+pump(2)
+_ok = True
+_bad = []
+for _i, _part in enumerate(('C', 'M', 'Y', 'K')):
+    ctx['combo'].set_active(_i)
+    pump(2)
+    _px, _py = 12 + _i * 20, 10 + _i * 12
+    _phys = CV._pixel_components('cmyk', lay, _px, _py)
+    _ex = CV._part_x('cmyk', _part, _phys)[0]
+    _r = ctx['pick_pixel'](_px, _py)
+    pump(2)
+    if not (_r and _r['part'] == _part and _r['added'] and
+            len(ctx['state'][_part]) == 3 and
+            any(abs(p[0] - _ex) < 1e-6 for p in ctx['state'][_part])):
+        _ok = False
+        _bad.append((_part, _r, len(ctx['state'][_part])))
+report("CMYK：C / M / Y / K 取色各加各的点", _ok, _bad)
+ctx['pick_btn'].set_active(False)
+pump(2)
+CV.live_end(ctx.get('live'))
+dlg.destroy()
+pump(2)
+img.delete()
+
+# HSV / LCh：横坐标按各自量程归一化（色相 /360，S/V /100）
+for _sp, _part, _den in (('hsv', 'H', 360.0), ('hsv', 'S', 100.0),
+                         ('lch', 'h', 360.0)):
+    img, lay = make_image()
+    dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, _sp)
+    dlg.show_all()
+    pump()
+    ctx['pick_btn'].set_active(True)
+    pump(2)
+    _parts = [n for n, _r in CV.CM.SPACES[_sp]['parts']]
+    ctx['combo'].set_active(_parts.index(_part))
+    pump(2)
+    _phys = CV._pixel_components(_sp, lay, 40, 25)
+    _ex = CV._part_x(_sp, _part, _phys)[0]
+    _r = ctx['pick_pixel'](40, 25)
+    pump(2)
+    report("%s %s：取色横坐标按量程归一化（分母 %g）" % (_sp, _part, _den),
+           _r and _r['added'] and
+           abs(_r['x'] - _ex) < 1e-6 and
+           abs(_r['value'] / _den - _ex) < 1e-6,
+           (_r and round(_r['x'], 4), round(_ex, 4)))
+    ctx['pick_btn'].set_active(False)
+    pump(2)
+    CV.live_end(ctx.get('live'))
+    dlg.destroy()
+    pump(2)
+    img.delete()
+
+# LCh Pull：三条曲线的横轴都是色相
+img, lay = make_image()
+dlg, ctx = CV.build_dialog(None, Cfg(), img, lay, 'lchpull')
+dlg.show_all()
+pump()
+ctx['pick_btn'].set_active(True)
+pump(2)
+ctx['combo'].set_active(1)          # C
+pump(2)
+_lch_phys = CV._pixel_components('lchpull', lay, 55, 33)
+_hue = _lch_phys[2]
+_ex = min(max(_hue / 360.0, 0.0), 1.0)
+_r = ctx['pick_pixel'](55, 33)
+pump(2)
+report("LCh Pull：取色用色相做横坐标，只加当前那条",
+       _r and _r['part'] == 'C' and _r['added'] and
+       abs(_r['x'] - _ex) < 1e-6 and
+       len(ctx['state']['C']) == 3 and
+       len(ctx['state']['L']) == 2 and len(ctx['state']['h']) == 2,
+       (_r and round(_r['x'], 4), round(_ex, 4)))
+ctx['pick_btn'].set_active(False)
+pump(2)
+CV.live_end(ctx.get('live'))
+dlg.destroy()
+pump(2)
+img.delete()
+
 print("\n%s" % ("FAILED: " + "; ".join(FAIL) if FAIL else "ALL PASS"))
 print("OK  %d assertions" % PASS)

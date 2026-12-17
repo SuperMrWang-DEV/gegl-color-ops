@@ -5982,3 +5982,35 @@ msgstr "并排显示所有通道的直方图；不勾选时一次只显示一个
 #: plugin/curves/curves.py
 msgid "Grid size: how many cells the graph is divided into"
 msgstr "网格大小：曲线图分几格"
+
+#: plugin/curves/curves.py
+msgid "Pick"
+msgstr "取色"
+
+#: plugin/curves/curves.py
+msgid "Pick a colour from the image and add its point to the curve"
+msgstr "从画面取一个颜色，并在曲线上对应位置加一个点"
+
+#: plugin/curves/curves.py
+msgid "Pick from image"
+msgstr "从画面取色"
+
+#: plugin/curves/curves.py
+msgid "Pick a colour to add a point"
+msgstr "点一个颜色，在曲线上加一个点"
+
+#: plugin/curves/curves.py
+msgid "Click the preview, or switch to GIMP's Color Picker (O) and click the canvas"
+msgstr "点预览取色，或先切到 GIMP 取色器（O 键）再点画面"
+
+#: plugin/curves/curves.py
+msgid "Point limit reached (32)"
+msgstr "控制点已满（最多 32 个）"
+
+#: plugin/curves/curves.py
+msgid "hue"
+msgstr "色相"
+
+#: plugin/curves/curves.py
+msgid "Pick shows a preview to sample colours · the canvas is the live preview"
+msgstr "Pick 展开取色预览 · 主画布实时预览"

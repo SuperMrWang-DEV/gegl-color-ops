@@ -2946,6 +2946,21 @@ PLUGIN_EN["curves"] = dict(
        drawn lighter so they never drown the histogram or the curve. Single canvas and tiled
        cells both follow it.</p>
   </div>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Colour picker</h3><span class="pill">add a point from the image</span></div>
+    <p>A <b>Pick</b> button sits in the channel row: it opens a preview of the current layer on
+       the right, and clicking any colour in the preview adds a control point on the current
+       channel's curve at that colour's component value (its y comes from the curve itself, so
+       the shape does not jump — drag the point to move just that tone). Picking the same colour
+       twice does not stack points, and a nearby existing point is reused; white rings mark
+       picked spots and the readout below shows the component value with a colour swatch. In
+       tiled view the point goes to the active card's channel; in LCh Pull all three curves use
+       hue as the x axis, so picking positions by hue.</p>
+    <p>You can also switch to GIMP's own <b>Color Picker</b> (press O) and click the main canvas:
+       the dialog watches the foreground colour and adds the same point whenever it changes
+       (converted into the current space through babl). Sampling reads the layer's original
+       pixels, i.e. the curve's input; with Pick off the dialog is exactly as before.</p>
+  </div>
   <p class="note">The result is a <b>live filter</b> on the layer: pixels stay untouched and
      re-running the dialog reads the curves back. “Bake into this layer” writes them into the
      pixels instead. Regression: <code>check_curves.py</code>, 26 checks (identity, semantics,
@@ -4480,7 +4495,7 @@ PLUGIN_EN["levels"] = dict(
      Auto endpoints, live copy, no filter stacking) and <code>check_levels_family.py</code>
      186 for the seven component builds (property names against the operators, ranges and
      defaults, 256 non-empty histogram bins, switching components, clean teardown, 14 entries),
-     and <code>check_tile_ui.py</code>, 76 assertions for the tiled view (checkbox off by default,
+     and <code>check_tile_ui.py</code>, 91 assertions for the tiled view (checkbox off by default,
      per-card editing, blue frame follows the active card, values kept when switching back),
-     the curve backdrop's histogram and grid sizes, the CMYK complementary gradients and
-     per-component curve line colours.</p>""")
+     the curve backdrop's histogram and grid sizes, the CMYK complementary gradients,
+     per-component curve line colours and the colour picker.</p>""")

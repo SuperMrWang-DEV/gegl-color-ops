@@ -139,6 +139,8 @@ TILE_SIDE_2 = 232      # 4 个通道（CMYK）排 2×2
 GRID_CHOICES = (4, 8, 10, 16)   # 网格分格：4×4 / 8×8 / 10×10 / 16×16
 GRID_DEFAULT = 10               # 默认 10×10，和 PS 的曲线图一致
 HIST_EDGE = 384                 # 直方图最多读这么多像素的缩略
+PICK_THUMB = 480                # 取色预览缩略图长边
+PICK_SNAP = 0.01                # 新点离已有点这么近就不再重复加（横轴 0…1）
 
 
 # ---- 图层与滤镜 -------------------------------------------------------------
@@ -516,6 +518,75 @@ def _space_hists(drawable, space):
         return out
     except Exception:
         return {}
+
+
+# ---- 取色器：像素 / 颜色 → 当前空间的分量 → 曲线横坐标 ---------------------
+
+def _unpack_floats(raw, n):
+    import struct
+    n = max(0, min(int(n), len(raw) // 4))
+    if n <= 0:
+        return []
+    return list(struct.unpack('<%df' % n, raw[:4 * n]))
+
+
+def _read_pixel_bytes(drawable, fmt, x, y):
+    rect = Gegl.Rectangle.new(int(x), int(y), 1, 1)
+    raw = drawable.get_buffer().get(rect, 1.0, fmt, Gegl.AbyssPolicy.NONE)
+    return bytes(bytearray(raw))
+
+
+def _pixel_components(space, drawable, x, y):
+    """读图层在 (x, y) 的像素，返回当前空间各分量的物理值。"""
+    fmt, scale, comps = _HIST_SPEC['lch' if space == PULL_SPACE else space]
+    raw = _read_pixel_bytes(drawable, fmt, x, y)
+    vals = _unpack_floats(raw, min(len(raw) // 4, len(comps)))
+    return [vals[i] * scale[i] for i in range(len(vals))]
+
+
+def _pixel_rgb(drawable, x, y):
+    raw = _read_pixel_bytes(drawable, "R'G'B'A u8", x, y)
+    if len(raw) < 3:
+        raise ValueError("pixel too short")
+    return raw[0], raw[1], raw[2]
+
+
+def _color_components(space, rgb):
+    """RGB 0…255 → 当前空间各分量的物理值（babl 换算，和直方图同口径）。"""
+    fmt, scale, comps = _HIST_SPEC['lch' if space == PULL_SPACE else space]
+    try:
+        gi.require_version('Babl', '0.1')
+        from gi.repository import Babl
+        c = Gegl.Color.new("rgb(%.6f, %.6f, %.6f)" % (
+            rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0))
+        raw = bytes(c.get_bytes(Babl.format(fmt)).get_data())
+        vals = _unpack_floats(raw, min(len(raw) // 4, len(comps)))
+        return [vals[i] * scale[i] for i in range(len(vals))]
+    except Exception:
+        return None
+
+
+def _part_x(space, part, phys):
+    """分量物理值 → 曲线横坐标（0…1）与显示用读数。"""
+    comps = _HIST_SPEC['lch' if space == PULL_SPACE else space][2]
+    names = [c[0] for c in comps]
+    if space == PULL_SPACE:
+        i = names.index('h')
+        v = phys[i] if i < len(phys) else 0.0
+        return min(max(v / 360.0, 0.0), 1.0), 'hue', v
+    i = names.index(part)
+    v = phys[i] if i < len(phys) else 0.0
+    lo, hi = comps[i][1], comps[i][2]
+    x = (v - lo) / (hi - lo) if hi != lo else 0.0
+    return min(max(x, 0.0), 1.0), part, v
+
+
+def _format_part_value(space, part, value):
+    if space == PULL_SPACE or part in ('h', 'H'):
+        return "%.0f°" % value
+    if space == 'cmyk' or (space == 'hsv' and part in ('S', 'V')):
+        return "%.0f%%" % value
+    return "%.1f" % value
 
 
 def _grid(cr, s, ring, ramp=None, hist=None, grid_n=GRID_DEFAULT):
@@ -1014,6 +1085,12 @@ def build_dialog(procedure, config, image, drawable, space):
         _("Grid size: how many cells the graph is divided into"))
     chan_row.add(grid_combo)
 
+    pick_btn = Gtk.ToggleButton.new_with_label(_("Pick"))
+    pick_btn.get_style_context().add_class('lb-ghost')
+    pick_btn.set_tooltip_text(
+        _("Pick a colour from the image and add its point to the curve"))
+    chan_row.add(pick_btn)
+
     reset = Gtk.Button.new_with_label(_("Reset"))
     reset.get_style_context().add_class('lb-ghost')
     reset.set_tooltip_text(_("Reset this channel to a straight line"))
@@ -1094,7 +1171,7 @@ def build_dialog(procedure, config, image, drawable, space):
     # 两行短句：底栏左边是提示、右边是输出方式，第一行太长会被挤成三行
     hint_text = "%s\n%s" % (
         _("Click to add · drag to bend · right-click to remove"),
-        _("No thumbnail — the canvas itself is the preview"))
+        _("Pick shows a preview to sample colours · the canvas is the live preview"))
     hint = _label(hint_text, dim=True, cls='lb-hint')
     hint.set_hexpand(True)
     # 不换行：带 wrap 的 Label 最小高度按「极窄宽度下折几行」算，实测 156 px
@@ -1138,13 +1215,69 @@ def build_dialog(procedure, config, image, drawable, space):
         'grid_n': GRID_DEFAULT, 'grid_combo': grid_combo,
         'hists': _space_hists(drawable, space),
         'combo': combo, 'combo_out': combo_out, 'config': config,
-        'reset_btn': reset,
+        'reset_btn': reset, 'pick_btn': pick_btn,
         'preset': combo_preset, 'presets': space_presets,
         'pull': pull,
         'limit': lambda: (dict(pull['limit']) if space == PULL_SPACE else None),
         'text': lambda: CM.format_set(
             {n: state[n] for n, _r in parts}),
     }
+
+    # -- 取色器：左侧预览卡（默认隐藏，点 Pick 才展开）--------------------------
+    def on_draw_swatch(_area, cr):
+        w = _area.get_allocated_width()
+        h = _area.get_allocated_height()
+        if w <= 1 or h <= 1:
+            w, h = _area.get_size_request()
+            w = max(1, w if w > 1 else 18)
+            h = max(1, h if h > 1 else 18)
+        rgb = ctx.get('pick_rgb')
+        _round_path(cr, 0.5, 0.5, w - 1.0, h - 1.0, 3.0)
+        if rgb is None:
+            cr.set_source_rgba(0.5, 0.5, 0.5, 0.22)
+        else:
+            cr.set_source_rgb(rgb[0] / 255.0, rgb[1] / 255.0,
+                              rgb[2] / 255.0)
+        cr.fill_preserve()
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.35)
+        cr.set_line_width(1.0)
+        cr.stroke()
+        return False
+
+    pick_card = _card(Gtk, 8)
+    pick_card.add(_sect(_("Pick from image")))
+    pick_area = Gtk.DrawingArea.new()
+    pick_area.set_size_request(gside, gside)
+    pick_area.set_hexpand(True)
+    pick_area.set_vexpand(True)
+    pick_area.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+    pick_card.add(pick_area)
+    pick_info_row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    pick_swatch = Gtk.DrawingArea.new()
+    pick_swatch.set_size_request(18, 18)
+    pick_swatch.set_valign(Gtk.Align.CENTER)
+    pick_swatch.connect('draw', on_draw_swatch)
+    pick_info_row.add(pick_swatch)
+    pick_info = _label(_("Pick a colour to add a point"), dim=True,
+                       cls='lb-hint')
+    pick_info.set_hexpand(True)
+    pick_info_row.add(pick_info)
+    pick_card.add(pick_info_row)
+    pick_card.add(_label(
+        _("Click the preview, or switch to GIMP's Color Picker (O) and "
+          "click the canvas"),
+        dim=True, cls='lb-hint'))
+    pick_card.show_all()
+    pick_card.set_no_show_all(True)
+    pick_card.hide()
+    top.pack_start(pick_card, False, False, 0)
+    ctx.update({
+        'pick_mode': False, 'pick_card': pick_card, 'pick_area': pick_area,
+        'pick_swatch': pick_swatch, 'pick_info': pick_info,
+        'pick_marks': [], 'pick_rgb': None, 'pick_thumb': None,
+        'pick_timer': None, 'pick_fg': None,
+    })
+
     # -- 预设：一条下拉换整套控制点 --------------------------------------------
     #
     # 与菜单里的预设是同一张表、同一个算子参数，区别只是这里还能接着拖。
@@ -1242,6 +1375,295 @@ def build_dialog(procedure, config, image, drawable, space):
         for t in tile_areas:
             t['area'].queue_draw()
 
+    # -- 取色器：预览取色 + 跟 GIMP 取色器（前景色）联动 ------------------------
+    def update_pick_info(text, rgb=None):
+        if rgb is not None:
+            ctx['pick_rgb'] = rgb
+            pick_swatch.queue_draw()
+        pick_info.set_markup(
+            "<span size='small' alpha='62%%'>%s</span>"
+            % GLib.markup_escape_text(text))
+
+    def pick_reset_info():
+        ctx['pick_rgb'] = None
+        update_pick_info(_("Pick a colour to add a point"))
+        if ctx.get('pick_area') is not None:
+            pick_area.queue_draw()
+
+    def load_pick_thumb():
+        if ctx.get('pick_thumb') is not None:
+            return ctx['pick_thumb']
+        thumb = {}
+        try:
+            tw, th, data = MI.read_drawable_format(
+                drawable, "R'G'B'A u8", PICK_THUMB)
+            if tw > 0 and th > 0 and len(data) >= tw * th * 4:
+                thumb = {'w': tw, 'h': th, 'data': data, 'pb': None,
+                         'scaled': None, 'scaled_size': None}
+        except Exception:
+            thumb = {}
+        ctx['pick_thumb'] = thumb
+        return thumb
+
+    def pick_thumb_pixbuf():
+        thumb = load_pick_thumb()
+        if not thumb:
+            return None
+        if thumb.get('pb') is None:
+            try:
+                gi.require_version('GdkPixbuf', '2.0')
+                from gi.repository import GdkPixbuf
+                thumb['pb'] = GdkPixbuf.Pixbuf.new_from_bytes(
+                    GLib.Bytes.new(thumb['data']),
+                    GdkPixbuf.Colorspace.RGB, True, 8,
+                    thumb['w'], thumb['h'], thumb['w'] * 4)
+            except Exception:
+                thumb['pb'] = False
+        return thumb.get('pb') or None
+
+    def pick_geom():
+        aw = pick_area.get_allocated_width()
+        ah = pick_area.get_allocated_height()
+        if aw <= 1 or ah <= 1:
+            aw = ah = max(1, pick_area.get_size_request()[0],
+                          int(ctx.get('gside') or 0))
+        side = float(max(1, min(aw, ah)))
+        x0 = (aw - side) / 2.0
+        y0 = (ah - side) / 2.0
+        pad = 6.0
+        inner = max(1.0, side - 2 * pad)
+        thumb = ctx.get('pick_thumb') or {}
+        tw, th = thumb.get('w', 0), thumb.get('h', 0)
+        if tw > 0 and th > 0:
+            sc = min(inner / float(tw), inner / float(th))
+            iw, ih = tw * sc, th * sc
+            ix = x0 + pad + (inner - iw) / 2.0
+            iy = y0 + pad + (inner - ih) / 2.0
+        else:
+            ix = iy = iw = ih = 0.0
+        return x0, y0, side, ix, iy, iw, ih
+
+    def on_draw_pick(_area, cr):
+        x0, y0, side, ix, iy, iw, ih = pick_geom()
+        _round_path(cr, x0, y0, side, side, 8.0)
+        cr.set_source_rgb(*GRAPH_BG)
+        cr.fill()
+        thumb = load_pick_thumb()
+        pb = pick_thumb_pixbuf() if thumb else None
+        if pb is not None and iw > 0 and ih > 0:
+            try:
+                gi.require_version('GdkPixbuf', '2.0')
+                from gi.repository import GdkPixbuf
+                sw = max(1, int(round(iw)))
+                sh = max(1, int(round(ih)))
+                if (thumb.get('scaled') is None or
+                        thumb.get('scaled_size') != (sw, sh)):
+                    thumb['scaled'] = pb.scale_simple(
+                        sw, sh, GdkPixbuf.InterpType.BILINEAR)
+                    thumb['scaled_size'] = (sw, sh)
+                if thumb.get('scaled') is not None:
+                    cr.save()
+                    _round_path(cr, x0, y0, side, side, 8.0)
+                    cr.clip()
+                    Gdk.cairo_set_source_pixbuf(cr, thumb['scaled'], ix, iy)
+                    cr.paint()
+                    cr.restore()
+            except Exception:
+                pass
+        _round_path(cr, x0 + 0.5, y0 + 0.5, side - 1.0, side - 1.0, 8.0)
+        cr.set_line_width(1.0)
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.28)
+        cr.stroke()
+        if iw > 0 and ih > 0:
+            part = parts[ctx['chan']][0]
+            W = max(1, drawable.get_width())
+            H = max(1, drawable.get_height())
+            for m in ctx.get('pick_marks', []):
+                if m.get('part') != part:
+                    continue
+                px = ix + (m['sx'] + 0.5) / float(W) * iw
+                py = iy + (m['sy'] + 0.5) / float(H) * ih
+                cr.arc(px, py, 5.5, 0, 6.2832)
+                cr.set_source_rgba(0.0, 0.0, 0.0, 0.75)
+                cr.set_line_width(2.4)
+                cr.stroke()
+                cr.arc(px, py, 5.5, 0, 6.2832)
+                cr.set_source_rgba(1.0, 1.0, 1.0, 0.95)
+                cr.set_line_width(1.4)
+                cr.stroke()
+        return False
+
+    def pick_add(part, x, rgb, sx=None, sy=None):
+        """在 part 曲线上横坐标 x 处加一个点，纵坐标取当前曲线的值。"""
+        x = min(max(float(x), 0.0), 1.0)
+        pts = state[part]
+        near = None
+        for i, (px, _py) in enumerate(pts):
+            if abs(px - x) < PICK_SNAP:
+                near = i
+                break
+        added = False
+        full = False
+        if near is None:
+            if len(pts) < CM.MAX_POINTS:
+                lut, _id = CM.build(pts)
+                idx = int(round(x * (CM.LUT_N - 1)))
+                y = lut[max(0, min(CM.LUT_N - 1, idx))]
+                pts.append((x, y))
+                pts.sort(key=lambda p: p[0])
+                mark_custom()
+                redraw_graph()
+                schedule()
+                added = True
+            else:
+                y = None
+                full = True
+        else:
+            y = pts[near][1]
+        if sx is not None and sy is not None:
+            ctx.setdefault('pick_marks', []).append(
+                {'part': part, 'sx': int(sx), 'sy': int(sy), 'rgb': rgb})
+            if len(ctx['pick_marks']) > 64:
+                ctx['pick_marks'] = ctx['pick_marks'][-64:]
+            pick_area.queue_draw()
+        return {'part': part, 'x': x, 'y': y, 'rgb': rgb,
+                'added': added, 'full': full}
+
+    def pick_status(res, label_part, value, rgb):
+        if res.get('full'):
+            txt = _("Point limit reached (32)")
+        else:
+            txt = "%s %s  ·  #%02X%02X%02X" % (
+                _("hue") if label_part == 'hue' else label_part,
+                _format_part_value(space, label_part
+                                   if label_part != 'hue' else 'h', value),
+                rgb[0], rgb[1], rgb[2])
+        update_pick_info(txt, rgb)
+        res['text'] = txt
+        res['value'] = value
+        return res
+
+    def pick_at_pixel(sx, sy):
+        part = parts[ctx['chan']][0]
+        W = max(1, drawable.get_width())
+        H = max(1, drawable.get_height())
+        sx = int(min(max(int(sx), 0), W - 1))
+        sy = int(min(max(int(sy), 0), H - 1))
+        try:
+            phys = _pixel_components(space, drawable, sx, sy)
+            x, label_part, value = _part_x(space, part, phys)
+        except Exception:
+            return None
+        try:
+            rgb = _pixel_rgb(drawable, sx, sy)
+        except Exception:
+            rgb = (0, 0, 0)
+        res = pick_add(part, x, rgb, sx, sy)
+        res['label_part'] = label_part
+        return pick_status(res, label_part, value, rgb)
+
+    def pick_from_rgb(rgb):
+        part = parts[ctx['chan']][0]
+        phys = _color_components(space, rgb)
+        if phys is None:
+            return None
+        x, label_part, value = _part_x(space, part, phys)
+        res = pick_add(part, x, rgb)
+        res['label_part'] = label_part
+        return pick_status(res, label_part, value, rgb)
+
+    def on_pick_press(_area, ev):
+        if ev.button != 1:
+            return False
+        thumb = load_pick_thumb()
+        if not thumb:
+            return True
+        x0, y0, side, ix, iy, iw, ih = pick_geom()
+        if iw <= 0 or ih <= 0:
+            return True
+        if not (ix <= ev.x < ix + iw and iy <= ev.y < iy + ih):
+            return True
+        tx = int((ev.x - ix) / iw * thumb['w'])
+        ty = int((ev.y - iy) / ih * thumb['h'])
+        tx = min(max(tx, 0), thumb['w'] - 1)
+        ty = min(max(ty, 0), thumb['h'] - 1)
+        W = max(1, drawable.get_width())
+        H = max(1, drawable.get_height())
+        sx = min(max(int((tx + 0.5) * W / float(thumb['w'])), 0), W - 1)
+        sy = min(max(int((ty + 0.5) * H / float(thumb['h'])), 0), H - 1)
+        pick_at_pixel(sx, sy)
+        return True
+
+    def poll_fg():
+        ctx['pick_timer'] = None
+        if not ctx.get('pick_mode'):
+            return False
+        try:
+            rgba = Gimp.context_get_foreground().get_rgba()
+            key = (round(rgba.red, 4), round(rgba.green, 4),
+                   round(rgba.blue, 4))
+        except Exception:
+            key = None
+            rgba = None
+        if key is not None and key != ctx.get('pick_fg'):
+            first = ctx.get('pick_fg') is None
+            ctx['pick_fg'] = key
+            if not first:
+                rgb = (int(round(rgba.red * 255)),
+                       int(round(rgba.green * 255)),
+                       int(round(rgba.blue * 255)))
+                pick_from_rgb(rgb)
+        if ctx.get('pick_mode'):
+            ctx['pick_timer'] = GLib.timeout_add(140, poll_fg)
+        return False
+
+    def set_pick_mode(on):
+        on = bool(on)
+        if bool(ctx.get('pick_mode')) == on:
+            return
+        ctx['pick_mode'] = on
+        if on:
+            load_pick_thumb()
+            pick_card.set_visible(True)
+            try:
+                rgba = Gimp.context_get_foreground().get_rgba()
+                ctx['pick_fg'] = (round(rgba.red, 4), round(rgba.green, 4),
+                                  round(rgba.blue, 4))
+            except Exception:
+                ctx['pick_fg'] = None
+            if ctx.get('pick_timer') is None:
+                ctx['pick_timer'] = GLib.timeout_add(140, poll_fg)
+            pick_area.queue_draw()
+        else:
+            pick_card.hide()
+            if ctx.get('pick_timer') is not None:
+                try:
+                    GLib.source_remove(ctx['pick_timer'])
+                except Exception:
+                    pass
+                ctx['pick_timer'] = None
+        GLib.idle_add(force_fit)
+
+    def on_destroy(_w):
+        ctx['pick_mode'] = False
+        if ctx.get('pick_timer') is not None:
+            try:
+                GLib.source_remove(ctx['pick_timer'])
+            except Exception:
+                pass
+            ctx['pick_timer'] = None
+
+    pick_btn.connect('toggled', lambda b: set_pick_mode(b.get_active()))
+    pick_area.connect('draw', on_draw_pick)
+    pick_area.connect('button-press-event', on_pick_press)
+    dlg.connect('destroy', on_destroy)
+    ctx['set_pick'] = set_pick_mode
+    ctx['pick_pixel'] = pick_at_pixel
+    ctx['pick_from_rgb'] = pick_from_rgb
+    ctx['poll_fg'] = poll_fg
+    ctx['pick_geom'] = pick_geom
+    ctx['pick_reset_info'] = pick_reset_info
+
     def geom(area):
         """画布可以用多大：取分配尺寸里最大的正方形，居中。"""
         aw, ah = area.get_allocated_width(), area.get_allocated_height()
@@ -1329,6 +1751,8 @@ def build_dialog(procedure, config, image, drawable, space):
 
     def on_chan(_combo):
         ctx['chan'] = combo.get_active()
+        if ctx.get('pick_info') is not None:
+            pick_reset_info()
         redraw_graph()
 
     def on_grid(_combo):
@@ -1346,6 +1770,9 @@ def build_dialog(procedure, config, image, drawable, space):
             state[parts[ctx['chan']][0]] = CM.default_points(
                 ring_of(ctx['chan']))
         mark_custom()
+        ctx['pick_marks'] = []
+        if ctx.get('pick_info') is not None:
+            pick_reset_info()
         redraw_graph(); schedule()
 
     garea.connect('draw', on_draw_graph)
@@ -1423,6 +1850,8 @@ def build_dialog(procedure, config, image, drawable, space):
             ctx['chan'] = ti
             ctx['drag'] = idx
             ctx['drag_tile'] = ti
+            if ctx.get('pick_info') is not None:
+                pick_reset_info()
             area.grab_focus()
             redraw_graph()
             return True
@@ -1473,6 +1902,8 @@ def build_dialog(procedure, config, image, drawable, space):
             ctx['gside'] = new
             if pull.get('strip') is not None:
                 pull['strip'].set_size_request(np_strip_w(new), PULL_STRIP_H)
+            if ctx.get('pick_area') is not None:
+                pick_area.set_size_request(new, new)
         return new
 
     def apply_fit():
