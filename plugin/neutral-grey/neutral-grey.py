@@ -11,8 +11,8 @@
            strokes dodge and black strokes burn without touching the pixels
            underneath.
 
- menu      SuperMrWang → Retouch → 中性灰磨皮 (Neutral Grey)
-           图层右键 → SuperMrWang → Retouch → 中性灰磨皮
+ menu      SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮 (Neutral Grey)
+           图层右键 → SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -235,8 +235,8 @@ class NeutralGreyPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Neutral Grey"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Classic")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Classic")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Neutral Grey")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Neutral Grey")
 
         procedure.set_documentation(
             _("Neutral Grey: adds a 50% grey soft-light layer that is pixel-identical to the original when untouched. Paint white to lighten and black to darken, going over the skin until it evens out."),

@@ -10,8 +10,8 @@
 * 成对工具用 pair 节点：虚线「工具名」子菜单里，UI（Python 界面插件）
   与 OP（它驱动的 GEGL 算子）各自是一个叶子，各带跳转目标；
 * 原有分类子目录（Color → Grade / Hue / Look、Curves → Lab / LCh / …、
-  Retouch → AI / Classic、Convert → Channel / Selection / Mask / Path / Layer）
-  用 cat 节点，共 3 级左右；
+  Retouch → Neutral Grey / Dodge & Burn / Frequency Separation / Classic、
+  Convert → Channel / Selection / Mask / Path / Layer）用 cat 节点，共 3 级左右；
 * 没有配对的条目保持平铺（leaf 直接放在组里 / cat 里）；
 * 曲线预设是再一级子目录（Curves → Presets → 影调 / 色相 / 偏色 / 按色相），
   26 条都链到 plugins/curves-presets.html。
@@ -480,18 +480,30 @@ def _build():
     })
 
     # ---------------- Retouch ----------------
+    # 三个磨皮工具各自一个子菜单：普通版 + AI 预修版成对（都是 Python 插件）；
+    # 其余 6 个经典工具留在 Classic 下。不再有单独的 AI 目录。
     groups.append({
         "name": "Retouch", "en": "Retouch", "paired": False,
         "items": [
-            cat("AI", "AI", "3 个", "3", [
+            cat("Neutral Grey", "Neutral Grey", "2 个", "2", [
+                PL("lb-plugin-neutral-grey", "中性灰磨皮 (Neutral Grey)",
+                   "Neutral Grey", "neutral-grey"),
                 PL("lb-plugin-ai-neutral-grey", "中性灰磨皮（AI 预修）",
                    "Neutral Grey (AI)", "ai-neutral-grey"),
+            ]),
+            cat("Dodge & Burn", "Dodge & Burn", "2 个", "2", [
+                PL("lb-plugin-dodge-burn", "双曲线磨皮 (Dodge & Burn)",
+                   "Dodge & Burn", "dodge-burn"),
                 PL("lb-plugin-ai-dodge-burn", "双曲线磨皮（AI 预修）",
                    "Dodge & Burn (AI)", "ai-dodge-burn"),
+            ]),
+            cat("Frequency Separation", "Frequency Separation", "2 个", "2", [
+                PL("lb-plugin-frequency-separation", "高低频磨皮 (Frequency Separation)",
+                   "Frequency Separation", "frequency-separation"),
                 PL("lb-plugin-ai-frequency-separation", "高低频磨皮（AI 预修）",
                    "Frequency Separation (AI)", "ai-frequency-separation"),
             ]),
-            cat("Classic", "Classic", "9 个", "9", [
+            cat("Classic", "Classic", "6 个", "6", [
                 PL("lb-plugin-channel-smooth", "Channel Smooth (blue channel)",
                    "Channel Smooth (blue channel)", "channel-smooth"),
                 PL("lb-plugin-highpass-sharpen", "High-pass Sharpen",
@@ -504,12 +516,6 @@ def _build():
                    "Texture Restore (anti-plastic)", "texture-restore"),
                 PL("lb-plugin-three-band", "Three-band Separation",
                    "Three-band Separation", "three-band"),
-                PL("lb-plugin-neutral-grey", "中性灰磨皮 (Neutral Grey)",
-                   "Neutral Grey", "neutral-grey"),
-                PL("lb-plugin-dodge-burn", "双曲线磨皮 (Dodge & Burn)",
-                   "Dodge & Burn", "dodge-burn"),
-                PL("lb-plugin-frequency-separation", "高低频磨皮 (Frequency Separation)",
-                   "Frequency Separation", "frequency-separation"),
             ]),
         ],
     })

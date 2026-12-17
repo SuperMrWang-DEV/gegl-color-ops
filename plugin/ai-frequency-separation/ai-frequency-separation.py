@@ -17,8 +17,8 @@
            一张已经做过七成、剩下三成留手的图：低频层上的色块已经铺平，高频
            层上的痘印已经淡掉，接着在高频层补几笔就行。
 
- menu      SuperMrWang → Retouch → 高低频磨皮（AI 预修）
-           图层右键 → SuperMrWang → Retouch → 高低频磨皮（AI 预修）
+ menu      SuperMrWang → Retouch → Frequency Separation → 高低频磨皮（AI 预修）
+           图层右键 → SuperMrWang → Retouch → Frequency Separation → 高低频磨皮（AI 预修）
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -172,8 +172,8 @@ class AiFrequencySeparationPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(PROC_LABEL)
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/AI")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/AI")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Frequency Separation")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Frequency Separation")
         procedure.set_documentation(
             _("Frequency Separation (AI prep): builds the usual low/high frequency "
               "pair, but the pixels come from a reference that was already retouched "

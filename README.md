@@ -2681,6 +2681,20 @@ SuperMrWang → Convert → Channel    → { Channel to Selection, Channel to Ma
 图层右键的 `SuperMrWang → Convert` 同样按起点分组；通道右键、路径右键本来就只列
 以自己为源的几条，保持平铺。分组表见 `tools/check_menu.py` 的 `CONVERT_GROUPS`。
 
+**Retouch 磨皮成对子菜单（2026-12）**：三个磨皮工具各自一个子菜单，普通版与 AI 预修版
+成对放在一起；不再有单独的 AI 目录，其余 6 个经典工具仍在 `Classic` 下：
+
+```
+SuperMrWang → Retouch → Neutral Grey          → { 中性灰磨皮 (Neutral Grey), 中性灰磨皮（AI 预修） }
+                      → Dodge & Burn          → { 双曲线磨皮 (Dodge & Burn), 双曲线磨皮（AI 预修） }
+                      → Frequency Separation  → { 高低频磨皮 (Frequency Separation), 高低频磨皮（AI 预修） }
+                      → Classic               → { Channel Smooth, High-pass Sharpen, Smart Skin Smooth,
+                                                   Surface Blur, Texture Restore, Three-band Separation }
+```
+
+图层右键的 `SuperMrWang → Retouch` 同样按这套子菜单分组。分组表见
+`tools/check_menu.py` 的 `RETOUCH_PAIRED` / `RETOUCH_CLASSIC`。
+
 35 对完整清单见 `tools/check_menu.py` 的 `PAIRS`（C 侧 `tools/set_menu_group.py`
 的 `SUBMENU` 与插件侧 `add_menu_path` 必须一致，CI 会校验）：
 
@@ -2696,7 +2710,7 @@ SuperMrWang → Convert → Channel    → { Channel to Selection, Channel to Ma
 没有配对的条目保持平铺：纯插件（AI / Observe / Retouch / Tools / 消失点等）、
 没有界面的算子（Displace、Dither、Tone 全家、Sharpen / Noise 等）和 `Component`
 下的共享助手（灰度 → 分量、分量观察层）。其中 Convert 按起点再分一级（见上），
-Retouch 分 AI / Classic 两组，都不属于「成对子菜单」。
+Retouch 的三个磨皮各自成对子菜单、其余在 Classic 下，都不属于「成对子菜单」。
 
 75 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 

@@ -447,7 +447,9 @@ multi    Lab split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='高低频磨皮',
         tag=('磨皮', 't-tone'),
         count='一键',
-        menu='SuperMrWang → Retouch → 高低频磨皮',
+        menu='SuperMrWang → Retouch → Frequency Separation → 高低频磨皮',
+        menus=['SuperMrWang → Retouch → Frequency Separation → 高低频磨皮',
+               '图层右键 → SuperMrWang → Retouch → Frequency Separation → 高低频磨皮'],
         pdb='lb-plugin-frequency-separation(image, drawables, radius, group)',
         lede="""把一张脸拆成<b>影调</b>与<b>细节</b>两层：低频管大块明暗与肤色过渡，高频管毛孔、痘印、细纹。调低频等于重新铺光，调高频等于控制质感，两者互不干扰——这是影楼修图里最老也最稳的一套结构。""",
         body="""  <div class="dl-grid">
@@ -503,7 +505,9 @@ multi    Lab split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='双曲线磨皮',
         tag=('磨皮', 't-tone'),
         count='一键',
-        menu='SuperMrWang → Retouch → 双曲线磨皮',
+        menu='SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮',
+        menus=['SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮',
+               '图层右键 → SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮'],
         pdb='lb-plugin-dodge-burn(image, drawables, amount, group)',
         lede="""提亮一条曲线、压暗一条曲线，各自压在一张全黑蒙版下。涂到哪里，哪里才变亮或变暗——没涂的地方与原图逐像素相同，所以可以反复叠加、随时反悔。""",
         body="""  <div class="dl-grid">
@@ -557,7 +561,9 @@ multi    Lab split            组 · 穿透（带 alpha 时组上还有蒙版）
         title='中性灰磨皮',
         tag=('磨皮', 't-tone'),
         count='一键',
-        menu='SuperMrWang → Retouch → 中性灰磨皮',
+        menu='SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮',
+        menus=['SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮',
+               '图层右键 → SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮'],
         pdb='lb-plugin-neutral-grey(image, drawables, group)',
         lede="""一张 50% 灰的柔光层，柔光在 0.5 处是恒等映射——刚建好时与原图逐像素相同。之后白色画笔提亮、黑色画笔压暗，原图像素一个都没动，整层删掉就能回到起点。""",
         body="""  <div class="dl-grid">
@@ -2287,9 +2293,9 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
         title='高低频磨皮（AI 预修）',
         tag=('磨皮', 't-tone'),
         count='一键 + 预修',
-        menu='SuperMrWang → Retouch → 高低频磨皮（AI 预修）',
-        menus=['SuperMrWang → Retouch → 高低频磨皮（AI 预修）',
-               '图层右键 → SuperMrWang → Retouch → 高低频磨皮（AI 预修）'],
+        menu='SuperMrWang → Retouch → Frequency Separation → 高低频磨皮（AI 预修）',
+        menus=['SuperMrWang → Retouch → Frequency Separation → 高低频磨皮（AI 预修）',
+               '图层右键 → SuperMrWang → Retouch → Frequency Separation → 高低频磨皮（AI 预修）'],
         pdb='lb-plugin-ai-frequency-separation(\n    image, drawables, prompt, source, radius,\n    denoise, server, checkpoint, steps, group)',
         lede="""结构和「高低频磨皮」一模一样，只有内容换了人做：两层用的不是原图，
        而是一张<b>已经修过一遍的参考图</b>——AI 低重绘，或本地降采样模糊。所以
@@ -2349,9 +2355,9 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
         title='双曲线磨皮（AI 预修）',
         tag=('磨皮', 't-tone'),
         count='一键 + 预涂',
-        menu='SuperMrWang → Retouch → 双曲线磨皮（AI 预修）',
-        menus=['SuperMrWang → Retouch → 双曲线磨皮（AI 预修）',
-               '图层右键 → SuperMrWang → Retouch → 双曲线磨皮（AI 预修）'],
+        menu='SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮（AI 预修）',
+        menus=['SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮（AI 预修）',
+               '图层右键 → SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮（AI 预修）'],
         pdb='lb-plugin-ai-dodge-burn(\n    image, drawables, prompt, source, amount,\n    prepaint, radius, denoise, server, checkpoint, steps, group)',
         lede="""还是提亮 / 压暗两条曲线层，区别是<b>蒙版已经不是全黑</b>：插件先把参考
        图和原图的亮度差算出来，折成蒙版浓度，预先涂上七成。打开文件就是「已经
@@ -2407,9 +2413,9 @@ python tools/setup_comfy.py --tier full # 再加 Flux.1 Fill（12 GB）</code></
         title='中性灰磨皮（AI 预修）',
         tag=('磨皮', 't-tone'),
         count='一键 + 预校正',
-        menu='SuperMrWang → Retouch → 中性灰磨皮（AI 预修）',
-        menus=['SuperMrWang → Retouch → 中性灰磨皮（AI 预修）',
-               '图层右键 → SuperMrWang → Retouch → 中性灰磨皮（AI 预修）'],
+        menu='SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮（AI 预修）',
+        menus=['SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮（AI 预修）',
+               '图层右键 → SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮（AI 预修）'],
         pdb='lb-plugin-ai-neutral-grey(\n    image, drawables, prompt, source, prepaint,\n    radius, denoise, server, checkpoint, steps, group)',
         lede="""那张 50% 灰的柔光层<b>不再是平的 128</b>：插件把「参考图比原图亮多少 /
        暗多少」反解成柔光需要的灰度，直接写进灰层。打开文件就是已经做过一轮

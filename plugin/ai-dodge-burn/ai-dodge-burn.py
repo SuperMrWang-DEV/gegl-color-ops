@@ -12,8 +12,8 @@
            阴影、油光这些「该提亮的暗块 / 该压暗的亮块」已经被淡淡的白色
            盖住，接着用低透明度画笔在没涂到的地方补几笔就行。
 
- menu      SuperMrWang → Retouch → 双曲线磨皮（AI 预修）
-           图层右键 → SuperMrWang → Retouch → 双曲线磨皮（AI 预修）
+ menu      SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮（AI 预修）
+           图层右键 → SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮（AI 预修）
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -177,8 +177,8 @@ class AiDodgeBurnPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(PROC_LABEL)
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/AI")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/AI")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Dodge & Burn")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Dodge & Burn")
         procedure.set_documentation(
             _("Dodge & Burn (AI prep): the usual dodge and burn curve layers, but "
               "their masks come pre-painted from a reference retouch — white where "

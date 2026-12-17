@@ -11,8 +11,8 @@
            one darken curve, each on a black mask. Paint white to dodge or
            burn; untouched areas stay pixel-identical to the original.
 
- menu      SuperMrWang → Retouch → 双曲线磨皮 (Dodge & Burn)
-           图层右键 → SuperMrWang → Retouch → 双曲线磨皮
+ menu      SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮 (Dodge & Burn)
+           图层右键 → SuperMrWang → Retouch → Dodge & Burn → 双曲线磨皮
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -256,8 +256,8 @@ class DodgeBurnPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Dodge & Burn"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Classic")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Classic")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Dodge & Burn")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Dodge & Burn")
 
         procedure.set_documentation(
             _("Dodge & Burn: creates a dodge and a burn curve layer, both with a fully black mask. Paint with a soft white brush on a mask and only what you paint gets lighter or darker; everywhere else stays pixel-identical to the original."),

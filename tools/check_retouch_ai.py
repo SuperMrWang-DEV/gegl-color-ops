@@ -203,23 +203,25 @@ def test_mock_roundtrip():
 
 # ---- 3. 插件源码静态检查 -----------------------------------------------------
 
+# (目录, 过程名, 所在工具子菜单)：AI 预修版与普通版成对放在 Retouch/<工具名> 下
 PLUGINS = [
-    ("ai-frequency-separation", "lb-plugin-ai-frequency-separation"),
-    ("ai-dodge-burn", "lb-plugin-ai-dodge-burn"),
-    ("ai-neutral-grey", "lb-plugin-ai-neutral-grey"),
+    ("ai-frequency-separation", "lb-plugin-ai-frequency-separation", "Frequency Separation"),
+    ("ai-dodge-burn", "lb-plugin-ai-dodge-burn", "Dodge & Burn"),
+    ("ai-neutral-grey", "lb-plugin-ai-neutral-grey", "Neutral Grey"),
 ]
 
 
 def test_sources():
     section("8. 三支插件源码")
-    for dirname, proc in PLUGINS:
+    for dirname, proc, sub in PLUGINS:
         path = os.path.join(ROOT, "plugin", dirname, dirname + ".py")
         ok("%s 存在" % dirname, os.path.exists(path), path)
         src = open(path, encoding="utf-8").read()
         ok("%s 过程名" % dirname, "'" + proc + "'" in src, proc)
-        ok("%s 两个菜单入口" % dirname,
-           src.count('add_menu_path("<Image>/SuperMrWang/Retouch/AI")') == 1 and
-           src.count('add_menu_path("<Layers>/SuperMrWang/Retouch/AI")') == 1)
+        ok("%s 两个菜单入口（Retouch/%s）" % (dirname, sub),
+           src.count('add_menu_path("<Image>/SuperMrWang/Retouch/%s")' % sub) == 1 and
+           src.count('add_menu_path("<Layers>/SuperMrWang/Retouch/%s")' % sub) == 1 and
+           '/Retouch/AI"' not in src)
         ok("%s 用 Choice 做参考来源" % dirname, "Gimp.Choice.new()" in src)
         ok("%s 有 local 兜底" % dirname, '"local"' in src)
         ok("%s 不直接 import ai_client" % dirname, "import ai_client" not in src)

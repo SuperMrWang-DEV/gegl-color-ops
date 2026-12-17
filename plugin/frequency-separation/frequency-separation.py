@@ -11,8 +11,8 @@
            on the low layer, pores and blemishes on the high layer, and the
            two recombine to the original pixel for pixel.
 
- menu      SuperMrWang → Retouch → 高低频磨皮 (Frequency Separation)
-           图层右键 → SuperMrWang → Retouch → 高低频磨皮
+ menu      SuperMrWang → Retouch → Frequency Separation → 高低频磨皮 (Frequency Separation)
+           图层右键 → SuperMrWang → Retouch → Frequency Separation → 高低频磨皮
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -255,8 +255,8 @@ class FrequencySeparationPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(_("Frequency Separation"))
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Classic")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Classic")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Frequency Separation")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Frequency Separation")
 
         procedure.set_documentation(
             _("Frequency Separation: creates a low-frequency layer (gaussian blur, carries tone and colour) and a high-frequency layer (grain merge, carries detail and texture) in one go; with identity settings the composite is the original. Smooth colour on the low layer and retouch detail on the high layer without disturbing each other."),

@@ -144,6 +144,31 @@ CONVERT_FILES = {
     "lb-plugin-split-channels": "plugin/split-channels/split-channels.py",
 }
 
+# Retouch：三个磨皮工具各自一个成对子菜单（普通版 + AI 预修版），不再有单独
+# 的 AI 目录；其余 6 个经典工具留在 Classic 下。
+# 子菜单名 -> (过程名, 源码路径, 是否 AI 预修版)
+RETOUCH_PAIRED = [
+    ("Neutral Grey",
+     ("lb-plugin-neutral-grey", "plugin/neutral-grey/neutral-grey.py", False),
+     ("lb-plugin-ai-neutral-grey", "plugin/ai-neutral-grey/ai-neutral-grey.py", True)),
+    ("Dodge & Burn",
+     ("lb-plugin-dodge-burn", "plugin/dodge-burn/dodge-burn.py", False),
+     ("lb-plugin-ai-dodge-burn", "plugin/ai-dodge-burn/ai-dodge-burn.py", True)),
+    ("Frequency Separation",
+     ("lb-plugin-frequency-separation",
+      "plugin/frequency-separation/frequency-separation.py", False),
+     ("lb-plugin-ai-frequency-separation",
+      "plugin/ai-frequency-separation/ai-frequency-separation.py", True)),
+]
+RETOUCH_CLASSIC = [
+    ("lb-plugin-channel-smooth", "plugin/channel-smooth/channel-smooth.py"),
+    ("lb-plugin-highpass-sharpen", "plugin/highpass-sharpen/highpass-sharpen.py"),
+    ("lb-plugin-smart-smooth", "plugin/smart-smooth/smart-smooth.py"),
+    ("lb-plugin-surface-blur", "plugin/surface-blur/surface-blur.py"),
+    ("lb-plugin-texture-restore", "plugin/texture-restore/texture-restore.py"),
+    ("lb-plugin-three-band", "plugin/three-band/three-band.py"),
+]
+
 # 已配对工具不该继续写的旧扁平路径
 STALE = {
     "plugin/black-white/black-white.py": "Color/Look",
@@ -288,6 +313,71 @@ def check_convert_groups():
     print("Convert 按起点分组：%d 个子菜单 / %d 项，%d 个问题"
           % (len(CONVERT_GROUPS), sum(len(v) for _k, v in CONVERT_GROUPS),
              len(problems)))
+    return len(problems)
+
+
+def check_retouch_groups():
+    """Retouch 磨皮成对子菜单：普通版与 AI 预修版同在一个工具子菜单；无 AI 目录。"""
+    import menu_map as MM
+
+    problems = []
+    for grp, classic, ai in RETOUCH_PAIRED:
+        for proc, rel, _is_ai in (classic, ai):
+            src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+            if ("'%s'" % proc) not in src:
+                problems.append("%s 缺过程 %s" % (rel, proc))
+            for root in ("Image", "Layers"):
+                lit = 'add_menu_path("<%s>/SuperMrWang/Retouch/%s")' % (root, grp)
+                if lit not in src:
+                    problems.append("%s 未挂到 <%s>/SuperMrWang/Retouch/%s"
+                                    % (rel, root, grp))
+            if '/Retouch/AI"' in src:
+                problems.append("%s 仍挂到已删除的 Retouch/AI" % rel)
+    for proc, rel in RETOUCH_CLASSIC:
+        src = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        if ("'%s'" % proc) not in src:
+            problems.append("%s 缺过程 %s" % (rel, proc))
+        for root in ("Image", "Layers"):
+            lit = 'add_menu_path("<%s>/SuperMrWang/Retouch/Classic")' % root
+            if lit not in src:
+                problems.append("%s 未挂到 <%s>/SuperMrWang/Retouch/Classic" % (rel, root))
+
+    # 任何插件都不该再写 Retouch/AI
+    for dp, _ds, fs in os.walk(PLUGIN):
+        if "__pycache__" in dp:
+            continue
+        for f in fs:
+            if not f.endswith(".py"):
+                continue
+            src = open(os.path.join(dp, f), encoding="utf-8", errors="replace").read()
+            if '<Image>/SuperMrWang/Retouch/AI"' in src or '<Layers>/SuperMrWang/Retouch/AI"' in src:
+                problems.append("%s 仍写 Retouch/AI 路径" % f)
+
+    # 菜单结构图：Retouch 的 cat 与表一致
+    grp = [g for g in MM.tree() if g["name"] == "Retouch"]
+    if not grp:
+        problems.append("menu_map 里没有 Retouch 组")
+    else:
+        cats, flat = {}, []
+        for it in grp[0]["items"]:
+            if it["kind"] == "cat":
+                cats[it["en"]] = [lf.get("proc") for lf in it["items"]]
+            else:
+                flat.append(it.get("proc") if isinstance(it, dict) else it)
+        want = {}
+        for name, classic, ai in RETOUCH_PAIRED:
+            want[name] = [classic[0], ai[0]]
+        want["Classic"] = [proc for proc, _rel in RETOUCH_CLASSIC]
+        if cats != want:
+            problems.append("menu_map 的 Retouch 子菜单与分组表不一致：%s / %s"
+                            % (sorted(cats), sorted(want)))
+        if flat:
+            problems.append("menu_map 的 Retouch 组有未归组的顶层项：%s" % flat)
+
+    for p in problems[:20]:
+        print("FAIL retouch %s" % p)
+    print("Retouch 磨皮成对子菜单：%d 对 + Classic %d 项，%d 个问题"
+          % (len(RETOUCH_PAIRED), len(RETOUCH_CLASSIC), len(problems)))
     return len(problems)
 
 
@@ -454,8 +544,9 @@ def main():
     print("\n%d 个算子菜单齐全，%d 个有问题" % (ok, len(bad)))
     _n_pairs, n_pair_bad = check_pairs()
     n_conv_bad = check_convert_groups()
+    n_ret_bad = check_retouch_groups()
     n_map_bad = check_menu_map()
-    return 1 if (bad or n_pair_bad or n_conv_bad or n_map_bad) else 0
+    return 1 if (bad or n_pair_bad or n_conv_bad or n_ret_bad or n_map_bad) else 0
 
 
 if __name__ == "__main__":

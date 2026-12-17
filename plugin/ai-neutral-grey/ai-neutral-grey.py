@@ -11,8 +11,8 @@
            截，痘印和阴影被抬起来七成，接着用白 / 黑低透明度画笔在没到位的
            地方补几笔，或者用 #808080 把画过头的地方擦回去。
 
- menu      SuperMrWang → Retouch → 中性灰磨皮（AI 预修）
-           图层右键 → SuperMrWang → Retouch → 中性灰磨皮（AI 预修）
+ menu      SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮（AI 预修）
+           图层右键 → SuperMrWang → Retouch → Neutral Grey → 中性灰磨皮（AI 预修）
 
  usage     选中一个栅格图层 → 菜单项。生成的结构（自上而下）：
 
@@ -175,8 +175,8 @@ class AiNeutralGreyPlugin(Gimp.PlugIn):
         procedure.set_attribution("SuperMrWang", "SuperMrWang", "2026")
 
         procedure.set_menu_label(PROC_LABEL)
-        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/AI")
-        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/AI")
+        procedure.add_menu_path("<Image>/SuperMrWang/Retouch/Neutral Grey")
+        procedure.add_menu_path("<Layers>/SuperMrWang/Retouch/Neutral Grey")
         procedure.set_documentation(
             _("Neutral Grey (AI prep): a 50% grey Soft Light layer whose pixels are "
               "already shifted toward a reference retouch, so the dodging and burning "
