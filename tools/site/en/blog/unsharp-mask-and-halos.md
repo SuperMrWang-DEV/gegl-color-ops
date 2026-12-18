@@ -3,6 +3,7 @@ title: Why sharpening grows white fringes, and how to stop it
 date: 2026-11-18
 lede: Unsharp masking is just adding the difference back, and the bill is overshoot. Photoshop pays it with fading and deconvolution; we pay it with something cheaper — clamping the result to the neighbourhood extremes.
 tags: Sharpen, USM, Halos
+cover: assets/blog/unsharp-mask-and-halos/halo.png
 ---
 
 Unsharp masking comes from the darkroom: a blurred negative serves as a mask, the original
@@ -34,6 +35,8 @@ the fringe.
 The larger the amount and the radius, the bigger the overshoot. So the classic symptom of
 over-sharpening is not "too sharp" — it is **edges that glow and look dirty**.
 
+![Halo comparison](../assets/blog/unsharp-mask-and-halos/halo.png "A 40→215 step edge at `radius=12, amount=300`: `fringe 0` overshoots into a dark band and a bright band; `fringe 100` clamps to the neighbourhood extremes — steeper edge, no overshoot")
+
 ## Three usual remedies
 
 1. **Threshold.** Pixels whose difference is below `threshold/255` pass through untouched.
@@ -64,6 +67,8 @@ Two extremes explain why it works:
 With `fringe=100` the result **cannot** gain a bright or dark fringe. The cost is that
 genuine highlight spill — that small blown specular patch — is flattened too. For the
 Photoshop "glowing highlights" look, set `fringe` to 30–50 and keep a little overshoot.
+
+![Unsharp mask on the test card](../assets/blog/unsharp-mask-and-halos/unsharp-mask.png "`lb:unsharp-mask` on the test card: original left, result right (`radius 2.5, amount 180%, fringe 100`)")
 
 ## Large radii
 

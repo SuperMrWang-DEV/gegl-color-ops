@@ -7,7 +7,7 @@
 <meta name="description" content="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-zh="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-en="GIMP&#x27;s own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting wit">
 <meta property="og:title" content="置换滤镜：把焊死的四个旋钮拧开 · 博客" data-title-zh="置换滤镜：把焊死的四个旋钮拧开 · gegl-color-ops 博客" data-title-en="Displacement: unbolting four welded-shut knobs · gegl-color-ops blog">
 <meta property="og:description" content="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-zh="GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。" data-desc-en="GIMP&#x27;s own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting wit">
-<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -93,6 +93,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>问题不在实现质量，在那个算子的<strong>性格</strong>被一行公式写死了：</p>
 <div class="math-display">$$\Delta = 2 \cdot \text{amount} \cdot (Y' - 0.5) \cdot \alpha$$</div>
 <p><code>Y'</code> 是位移图的亮度，<code>α</code> 是位移图的 alpha。就这一行，决定了它全部的形状。</p>
+<figure class="blog-fig"><img src="../assets/blog/displace-four-welded-knobs/displace.png" alt="置换前后对比" loading="lazy"><figcaption>左：测试卡　右：一张 RGBA 波纹位移图（R 管水平、G 管垂直）驱动的 <code>lb:displace</code>，<code>amount-x=36 / amount-y=24</code>，默认 nohalo 重采样</figcaption></figure>
 <h2 id="一位移图为什么必须中性">一、位移图为什么必须「中性」</h2>
 <p>中点是 0.5，意味着位移图必须是<strong>中性灰</strong>才不会动。这听起来合理，直到你意识到：一张在 GIMP 里随手画的灰度图、一个从别的软件导出的置换贴图，白场往往在 1.0、黑场在 0.0，而你以为的「不动」——如果你的图是 0–1 全黑到全白，等于整张图被 <code>amount</code> 推着走，中间没有停顿点。</p>
 <p>更麻烦的是它把位移<strong>和亮度绑死</strong>。你想让一片区域向右 20 像素、向下 5 像素，就得准备两张对齐的灰度图：一张编码 X，一张编码 Y。两张图只要有一像素的错位，结果就是一片糊。</p>
@@ -151,6 +152,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>The problem is not the quality of the implementation. It is that the operator's whole character is fixed by one line:</p>
 <div class="math-display">$$\Delta = 2 \cdot \text{amount} \cdot (Y' - 0.5) \cdot \alpha$$</div>
 <p><code>Y'</code> is the map's luminance, <code>α</code> its alpha. That line explains everything else.</p>
+<figure class="blog-fig"><img src="../assets/blog/displace-four-welded-knobs/displace.png" alt="Displace before and after" loading="lazy"><figcaption>Left: the test card. Right: <code>lb:displace</code> driven by one RGBA ripple map (R for X, G for Y), <code>amount-x=36 / amount-y=24</code>, nohalo sampling by default</figcaption></figure>
 <h2 id="1-why-the-map-has-to-be-neutral-grey">1. Why the map has to be neutral grey</h2>
 <p>The midpoint is 0.5, so the map must be neutral grey to mean "do not move". That sounds reasonable until you notice that a greyscale image drawn in a hurry, or a displacement texture exported from another application, usually spans 0.0 to 1.0 — and if your map runs black to white, the whole image is being pushed by <code>amount</code> with no resting point anywhere in it.</p>
 <p>Worse, displacement is welded to luminance. Moving one region 20 px right and 5 px down requires <em>two</em> perfectly aligned greyscale maps, one encoding X, one encoding Y. A single pixel of misalignment between them smears the result.</p>
@@ -207,7 +209,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

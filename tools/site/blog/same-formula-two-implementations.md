@@ -3,6 +3,7 @@ title: 同一条公式的两种写法：和 sandbranch 对数
 date: 2026-12-07
 lede: 对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。
 tags: 黑白, Blend If, 对账
+cover: assets/blog/same-formula-two-implementations/black-white.png
 ---
 
 在 GitHub 上翻 GIMP 3 的插件时看到 [sandbranch/gegl-adjustments](https://github.com/sandbranch/gegl-adjustments)：
@@ -48,6 +49,8 @@ gray = (max − mid)·w_a + (mid − min)·w_b + min
 三通道的大小关系只有六种排列，每种排列里「最小的是谁」和「最大与中间是谁」是一一对应的。
 但「数学上等价」是一句需要证明的话，于是拿数字证：
 
+![黑白六色权重对话框](../assets/blog/same-formula-two-implementations/black-white.png "`lb-plugin-black-white` 的对话框：左边实时预览，右边红 / 黄 / 绿 / 青 / 蓝 / 洋红六支滑杆与色调选项（这里是预设「红外线」）")
+
 | 权重组 | 最大偏差 |
 |---|---|
 | 默认 40/60/40/60/20/80 | 3.05e-07 |
@@ -66,6 +69,8 @@ gray = (max − mid)·w_a + (mid − min)·w_b + min
 Blend If 的「This Layer」半边是四个滑块：黑低、黑高、白低、白高。滑块没拆开时是硬边，
 拆开了就是一段线性过渡。我们的 `lb:channel-range-to-alpha` 和对方的 `adj:blend-if`
 在这上面**逐点相同**——八组参数、211 个像素，最大偏差 1.31e-06，还是浮点噪声：
+
+![Blend If 四个滑块](../assets/blog/same-formula-two-implementations/blend-if.png "`lb:channel-range-to-alpha` 在 GIMP 里的参数框：阴影 / 高光各一对黑白滑块（对应 Blend If 的四个滑块），这里演示的是黑、白滑块拆开成过渡带")
 
 | 参数 | 最大偏差 |
 |---|---|

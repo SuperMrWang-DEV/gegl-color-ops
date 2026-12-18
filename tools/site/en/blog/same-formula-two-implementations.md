@@ -3,6 +3,7 @@ title: Same formula, two implementations — cross-checking against sandbranch
 date: 2026-12-07
 lede: Someone else built Photoshop's Black & White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, fed both the same pixels, and compared to six decimal places.
 tags: Black & White, Blend If, Cross-check
+cover: assets/blog/same-formula-two-implementations/black-white.png
 ---
 
 Browsing GIMP 3 plug-ins on GitHub I ran into
@@ -54,6 +55,8 @@ who is in between. The two are equivalent because three channels have only six o
 each one "which is the minimum" maps one-to-one onto "which two are max and mid". But "equivalent"
 is a claim that needs proving, so: numbers.
 
+![Black & White six-weight dialog](../assets/blog/same-formula-two-implementations/black-white.png "The `lb-plugin-black-white` dialog: live preview on the left, the red / yellow / green / cyan / blue / magenta sliders and tone options on the right (the Infrared preset here)")
+
 | weights | max deviation |
 |---|---|
 | defaults 40/60/40/60/20/80 | 3.05e-07 |
@@ -74,6 +77,8 @@ Blend If's "This Layer" half is four sliders — black low, black high, white lo
 they are hard edges; split, they are a linear ramp. Our `lb:channel-range-to-alpha` and their
 `adj:blend-if` are **identical point by point** — eight parameter sets, 211 pixels, max deviation
 1.31e-06, again float noise:
+
+![Blend If four sliders](../assets/blog/same-formula-two-implementations/blend-if.png "The `lb:channel-range-to-alpha` parameter box in GIMP: a shadow pair and a highlight pair of black/white sliders (the four Blend If sliders), shown here with the black and white sliders split into ramps")
 
 | parameters | max deviation |
 |---|---|

@@ -7,7 +7,7 @@
 <meta name="description" content="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-zh="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-en="The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components">
 <meta property="og:title" content="GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框 · 博客" data-title-zh="GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框 · gegl-color-ops 博客" data-title-en="Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve dialog · gegl-color-ops blog">
 <meta property="og:description" content="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-zh="同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。" data-desc-en="The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components">
-<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -84,7 +84,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <h1>GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对话框</h1>
   <div class="meta">
     <span class="post-date"><time datetime="2026-12-02">2026.12.02</time></span>
-    <span>约 5 分钟</span><span class="tag">Lab</span><span class="tag">色阶</span><span class="tag">曲线</span><span class="tag">调色</span>
+    <span>约 6 分钟</span><span class="tag">Lab</span><span class="tag">色阶</span><span class="tag">曲线</span><span class="tag">调色</span>
   </div>
   <p class="lede">同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。</p>
 </section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一共同的底座">共同的底座</a><a href="#二路线①lab-色阶三点映射的极限">① Lab 色阶</a><a href="#三路线②拆图-single把三个分量塞进一张图">② 拆图 single</a><a href="#四路线③拆图-multi多一层换一个可关">③ 拆图 multi</a><a href="#五路线④曲线对话框不拆图直接在算子内部查">④ 曲线对话框</a><a href="#六横向对比">横向对比</a><a href="#七按场景选">按场景选</a><a href="#八视频里怎么演示">视频里怎么演示</a></nav><div class="article-layout">
@@ -93,6 +93,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>但「在 Lab 里调」这句话本身不构成实现。从 GIMP 的菜单到最终像素，中间有四条路可走，我们把这四条都做了出来，也量化了它们各自的代价：</p>
 <div class="table-wrap"><table><thead><tr><th>路线</th><th>菜单</th><th>映射形状</th><th>中间结果</th><th>恒等往返误差（浮点 / 8 位）</th></tr></thead><tbody><tr><td><a href="../ops/lab-levels.html">① Lab 色阶</a></td><td><code>SuperMrWang → Levels → LAB Levels</code></td><td>三点 + gamma</td><td>不可分步</td><td>查表，量化受图层位深限制</td></tr><tr><td><a href="../plugins/lab-split-curves.html">② 拆图 · single</a></td><td><code>Curves → Lab Split (Curves) · single</code></td><td>三条任意曲线</td><td>单个数据层</td><td>0.0024 码 / 0.49 码</td></tr><tr><td><a href="../plugins/lch-split-curves.html">③ 拆图 · multi</a></td><td><code>Curves → Lab Split (Curves) · multi</code></td><td>三条任意曲线</td><td>两层可单独关</td><td>0.0044 码 / 0.49 码</td></tr><tr><td><a href="../ops/lab-curves.html">④ 曲线对话框</a></td><td><code>Curves → LAB Curves</code></td><td>三条任意曲线</td><td>不可分步</td><td>0（算子内浮点直通）</td></tr></tbody></table></div>
 <p>下面按「三个分量怎么被送进映射」来拆这四条路，这是它们真正的分野。</p>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/four-ways.png" alt="Lab 四条路一览" loading="lazy"><figcaption>四条路各一张：左上 ① Lab 色阶对话框；右上 ② <code>lb:lab-dual</code> 拆出的数据图；左下 ③ LCh 拆图的数据层；右下 ④ LAB 曲线对话框</figcaption></figure>
 <h2 id="一共同的底座">一、共同的底座</h2>
 <p>四条路都站在同一块地基上：babl 的 <code>CIE Lab alpha float</code>，<strong>D50 白点</strong>，与 GIMP 原生 Lab 工具同一个数值口径。量程是物理量而不是 0–1：</p>
 <div class="math-display">$$L^* \in [0, 100], \qquad a, b \in [-128, 127], \qquad \text{中性灰} = (L^*,\ 0,\ 0)$$</div>
@@ -108,12 +109,14 @@ o_{hi}\, u_{+}^{1/\gamma}, &amp; x \ge 0
 <p>关键在 a、b 的处理：它们以 <strong>0 为中性轴分成负、正两个半轴</strong>，各自归一化到 <code>[0,1]</code> 再做 gamma。这样无论 gamma 取多少，<code>x = 0</code>（中性灰）都不动——否则你调一次 midtone，画面里所有灰色都会偏色。L 通道则按常规 0–100 做单段映射。</p>
 <p>实现上是预生成 LUT，逐像素一次查表，代价可以忽略。它还能做两件曲线做不到的事：黑白场交叉自动交换（等于反相），以及输出反向，所以<strong>做负片只能用色阶</strong>。</p>
 <p>局限也很硬：三点写不出形状。想让「只提亮中间调、两端压住」，或者「把某个亮度区间整段抬起」，三点映射表达不了。那一刻你就得换路线。</p>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/lab-levels.png" alt="Lab 色阶对话框" loading="lazy"><figcaption><code>lb:lab-levels</code> 的对话框：通道选 L / a / b，输入输出黑白场与中间调 gamma，中间是实时直方图</figcaption></figure>
 <h2 id="三路线②拆图-single把三个分量塞进一张图">三、路线②：拆图 single——把三个分量塞进一张图</h2>
 <p>要任意曲线，就得让曲线控件读到 Lab 分量。GIMP 的 <code>gimp:curves</code> 一次只作用于一个通道，而 Lab 有三个。于是最直接的想法是：<strong>把 Lab 编码成一张 RGB 数据图</strong>。</p>
 <p><code>lb:lab-dual</code> 做的就是这件事：</p>
 <pre><code>R = (a + 128) / 255      G = (b + 128) / 255      B = L* / 100</code></pre>
 <p>这张图里的数值不是颜色，是数据。三个通道各挂一条 <code>gimp:curves</code>（R 管 a、G 管 b、 B 管 L），最后由 <code>lb:lab-compose</code> 反算回真实颜色。整条链五个节点：</p>
 <pre><code>decompose → a 曲线 → b 曲线 → L 曲线 → compose</code></pre>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/lab-dual.png" alt="Lab 拆图数据层" loading="lazy"><figcaption><code>lb:lab-dual</code> 的输出：R=(a+128)/255、G=(b+128)/255、B=L*/100 —— 看上去像一张怪图，但每个通道就是分量本身</figcaption></figure>
 <p>为什么 a 和 b 必须挤进同一张图，而不能各拆一层？因为 <strong>a、b 是直角坐标</strong>。GIMP 只有 LCh 的 Chroma / Hue 两个分量混合模式，它们是 a、b 的极坐标形式——改色相是绕圈平移色度矢量，动不了单独一个 a。要独立映射 a 和 b，编码器必须同时读到两者，再一起换算回颜色。这是 Lab 与 LCh 在工程上的本质区别，不是偷懒。</p>
 <p>代价是两趟编码：一次进数据图、一次出数据图，中间还隔着 8 位量化。实测浮点恒等往返 <strong>0.0024 码</strong>，8 位 <strong>0.49 码</strong>。换来的是：你能用 GIMP 原生的曲线控件、三条曲线分别调、整条链在图层面板里看得见、能存进 XCF。</p>
 <h2 id="四路线③拆图-multi多一层换一个可关">四、路线③：拆图 multi——多一层，换一个「可关」</h2>
@@ -130,6 +133,7 @@ o_{hi}\, u_{+}^{1/\gamma}, &amp; x \ge 0
 <p>曲线内核用的是 <strong>Fritsch–Carlson 单调三次 Hermite</strong>，不是自然样条。样条会在控制点之间过冲：画一条「先陡后平」的曲线，平台段会被顶出一个比控制点还高的包。落在 L 上是可见的灰阶断层，落在 a/b 上就是中性灰附近凭空冒出一圈色光。Fritsch–Carlson 把每对切线夹进半径 <code>3|d|</code> 的圆里，插值不越出相邻控制点的上下界——这条约束是画 Lab 曲线的前提，不是精度优化。</p>
 <p>限制也要说清楚：曲线是<strong>严格 0–1 映射</strong>，不像色阶允许输出黑白场交叉，所以做不了负片；参数是一根字符串（<code>"L 0,0 …|a 0,0 …|b 0,0 …"</code>），存在滤镜参数里，重开对话框能读回继续改——这也意味着它天然不可「分步关闭」。</p>
 <p>一个实现坑值得单独提：量程必须按 <strong>babl 的内部单位</strong>写，不是属性单位。 <code>CIE LCH(ab) float</code> 是物理量（L 0–100、C 0–132、h 0–360），而 <code>HSVA</code>、<code>CMYKA</code> 内部是 0–1。照 <code>color-levels.h</code> 的属性量程去写，色相会「写了 18 却转了 18 圈」。</p>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/lab-curves.png" alt="LAB 曲线对话框" loading="lazy"><figcaption>LAB 曲线对话框：左边实时预览、右边三条分量曲线（这里画的是 L 通道的 S 形），输出可选活滤镜或写入本层</figcaption></figure>
 <h2 id="六横向对比">六、横向对比</h2>
 <div class="table-wrap"><table><thead><tr><th></th><th>① 色阶</th><th>② split single</th><th>③ split multi</th><th>④ 曲线对话框</th></tr></thead><tbody><tr><td>分量怎么进映射</td><td>各自独立的 LUT</td><td>一张数据图，三条 <code>gimp:curves</code></td><td>数据图 + LCh 明度层</td><td>算子内直接查 LUT</td></tr><tr><td>节点/层数</td><td>1 个滤镜</td><td>5 个节点、1 层</td><td>5 个节点、2 层</td><td>1 个滤镜</td></tr><tr><td>能否表达 S 曲线</td><td>否</td><td>是</td><td>是</td><td>是</td></tr><tr><td>中间结果可看</td><td>否</td><td>否</td><td><strong>是</strong>（关 L 层）</td><td>否</td></tr><tr><td>浮点恒等误差</td><td>查表</td><td>0.0024 码</td><td>0.0044 码</td><td><strong>0</strong></td></tr><tr><td>8 位恒等误差</td><td>0.49 码</td><td>0.49 码</td><td>0.49 码</td><td>仅容器量化</td></tr><tr><td>负片</td><td><strong>可以</strong></td><td>否</td><td>否</td><td>否</td></tr><tr><td>可存进 XCF 继续调</td><td>是</td><td>是</td><td>是</td><td>是（存字符串）</td></tr><tr><td>额外依赖</td><td>无</td><td><code>lb:lab-dual/compose</code></td><td>同左</td><td>无</td></tr></tbody></table></div>
 <p>一句话概括这条演进线：<strong>三点 → 一条链 → 多层可关 → 任意形状且无编码损耗</strong>。每往右走一步，表达力或可检查性更好，代价是结构更重或某一种能力（负片）丢失。没有一条全能，所以四条都留着。</p>
@@ -167,6 +171,7 @@ o_{hi}\, u_{+}^{1/\gamma}, &amp; x \ge 0
 <p>But "grade in Lab" is not an implementation. Between GIMP's menu and the final pixel there are four routes, we built all four, and we measured what each one costs:</p>
 <div class="table-wrap"><table><thead><tr><th>Route</th><th>Menu</th><th>Mapping shape</th><th>Intermediate state</th><th>Identity round-trip (float / 8-bit)</th></tr></thead><tbody><tr><td><a href="../ops/lab-levels.html">① Lab Levels</a></td><td><code>SuperMrWang → Levels → LAB Levels</code></td><td>three points + gamma</td><td>not separable</td><td>LUT; limited by layer depth</td></tr><tr><td><a href="../plugins/lab-split-curves.html">② Split · single</a></td><td><code>Curves → Lab Split (Curves) · single</code></td><td>three free curves</td><td>one data layer</td><td>0.0024 code / 0.49 code</td></tr><tr><td><a href="../plugins/lch-split-curves.html">③ Split · multi</a></td><td><code>Curves → Lab Split (Curves) · multi</code></td><td>three free curves</td><td>two layers, switchable</td><td>0.0044 code / 0.49 code</td></tr><tr><td><a href="../ops/lab-curves.html">④ Curve dialog</a></td><td><code>Curves → LAB Curves</code></td><td>three free curves</td><td>not separable</td><td>0 (float, in-op)</td></tr></tbody></table></div>
 <p>The real dividing line is how the three components are delivered to the mapping. That is the order below.</p>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/four-ways.png" alt="The four Lab routes at a glance" loading="lazy"><figcaption>One panel per route: top-left ① Lab Levels dialog; top-right ② the data image from <code>lb:lab-dual</code>; bottom-left ③ the LCh decompose data layer; bottom-right ④ the LAB Curves dialog</figcaption></figure>
 <h2 id="1-the-shared-floor">1. The shared floor</h2>
 <p>All four stand on the same base: babl's <code>CIE Lab alpha float</code>, <strong>D50 white point</strong>, the same numeric contract as GIMP's native Lab tools. The ranges are physical, not 0–1:</p>
 <div class="math-display">$$L^* \in [0, 100], \qquad a, b \in [-128, 127], \qquad \text{neutral} = (L^*,\ 0,\ 0)$$</div>
@@ -182,12 +187,14 @@ o_{hi}\, u_{+}^{1/\gamma}, &amp; x \ge 0
 <p>The interesting part is a and b: they are split at <strong>0 as the neutral axis</strong> into a negative and a positive half, each normalised to <code>[0,1]</code> before gamma. That way <code>x = 0</code> (neutral grey) never moves, whatever gamma you choose — otherwise one midtone tweak would tint every grey in the frame. L takes the ordinary single-segment map over 0–100.</p>
 <p>The implementation precomputes a LUT and does one lookup per pixel. It also does two things curves cannot: crossed black/white points are swapped automatically (that is an inversion), and the output can be reversed — <strong>a negative is only possible with levels</strong>.</p>
 <p>The limitation is hard: three points cannot describe a shape. "Lift the midtones only, hold both ends" or "raise one whole band of lightness" is not expressible. At that moment you switch route.</p>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/lab-levels.png" alt="Lab Levels dialog" loading="lazy"><figcaption>The <code>lb:lab-levels</code> dialog: pick the L / a / b channel, set input and output black/white points and gamma, with a live histogram in the middle</figcaption></figure>
 <h2 id="3-route-②-split-single-pack-three-components-into-one-image">3. Route ②: split single — pack three components into one image</h2>
 <p>Free curves need a curve widget that can read Lab components. GIMP's <code>gimp:curves</code> works on one channel at a time, and Lab has three. The direct answer: <strong>encode Lab as an RGB data image</strong>.</p>
 <p><code>lb:lab-dual</code> does exactly that:</p>
 <pre><code>R = (a + 128) / 255      G = (b + 128) / 255      B = L* / 100</code></pre>
 <p>The numbers in that image are data, not colour. Each channel gets a <code>gimp:curves</code> (R drives a, G drives b, B drives L), and <code>lb:lab-compose</code> converts back to real colour. Five nodes in total:</p>
 <pre><code>decompose → a curve → b curve → L curve → compose</code></pre>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/lab-dual.png" alt="Lab decompose data layer" loading="lazy"><figcaption>The output of <code>lb:lab-dual</code>: R=(a+128)/255, G=(b+128)/255, B=L*/100 — it looks like a strange image, but each channel is the component itself</figcaption></figure>
 <p>Why must a and b share one image instead of one layer each? Because <strong>a and b are cartesian</strong>. GIMP only offers LCh's Chroma and Hue component blend modes, which are the polar form of a and b — changing hue slides the chroma vector around a circle and cannot move a alone. Independent a and b mapping requires an encoder that reads both and converts them back together. This is a real engineering difference between Lab and LCh, not laziness.</p>
 <p>The cost is two encode passes, plus 8-bit quantisation in between: <strong>0.0024 code</strong> for a float identity round-trip, <strong>0.49 code</strong> at 8 bits. What you buy is a native curve widget, three separately editable curves, a filter chain visible in the layers panel, and XCF persistence.</p>
 <h2 id="4-route-③-split-multi-one-more-layer-one-more-switch">4. Route ③: split multi — one more layer, one more switch</h2>
@@ -204,6 +211,7 @@ upper: source → L curve → lightness only           mode LCh Lightness</code>
 <p>The curve kernel is <strong>Fritsch–Carlson monotone cubic Hermite</strong>, not a natural spline. A spline overshoots between control points: draw a "steep then flat" curve and the flat section bulges above its own control points. On L that is a visible banding step; on a/b it is a phantom halo of colour around neutral grey. Fritsch–Carlson clamps each tangent pair inside a circle of radius <code>3|d|</code>, so the interpolation cannot leave the interval bounded by its neighbours. That constraint is a precondition for drawing Lab curves, not a precision tweak.</p>
 <p>The limits are worth stating: the curve is a <strong>strict 0–1 map</strong>, unlike levels it cannot cross output black/white, so no negative; the parameter is a string (<code>"L 0,0 …|a 0,0 …|b 0,0 …"</code>) stored on the filter, readable again next time the dialog opens — which also means it cannot be switched off in stages.</p>
 <p>One implementation trap deserves its own line: ranges must follow <strong>babl's internal units</strong>, not the property units. <code>CIE LCH(ab) float</code> is physical (L 0–100, C 0–132, h 0–360) while <code>HSVA</code> and <code>CMYKA</code> are 0–1 internally. Copy the ranges from <code>color-levels.h</code> and a hue of 18 becomes eighteen full turns.</p>
+<figure class="blog-fig"><img src="../assets/blog/lab-colour-four-ways/lab-curves.png" alt="LAB Curves dialog" loading="lazy"><figcaption>The LAB Curves dialog: live preview on the left, three component curves on the right (an S-curve on L here), output as a live filter or written into the layer</figcaption></figure>
 <h2 id="6-side-by-side">6. Side by side</h2>
 <div class="table-wrap"><table><thead><tr><th></th><th>① Levels</th><th>② split single</th><th>③ split multi</th><th>④ curve dialog</th></tr></thead><tbody><tr><td>How components enter</td><td>independent LUTs</td><td>one data image, three <code>gimp:curves</code></td><td>data image + LCh Lightness layer</td><td>LUTs inside the op</td></tr><tr><td>Nodes / layers</td><td>1 filter</td><td>5 nodes, 1 layer</td><td>5 nodes, 2 layers</td><td>1 filter</td></tr><tr><td>S-curve capable</td><td>no</td><td>yes</td><td>yes</td><td>yes</td></tr><tr><td>Intermediate visible</td><td>no</td><td>no</td><td><strong>yes</strong> (L layer off)</td><td>no</td></tr><tr><td>Float identity error</td><td>LUT</td><td>0.0024 code</td><td>0.0044 code</td><td><strong>0</strong></td></tr><tr><td>8-bit identity error</td><td>0.49 code</td><td>0.49 code</td><td>0.49 code</td><td>container only</td></tr><tr><td>Negative</td><td><strong>yes</strong></td><td>no</td><td>no</td><td>no</td></tr><tr><td>Editable later in XCF</td><td>yes</td><td>yes</td><td>yes</td><td>yes (string)</td></tr><tr><td>Extra dependency</td><td>none</td><td><code>lb:lab-dual/compose</code></td><td>same</td><td>none</td></tr></tbody></table></div>
 <p>The progression in one line: <strong>three points → one chain → layers you can switch off → any shape with no encode loss</strong>. Each step right buys expressiveness or inspectability, and costs either structure or one capability (negatives). No route is universal, which is why all four stay.</p>
@@ -239,7 +247,7 @@ upper: source → L curve → lightness only           mode LCh Lightness</code>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

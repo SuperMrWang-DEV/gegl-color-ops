@@ -7,7 +7,7 @@
 <meta name="description" content="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-zh="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-en="Add Noise, Reduce Noise and Dust &amp; Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does ">
 <meta property="og:title" content="噪点三件套：加得进去，也取得出来 · 博客" data-title-zh="噪点三件套：加得进去，也取得出来 · gegl-color-ops 博客" data-title-en="The noise trio: easy to add, possible to remove · gegl-color-ops blog">
 <meta property="og:description" content="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-zh="添加杂色、减少杂色、蒙尘与划痕是 PS 里同一组菜单的三件事，但要让它们「能用」，难点全在细节：随机数能不能复现、降噪会不会糊边、孤点会不会自己当选。" data-desc-en="Add Noise, Reduce Noise and Dust &amp; Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does ">
-<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -90,6 +90,7 @@ window.addEventListener("DOMContentLoaded", function () {
 </section><nav class="jumpnav" aria-label="本页速览"><span class="jumpnav-label">速览</span><a href="#一添加杂色随机数必须可复现">添加杂色：随机数必须可复现</a><a href="#二减少杂色只平均像自己的邻居">减少杂色：只平均「像自己」的邻居</a><a href="#三蒙尘与划痕孤点不能自己当选">蒙尘与划痕：孤点不能自己当选</a><a href="#三个算子的顺序">三个算子的顺序</a><a href="#自检">自检</a></nav><div class="article-layout">
   <article class="prose">
 <p>PS 的「滤镜 → 杂色」下面挂着一排：添加杂色、减少杂色、蒙尘与划痕、中间值。听起来是四件不相干的事，其实是两个方向——<strong>加噪</strong>和<strong>去噪</strong>——加上一个「去掉孤立点」的特例。我们按这个划分做了三个算子：<code>lb:add-noise</code>、<code>lb:reduce-noise</code>、<code>lb:dust-scratches</code>。</p>
+<figure class="blog-fig"><img src="../assets/blog/noise-add-reduce-dust/add-noise.png" alt="添加杂色对比" loading="lazy"><figcaption><code>lb:add-noise</code>：同一张测试卡，左原图、右结果（单色颗粒，alpha 不动）</figcaption></figure>
 <h2 id="一添加杂色随机数必须可复现">一、添加杂色：随机数必须可复现</h2>
 <p>PS 的添加杂色每次应用都换一批随机数。这意味着：同一个图层调两次参数，颗粒完全不同；想对比「数量 8 和数量 10 哪个好」，你其实在同时比较颗粒和随机种子，判断不了。要复现只能把图层复制一份存着，笨且占地。</p>
 <p>真正的难点不是「随机」，是<strong>分带处理下的随机</strong>。GEGL 会把大图切成带、多线程分配，如果按「处理到第几个像素」取随机数，切法一变结果就变——同一张图在不同线程数下出不同的颗粒，这种不可复现比 PS 那种还糟。</p>
@@ -103,12 +104,14 @@ window.addEventListener("DOMContentLoaded", function () {
 <div class="math-display">$$w = \max\left(0,\; 1 - \left(\frac{d}{t}\right)^2\right),
 \qquad \text{out} = \frac{\sum w\,v}{\sum w}$$</div>
 <p><code>d &gt; t</code> 的邻居权重为 0，所以边缘另一侧的像素<strong>根本不会参与</strong>这一侧的平均——这就是它不糊边的原因，不需要任何边缘检测，也没有双边滤波那种指数运算。</p>
+<figure class="blog-fig"><img src="../assets/blog/noise-add-reduce-dust/reduce-noise.png" alt="减少杂色对比" loading="lazy"><figcaption><code>lb:reduce-noise</code> 在加了高 ISO 噪点的测试卡上：左原图、右结果，彩噪被抹平，硬边和细节还在</figcaption></figure>
 <p>三个参数各管一件事：</p>
 <ul><li><code>strength</code> 决定 <code>t</code>（越大抹得越狠）；</li><li><code>detail</code> 把 <code>t</code> 调小，保留更多纹理（PS 的「保留细节」）；</li><li><code>radius</code> 是搜索范围。PS 里这个是内部按强度推导的，我们把它放出来——半径 2 和半径 5 的差别，比强度 40 和 50 的差别大得多。</li></ul>
 <p><code>per-channel</code> 关闭时，<code>d</code> 取三通道最大差，<strong>三通道共用一份权重</strong>。这一点很关键：彩色噪点是三个通道各自随机偏移，共用权重意味着它们被同一组邻居平均掉，通道之间的比例关系不变，不会出现「降噪后颜色发灰」。打开时每通道各算各的，适合处理单色噪点。</p>
 <p><code>strength=0</code> 时 <code>t=0</code>，只有完全相同的邻居能参与，结果逐位等于原图——这条是自检项。</p>
 <h2 id="三蒙尘与划痕孤点不能自己当选">三、蒙尘与划痕：孤点不能自己当选</h2>
 <p>这个滤镜的想法一句话说完：<strong>把与周围差得太远的孤立像素，用邻域中值替换。</strong>中值而不是均值，是因为中值不会被少数极端值拉动——一个亮斑在均值里会被摊成一个更大的灰斑，在中值里直接被丢掉。</p>
+<figure class="blog-fig"><img src="../assets/blog/noise-add-reduce-dust/dust-scratches.png" alt="蒙尘与划痕对比" loading="lazy"><figcaption><code>lb:dust-scratches</code>：左原图、右结果，孤立的亮斑被邻域中值替换，其余像素尽量不动</figcaption></figure>
 <p>但照抄「中值滤波」不行，原因很实在：<strong>灰尘之所以是灰尘，就因为它和周围都不一样。</strong>假设一个亮点在纯色区域里，周围全是 0.5，而它自己是 0.9。阈值取 0.1 时，邻居因为差得太远<strong>全部被筛掉</strong>，集合里只剩中心自己——中值就是它自己，像素原封不动。也就是说，把中心放进集合，恰好在这个滤镜最该起作用的场合完全失效。</p>
 <p>所以集合<strong>排除中心</strong>。剩下的邻居按阈值筛：</p>
 <div class="math-display">$$\text{out} = \operatorname{median}\{\,v_k : |v_k - v_0| \le \tau,\; k \ne 0\,\}$$</div>
@@ -142,6 +145,7 @@ window.addEventListener("DOMContentLoaded", function () {
 </section><nav class="jumpnav" aria-label="On this page"><span class="jumpnav-label">Jump to</span><a href="#1-add-noise-the-random-numbers-have-to-be-reproducible">Add Noise: the random numbers have to be re…</a><a href="#2-reduce-noise-average-only-the-neighbours-that-look-alike">Reduce Noise: average only the neighbours t…</a><a href="#3-dust-scratches-the-speck-must-not-elect-itself">Dust &amp; Scratches: the speck must not elect…</a><a href="#ordering-the-three">Ordering the three</a><a href="#self-check">Self-check</a></nav><div class="article-layout">
   <article class="prose">
 <p>Photoshop's Filter → Noise menu holds a row of entries: Add Noise, Reduce Noise, Dust &amp; Scratches, Median. They look like four unrelated tools; they are really two directions — adding noise and removing it — plus one special case for isolated pixels. We built three operators along that split: <code>lb:add-noise</code>, <code>lb:reduce-noise</code>, <code>lb:dust-scratches</code>.</p>
+<figure class="blog-fig"><img src="../assets/blog/noise-add-reduce-dust/add-noise.png" alt="Add Noise before and after" loading="lazy"><figcaption><code>lb:add-noise</code> on the test card: original on the left, result on the right (monochrome grain, alpha untouched)</figcaption></figure>
 <h2 id="1-add-noise-the-random-numbers-have-to-be-reproducible">1. Add Noise: the random numbers have to be reproducible</h2>
 <p>Photoshop draws a fresh set of random numbers on every application. Apply twice with the same settings and the grain is completely different; trying to compare amount 8 with amount 10 means comparing grain <em>and</em> seed at once, which is not a comparison. The only way to reproduce is to duplicate the layer and keep it — clumsy and heavy.</p>
 <p>The hard part is not randomness, it is randomness <strong>under tiled processing</strong>. GEGL cuts a large image into bands across threads. If the random numbers are drawn by "which pixel am I on", a different split gives a different result: the same image produces different grain at different thread counts, which is worse than Photoshop's irreproducibility.</p>
@@ -155,12 +159,14 @@ window.addEventListener("DOMContentLoaded", function () {
 <div class="math-display">$$w = \max\left(0,\; 1 - \left(\frac{d}{t}\right)^2\right),
 \qquad \text{out} = \frac{\sum w\,v}{\sum w}$$</div>
 <p>Neighbours with <code>d &gt; t</code> get zero weight, so pixels on the other side of an edge simply do not participate in the average. That is why it does not smear, with no edge detection and none of the bilateral filter's exponentials.</p>
+<figure class="blog-fig"><img src="../assets/blog/noise-add-reduce-dust/reduce-noise.png" alt="Reduce Noise before and after" loading="lazy"><figcaption><code>lb:reduce-noise</code> on the high-ISO test card: original left, result right — colour speckle gone, hard edges and detail kept</figcaption></figure>
 <p>Three parameters, three jobs:</p>
 <ul><li><code>strength</code> sets <code>t</code> (higher wipes harder);</li><li><code>detail</code> lowers <code>t</code> again, keeping more texture (Photoshop's Preserve Details);</li><li><code>radius</code> is the search window. Photoshop derives it internally from strength; we expose it, because the gap between radius 2 and radius 5 is far larger than between strength 40 and 50.</li></ul>
 <p>With <code>per-channel</code> off, <code>d</code> is the maximum across channels and <strong>one weight set is shared</strong>. That detail matters: colour speckle is three independent offsets, so a shared weight averages all three channels over the same neighbours and the ratios between channels survive — no greyed-out colour after denoising. With it on, each channel runs its own weights, which suits monochrome noise.</p>
 <p>At <code>strength=0</code>, <code>t=0</code> and only identical neighbours qualify, so the output is bit-exact. That is one of the assertions.</p>
 <h2 id="3-dust-scratches-the-speck-must-not-elect-itself">3. Dust &amp; Scratches: the speck must not elect itself</h2>
 <p>The idea is one sentence: <strong>replace a pixel that differs too much from its surroundings with the median of the neighbourhood.</strong> Median rather than mean, because the median is not dragged by a few extremes — a bright speck becomes a larger grey blot under a mean, and simply disappears under a median.</p>
+<figure class="blog-fig"><img src="../assets/blog/noise-add-reduce-dust/dust-scratches.png" alt="Dust &amp; Scratches before and after" loading="lazy"><figcaption><code>lb:dust-scratches</code>: original left, result right — isolated bright specks replaced by the neighbourhood median, everything else left alone</figcaption></figure>
 <p>But copying "median filter" does not work, for a very concrete reason: <strong>dust is dust precisely because it differs from everything around it.</strong> Suppose a bright pixel of 0.9 sits in a flat region of 0.5, with a threshold of 0.1. Every neighbour is rejected for differing too much, so the candidate set is just the centre pixel — and the median of one value is that value. The pixel survives untouched. Keeping the centre in the set makes the filter fail in exactly the case it exists for.</p>
 <p>So the set <strong>excludes the centre</strong>. The remaining neighbours are filtered by threshold:</p>
 <div class="math-display">$$\text{out} = \operatorname{median}\{\,v_k : |v_k - v_0| \le \tau,\; k \ne 0\,\}$$</div>
@@ -195,7 +201,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

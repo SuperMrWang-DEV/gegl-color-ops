@@ -7,7 +7,7 @@
 <meta name="description" content="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-zh="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-en="Someone else built Photoshop&#x27;s Black &amp; White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, ">
 <meta property="og:title" content="同一条公式的两种写法：和 sandbranch 对数 · 博客" data-title-zh="同一条公式的两种写法：和 sandbranch 对数 · gegl-color-ops 博客" data-title-en="Same formula, two implementations — cross-checking against sandbranch · gegl-color-ops blog">
 <meta property="og:description" content="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-zh="对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。" data-desc-en="Someone else built Photoshop&#x27;s Black &amp; White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, ">
-<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -101,10 +101,12 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>我们的实现走的是另一条路：把三通道排序成 max / mid / min，然后按 <strong>max 通道与 mid 通道的组合</strong>去选两个权重：</p>
 <pre><code class="language-text">gray = (max − mid)·w_a + (mid − min)·w_b + min</code></pre>
 <p>两条路的切入点完全相反——他看「谁最小」，我们看「谁最大和谁中间」。数学上它们等价，因为三通道的大小关系只有六种排列，每种排列里「最小的是谁」和「最大与中间是谁」是一一对应的。但「数学上等价」是一句需要证明的话，于是拿数字证：</p>
+<figure class="blog-fig"><img src="../assets/blog/same-formula-two-implementations/black-white.png" alt="黑白六色权重对话框" loading="lazy"><figcaption><code>lb-plugin-black-white</code> 的对话框：左边实时预览，右边红 / 黄 / 绿 / 青 / 蓝 / 洋红六支滑杆与色调选项（这里是预设「红外线」）</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th>权重组</th><th>最大偏差</th></tr></thead><tbody><tr><td>默认 40/60/40/60/20/80</td><td>3.05e-07</td></tr><tr><td>六支全 100（→ max）</td><td>4.41e-07</td></tr><tr><td>六支全 0（→ min）</td><td>3.46e-07</td></tr><tr><td>只有红 100 / 只有黄 100 / 只有青 100</td><td>≤ 3.93e-07</td></tr><tr><td>红 −70 / 绿 +200 / 蓝 −30（红外）</td><td>5.09e-07</td></tr><tr><td>随机 256 色 / 默认权重</td><td>6.18e-07</td></tr></tbody></table></div>
 <p>最大的那个 6.18e-07 就是 float32 过一趟 babl 的噪声，不是算法差异。这九组里最值得看的是<strong>低饱和边界</strong>那一排：对方在 PLAN.md 里记着 Ransom 与 Kuckir 两条公式在低饱和色上会分道，所以专门造了 (0.5, 0.5, 0.5±1e-4 … ±0.05) 这类几乎中性的像素——偏差 4.43e-07，也没分家。</p>
 <h2 id="blend-if公式一样灰的定义差一位">Blend If：公式一样，灰的定义差一位</h2>
 <p>Blend If 的「This Layer」半边是四个滑块：黑低、黑高、白低、白高。滑块没拆开时是硬边，拆开了就是一段线性过渡。我们的 <code>lb:channel-range-to-alpha</code> 和对方的 <code>adj:blend-if</code> 在这上面<strong>逐点相同</strong>——八组参数、211 个像素，最大偏差 1.31e-06，还是浮点噪声：</p>
+<figure class="blog-fig"><img src="../assets/blog/same-formula-two-implementations/blend-if.png" alt="Blend If 四个滑块" loading="lazy"><figcaption><code>lb:channel-range-to-alpha</code> 在 GIMP 里的参数框：阴影 / 高光各一对黑白滑块（对应 Blend If 的四个滑块），这里演示的是黑、白滑块拆开成过渡带</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th>参数</th><th>最大偏差</th></tr></thead><tbody><tr><td>默认（恒等）</td><td>0</td></tr><tr><td>黑滑块单侧 64</td><td>0</td></tr><tr><td>黑滑块拆分 32–96</td><td>1.04e-06</td></tr><tr><td>白滑块拆分 160–220</td><td>1.31e-06</td></tr><tr><td>双侧拆分 20/80 · 160/230</td><td>1.12e-06</td></tr><tr><td>红通道 40–120</td><td>7.80e-07</td></tr></tbody></table></div>
 <p>那这点偏差从哪来？灰的权重。他用 <code>0.3 R + 0.59 G + 0.11 B</code>，说明里写着这是 PS 直方图的亮度；我们用 Rec.601 的 <code>0.299 / 0.587 / 0.114</code>。同一个颜色 (0.6, 0.4, 0.2)，两边给的亮度是 111.44 和 111.69——差 0.25 个 8bit 码。</p>
 <p>0.25 码在平的地方看不出来：滑块没拆开时，差 0 个像素。但滑块一拆开，过渡带里每个像素的 alpha 都是「亮度落在哪一段」的线性函数，灰差 0.25 码就会让 alpha 差一点点：</p>
@@ -153,10 +155,12 @@ window.addEventListener("DOMContentLoaded", function () {
 <p>Our implementation walks the other way: sort the channels into max / mid / min, then pick two weights from <strong>the max and mid channel pair</strong>:</p>
 <pre><code class="language-text">gray = (max − mid)·w_a + (mid − min)·w_b + min</code></pre>
 <p>The entry points are exact opposites — they look at who is smallest, we look at who is largest and who is in between. The two are equivalent because three channels have only six orderings, and in each one "which is the minimum" maps one-to-one onto "which two are max and mid". But "equivalent" is a claim that needs proving, so: numbers.</p>
+<figure class="blog-fig"><img src="../assets/blog/same-formula-two-implementations/black-white.png" alt="Black &amp; White six-weight dialog" loading="lazy"><figcaption>The <code>lb-plugin-black-white</code> dialog: live preview on the left, the red / yellow / green / cyan / blue / magenta sliders and tone options on the right (the Infrared preset here)</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th>weights</th><th>max deviation</th></tr></thead><tbody><tr><td>defaults 40/60/40/60/20/80</td><td>3.05e-07</td></tr><tr><td>all six at 100 (→ max)</td><td>4.41e-07</td></tr><tr><td>all six at 0 (→ min)</td><td>3.46e-07</td></tr><tr><td>red only / yellow only / cyan only at 100</td><td>≤ 3.93e-07</td></tr><tr><td>R −70 / G +200 / B −30 (infrared)</td><td>5.09e-07</td></tr><tr><td>256 random colours, defaults</td><td>6.18e-07</td></tr></tbody></table></div>
 <p>The largest number, 6.18e-07, is float32 noise from a round trip through babl — not an algorithmic difference. The most interesting row is <strong>near-neutral colours</strong>: their PLAN.md notes that Ransom's and Kuckir's formulas part ways on desaturated colours, so the test builds pixels like (0.5, 0.5, 0.5±1e-4 … ±0.05). Deviation: 4.43e-07. No parting.</p>
 <h2 id="blend-if-same-formula-one-digit-of-gray">Blend If: same formula, one digit of gray</h2>
 <p>Blend If's "This Layer" half is four sliders — black low, black high, white low, white high. Unsplit they are hard edges; split, they are a linear ramp. Our <code>lb:channel-range-to-alpha</code> and their <code>adj:blend-if</code> are <strong>identical point by point</strong> — eight parameter sets, 211 pixels, max deviation 1.31e-06, again float noise:</p>
+<figure class="blog-fig"><img src="../assets/blog/same-formula-two-implementations/blend-if.png" alt="Blend If four sliders" loading="lazy"><figcaption>The <code>lb:channel-range-to-alpha</code> parameter box in GIMP: a shadow pair and a highlight pair of black/white sliders (the four Blend If sliders), shown here with the black and white sliders split into ramps</figcaption></figure>
 <div class="table-wrap"><table><thead><tr><th>parameters</th><th>max deviation</th></tr></thead><tbody><tr><td>defaults (identity)</td><td>0</td></tr><tr><td>black slider at 64, unsplit</td><td>0</td></tr><tr><td>black split 32–96</td><td>1.04e-06</td></tr><tr><td>white split 160–220</td><td>1.31e-06</td></tr><tr><td>both split 20/80 · 160/230</td><td>1.12e-06</td></tr><tr><td>red channel 40–120</td><td>7.80e-07</td></tr></tbody></table></div>
 <p>So where does that deviation come from? The definition of gray. They use <code>0.3 R + 0.59 G + 0.11 B</code> — Photoshop's histogram luminosity, as their comment says. We use Rec.601's <code>0.299 / 0.587 / 0.114</code>. For the colour (0.6, 0.4, 0.2) the two give 111.44 and 111.69 — a quarter of an 8-bit code.</p>
 <p>A quarter code is invisible where the ramp is flat: with unsplit sliders, zero pixels differ. But once a slider is split, every pixel in the ramp gets an alpha that is a linear function of where its gray falls, so 0.25 of a code becomes a small alpha difference:</p>
@@ -195,7 +199,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

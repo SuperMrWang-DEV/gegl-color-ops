@@ -7,7 +7,7 @@
 <meta name="description" content="GIMP 3 的 77 个 GEGL 色彩算子 + 61 个 Python 插件，Windows / Linux / macOS 整包直接下载。" data-desc-zh="GIMP 3 的 77 个 GEGL 色彩算子 + 61 个 Python 插件，Windows / Linux / macOS 整包直接下载。" data-desc-en="77 GEGL colour operators and 61 Python plug-ins for GIMP 3, with Windows / Linux / macOS bundles ready to download.">
 <meta property="og:title" content="gegl-color-ops · GIMP 3 的 GEGL 算子与插件" data-title-zh="gegl-color-ops · GIMP 3 的 GEGL 算子与插件" data-title-en="gegl-color-ops · GEGL operators and plug-ins for GIMP 3">
 <meta property="og:description" content="GIMP 3 的 77 个 GEGL 色彩算子 + 61 个 Python 插件，Windows / Linux / macOS 整包直接下载。" data-desc-zh="GIMP 3 的 77 个 GEGL 色彩算子 + 61 个 Python 插件，Windows / Linux / macOS 整包直接下载。" data-desc-en="77 GEGL colour operators and 61 Python plug-ins for GIMP 3, with Windows / Linux / macOS bundles ready to download.">
-<link rel="stylesheet" href="assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="feed.xml">
 <script>
 (function () {
@@ -188,16 +188,19 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
   </div>
   <div class="teaser-grid">
     <a class="teaser-card" href="blog/operator-plugin-communication.html">
+      <span class="teaser-thumb"><img src="assets/blog/operator-plugin-communication/hsl-bands.png" alt="" loading="lazy"></span>
       <time datetime="2026-12-15">2026.12.15</time>
       <h3><span class="l-zh">算子不会说话：GIMP 3 里插件和算子是怎么通话的</span><span class="l-en">Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3</span></h3>
       <p><span class="l-zh">一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。</span><span class="l-en">On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is the property table on a layer&#x27;s filter. Almost every rule on that wire was written after stepping on it once.</span></p>
     </a>
     <a class="teaser-card" href="blog/same-formula-two-implementations.html">
+      <span class="teaser-thumb"><img src="assets/blog/same-formula-two-implementations/black-white.png" alt="" loading="lazy"></span>
       <time datetime="2026-12-07">2026.12.07</time>
       <h3><span class="l-zh">同一条公式的两种写法：和 sandbranch 对数</span><span class="l-en">Same formula, two implementations — cross-checking against sandbranch</span></h3>
       <p><span class="l-zh">对方把 Photoshop 的黑白与 Blend If 也做成了 GEGL 算子。既然两边都说自己按公开公式实现，那就把他的 C 翻成 Python，喂同一批像素，差到小数点后六位。</span><span class="l-en">Someone else built Photoshop&#x27;s Black &amp; White and Blend If as GEGL operations too. Both sides claim the published formulas, so I translated their C into Python, fed both the same pixels, and compared to six decimal places.</span></p>
     </a>
     <a class="teaser-card" href="blog/four-lanes-of-gimp3-plugins.html">
+      <span class="teaser-thumb"><img src="assets/blog/four-lanes-of-gimp3-plugins/lanes.png" alt="" loading="lazy"></span>
       <time datetime="2026-12-07">2026.12.07</time>
       <h3><span class="l-zh">GIMP 3 插件的四条线，和它们空着的那一格</span><span class="l-en">Four lanes of GIMP 3 plug-ins, and the cell nobody filled</span></h3>
       <p><span class="l-zh">为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。</span><span class="l-en">To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.</span></p>
@@ -242,7 +245,7 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

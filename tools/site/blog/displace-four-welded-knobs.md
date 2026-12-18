@@ -3,6 +3,7 @@ title: 置换滤镜：把焊死的四个旋钮拧开
 date: 2026-11-17
 lede: GIMP 自带的 gegl:displace 能跑，但它的性格被一行公式写死了。我们重写了一个，顺手把「透明处静默失效」这类坑逐个填掉。
 tags: 置换, gegl:displace, 扭曲
+cover: assets/blog/displace-four-welded-knobs/displace.png
 ---
 
 置换（Displace）是那种「一天用不上一次，用上就离不开」的滤镜：水面倒影、玻璃折射、
@@ -16,6 +17,8 @@ tags: 置换, gegl:displace, 扭曲
 ```
 
 `Y'` 是位移图的亮度，`α` 是位移图的 alpha。就这一行，决定了它全部的形状。
+
+![置换前后对比](../assets/blog/displace-four-welded-knobs/displace.png "左：测试卡　右：一张 RGBA 波纹位移图（R 管水平、G 管垂直）驱动的 `lb:displace`，`amount-x=36 / amount-y=24`，默认 nohalo 重采样")
 
 ## 一、位移图为什么必须「中性」
 

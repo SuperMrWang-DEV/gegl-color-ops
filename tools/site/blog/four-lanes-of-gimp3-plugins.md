@@ -3,11 +3,14 @@ title: GIMP 3 插件的四条线，和它们空着的那一格
 date: 2026-12-07
 lede: 为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。
 tags: 生态, 差异化, GIMP 3
+cover: assets/blog/four-lanes-of-gimp3-plugins/lanes.png
 ---
 
 前一篇在和一个具体的人对数（sandbranch 的黑白与 Blend If）。这篇范围更大：把 GIMP 3 插件生态整体过一遍，看我们落在哪儿。
 
 先说清立场：我们自己这个仓库 2 颗星，2026 年 11 月才建。以下不是俯视，是认路。
+
+![四个插件界面](../assets/blog/four-lanes-of-gimp3-plugins/lanes.png "我们这边的四支代表界面：左上色彩均衡器（三条长条 × 8 节点）、右上 HSL 八段色相、左下黑白六色权重、右下网格变形")
 
 ## 一、原生 C 算子线：sandbranch
 

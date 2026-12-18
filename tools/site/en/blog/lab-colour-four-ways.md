@@ -3,6 +3,7 @@ title: Four ways to grade in Lab inside GIMP: levels, decompose, layers, curve d
 date: 2026-12-02
 lede: The same goal — grading in Lab — has four completely different implementations. What separates them is not whether they can adjust, but how the three components are fed into the mapping. That decides precision, reversibility, and what you actually see in the layers panel.
 tags: Lab, Levels, Curves, Grading
+cover: assets/blog/lab-colour-four-ways/four-ways.png
 ---
 
 Pull a curve in RGB and the three channels are coupled: brighten what you meant to brighten and
@@ -23,6 +24,8 @@ four routes, we built all four, and we measured what each one costs:
 
 The real dividing line is how the three components are delivered to the mapping. That is the
 order below.
+
+![The four Lab routes at a glance](../assets/blog/lab-colour-four-ways/four-ways.png "One panel per route: top-left ① Lab Levels dialog; top-right ② the data image from `lb:lab-dual`; bottom-left ③ the LCh decompose data layer; bottom-right ④ the LAB Curves dialog")
 
 ## 1. The shared floor
 
@@ -67,6 +70,8 @@ the output can be reversed — **a negative is only possible with levels**.
 The limitation is hard: three points cannot describe a shape. "Lift the midtones only, hold both
 ends" or "raise one whole band of lightness" is not expressible. At that moment you switch route.
 
+![Lab Levels dialog](../assets/blog/lab-colour-four-ways/lab-levels.png "The `lb:lab-levels` dialog: pick the L / a / b channel, set input and output black/white points and gamma, with a live histogram in the middle")
+
 ## 3. Route ②: split single — pack three components into one image
 
 Free curves need a curve widget that can read Lab components. GIMP's `gimp:curves` works on one
@@ -84,6 +89,8 @@ G drives b, B drives L), and `lb:lab-compose` converts back to real colour. Five
 ```
 decompose → a curve → b curve → L curve → compose
 ```
+
+![Lab decompose data layer](../assets/blog/lab-colour-four-ways/lab-dual.png "The output of `lb:lab-dual`: R=(a+128)/255, G=(b+128)/255, B=L*/100 — it looks like a strange image, but each channel is the component itself")
 
 Why must a and b share one image instead of one layer each? Because **a and b are cartesian**.
 GIMP only offers LCh's Chroma and Hue component blend modes, which are the polar form of a and
@@ -143,6 +150,8 @@ One implementation trap deserves its own line: ranges must follow **babl's inter
 the property units. `CIE LCH(ab) float` is physical (L 0–100, C 0–132, h 0–360) while `HSVA` and
 `CMYKA` are 0–1 internally. Copy the ranges from `color-levels.h` and a hue of 18 becomes eighteen
 full turns.
+
+![LAB Curves dialog](../assets/blog/lab-colour-four-ways/lab-curves.png "The LAB Curves dialog: live preview on the left, three component curves on the right (an S-curve on L here), output as a live filter or written into the layer")
 
 ## 6. Side by side
 

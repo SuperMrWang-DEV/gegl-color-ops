@@ -3,6 +3,7 @@ title: 算子不会说话：GIMP 3 里插件和算子是怎么通话的
 date: 2026-12-15
 lede: 一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。
 tags: 架构, GEGL, GIMP 3, DrawableFilter
+cover: assets/blog/operator-plugin-communication/hsl-bands.png
 ---
 
 我们这个仓库里，每个算子都配了一个自己的对话框插件：`ops/` 下七十多个 C 算子，`plugin/` 下六十多个 Python 插件。常有人问界面是怎么「调」算子的——答案有点反直觉：**它不调**。两边从不见面，只在一张属性表上交换数字。
@@ -55,6 +56,8 @@ drawable.append_filter(filt)   # 最后才挂到图层上
 
 看起来简单，但写下去才发现这个「写」的通道有四个坑。
 
+![HSL 八段色相对话框](../assets/blog/operator-plugin-communication/hsl-bands.png "我们的一支套壳对话框（HSL 八段色相）：滑块只改 `DrawableFilter` 的 config，像素由 `lb:hsl-bands` 自己算；实时预览走原图上方的一条临时副本层")
+
 **1. 类型很挑剔。** GEGL 的 config 不认 Python 的将就：半径属性是 int，给 `40.0` 会被判非法。所以我们不直接交值，先 `find_property(key)` 问 pspec 要 `value_type`，再按 double / float / int / bool / string 转一遍（`live_canvas._put`）。
 
 **2. 越界是整条丢弃，不是钳位。** `value_range (1, 100)` 的半径给了 120，GEGL 不会帮你夹到 100——它把这一个属性**整个丢掉**，算子拿到的是默认值。表现就是「参数好像没生效」，实际上连门都没进。调「设了没反应」时，先拿两组都在范围内的值对比输出，确认是不是范围的问题。
@@ -101,6 +104,8 @@ GIMP 里双击滤镜列表的一条滤镜，走的是 GIMP 内部的通用流程
 - **蒙版 / 通道**：GIMP 3 里往蒙版上 `append_filter` 不报错，但 `get_filters()` 永远为空、渲染也不受影响（3.2.8 实测）。所以蒙版直接走上面的 `bake` 写像素，靠撤销兜底。
 
 这条旁路有一条纪律：预览和落地必须用**同一份** `props_of(state)`。否则对话框里看到的是 A，点确定落下去的是 B——图层样式颜色那个 bug，另一个原因就在这。
+
+![色彩均衡器对话框](../assets/blog/operator-plugin-communication/color-equalizer.png "色彩均衡器对话框：三条长条 × 8 节点，拖节点时只改临时副本层上的滤镜，点应用才挂成原图层的活滤镜，重开还能读回")
 
 ## 六、一条滤镜的完整生命周期
 

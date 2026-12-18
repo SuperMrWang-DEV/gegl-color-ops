@@ -3,6 +3,7 @@ title: Displacement: unbolting four welded-shut knobs
 date: 2026-11-17
 lede: GIMP's own gegl:displace works, but a single line of arithmetic defines its personality. We wrote a replacement and filled in the traps it leaves — starting with the silent failure wherever the map is transparent.
 tags: Displace, gegl:displace, Distort
+cover: assets/blog/displace-four-welded-knobs/displace.png
 ---
 
 Displacement is the filter you use once a month and cannot live without on that day:
@@ -19,6 +20,8 @@ character is fixed by one line:
 ```
 
 `Y'` is the map's luminance, `α` its alpha. That line explains everything else.
+
+![Displace before and after](../assets/blog/displace-four-welded-knobs/displace.png "Left: the test card. Right: `lb:displace` driven by one RGBA ripple map (R for X, G for Y), `amount-x=36 / amount-y=24`, nohalo sampling by default")
 
 ## 1. Why the map has to be neutral grey
 

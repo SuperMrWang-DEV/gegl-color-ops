@@ -7,7 +7,7 @@
 <meta name="description" content="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-zh="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-en="On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is t">
 <meta property="og:title" content="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · 博客" data-title-zh="算子不会说话：GIMP 3 里插件和算子是怎么通话的 · gegl-color-ops 博客" data-title-en="Operators can&#x27;t talk: how plug-ins and GEGL operators communicate in GIMP 3 · gegl-color-ops blog">
 <meta property="og:description" content="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-zh="一边是 C 写的 GEGL 算子，一边是 Python 写的 GIMP 插件，各跑各的进程，谁也不认识谁。它们之间只有一条线——图层上那条滤镜的属性表。这条线上的每一条规矩，我们几乎都是踩过一次才写下来的。" data-desc-en="On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is t">
-<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -118,6 +118,7 @@ filt.update()            # 让 GIMP 重算这条滤镜
 drawable.append_filter(filt)   # 最后才挂到图层上</code></pre>
 <p><code>new</code> 只是造了一条还没挂上去的滤镜；<code>set_property</code> 改的是它的 config；<code>update()</code> 通知依赖它的显示刷新；<code>append_filter</code> 之后图层面板里才看得见。</p>
 <p>看起来简单，但写下去才发现这个「写」的通道有四个坑。</p>
+<figure class="blog-fig"><img src="../assets/blog/operator-plugin-communication/hsl-bands.png" alt="HSL 八段色相对话框" loading="lazy"><figcaption>我们的一支套壳对话框（HSL 八段色相）：滑块只改 <code>DrawableFilter</code> 的 config，像素由 <code>lb:hsl-bands</code> 自己算；实时预览走原图上方的一条临时副本层</figcaption></figure>
 <p><strong>1. 类型很挑剔。</strong> GEGL 的 config 不认 Python 的将就：半径属性是 int，给 <code>40.0</code> 会被判非法。所以我们不直接交值，先 <code>find_property(key)</code> 问 pspec 要 <code>value_type</code>，再按 double / float / int / bool / string 转一遍（<code>live_canvas._put</code>）。</p>
 <p><strong>2. 越界是整条丢弃，不是钳位。</strong> <code>value_range (1, 100)</code> 的半径给了 120，GEGL 不会帮你夹到 100——它把这一个属性<strong>整个丢掉</strong>，算子拿到的是默认值。表现就是「参数好像没生效」，实际上连门都没进。调「设了没反应」时，先拿两组都在范围内的值对比输出，确认是不是范围的问题。</p>
 <p><strong>3. 颜色不能直接给字符串。</strong> <code>cfg.set_property('tint-color', '#FF0000')</code> 是<strong>静默失败</strong>，不抛错，属性还是默认色。得先 <code>Gegl.Color.new('#FF0000')</code>。而且 <code>Gegl.Color</code> 里 <code>rgb(...)</code> 是线性坐标、<code>#RRGGBB</code> 是 sRGB 编码值，两者不能混着写。图层样式「预览是红的、落到画布上是黄的」这个 bug 修了好几天，根因就是这句静默失败。</p>
@@ -140,6 +141,7 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
 <p>不是所有事都该往滤镜栈里写。对话框实时预览不能污染原图层，蒙版又根本没有滤镜栈：</p>
 <ul><li><strong>预览 / 蒙版烘焙</strong>：<code>_shared/op_preview.py</code> 用 <code>Gegl.Node</code> 自己搭一张图——<code>gegl:buffer-source → 算子 → node.blit_buffer</code>——直接把结果算进缓冲。这条路不经过 <code>DrawableFilter</code>，和滤镜栈无关。</li><li><strong>主画布实时</strong>：<code>live_canvas</code> 在原图层上方插一条临时副本层，只给副本挂滤镜，拖滑块只改副本，关窗删掉。</li><li><strong>蒙版 / 通道</strong>：GIMP 3 里往蒙版上 <code>append_filter</code> 不报错，但 <code>get_filters()</code> 永远为空、渲染也不受影响（3.2.8 实测）。所以蒙版直接走上面的 <code>bake</code> 写像素，靠撤销兜底。</li></ul>
 <p>这条旁路有一条纪律：预览和落地必须用<strong>同一份</strong> <code>props_of(state)</code>。否则对话框里看到的是 A，点确定落下去的是 B——图层样式颜色那个 bug，另一个原因就在这。</p>
+<figure class="blog-fig"><img src="../assets/blog/operator-plugin-communication/color-equalizer.png" alt="色彩均衡器对话框" loading="lazy"><figcaption>色彩均衡器对话框：三条长条 × 8 节点，拖节点时只改临时副本层上的滤镜，点应用才挂成原图层的活滤镜，重开还能读回</figcaption></figure>
 <h2 id="六一条滤镜的完整生命周期">六、一条滤镜的完整生命周期</h2>
 <p>把四条通道串起来看，同一个对话框会经历这么一圈：</p>
 <ol><li>选中图层 → 菜单点开插件（<code>INTERACTIVE</code>）或从「以插件界面编辑」进来；</li><li><code>find_filter</code> + <code>load_state</code> 读回旧参数；没有旧滤镜就用默认值；</li><li>拖动控件 → 临时副本层 / <code>Gegl.Node</code> 实时预览；</li><li>点确定 → 有旧滤镜改同一条，没有才 <code>DrawableFilter.new</code>；</li><li><code>cfg.set_property</code> 逐项写 → <code>filt.update()</code> → <code>append_filter</code>；</li><li>存盘：算子名和属性表跟着 XCF 进滤镜栈；</li><li>下次双击 → <code>edit-filter</code> 查表 → 回到第 1 步。</li></ol>
@@ -208,6 +210,7 @@ filt.update()                  # ask GIMP to recompute this filter
 drawable.append_filter(filt)   # only now is it attached to the layer</code></pre>
 <p><code>new</code> creates a filter that is not attached yet; <code>set_property</code> edits its config; <code>update()</code> notifies displays that depend on it; <code>append_filter</code> makes it visible in the layers dock.</p>
 <p>Simple enough — until you hit the four traps on the writing side.</p>
+<figure class="blog-fig"><img src="../assets/blog/operator-plugin-communication/hsl-bands.png" alt="HSL 8 Bands dialog" loading="lazy"><figcaption>One of our wrapper dialogs (HSL 8 Bands): the sliders only edit the <code>DrawableFilter</code> config, <code>lb:hsl-bands</code> computes the pixels, and live preview runs on a temporary copy layer above the original</figcaption></figure>
 <p><strong>1. Types are strict.</strong> The GEGL config does not accept Python's approximations: <code>radius</code> is an int, so passing <code>40.0</code> is rejected as invalid. So we never hand a raw value over. We ask the pspec for <code>value_type</code> via <code>find_property(key)</code> and convert to double / float / int / bool / string first (<code>live_canvas._put</code>).</p>
 <p><strong>2. Out of range drops the whole property — it does not clamp.</strong> Give <code>value_range (1, 100)</code> a radius of 120 and GEGL will not clamp it to 100: it <strong>discards the property entirely</strong> and the operator sees its default. The symptom is "the parameter did nothing"; in fact it never got through the door. When a value "has no effect", first compare two values that are both inside the range.</p>
 <p><strong>3. Colours cannot be raw strings.</strong> <code>cfg.set_property('tint-color', '#FF0000')</code> fails <strong>silently</strong>: no error, still the default colour. You have to wrap it in <code>Gegl.Color.new('#FF0000')</code>. And inside <code>Gegl.Color</code>, <code>rgb(...)</code> is linear while <code>#RRGGBB</code> is sRGB-encoded — do not mix them. The layer-style bug where the preview was red and the canvas came out yellow took days to track down; this silent failure was the root cause.</p>
@@ -230,6 +233,7 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
 <p>Not everything belongs in the filter stack. Live preview must not pollute the layer, and masks have no filter stack at all:</p>
 <ul><li><strong>Preview / mask baking</strong>: <code>_shared/op_preview.py</code> builds a <code>Gegl.Node</code> graph — <code>gegl:buffer-source → operator → node.blit_buffer</code> — and computes straight into a buffer. It never touches <code>DrawableFilter</code> and doesn't care about the filter stack.</li><li><strong>Live canvas</strong>: <code>live_canvas</code> inserts a temporary copy layer above the original, attaches the filter to the copy only, and edits the copy while dragging; removing it on close.</li><li><strong>Masks / channels</strong>: in GIMP 3, <code>append_filter</code> on a mask raises no error, but <code>get_filters()</code> stays empty and rendering is unaffected (measured on 3.2.8). So masks take the <code>bake</code> path, writing pixels, with undo as the safety net.</li></ul>
 <p>One discipline applies to the side road: preview and apply must use <strong>the same</strong> <code>props_of(state)</code>. Otherwise you preview A and commit B — that was the other half of the layer-style colour bug.</p>
+<figure class="blog-fig"><img src="../assets/blog/operator-plugin-communication/color-equalizer.png" alt="Color Equalizer dialog" loading="lazy"><figcaption>The Color Equalizer dialog: three strips × 8 nodes; dragging a node edits only the filter on the temporary copy layer, Apply turns it into a live filter on the real layer, and reopening reads it back</figcaption></figure>
 <h2 id="6-the-life-of-a-filter">6. The life of a filter</h2>
 <p>Putting the four channels together, one dialog goes around this loop:</p>
 <ol><li>Select a layer → open the plug-in from the menu (<code>INTERACTIVE</code>) or via "Edit as Plug-in";</li><li><code>find_filter</code> + <code>load_state</code> reads old values; defaults if there is no filter yet;</li><li>Drag a control → live preview through the temp copy layer / <code>Gegl.Node</code>;</li><li>Click OK → edit the old filter if present, <code>DrawableFilter.new</code> only if not;</li><li>Write properties with <code>cfg.set_property</code> → <code>filt.update()</code> → <code>append_filter</code>;</li><li>Save: operator name and property table go into the XCF filter stack;</li><li>Next double-click → <code>edit-filter</code> consults the table → back to step 1.</li></ol>
@@ -271,7 +275,7 @@ st = state_from_args(filt.get_config()) if filt else None</code></pre>
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

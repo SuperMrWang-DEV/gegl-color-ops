@@ -3,6 +3,7 @@ title: GIMP 里做 Lab 调色的四条路：色阶、拆图、分层、曲线对
 date: 2026-12-02
 lede: 同一个「在 Lab 里调色」的目标，有四种完全不同的落地方式。它们的差别不在能不能调，而在三个分量是怎么被送进映射的——这决定了精度、可回退性和你在图层面板里看到的东西。
 tags: Lab, 色阶, 曲线, 调色
+cover: assets/blog/lab-colour-four-ways/four-ways.png
 ---
 
 在 RGB 里拉曲线，三根线是互相耦合的：你只想提亮，蓝色跟着变；你想压掉偏黄，
@@ -20,6 +21,8 @@ tags: Lab, 色阶, 曲线, 调色
 | [④ 曲线对话框](../ops/lab-curves.html) | `Curves → LAB Curves` | 三条任意曲线 | 不可分步 | 0（算子内浮点直通） |
 
 下面按「三个分量怎么被送进映射」来拆这四条路，这是它们真正的分野。
+
+![Lab 四条路一览](../assets/blog/lab-colour-four-ways/four-ways.png "四条路各一张：左上 ① Lab 色阶对话框；右上 ② `lb:lab-dual` 拆出的数据图；左下 ③ LCh 拆图的数据层；右下 ④ LAB 曲线对话框")
 
 ## 一、共同的底座
 
@@ -60,6 +63,8 @@ o_{hi}\, u_{+}^{1/\gamma}, & x \ge 0
 局限也很硬：三点写不出形状。想让「只提亮中间调、两端压住」，或者「把某个亮度区间
 整段抬起」，三点映射表达不了。那一刻你就得换路线。
 
+![Lab 色阶对话框](../assets/blog/lab-colour-four-ways/lab-levels.png "`lb:lab-levels` 的对话框：通道选 L / a / b，输入输出黑白场与中间调 gamma，中间是实时直方图")
+
 ## 三、路线②：拆图 single——把三个分量塞进一张图
 
 要任意曲线，就得让曲线控件读到 Lab 分量。GIMP 的 `gimp:curves` 一次只作用于一个
@@ -77,6 +82,8 @@ B 管 L），最后由 `lb:lab-compose` 反算回真实颜色。整条链五个�
 ```
 decompose → a 曲线 → b 曲线 → L 曲线 → compose
 ```
+
+![Lab 拆图数据层](../assets/blog/lab-colour-four-ways/lab-dual.png "`lb:lab-dual` 的输出：R=(a+128)/255、G=(b+128)/255、B=L*/100 —— 看上去像一张怪图，但每个通道就是分量本身")
 
 为什么 a 和 b 必须挤进同一张图，而不能各拆一层？因为 **a、b 是直角坐标**。GIMP 只有
 LCh 的 Chroma / Hue 两个分量混合模式，它们是 a、b 的极坐标形式——改色相是绕圈平移
@@ -132,6 +139,8 @@ babl 转 Lab → 三条曲线各查 1024 点 LUT → babl 转回 RGB
 一个实现坑值得单独提：量程必须按 **babl 的内部单位**写，不是属性单位。
 `CIE LCH(ab) float` 是物理量（L 0–100、C 0–132、h 0–360），而 `HSVA`、`CMYKA`
 内部是 0–1。照 `color-levels.h` 的属性量程去写，色相会「写了 18 却转了 18 圈」。
+
+![LAB 曲线对话框](../assets/blog/lab-colour-four-ways/lab-curves.png "LAB 曲线对话框：左边实时预览、右边三条分量曲线（这里画的是 L 通道的 S 形），输出可选活滤镜或写入本层")
 
 ## 六、横向对比
 

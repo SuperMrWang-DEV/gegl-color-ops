@@ -7,7 +7,7 @@
 <meta name="description" content="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
 <meta property="og:title" content="GIMP 3 插件的四条线，和它们空着的那一格 · 博客" data-title-zh="GIMP 3 插件的四条线，和它们空着的那一格 · gegl-color-ops 博客" data-title-en="Four lanes of GIMP 3 plug-ins, and the cell nobody filled · gegl-color-ops blog">
 <meta property="og:description" content="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-zh="为了确认我们这 58 个算子有没有人先做过，把 GitHub 和 B 站各翻了一遍。结果比预想的挤，也比预想的空——挤在几处所有人都看见的地方，空在几处没人愿意碰的地方。" data-desc-en="To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than exp">
-<link rel="stylesheet" href="../assets/style.css?v=a840c0a2b8">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -91,6 +91,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <article class="prose">
 <p>前一篇在和一个具体的人对数（sandbranch 的黑白与 Blend If）。这篇范围更大：把 GIMP 3 插件生态整体过一遍，看我们落在哪儿。</p>
 <p>先说清立场：我们自己这个仓库 2 颗星，2026 年 11 月才建。以下不是俯视，是认路。</p>
+<figure class="blog-fig"><img src="../assets/blog/four-lanes-of-gimp3-plugins/lanes.png" alt="四个插件界面" loading="lazy"><figcaption>我们这边的四支代表界面：左上色彩均衡器（三条长条 × 8 节点）、右上 HSL 八段色相、左下黑白六色权重、右下网格变形</figcaption></figure>
 <h2 id="一原生-c-算子线sandbranch">一、原生 C 算子线：sandbranch</h2>
 <p>最系统的一家。26 个和 GIMP 有关的仓，全是 <code>GEGL_OP_*</code> 原生算子，非破坏、能存进 XCF：</p>
 <ul><li><code>gegl-adjustments</code> —— 可选颜色、黑白、Blend If、明度蒙版</li><li><code>gegl-presence</code> —— Clarity / Texture / Dehaze / Whites &amp; Blacks（Camera Raw 那套）</li><li><code>gegl-equalizers</code> —— 饱和度均衡器、高级 USM</li><li><code>gegl-lut</code> —— .cube / .3dl / Hald CLUT</li><li><code>gegl-photo-restore</code>、<code>gegl-underwater</code>、<code>gegl-wavelet</code>、<code>gegl-depth-blur</code>、<code>gegl-control-points</code></li><li><code>gimp-auto-perspective</code> —— 自动透视校正，仍在 WIP</li><li><code>gimp-layerfx</code>、<code>gimp-pixel-scale</code>、<code>gimp-lqr-tng</code>、<code>gimp-fusion</code>、<code>gimp-forensics</code></li></ul>
@@ -146,6 +147,7 @@ window.addEventListener("DOMContentLoaded", function () {
   <article class="prose">
 <p>The previous post was a cross-check against one person (sandbranch's Black &amp; White and Blend If). This one zooms out: the whole GIMP 3 plug-in ecosystem, and where we sit in it.</p>
 <p>A disclaimer first: this repository has 2 stars and was created in November 2026. What follows is not looking down, it is finding the road.</p>
+<figure class="blog-fig"><img src="../assets/blog/four-lanes-of-gimp3-plugins/lanes.png" alt="Four of our plug-in dialogs" loading="lazy"><figcaption>Four representative dialogs on our side: top-left Color Equalizer (three strips × 8 nodes), top-right HSL 8 Bands, bottom-left Black &amp; White six weights, bottom-right Mesh Warp</figcaption></figure>
 <h2 id="lane-one-native-c-operations-sandbranch">Lane one — native C operations: sandbranch</h2>
 <p>The most systematic player. Twenty-six GIMP repositories, all <code>GEGL_OP_*</code> operations, non-destructive, saved inside XCF:</p>
 <ul><li><code>gegl-adjustments</code> — Selective Color, Black &amp; White, Blend If, Luminosity Mask</li><li><code>gegl-presence</code> — Clarity / Texture / Dehaze / Whites &amp; Blacks, the Camera Raw set</li><li><code>gegl-equalizers</code> — Saturation Equalizer, Advanced USM</li><li><code>gegl-lut</code> — .cube / .3dl / Hald CLUT</li><li><code>gegl-photo-restore</code>, <code>gegl-underwater</code>, <code>gegl-wavelet</code>, <code>gegl-depth-blur</code>, <code>gegl-control-points</code></li><li><code>gimp-auto-perspective</code> — automatic correction, still WIP</li><li><code>gimp-layerfx</code>, <code>gimp-pixel-scale</code>, <code>gimp-lqr-tng</code>, <code>gimp-fusion</code>, <code>gimp-forensics</code></li></ul>
@@ -200,7 +202,7 @@ window.addEventListener("DOMContentLoaded", function () {
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">5bb89b74</span>
+    <span class="muted">afd99237</span>
   </div>
 </footer>
 <script>

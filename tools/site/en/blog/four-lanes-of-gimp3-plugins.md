@@ -3,11 +3,14 @@ title: Four lanes of GIMP 3 plug-ins, and the cell nobody filled
 date: 2026-12-07
 lede: To find out whether anyone had built our 58 operations first, I went through GitHub and Bilibili. The field is more crowded than expected — and emptier than expected, in the places nobody wants to touch.
 tags: Ecosystem, Differentiation, GIMP 3
+cover: assets/blog/four-lanes-of-gimp3-plugins/lanes.png
 ---
 
 The previous post was a cross-check against one person (sandbranch's Black & White and Blend If). This one zooms out: the whole GIMP 3 plug-in ecosystem, and where we sit in it.
 
 A disclaimer first: this repository has 2 stars and was created in November 2026. What follows is not looking down, it is finding the road.
+
+![Four of our plug-in dialogs](../assets/blog/four-lanes-of-gimp3-plugins/lanes.png "Four representative dialogs on our side: top-left Color Equalizer (three strips × 8 nodes), top-right HSL 8 Bands, bottom-left Black & White six weights, bottom-right Mesh Warp")
 
 ## Lane one — native C operations: sandbranch
 

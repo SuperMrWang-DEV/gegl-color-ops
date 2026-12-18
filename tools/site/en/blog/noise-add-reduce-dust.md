@@ -3,12 +3,15 @@ title: The noise trio: easy to add, possible to remove
 date: 2026-11-19
 lede: Add Noise, Reduce Noise and Dust & Scratches share one Photoshop menu, but making them usable comes down to details: can the random numbers be reproduced, does denoising smear edges, and does an isolated speck elect itself.
 tags: Noise, Denoise, Median
+cover: assets/blog/noise-add-reduce-dust/add-noise.png
 ---
 
 Photoshop's Filter → Noise menu holds a row of entries: Add Noise, Reduce Noise, Dust &
 Scratches, Median. They look like four unrelated tools; they are really two directions —
 adding noise and removing it — plus one special case for isolated pixels. We built three
 operators along that split: `lb:add-noise`, `lb:reduce-noise`, `lb:dust-scratches`.
+
+![Add Noise before and after](../assets/blog/noise-add-reduce-dust/add-noise.png "`lb:add-noise` on the test card: original on the left, result on the right (monochrome grain, alpha untouched)")
 
 ## 1. Add Noise: the random numbers have to be reproducible
 
@@ -54,6 +57,8 @@ Neighbours with `d > t` get zero weight, so pixels on the other side of an edge 
 not participate in the average. That is why it does not smear, with no edge detection and
 none of the bilateral filter's exponentials.
 
+![Reduce Noise before and after](../assets/blog/noise-add-reduce-dust/reduce-noise.png "`lb:reduce-noise` on the high-ISO test card: original left, result right — colour speckle gone, hard edges and detail kept")
+
 Three parameters, three jobs:
 
 - `strength` sets `t` (higher wipes harder);
@@ -77,6 +82,8 @@ The idea is one sentence: **replace a pixel that differs too much from its surro
 the median of the neighbourhood.** Median rather than mean, because the median is not dragged
 by a few extremes — a bright speck becomes a larger grey blot under a mean, and simply
 disappears under a median.
+
+![Dust & Scratches before and after](../assets/blog/noise-add-reduce-dust/dust-scratches.png "`lb:dust-scratches`: original left, result right — isolated bright specks replaced by the neighbourhood median, everything else left alone")
 
 But copying "median filter" does not work, for a very concrete reason: **dust is dust
 precisely because it differs from everything around it.** Suppose a bright pixel of 0.9 sits

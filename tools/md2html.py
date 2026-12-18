@@ -6,6 +6,9 @@
 裸 URL。不追求 CommonMark 全兼容 —— 装 markdown 库要联网，这台机器 pip
 取不到源，仓库也一直保持「工具只用标准库」的习惯。
 
+    独立成段、且 title 与 alt 不同的图片 → `<figure class="blog-fig">`，
+    title 作为 `<figcaption>`（博客插图用，如 `![alt](path "图注")`）。
+
     from md2html import convert
     html, toc = convert(text, image_prefix="../assets/ops/x/")
 
@@ -291,6 +294,20 @@ def convert(text, image_prefix=None, link_base=None):
             if m:
                 out.append('<div class="math-display">$$%s$$</div>'
                            % _esc(m.group(1).strip()))
+                para.clear()
+                return
+            # 整段只有一张图，且 title 与 alt 不同 → 出 <figure>，title 当图注。
+            # 旧 README 里 `![pic](assets/pic.png "pic")` 的 title 只是文件名，
+            # 那种仍按普通段落里的 <img> 走，页面不变。
+            m = re.match(r'^!\[([^\]]*)\]\(\s*([^)\s]+)\s+"([^"]+)"\s*\)$', joined)
+            if m and m.group(3) != m.group(1):
+                alt, src, cap = m.group(1), m.group(2), m.group(3)
+                if image_prefix and not re.match(r"(?:[a-z]+:|/|#)", src):
+                    src = image_prefix + re.sub(r"^\./", "", src)
+                out.append('<figure class="blog-fig"><img src="%s" alt="%s" '
+                           'loading="lazy"><figcaption>%s</figcaption></figure>'
+                           % (_esc(src), _esc(alt), _render_inline(cap, link_base,
+                                                                   image_prefix)))
                 para.clear()
                 return
             out.append("<p>%s</p>" % _render_inline(joined, link_base, image_prefix))

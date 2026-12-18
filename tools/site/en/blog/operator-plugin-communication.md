@@ -3,6 +3,7 @@ title: Operators can't talk: how plug-ins and GEGL operators communicate in GIMP
 date: 2026-12-15
 lede: On one side a GEGL operator in C, on the other a GIMP plug-in in Python, each in its own process and neither aware of the other. The only wire between them is the property table on a layer's filter. Almost every rule on that wire was written after stepping on it once.
 tags: Architecture, GEGL, GIMP 3, DrawableFilter
+cover: assets/blog/operator-plugin-communication/hsl-bands.png
 ---
 
 In this repository every operator has a dialog plug-in of its own: seventy-odd C operators under `ops/`, sixty-odd Python plug-ins under `plugin/`. People often ask how the dialog "calls" the operator — the answer is a little counter-intuitive: **it doesn't**. The two sides never meet. They exchange numbers through one property table.
@@ -55,6 +56,8 @@ drawable.append_filter(filt)   # only now is it attached to the layer
 
 Simple enough — until you hit the four traps on the writing side.
 
+![HSL 8 Bands dialog](../assets/blog/operator-plugin-communication/hsl-bands.png "One of our wrapper dialogs (HSL 8 Bands): the sliders only edit the `DrawableFilter` config, `lb:hsl-bands` computes the pixels, and live preview runs on a temporary copy layer above the original")
+
 **1. Types are strict.** The GEGL config does not accept Python's approximations: `radius` is an int, so passing `40.0` is rejected as invalid. So we never hand a raw value over. We ask the pspec for `value_type` via `find_property(key)` and convert to double / float / int / bool / string first (`live_canvas._put`).
 
 **2. Out of range drops the whole property — it does not clamp.** Give `value_range (1, 100)` a radius of 120 and GEGL will not clamp it to 100: it **discards the property entirely** and the operator sees its default. The symptom is "the parameter did nothing"; in fact it never got through the door. When a value "has no effect", first compare two values that are both inside the range.
@@ -101,6 +104,8 @@ Not everything belongs in the filter stack. Live preview must not pollute the la
 - **Masks / channels**: in GIMP 3, `append_filter` on a mask raises no error, but `get_filters()` stays empty and rendering is unaffected (measured on 3.2.8). So masks take the `bake` path, writing pixels, with undo as the safety net.
 
 One discipline applies to the side road: preview and apply must use **the same** `props_of(state)`. Otherwise you preview A and commit B — that was the other half of the layer-style colour bug.
+
+![Color Equalizer dialog](../assets/blog/operator-plugin-communication/color-equalizer.png "The Color Equalizer dialog: three strips × 8 nodes; dragging a node edits only the filter on the temporary copy layer, Apply turns it into a live filter on the real layer, and reopening reads it back")
 
 ## 6. The life of a filter
 

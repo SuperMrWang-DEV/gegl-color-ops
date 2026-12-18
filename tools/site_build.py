@@ -972,10 +972,14 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
     cards = ""
     if posts:
         cards = "\n".join("""    <a class="teaser-card" href="blog/{slug}.html">
+      {thumb}
       <time datetime="{date}">{date_h}</time>
       <h3>{title}</h3>
       <p>{lede}</p>
     </a>""".format(slug=p["slug"], date=p["date"], date_h=p["date_h"],
+                    thumb=('<span class="teaser-thumb"><img src="%s" alt="" '
+                           'loading="lazy"></span>' % html.escape(p["cover"]))
+                    if p["cover"] else "",
                     title=t(html.escape(p["title_zh"]), html.escape(p["title_en"])),
                     lede=t(html.escape(p["lede_zh"]), html.escape(p["lede_en"])))
                         for p in posts[:3])
@@ -2035,6 +2039,7 @@ def load_posts():
             "tags_en": [s.strip() for s in (en.get("tags") or zh.get("tags") or "").split(",") if s.strip()],
             "md_zh": zh_md,
             "md_en": en_md,
+            "cover": zh.get("cover") or en.get("cover") or "",
             "min_zh": _read_minutes(zh_md),
             "min_en": _read_minutes(en_md or zh_md),
         })
@@ -2148,7 +2153,10 @@ def build_post(post, prev=None, nxt=None):
 def build_blog(posts):
     rows = []
     for p in posts:
-        rows.append("""  <article class="post-row">
+        thumb = ('<a class="post-thumb" href="blog/%s.html" aria-hidden="true" '
+                 'tabindex="-1"><img src="%s" alt="" loading="lazy"></a>'
+                 % (p["slug"], html.escape(p["cover"]))) if p["cover"] else ""
+        rows.append("""  <article class="post-row{row_cls}">
     <div class="post-when">
       <time datetime="{date}">{date_h}</time>
       <span class="muted">{mins}</span>
@@ -2158,9 +2166,11 @@ def build_blog(posts):
       <p class="lede">{lede}</p>
       <div class="post-tags"><span class="l-zh">{tags_zh}</span><span class="l-en">{tags_en}</span></div>
     </div>
+    {thumb}
   </article>""".format(date=p["date"], date_h=p["date_h"],
                        mins=t("约 %d 分钟" % p["min_zh"], "%d min read" % p["min_en"]),
-                       slug=p["slug"],
+                       slug=p["slug"], thumb=thumb,
+                       row_cls="" if thumb else " no-thumb",
                        title=t(html.escape(p["title_zh"]), html.escape(p["title_en"])),
                        lede=t(p["lede_zh"], p["lede_en"]),
                        tags_zh=_post_tags(p, "zh"), tags_en=_post_tags(p, "en")))
@@ -4869,6 +4879,12 @@ def main():
     plug_shots = os.path.join(SRC, "plugin-shots")
     if os.path.isdir(plug_shots):
         shutil.copytree(plug_shots, os.path.join(DOCS, "assets", "plugins"),
+                        dirs_exist_ok=True)
+
+    # 博客插图（源在 tools/site/blog-shots/<slug>/，正文用 ../assets/blog/<slug>/x.png 引用）
+    blog_shots = os.path.join(SRC, "blog-shots")
+    if os.path.isdir(blog_shots):
+        shutil.copytree(blog_shots, os.path.join(DOCS, "assets", "blog"),
                         dirs_exist_ok=True)
 
     # 每个算子：文章页 + 截图

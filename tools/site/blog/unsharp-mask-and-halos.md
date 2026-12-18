@@ -3,6 +3,7 @@ title: 锐化为什么会长白边，以及怎么让它不长
 date: 2026-11-18
 lede: USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。
 tags: 锐化, USM, 光晕
+cover: assets/blog/unsharp-mask-and-halos/halo.png
 ---
 
 USM（Unsharp Mask）的名字来自暗房：拿一张模糊过的负片当遮罩，原片减掉它，边缘就浮出来了。
@@ -33,6 +34,8 @@ USM（Unsharp Mask）的名字来自暗房：拿一张模糊过的负片当遮�
 数量越大、半径越大，过冲越明显。所以「锐化过头」在画面上最典型的症状不是「太锐」，
 而是**边缘发亮、发脏**。
 
+![锐化光晕对比](../assets/blog/unsharp-mask-and-halos/halo.png "一条 40→215 的硬边，`radius=12、amount=300`：`fringe 0` 两侧冲出黑边和白边；`fringe 100` 夹回邻域极值，边缘变陡但不过冲")
+
 ## 三条常见的补法
 
 1. **阈值**。差值小于 `threshold/255` 的像素原样输出。它防的是噪点被放大，
@@ -61,6 +64,8 @@ USM（Unsharp Mask）的名字来自暗房：拿一张模糊过的负片当遮�
 所以 `fringe=100` 时，这张图在数学上**不可能**多出白边或黑边。代价是高光的微弱溢出
 （比如镜面反光那一小撮过曝）会被一起压平——想要 PS 那种「亮部发光」的观感，
 把 `fringe` 调到 30–50，留一点过冲。
+
+![USM 测试卡对比](../assets/blog/unsharp-mask-and-halos/unsharp-mask.png "测试卡上的 `lb:unsharp-mask`：左原图、右结果（`radius 2.5、amount 180%、fringe 100`）")
 
 ## 大半径怎么办
 
