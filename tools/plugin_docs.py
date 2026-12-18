@@ -3087,6 +3087,7 @@ BRIEF = {
     "cmyk-primary-correction": "PS 的可选颜色：九个色带各记一套 C/M/Y/K，一次改一组，四个滑块；改过的格子上有个小点。",
     "color-equalizer": "照 darktable Color Equalizer 做的：三条长条上下排开（色相条斜向彩虹、饱和度条竖向灰→彩、明度条竖向黑→亮），每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，取色自动对齐，复用 lb:lch-pull。",
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
+    "hsl-bands": "RAW 编辑器的 HSL 面板：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 洋红八段各记一套 色相 / 饱和度 / 明度，一次改一段，三个滑块；色相带上下两条，下带直接显示八段叠加后的结果。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
@@ -3172,6 +3173,7 @@ TITLE_EN = {
     "color-equalizer": "Color Equalizer (UI)",
     "cmyk-primary-correction": "Selective Color (UI)",
     "hue-saturation": "Hue/Saturation (UI)",
+    "hsl-bands": "HSL 8 Bands (UI)",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
@@ -3229,6 +3231,7 @@ BRIEF_EN = {
     "cmyk-primary-correction": "Selective Color like Photoshop's: nine colour bands each keep their own C/M/Y/K, four sliders at a time, with a dot on the cells you changed.",
     "color-equalizer": "A darktable Color Equalizer clone: three stacked strips with per-channel backdrops (diagonal hue rainbow; saturation fading from neutral gray to full chroma; lightness from black to bright), eight nodes each for hue / saturation / lightness, a node-placement slider and an eyedropper that aligns a node to the picked hue; backed by lb:lch-pull.",
     "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
+    "hsl-bands": "The RAW editor's HSL panel: eight hue bands (red, orange, yellow, green, cyan, blue, purple, magenta) each keeping their own hue / saturation / luminance, one band at a time, with a hue strip that previews the combined result.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
@@ -3407,6 +3410,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "convert": "图层转换",
         "cmyk-primary-correction": "Color",
         "hue-saturation": "Color",
+        "hsl-bands": "Color",
         "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
@@ -3448,6 +3452,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
 DEPS = {
     "cmyk-primary-correction": ["lb:cmyk-primary-correction"],
     "hue-saturation": ["lb:hue-saturation"],
+    "hsl-bands": ["lb:hsl-bands"],
     "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
@@ -4061,6 +4066,75 @@ PAGES.append(dict(
          回归 <code>check_hue_saturation_ui.py</code> 44 项：全零逐字节等于原图、
          红组转色相只动红区、滑块与数值框同步、切组不丢值、边界命中与往返、
          色带取样与算子同源、旧参数串还能读。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='hsl-bands',
+    slug='hsl-bands',
+    title='HSL 八段色相（HSL 8 Bands，UI）',
+    tag=('调色', 't-color'),
+    count='八段色相 · 3 滑块',
+    area='Color',
+    menu='SuperMrWang → Color → Hue → HSL 8 Bands → HSL 8 Bands（UI）…',
+    menus=['SuperMrWang → Color → Hue → HSL 8 Bands → HSL 8 Bands（UI）…'],
+    menus_en=['SuperMrWang → Color → Hue → HSL 8 Bands → HSL 8 Bands (UI)…'],
+    pdb='lb-plugin-hsl-bands(image, drawable, params, output)',
+    lede="""RAW 编辑器风格的 HSL 面板：红、橙、黄、绿、青、蓝、紫、洋红八个色相段，
+       每段各记一套 色相 / 饱和度 / 明度，段间由羽化平滑过渡，低于饱和度下限的
+       灰像素不参与。算子 <code>lb:hsl-bands</code> 本来就有二十四个调整值加两个
+       全局参数，缺的只是界面：自动参数框会把这 26 个属性一次全摊开，纵向是原版
+       面板的好几倍。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>八段，一次改一段</h3><span class="pill">RAW 编辑器风格</span></div>
+      <p>顶上一排色块：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 洋红。切段只换你正在改的那一套，
+         别的段只要非零，就一直在起作用。改过的格子右上角有个小点——八段里哪几段
+         动过，一眼就看到。</p>
+      <ul class="deps">
+        <li><b>换季</b> · 黄段色相往橙红转、绿段压一点饱和</li>
+        <li><b>压天空</b> · 蓝段降明度、青段跟着收一点</li>
+        <li><b>肤色退红</b> · 橙段降饱和、微转色相</li>
+        <li><b>只动草地</b> · 绿段提饱和、转色相，别的段不动</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>三个滑块</h3></div>
+      <p><b>色相</b> −100…+100，对应色环上 ±54°（<code>h += 值 × 0.0015 × 权重</code>）；
+         <b>饱和度</b> −100…+100 是相对缩放（+100 到 2×、−100 到 0×）；
+         <b>明度</b> −100…+100 是 HSV 明度 V 的加法偏移（±0.5）。
+         滑块和右边的数值框双向同步，数值框可以按住上下拖，也可以直接输。</p>
+      <p>饱和度和明度是在 HSV 里改的，和算子的 <code>rgb_to_hsv</code> /
+         <code>hsv_to_rgb</code> 同一套：纯色降饱和时 V 不变，所以会趋白而不是
+         变灰；明度 −100 把 V 压到 0.5。这些都是算子本身的行为，界面不替它遮掩。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>两条色带 + 选中段横杠</h3><span class="pill">与算子同一套公式</span></div>
+      <p>上带是原色相（纯 HSV 色环），下带是当前八段参数按算子公式逐点算出来的结果：
+         每段按自己的色相区间和羽化权重把 H / S / V 偏移叠上去，再转回 RGB。红段
+         转 +60，0 度那一段就偏橙；蓝段降饱和，240 度那一段就发白。回归里拿色卡
+         上的真像素对拍：Python 公式与算子烘焙结果差 ≤3 码。</p>
+      <p>带子上方八个三角是各段中心，选中的那段更大更亮；两条带之间的缝隙里有一条
+         白色横杠标出选中段的色相区间——跨 0 的红色分两截画。刻度与横杠用深色垫底
+         加白色前景，深浅主题都看得见。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>羽化、饱和度下限与结果</h3></div>
+      <p><b>羽化</b> 0…50，默认 12：算子把它乘 0.01 当作色相单位的过渡宽度，12 就是
+         0.12 圈 ≈ 43°，所以默认下相邻段重叠很大、过渡很软；调小更「各管各的」，
+         调到 0 每段只作用在自己的区间里。<b>饱和度下限</b> 0…100：低于阈值的灰
+         像素完全不参与调整。</p>
+      <p>打开对话框就在原图层上方插一条临时副本，滑块一动主画布立刻变；关窗（含
+         取消）副本消失，原图零改动。点「应用」后变成图层上的<b>活滤镜</b>，重开
+         对话框把八段与两个全局值读回来；选「写入本层」则把结果烘焙进像素。</p>
+      <p>回归 <code>check_hsl_bands_ui.py</code> 67 项：过程注册与菜单、全零逐字节
+         等于原图、红段转色相只动红区、滑块与数值框同步、量程钳位、切段不丢值、
+         色相带取样与真像素对拍、八格命中、活滤镜写回与重开读回、重置这段 / 全部
+         重置、状态串往返与钳位、参数串写进 config。</p>
     </div>
   </div>""",
 ))

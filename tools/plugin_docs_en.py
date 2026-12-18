@@ -3957,6 +3957,78 @@ PLUGIN_EN["hue-saturation"] = dict(
   </div>""",
 )
 
+PLUGIN_EN["hsl-bands"] = dict(
+    lede="""The RAW editor's HSL panel: eight hue bands — red, orange, yellow, green,
+   cyan, blue, purple and magenta — each keeping its own hue / saturation / luminance
+   set, with feathered transitions between bands and a saturation floor that leaves
+   greys alone. The operator <code>lb:hsl-bands</code> already carries twenty-four
+   adjustments plus two global parameters; what it lacked was the dialog. GIMP's
+   generic box lays all 26 properties out in one very long column.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Eight bands, one at a time</h3><span class="pill">RAW editor style</span></div>
+      <p>A row of swatches on top: red / orange / yellow / green / cyan / blue / purple /
+         magenta. Switching only swaps the set you are editing; every other band keeps
+         acting as long as it is non-zero. Bands you have touched carry a dot in the
+         corner, so you can see at a glance which of the eight are doing something.</p>
+      <ul class="deps">
+        <li><b>Season shift</b> · rotate yellow toward orange-red, drop green saturation a little</li>
+        <li><b>Darker sky</b> · lower luminance on blue, pull cyan down a touch too</li>
+        <li><b>Calm skin</b> · drop orange saturation and rotate its hue slightly</li>
+        <li><b>Grass only</b> · lift green saturation and rotate it, leaving the rest alone</li>
+      </ul>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Three sliders</h3></div>
+      <p><b>Hue</b> −100…+100, which is ±54° on the wheel
+         (<code>h += value × 0.0015 × weight</code>); <b>saturation</b> −100…+100 scales
+         relatively (+100 to 2×, −100 to 0×); <b>luminance</b> −100…+100 is an additive
+         offset on HSV V (±0.5). Sliders and the numeric field stay in sync both ways;
+         drag the field vertically or type into it.</p>
+      <p>Saturation and luminance are edited in HSV, using the operator's own
+         <code>rgb_to_hsv</code> / <code>hsv_to_rgb</code>: desaturating a pure colour
+         keeps V at 1, so it heads toward white rather than grey, and luminance −100 takes
+         V down to 0.5. That is the operator's behaviour, not something the dialog hides.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Two bands, one range bar</h3><span class="pill">same formula as the operator</span></div>
+      <p>The top band is the original hue (pure HSV wheel); the bottom band is the result
+         computed point by point with the operator's formula: each band adds its H / S / V
+         shift weighted by its hue range and feather, then converts back to RGB. Rotate red
+         by +60 and the 0-degree stretch turns orange; drop blue saturation and the
+         240-degree stretch goes pale. The regression bakes real pixels from the test card
+         and checks the Python formula against the operator to within 3 codes.</p>
+      <p>Eight small triangles above the strip mark the band centres; the selected one is
+         larger and brighter. A white bar in the gap between the two strips marks the
+         selected band's hue range — red crosses 0 and is drawn in two pieces. Ticks and
+         bar use a dark underlay with a white foreground so they read on light and dark
+         themes alike.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Feather, saturation floor and result</h3></div>
+      <p><b>Feather</b> 0…50, default 12: the operator multiplies it by 0.01 as the
+         transition width in hue units, so 12 means 0.12 of a turn ≈ 43° — the default
+         overlaps neighbours heavily and transitions softly. Lower it to keep bands more
+         separate; at 0 each band acts only inside its own range. <b>Saturation floor</b>
+         0…100 leaves pixels below the threshold completely untouched.</p>
+      <p>Opening the dialog inserts a temporary copy above the layer, so the main canvas
+         follows every drag. Cancel removes the copy and leaves the original untouched.
+         Apply attaches an editable <b>live filter</b>; the next run reads the eight bands
+         and both global values back. "Bake into this layer" merges the result into the
+         pixels instead.</p>
+      <p>Regression: <code>check_hsl_bands_ui.py</code>, 67 checks — process registration
+         and menu, an all-zero state byte-identical to the source, rotating red leaves
+         greys alone, slider / field sync, range clamping, switching bands loses nothing,
+         the strip samples match the operator on real pixels, eight-swatch hit test, live
+         filter round-trip and read-back, reset band / reset all, state string round-trip
+         and clamping, and the parameter string written into config.</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["black-white"] = dict(
     lede="""The classic editor's Black & White: six hue sliders (red, yellow, green,
    cyan, blue, magenta) decide how much each colour family contributes to the grey

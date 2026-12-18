@@ -75,6 +75,7 @@ gegl-color-ops/
 ├── plugin/channel-mixer/     # Python 插件：通道混合器（3×3 混合矩阵 + 偏移 + 单色，6 组预设）
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
 ├── plugin/color-equalizer/   # Python 插件：色彩均衡器（darktable Color Equalizer 风格：三条长条 × 8 节点，色相 / 饱和度 / 明度，取色自动对齐，复用 lb:lch-pull）
+├── plugin/hsl-bands/         # Python 插件：HSL 八段色相（RAW 编辑器风格：红橙黄绿青蓝紫洋红八段各记一套 H/S/L，一次改一段，色相带预览叠加结果，复用 lb:hsl-bands）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -90,9 +91,9 @@ gegl-color-ops/
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 五十八个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 五十九个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  五十八个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  五十九个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
@@ -1245,6 +1246,39 @@ PS 的「色相 / 饱和度」：全图一套 H/S/L，另外红 / 黄 / 绿 / �
 等于原图**、红组转色相只动红区、滑块与数值框双向、滑到头夹到 ±180 / ±100、切组不丢值、
 边界命中与往返、状态串往返（含老串换算）、色带三种取样、七格命中、活滤镜写回与重开
 读回、参数串写进 config）。
+
+### Python 插件：plugin/hsl-bands（HSL 八段色相）
+
+RAW 编辑器风格的 HSL 面板：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 洋红八个色相段，每段
+各记一套 色相 / 饱和度 / 明度（−100…+100），段间由羽化平滑过渡，低于饱和度下限的
+灰像素不参与。算子 `lb:hsl-bands` 有 **24 个调整值 + 2 个全局参数**，自动参数框把
+26 个属性一次全摊开，纵向是原版面板的好几倍。这个插件补的就是界面：
+
+- **一排八格色块**选段，改过的格子右上角一个小点；
+- **三个滑块**：色相、饱和度、明度，都是 −100…+100，右侧数值框双向同步；
+- **色相带**：上带原色相（纯 HSV 色环），下带是当前八段参数按算子公式逐点算出的
+  结果；八个三角标段中心（选中的更大更亮），两条带之间的缝隙里一条横杠标出选中段
+  的色相区间，跨 0 的红色分两截画；
+- **全局**两个滑块：羽化 0…50（默认 12）、饱和度下限 0…100；
+- **重置这段 / 全部重置**，底部状态写着当前段改了几项。
+
+实现要点：
+
+1. 色相带下带与出图同源。`_hue_weight()` / `apply_hsv()` 是 `hsl-bands.c` 里
+   `get_hue_weight()` / `process()` 的逐行 Python 版（HSV 转换、smoothstep 羽化、
+   `s = orig_s(1−w) + s(1+sat×0.01)w` 的插值、`h += hue×0.0015×w`、`v += lum×0.005×w`）。
+   回归拿色卡上的真像素对拍：Python 公式与算子烘焙结果差 ≤3 码。
+2. 羽化按色相单位算：算子 `f = feather × 0.01`，默认 12 就是 0.12 圈 ≈ 43°，相邻段
+   重叠很大、过渡很软；调到 0 每段只作用在自己的区间里。
+3. 饱和度和明度在 HSV 里改（算子的 `rgb_to_hsv` / `hsv_to_rgb`）：纯色降饱和 V 不变
+   会趋白，明度 −100 把 V 压到 0.5；这些是算子行为，界面照实画。
+4. 菜单成对：`Color/Hue/HSL 8 Bands` 下是算子 `HSL 8 Bands` 与插件 `HSL 8 Bands（UI）…`；
+   同时登记进 `plugin/_shared/edit_targets.py`，「以插件界面编辑」也能拉起这个对话框。
+
+回归：`tools/check_hsl_bands_ui.py`（67 条，真 GIMP：过程注册与菜单、**全零逐字节
+等于原图**、红段转色相只动红区、滑块与数值框双向、量程钳位、切段不丢值、色相带
+权重与预览、真像素对拍、八格命中、活滤镜写回与重开读回、重置这段 / 全部重置、
+状态串往返与钳位、参数串写进 config）。
 
 ### Python 插件：plugin/cmyk-primary-correction（可选颜色 / Selective Color）
 

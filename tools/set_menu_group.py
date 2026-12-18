@@ -114,7 +114,7 @@ SUBMENU = {
     "hue-saturation-basic":"Color/Hue",
     "hue-range-basic":     "Color/Hue",
     "colorize-hsl":        "Color/Hue",
-    "hsl-bands":           "Color/Hue",
+    "hsl-bands":           "Color/Hue/HSL 8 Bands",
     "vibrance":            "Color/Hue",
     "vibrance-hyper":      "Color/Hue",
     "color-balance":       "Color/Grade",

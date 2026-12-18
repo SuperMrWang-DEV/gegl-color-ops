@@ -140,6 +140,13 @@
   "w": 528,
   "zh": "对话框只有一个选项：结果是否收进图层组；曲线本身在生成的那几层上用 GIMP 的曲线改"
  },
+ "hsl-bands": {
+  "en": "eight hue-band swatches, hue / saturation / luminance sliders, a two-strip hue preview with the selected band marked, and feather / saturation-floor sliders",
+  "h": 539,
+  "title": "HSL 八段色相",
+  "w": 462,
+  "zh": "八格色相段色块、色相 / 饱和度 / 明度三个滑块、上下两条色相带（标出选中段），以及羽化与饱和度下限两个全局滑块"
+ },
  "hsl-split-curves": {
   "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
   "h": 218,

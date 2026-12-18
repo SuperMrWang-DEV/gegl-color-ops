@@ -3046,6 +3046,20 @@ PLUGIN_SPECS = [
                   "结果是可重编辑的活滤镜。",
              shared=["lb_style.py", "mask_io.py"],
              pdb="lb-plugin-hue-saturation(image, drawable, params, output)"),
+        dict(key="hsl-bands", ops=["hsl-bands"],
+             name="gegl-color-ops-plugin-hsl-bands.zip",
+             src_dir=os.path.join(ROOT, "plugin", "hsl-bands"),
+             py="hsl-bands.py",
+             menu="HSL 八段色相 (HSL 8 Bands, UI)",
+             menus="    SuperMrWang → Color → Hue → HSL 8 Bands → HSL 8 Bands（UI）",
+             desc="HSL 八段色相：RAW 编辑器风格的 HSL 面板，红 / 橙 / 黄 / 绿 / 青 / "
+                  "蓝 / 紫 / 洋红八个色相段各记一套 色相 / 饱和度 / 明度（−100…+100），"
+                  "顶上一排色块选段（改过的格子右上角有小点），三个滑块与数值框双向"
+                  "同步。中间色相带：上带原色相、下带按算子同一套 HSV 公式算出的结果，"
+                  "选中段在缝隙里有一条横杠标出范围。全局羽化 0…50 与饱和度下限 "
+                  "0…100。打开即实时预览，应用后是图层上的活滤镜，重开读回。",
+             shared=["lb_style.py", "live_canvas.py"],
+             pdb="lb-plugin-hsl-bands(image, drawable, params, output)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),
@@ -3524,8 +3538,9 @@ PLUGIN_SPECS = [
          desc="以插件界面编辑：图层上已经挂了本项目的滤镜时，双击滤镜列表只会打开"
               "GIMP 的通用算子框（那个框由算子属性表自动生成，插件接管不了）。这一"
               "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来。覆盖色阶"
-              "八支、色相/饱和度、黑白、通道混合器、清晰度/去朦胧、可选颜色、曲线"
-              "五支、镜头校正、照片滤镜、分离色调、网格变形、木偶变形共 23 个算子；"
+              "八支、色相/饱和度、HSL 八段色相、黑白、通道混合器、清晰度/去朦胧、"
+              "可选颜色、曲线八支、镜头校正、照片滤镜、分离色调、网格变形、木偶变形、"
+              "图层样式、最大/最小值共 29 个算子；"
               "参数由插件自己读回，改在同一条滤镜上，不叠第二条。",
          pdb="lb-plugin-edit-filter(image, drawables)"),
 ]

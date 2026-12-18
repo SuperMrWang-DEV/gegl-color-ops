@@ -130,6 +130,7 @@ SUITES = [
     # 套皮对话框三支（黑白 / 通道混合器 / 照片滤镜）+ 两位前辈
     ("check_ps_adjustments", "gimp"),
     ("check_hue_saturation_ui", "gimp"),
+    ("check_hsl_bands_ui", "gimp"),
     ("check_cmyk_primary", "gimp"),
     # Tricks 六配方：要真图层、真滤镜栈（混合模式与命名都在合成结果上量）
     ("check_tricks", "gimp"),

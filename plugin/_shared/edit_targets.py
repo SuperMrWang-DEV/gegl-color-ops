@@ -34,6 +34,8 @@ TARGETS = {
     'lb:cmyk-levels':    'lb-plugin-levels-cmyk',
     # 色相 / 饱和度
     'lb:hue-saturation': 'lb-plugin-hue-saturation',
+    # HSL 八段色相
+    'lb:hsl-bands':      'lb-plugin-hsl-bands',
     # 黑白 / black & white
     'lb:rgb-domain-grayscale': 'lb-plugin-black-white',
     # 通道混合器 / channel mixer

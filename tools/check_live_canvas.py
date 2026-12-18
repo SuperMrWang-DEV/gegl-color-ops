@@ -122,6 +122,8 @@ PLUGINS = [
      "lb-plugin-cmyk-primary-correction", "proc"),
     ("hue-saturation", "plugin/hue-saturation/hue-saturation.py",
      "lb-plugin-hue-saturation", "proc"),
+    ("hsl-bands", "plugin/hsl-bands/hsl-bands.py",
+     "lb-plugin-hsl-bands", "proc"),
     ("clarity-dehaze", "plugin/clarity-dehaze/clarity-dehaze.py",
      "lb-plugin-clarity-dehaze", "proc"),
     ("lens-correction", "plugin/lens-correction/lens-correction.py",

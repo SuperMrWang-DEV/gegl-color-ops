@@ -204,15 +204,19 @@ def _build():
                 OP("color-balance"), OP("color-temperature-tint"),
                 OP("color-warp"), OP("match-color"),
             ]),
-            cat("Hue", "Hue", "1 对 · 6 个平铺算子 · 均衡器",
-                "1 pair · 6 flat operators · equalizer", [
+            cat("Hue", "Hue", "2 对 · 5 个平铺算子 · 均衡器",
+                "2 pairs · 5 flat operators · equalizer", [
                 pair("Hue-Saturation", "Hue-Saturation",
                      [PL("lb-plugin-hue-saturation", "色相/饱和度（UI）",
                          "Hue/Saturation (UI)", "hue-saturation")],
                      [OP("hue-saturation")]),
+                pair("HSL 8 Bands", "HSL 8 Bands",
+                     [PL("lb-plugin-hsl-bands", "HSL 8 Bands（UI）",
+                         "HSL 8 Bands (UI)", "hsl-bands")],
+                     [OP("hsl-bands")]),
                 PL("lb-plugin-color-equalizer", "色彩均衡器（UI）",
                    "Color Equalizer (UI)", "color-equalizer"),
-                OP("colorize-hsl"), OP("hsl-bands"), OP("hue-range-basic"),
+                OP("colorize-hsl"), OP("hue-range-basic"),
                 OP("hue-saturation-basic"), OP("vibrance"), OP("vibrance-hyper"),
             ]),
             cat("Look", "Look", "5 对 · 2 个平铺算子", "5 pairs · 2 flat operators", [

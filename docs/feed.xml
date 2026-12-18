@@ -192,6 +192,17 @@
    摆在旁边随取随用，不用反复开关对话框。</summary>
   </entry>
   <entry>
+    <title>插件 · HSL 八段色相（HSL 8 Bands，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hsl-bands.html"/>
+    <id>tag:github.com,2026:plugin-hsl-bands</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>RAW 编辑器风格的 HSL 面板：红、橙、黄、绿、青、蓝、紫、洋红八个色相段，
+       每段各记一套 色相 / 饱和度 / 明度，段间由羽化平滑过渡，低于饱和度下限的
+       灰像素不参与。算子 lb:hsl-bands 本来就有二十四个调整值加两个
+       全局参数，缺的只是界面：自动参数框会把这 26 个属性一次全摊开，纵向是原版
+       面板的好几倍。</summary>
+  </entry>
+  <entry>
     <title>插件 · 色相 / 饱和度（Hue/Saturation，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hue-saturation.html"/>
     <id>tag:github.com,2026:plugin-hue-saturation</id>
