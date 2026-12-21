@@ -16,7 +16,7 @@ the filter, are saved with the XCF, and can be changed or stacked at any time.
 
 | Property | Type | Default | Meaning |
 |---|---|---|---|
-| `stops` | string | `""` | colour stops `pos:r,g,b;pos:r,g,b;…`, both pos and sRGB-encoded channels in 0…1; empty = black to white |
+| `stops` | string | `""` | colour stops `pos:r,g,b;pos:r,g,b;…`, both pos and sRGB-encoded channels in 0…1; empty = black to white. At most **512 colour stops** are parsed (the rest ignored); RGB only, no opacity stops |
 | `source` | enum | `luma` | scalar source: `luma` (Rec.709 weights in the sRGB domain), `lab` (CIELAB L* / 100), `avg` (RGB average) |
 | `interp` | enum | `linear` | interpolation between adjacent stops: `linear`, `smooth` (smoothstep) |
 | `reverse` | boolean | `false` | reverse: map highlights to the dark end of the ramp |
@@ -26,7 +26,9 @@ the filter, are saved with the XCF, and can be changed or stacked at any time.
 
 1. The stop string is parsed into a local table at the start of every
    `process()` call (`g_strsplit` + `g_ascii_strtod`, locale-independent) and
-   sorted by position; with no stops it falls back to `0:0,0,0;1:1,1,1`.
+   sorted by position; with no stops it falls back to `0:0,0,0;1:1,1,1`. Parsing
+   is capped at **512 stops**, anything beyond is ignored; equal positions act as
+   a hard step (the later stop wins).
 2. Each pixel takes a scalar `t` in the perceptual format `R~G~B~A float`
    (sRGB-encoded values):
    - `luma`: `0.2126 r + 0.7152 g + 0.0722 b`

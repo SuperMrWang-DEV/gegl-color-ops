@@ -10,7 +10,7 @@
 
 | 属性 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `stops` | string | `""` | 色标串 `pos:r,g,b;pos:r,g,b;…`，pos 与 sRGB 编码通道均在 0…1；空串 = 黑→白 |
+| `stops` | string | `""` | 色标串 `pos:r,g,b;pos:r,g,b;…`，pos 与 sRGB 编码通道均在 0…1；空串 = 黑→白。最多解析 **512 个色标**，超出的忽略；只含 RGB，不透明度标不参与 |
 | `source` | enum | `luma` | 标量来源：`luma`（Rec.709 在 sRGB 域加权）、`lab`（CIELAB L* / 100）、`avg`（三通道平均） |
 | `interp` | enum | `linear` | 相邻色标之间的插值：`linear` 线性、`smooth` smoothstep |
 | `reverse` | boolean | `false` | 反转：高光映射到色带暗端 |
@@ -19,7 +19,8 @@
 ## 算法
 
 1. 色标串在每次 `process()` 开头解析成局部表（`g_strsplit` + `g_ascii_strtod`，与
-   locale 无关），按位置升序排序；没有色标时回退为 `0:0,0,0;1:1,1,1`。
+   locale 无关），按位置升序排序；没有色标时回退为 `0:0,0,0;1:1,1,1`。解析上限 **512
+   个色标**，超出部分忽略；同一位置的色标按阶跃处理（取后者）。
 2. 每个像素在感知格式 `R~G~B~A float`（sRGB 编码值）上取标量 `t`：
    - `luma`：`0.2126 r + 0.7152 g + 0.0722 b`
    - `lab`：sRGB → 线性 → Y → CIELAB `L* / 100`
@@ -53,7 +54,7 @@ non-destructive counterpart of GIMP's built-in Gradient Map. It is a
 `GeglOperationPointFilter` over `R~G~B~A float` (sRGB-encoded values).
 
 - **Menu**: `Colors → SuperMrWang → Color → Look → Gradient Map` (paired with the UI plug-in)
-- **`stops`**: `pos:r,g,b;…` with position and sRGB-encoded channels in 0…1; empty = black to white
+- **`stops`**: `pos:r,g,b;…` with position and sRGB-encoded channels in 0…1; empty = black to white. At most **512 colour stops** are parsed (the rest ignored); RGB only, opacity stops are not part of the map
 - **`source`**: `luma` (Rec.709 weights in the sRGB domain), `lab` (CIELAB L* / 100), `avg` (RGB average)
 - **`interp`**: `linear` or `smooth` (smoothstep between adjacent stops)
 - **`reverse`**: map highlights to the dark end
@@ -63,3 +64,5 @@ The plug-in `plugin/gradient-map` reads GIMP's own gradient list
 (`Gimp.gradients_get_list()`), samples the chosen gradient with
 `Gradient.get_uniform_samples(64, False)`, drops collinear interior stops, and
 stores the result in `stops`, so the filter is self-contained in the XCF.
+The `stops` string is capped at **512 stops**; anything beyond is ignored, and equal
+positions act as a step (later stop wins).

@@ -98,6 +98,9 @@
       <p>色标写成 <code>pos:r,g,b;pos:r,g,b;…</code>（位置与 sRGB 编码通道都在 0…1），
          作为字符串属性 <code>stops</code> 写进 <code>lb:gradient-map</code>。算子每次
          <code>process()</code> 开头解析成局部表，与 locale 无关，属性一改立刻生效。</p>
+      <p><b>色标上限</b>：算子最多解析 <b>512 个色标</b>，超出的部分忽略（按位置排序后只
+         保留前 512 个）。同一位置的色标按阶跃处理，取后者。色标串只有 RGB，<b>不透明度
+         标不参与渐变映射</b>。</p>
       <p>重开对话框时按色标反查渐变名（逐个采样比对，容差 3e-3），匹配不上就显示
          「已保存的色标」——即使那个渐变后来被删掉，画面也照旧还原。</p>
     </div>
@@ -206,6 +209,10 @@
          <code>lb:gradient-map</code>. The operation parses it into a local table at the
          start of every <code>process()</code> call, locale-independent, so property
          changes apply immediately.</p>
+      <p><b>Stop limit</b>: the operation parses at most <b>512 stops</b>; anything past
+         that is ignored (after sorting by position only the first 512 are kept). Stops
+         sharing a position act as a hard step, the later one winning. The string carries
+         RGB only — <b>opacity stops do not take part in the map</b>.</p>
       <p>Re-opening the dialog looks the gradient name back up by comparing stops
          (sampling every gradient, tolerance 3e-3). If nothing matches it says "saved
          stops" — the picture still comes back even if the original gradient was
@@ -285,7 +292,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">ea0a7c77</span>
+    <span class="muted">1d442591</span>
   </div>
 </footer>
 <script>

@@ -94,6 +94,11 @@
       <p>双击颜色标直接弹取色器，右键任意可删的标当场删掉，<kbd>Delete</kbd> /
          <kbd>Backspace</kbd> 删当前选中的标；两端不能删。预览条与色带底下都垫棋盘格，
          半透明渐变看得见。</p>
+      <p><b>色标数量上限</b>：编辑器本身不写死上限，实际受 0.1% 最小间距约束——颜色标与
+         不透明度标是两条独立轨道，每条理论上最多约 <b>1000 个标</b>（含固定两端，新增时
+         距离已有标 ≤0.1% 视为命中它而不是加新标）。写进 <code>.ggr</code> 时取两套标
+         位置的并集出段，最多约 2000 段。几百个标后三角会挤在一起，主要受界面可点性限制。
+         与渐变映射算子联用时注意算子只读颜色标，且最多取 <b>512 个</b>。</p>
     </div>
     <div class="dl" id="zh-sec-2">
       <div class="dl-head"><h3>从 GIMP 渐变起步</h3><span class="pill">gradients_get_list</span></div>
@@ -213,6 +218,14 @@
          <kbd>Backspace</kbd> removes the selected stop. The end stops cannot be
          deleted. Both the preview strip and the editing bar sit on a checkerboard so
          semi-transparent gradients stay readable.</p>
+      <p><b>Stop limits</b>: the editor imposes no hard cap on the number of stops; the
+         real constraint is the 0.1% minimum spacing — colour stops and opacity stops are
+         two independent tracks, each holding roughly <b>1000 stops</b> at most including
+         the pinned ends (adding within 0.1% of an existing stop selects that stop instead
+         of creating a new one). A <code>.ggr</code> takes the union of both tracks, up to
+         about 2000 segments. With hundreds of stops the triangles crowd together, so the
+         practical limit is clickability. When pairing with the Gradient Map operator, note
+         it reads colour stops only and takes at most <b>512</b> of them.</p>
     </div>
     <div class="dl" id="en-sec-2">
       <div class="dl-head"><h3>Start from a GIMP gradient</h3><span class="pill">gradients_get_list</span></div>
@@ -308,7 +321,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">ea0a7c77</span>
+    <span class="muted">1d442591</span>
   </div>
 </footer>
 <script>

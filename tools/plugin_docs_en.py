@@ -4056,6 +4056,10 @@ PLUGIN_EN["gradient-map"] = dict(
          <code>lb:gradient-map</code>. The operation parses it into a local table at the
          start of every <code>process()</code> call, locale-independent, so property
          changes apply immediately.</p>
+      <p><b>Stop limit</b>: the operation parses at most <b>512 stops</b>; anything past
+         that is ignored (after sorting by position only the first 512 are kept). Stops
+         sharing a position act as a hard step, the later one winning. The string carries
+         RGB only — <b>opacity stops do not take part in the map</b>.</p>
       <p>Re-opening the dialog looks the gradient name back up by comparing stops
          (sampling every gradient, tolerance 3e-3). If nothing matches it says "saved
          stops" — the picture still comes back even if the original gradient was
@@ -4118,6 +4122,14 @@ PLUGIN_EN["gradient-editor"] = dict(
          <kbd>Backspace</kbd> removes the selected stop. The end stops cannot be
          deleted. Both the preview strip and the editing bar sit on a checkerboard so
          semi-transparent gradients stay readable.</p>
+      <p><b>Stop limits</b>: the editor imposes no hard cap on the number of stops; the
+         real constraint is the 0.1% minimum spacing — colour stops and opacity stops are
+         two independent tracks, each holding roughly <b>1000 stops</b> at most including
+         the pinned ends (adding within 0.1% of an existing stop selects that stop instead
+         of creating a new one). A <code>.ggr</code> takes the union of both tracks, up to
+         about 2000 segments. With hundreds of stops the triangles crowd together, so the
+         practical limit is clickability. When pairing with the Gradient Map operator, note
+         it reads colour stops only and takes at most <b>512</b> of them.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Start from a GIMP gradient</h3><span class="pill">gradients_get_list</span></div>
