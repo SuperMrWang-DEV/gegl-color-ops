@@ -49,7 +49,7 @@ GROUPS = {
               "color-grading", "color-temperature-tint", "vibrance",
               "vibrance-hyper", "cmyk-primary-correction", "colorize-hsl",
               "hue-range-basic", "match-color", "clarity-dehaze",
-              "color-warp", "orton", "bleach-bypass"],
+              "color-warp", "orton", "bleach-bypass", "gradient-map"],
     "Blend": ["apply-image", "calculations", "channel-mixer-plus",
               "xyz-multiply", "color-lookup"],
     "Mask":  ["color-mask-select", "channel-range-to-alpha", "max-min",
@@ -129,6 +129,7 @@ SUBMENU = {
     "cmyk-primary-correction": "Color/Look/CMYK Primary",
     "channel-mixer-plus":  "Color/Look/Channel Mixer",
     "xyz-multiply":        "Color/Look/Photo Filter",
+    "gradient-map":        "Color/Look/Gradient Map",
     # 混合：两个带界面的算子和各自 UI 成对
     "apply-image":         "Blend/Apply Image",
     "calculations":        "Blend/Calculations",

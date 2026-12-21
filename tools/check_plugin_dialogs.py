@@ -142,7 +142,7 @@ def test_static():
     # 少一处，那个家族的框就比别的矮一截或高一头，切家族时按钮位置一直跳。
     uniform = ['levels', 'curves', 'black-white', 'channel-mixer',
                'photo-filter', 'cmyk-primary-correction', 'hue-saturation',
-               'hsl-bands',
+               'hsl-bands', 'gradient-map',
                'split-tone', 'clarity-dehaze', 'lens-correction']
     for name in uniform:
         paths = [os.path.join(ROOT, "plugin", name, name + ".py")]

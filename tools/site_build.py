@@ -3070,6 +3070,20 @@ PLUGIN_SPECS = [
                   "0…100。打开即实时预览，应用后是图层上的活滤镜，重开读回。",
              shared=["lb_style.py", "live_canvas.py"],
              pdb="lb-plugin-hsl-bands(image, drawable, params, output)"),
+        dict(key="gradient-map", ops=["gradient-map"],
+             name="gegl-color-ops-plugin-gradient-map.zip",
+             src_dir=os.path.join(ROOT, "plugin", "gradient-map"),
+             py="gradient-map.py",
+             menu="渐变映射 (Gradient Map, UI)",
+             menus="    SuperMrWang → Color → Look → Gradient Map → Gradient Map（UI）",
+             desc="渐变映射：GIMP 自带渐变映射的非破坏性版本。直接读 GIMP 自己的"
+                  "渐变列表（gradients_get_list，自带 + 用户渐变，每行带小色带预览，"
+                  "默认选中当前上下文渐变），选中即用 get_uniform_samples(64) 采样、"
+                  "压缩掉共线点写成 stops 串。亮度来源（Rec.709 / Lab L* / RGB 平均）、"
+                  "插值（线性 / 平滑）、强度 0…100%、反转。打开即实时预览，应用后是"
+                  "图层上的活滤镜，重开读回（按色标反查渐变名），色标随 XCF 保存。",
+             shared=["lb_style.py", "live_canvas.py"],
+             pdb="lb-plugin-gradient-map(image, drawable, params, output)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),
@@ -3550,7 +3564,7 @@ PLUGIN_SPECS = [
               "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来。覆盖色阶"
               "八支、色相/饱和度、HSL 八段色相、黑白、通道混合器、清晰度/去朦胧、"
               "可选颜色、曲线八支、镜头校正、照片滤镜、分离色调、网格变形、木偶变形、"
-              "图层样式、最大/最小值共 29 个算子；"
+              "图层样式、最大/最小值、渐变映射共 30 个算子；"
               "参数由插件自己读回，改在同一条滤镜上，不叠第二条。",
          pdb="lb-plugin-edit-filter(image, drawables)"),
 ]

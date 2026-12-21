@@ -124,6 +124,8 @@ PLUGINS = [
      "lb-plugin-hue-saturation", "proc"),
     ("hsl-bands", "plugin/hsl-bands/hsl-bands.py",
      "lb-plugin-hsl-bands", "proc"),
+    ("gradient-map", "plugin/gradient-map/gradient-map.py",
+     "lb-plugin-gradient-map", "proc"),
     ("clarity-dehaze", "plugin/clarity-dehaze/clarity-dehaze.py",
      "lb-plugin-clarity-dehaze", "proc"),
     ("lens-correction", "plugin/lens-correction/lens-correction.py",

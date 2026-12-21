@@ -4029,6 +4029,72 @@ PLUGIN_EN["hsl-bands"] = dict(
   </div>""",
 )
 
+PLUGIN_EN["gradient-map"] = dict(
+    lede="""GIMP's built-in Gradient Map is destructive: the moment it runs, the pixels
+   are rewritten. Here the <code>lb:gradient-map</code> operation does the mapping and
+   the plug-in reads GIMP's own gradient list, attaching the result as a re-editable
+   live filter. The colour stops are stored inside the filter itself, so they travel
+   with the XCF and do not depend on the gradient still existing.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>GIMP's own gradients</h3><span class="pill">gradients_get_list</span></div>
+      <p>The list comes straight from <code>Gimp.gradients_get_list('')</code>: GIMP's
+         own seventy-odd gradients (Abstract, Caribbean Blues, Coffee, Deep Sea…) plus
+         any user gradients, each row a small strip preview next to its name, sorted by
+         name. The current context gradient (<code>Gimp.context_get_gradient()</code>)
+         is selected by default; one click switches.</p>
+      <p>The selected gradient is sampled with
+         <code>Gradient.get_uniform_samples(64, False)</code>; colours must be read with
+         <code>get_rgba_with_space()</code> (<code>get_rgba()</code> is linear light and
+         comes out a stop too dark). Collinear interior stops are then dropped: a linear
+         gradient shrinks to two stops, a complex one keeps only its corners.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Stops stored in the filter</h3></div>
+      <p>Stops are written as <code>pos:r,g,b;pos:r,g,b;…</code> (position and
+         sRGB-encoded channels in 0…1) into the string property <code>stops</code> of
+         <code>lb:gradient-map</code>. The operation parses it into a local table at the
+         start of every <code>process()</code> call, locale-independent, so property
+         changes apply immediately.</p>
+      <p>Re-opening the dialog looks the gradient name back up by comparing stops
+         (sampling every gradient, tolerance 3e-3). If nothing matches it says "saved
+         stops" — the picture still comes back even if the original gradient was
+         deleted.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Four parameters</h3><span class="pill">mirrors the operator</span></div>
+      <p><b>Luminance source</b>: Rec.709 luminance
+         (<code>0.2126r + 0.7152g + 0.0722b</code> in the sRGB domain), Lab L*
+         (sRGB → linear → Y → CIELAB L*/100), or RGB average. <b>Interpolation</b>:
+         linear or smoothstep. <b>Strength</b> 0…100%: blends with the source, and 0%
+         is byte-identical to the original. <b>Reverse</b>: maps highlights to the dark
+         end of the ramp.</p>
+      <p>The preview strip is drawn with the same stop interpolation as the operator.
+         Opening the dialog inserts a temporary copy above the layer, so switching
+         gradients or dragging strength updates the canvas live. Apply attaches a live
+         filter that the next run reads back; "bake into this layer" writes pixels.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Regression and pairing</h3></div>
+      <p>The menu is paired: <code>Color/Look/Gradient Map</code> holds the operation
+         and the plug-in; it is also registered in
+         <code>plugin/_shared/edit_targets.py</code>, so "Edit as Plug-in" opens this
+         dialog too.</p>
+      <p><code>check_gradient_map_ui.py</code> covers 65 checks: registration and menu,
+         gradient list readable with the current gradient present, every gradient
+         sampling to ascending valid stops, collinear-stop compaction, stop and state
+         string round-trips and clamping, dialog list and default selection, parameter
+         widgets in sync, strength 0 byte-identical to the original, black-and-white ramp
+         producing pure grey, red-to-blue ramp staying between red and blue, real-pixel
+         comparison within 3 codes, live filter write/read-back, gradient-name lookup by
+         stops, reset, and parameter write to config.</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["black-white"] = dict(
     lede="""The classic editor's Black & White: six hue sliders (red, yellow, green,
    cyan, blue, magenta) decide how much each colour family contributes to the grey

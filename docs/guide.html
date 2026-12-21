@@ -49,12 +49,12 @@
 <article class="prose wide">
   <p class="note"><b>不想一个个挑？</b>首页那个
      <a href="index.html#download">一键下载全部</a> 就是Windows 与 Linux 的全部模块
-     加 61 个插件，一个包，解压后按系统挑目录。</p>
+     加 62 个插件，一个包，解压后按系统挑目录。</p>
   <h2 id="req">环境要求</h2>
   <ul>
     <li><b>GIMP 3.x</b>（3.0 / 3.2 实测），自带 GEGL 0.4。</li>
     <li>Windows x64 用 <code>.dll</code>，Linux x86_64 用 <code>.so</code>，
-        macOS arm64 用 <code>.dylib</code>；Windows 包 <b>78 个模块齐全</b>；Linux 包 75 个，component 家族那 3 个模块（hsv / hsl / lab / lch / hsi 各自的 dual 与 compose，再加 gray-to-component）还没出包，可以 <code>./build.sh</code> 自己编。</li>
+        macOS arm64 用 <code>.dylib</code>；Windows 包 <b>79 个模块齐全</b>；Linux 包 75 个，component 家族那 4 个模块（hsv / hsl / lab / lch / hsi 各自的 dual 与 compose，再加 gray-to-component）还没出包，可以 <code>./build.sh</code> 自己编。</li>
     <li>不需要 Python 运行时——算子是 C 编译的 GEGL 模块。</li>
   </ul>
 
@@ -161,7 +161,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
   <ul>
     <li>路径对不对：必须是 <code>gegl-0.4/plug-ins</code>，不是 GIMP 的 <code>plug-ins</code>。</li>
     <li>有没有重启：GIMP 启动后才扫描，热拷进去不生效。</li>
-    <li><b>只看到一部分算子</b>：先数模块数——整包是 <b>78 个</b>。旧包（11 月 19 日之前
+    <li><b>只看到一部分算子</b>：先数模块数——整包是 <b>79 个</b>。旧包（11 月 19 日之前
         的 Linux / macOS 快照是 47 个，更早的 Windows 包只有 43 个）缺的是后来加的
         锐化 / 杂色 / 置换 / 观察层那一批。重装一次整包，或源码目录里跑
         <code>./install.sh --no-build --verify</code>（装 <code>build/</code> 里现成的产物，
@@ -263,12 +263,12 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
 <article class="prose wide">
   <p class="note"><b>Don't want to pick?</b> The
      <a href="index.html#download">Download everything</a> button on the home page
-     gives you every module for Windows and Linux plus all 61 plug-ins in one archive.</p>
+     gives you every module for Windows and Linux plus all 62 plug-ins in one archive.</p>
   <h2 id="req">Requirements</h2>
   <ul>
     <li><b>GIMP 3.x</b> (tested on 3.0 and 3.2), which ships GEGL 0.4.</li>
     <li>Prebuilt <code>.dll</code> for Windows x64, <code>.so</code> for Linux x86_64,
-        <code>.dylib</code> for macOS arm64; the Windows bundle has <b>all 78 modules</b>; the Linux bundle has 75 — the 3 modules of the component family (dual and compose for hsv / hsl / lab / lch / hsi, plus gray-to-component) are not in the bundle yet — build them with <code>./build.sh</code>.</li>
+        <code>.dylib</code> for macOS arm64; the Windows bundle has <b>all 79 modules</b>; the Linux bundle has 75 — the 4 modules of the component family (dual and compose for hsv / hsl / lab / lch / hsi, plus gray-to-component) are not in the bundle yet — build them with <code>./build.sh</code>.</li>
     <li>No Python runtime needed: the operators are GEGL modules compiled from C.</li>
   </ul>
 
@@ -405,7 +405,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
     <li>Did you restart? The scan happens at startup, so copying files in while GIMP
         runs does nothing.</li>
     <li><b>Only part of the operators show up</b>: count the modules first — a full
-        bundle has <b>78</b>. Older snapshots (Linux / macOS before 19 Nov: 47, early
+        bundle has <b>79</b>. Older snapshots (Linux / macOS before 19 Nov: 47, early
         Windows bundles: 43) lack the later sharpening / noise / displacement / observe
         batch. Reinstall the bundle, or run <code>./install.sh --no-build --verify</code>
         in the source tree (installs what is already in <code>build/</code>, then checks
@@ -534,7 +534,7 @@ meson setup build-meson &amp;&amp; ninja -C build-meson</code></pre>
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">afd99237</span>
+    <span class="muted">c722b160</span>
   </div>
 </footer>
 <script>

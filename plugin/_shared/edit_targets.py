@@ -36,6 +36,8 @@ TARGETS = {
     'lb:hue-saturation': 'lb-plugin-hue-saturation',
     # HSL 八段色相
     'lb:hsl-bands':      'lb-plugin-hsl-bands',
+    # 渐变映射
+    'lb:gradient-map':   'lb-plugin-gradient-map',
     # 黑白 / black & white
     'lb:rgb-domain-grayscale': 'lb-plugin-black-white',
     # 通道混合器 / channel mixer

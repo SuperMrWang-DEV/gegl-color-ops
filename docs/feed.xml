@@ -192,6 +192,16 @@
    摆在旁边随取随用，不用反复开关对话框。</summary>
   </entry>
   <entry>
+    <title>插件 · 渐变映射（Gradient Map，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/gradient-map.html"/>
+    <id>tag:github.com,2026:plugin-gradient-map</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>GIMP 自带的「渐变映射」是破坏性的——一执行就把像素改掉。这里用算子
+       lb:gradient-map 做映射、插件读 GIMP 自己的渐变列表，把结果挂成
+       可重新编辑的活滤镜；渐变色标直接存进滤镜属性，随 XCF 保存，不依赖渐变名字
+       是否还在。</summary>
+  </entry>
+  <entry>
     <title>插件 · HSL 八段色相（HSL 8 Bands，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/hsl-bands.html"/>
     <id>tag:github.com,2026:plugin-hsl-bands</id>
@@ -779,6 +789,13 @@
     <id>tag:github.com,2026:lb:apply-image</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>经典图像编辑器 应用图像：把 aux 输入当成源，按混合模式、不透明度与遮罩压到主输入上，可选只作用于某一个通道</summary>
+  </entry>
+  <entry>
+    <title>Gradient Map</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/gradient-map/README.md"/>
+    <id>tag:github.com,2026:lb:gradient-map</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>把像素的明度映射到一条任意渐变色带上，等价于 GIMP 自带的「渐变映射」，但作为 GEGL 滤镜挂在图层上、参数存进 XCF——非破坏性、随时可改、可叠加。</summary>
   </entry>
   <entry>
     <title>Bleach Bypass</title>

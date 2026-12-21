@@ -219,7 +219,7 @@ def _build():
                 OP("colorize-hsl"), OP("hue-range-basic"),
                 OP("hue-saturation-basic"), OP("vibrance"), OP("vibrance-hyper"),
             ]),
-            cat("Look", "Look", "5 对 · 2 个平铺算子", "5 pairs · 2 flat operators", [
+            cat("Look", "Look", "6 对 · 2 个平铺算子", "6 pairs · 2 flat operators", [
                 pair("Black & White", "Black & White",
                      [PL("lb-plugin-black-white", "黑白（UI）…",
                          "Black & White (UI)...", "black-white")],
@@ -240,6 +240,10 @@ def _build():
                      [PL("lb-plugin-photo-filter", "照片滤镜（UI）…",
                          "Photo Filter (UI)...", "photo-filter")],
                      [OP("xyz-multiply")]),
+                pair("Gradient Map", "Gradient Map",
+                     [PL("lb-plugin-gradient-map", "渐变映射（UI）…",
+                         "Gradient Map (UI)…", "gradient-map")],
+                     [OP("gradient-map")]),
                 OP("bleach-bypass"), OP("orton"),
             ]),
         ],

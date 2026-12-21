@@ -76,6 +76,7 @@ gegl-color-ops/
 ├── plugin/photo-filter/      # Python 插件：照片滤镜（滤镜色正片叠底 + 密度 + 保留明度，18 色）
 ├── plugin/color-equalizer/   # Python 插件：色彩均衡器（darktable Color Equalizer 风格：三条长条 × 8 节点，色相 / 饱和度 / 明度，取色自动对齐，复用 lb:lch-pull）
 ├── plugin/hsl-bands/         # Python 插件：HSL 八段色相（RAW 编辑器风格：红橙黄绿青蓝紫洋红八段各记一套 H/S/L，一次改一段，色相带预览叠加结果，复用 lb:hsl-bands）
+├── plugin/gradient-map/      # Python 插件：渐变映射（非破坏性：读 GIMP 自带渐变列表，采样成色标存进 lb:gradient-map 活滤镜，随 XCF 保存）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -91,9 +92,9 @@ gegl-color-ops/
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 五十九个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 六十个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  五十九个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  六十个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
@@ -144,6 +145,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:hue-saturation-basic` | Hue/Saturation (Basic) | Hue/Saturation (Basic) | Color | Point | 三滑杆公式：色相旋转、饱和度相对缩放（s/(1−x)）、明度向白/黑混合；逐码对拍参考实现 |
 | `lb:hue-range-basic` | Hue Range (Basic) | Hue/Saturation Range (Basic) | Color | Point | 色系范围：六色系四柄色条（内二柄全选、外二柄线性过渡），范围内按权重缩放应用色相/饱和度/明度；与上一个串联即「主控 + 分色系」 |
 | `lb:hsl-bands` | HSL 8 Bands | HSL 8 Bands | Color | Point | 八段色相（含洋红）各调 H/S/L，RAW 编辑器 风格 |
+| `lb:gradient-map` | Gradient Map | Gradient Map | Color | Point | 明度经任意色带映射（stops 串存滤镜，非破坏性）；亮度源 luma / Lab L* / avg，线性 / 平滑插值，反转与强度 |
 | `lb:channel-mixer-plus` | Channel Mixer Plus | Channel Mixer Plus | Blend | Point |经典图像编辑器通道混合器 + 通道 offset + 单色模式 |
 | `lb:channel-range-to-alpha` | Range → Alpha | Channel Range to Alpha | Mask | Point | 通道数值区间 → alpha（混合颜色带） |
 | `lb:max-min` | Maximum / Minimum | Maximum / Minimum | Mask | Area | 形态学最大值（膨胀）/ 最小值（腐蚀）：邻域取极值，方窗可分离 O(n)、圆盘 O(n·r)；u8/u16/float 各自在原生精度里比较，不换算色彩空间 |
@@ -1280,6 +1282,34 @@ RAW 编辑器风格的 HSL 面板：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / �
 权重与预览、真像素对拍、八格命中、活滤镜写回与重开读回、重置这段 / 全部重置、
 状态串往返与钳位、参数串写进 config）。
 
+### Python 插件：plugin/gradient-map（渐变映射 / Gradient Map）
+
+GIMP 自带的渐变映射是破坏性的：一执行就把像素改掉。这里把映射交给算子
+`lb:gradient-map`，插件读 GIMP 自己的渐变列表、把结果挂成可重编辑的活滤镜：
+
+- **渐变列表**直接来自 `Gimp.gradients_get_list('')`（GIMP 自带七十多个 + 用户渐变），
+  每行左边一条小色带预览，按名字排序；默认选中当前上下文渐变
+  （`Gimp.context_get_gradient()`）。
+- 选中后用 `Gradient.get_uniform_samples(64, False)` 采样，读颜色必须用
+  `get_rgba_with_space()`（`get_rgba()` 是线性光，会暗一档）；再压掉落在相邻色标
+  连线上的中间点——线性渐变只剩 2 个色标，复杂渐变只留拐点。
+- 色标写成 `pos:r,g,b;pos:r,g,b;…` 存进算子字符串属性 `stops`，随 XCF 保存；
+  重开对话框时按色标反查渐变名（容差 3e-3），匹配不上显示「已保存的色标」。
+- **参数**：亮度来源（Rec.709 亮度 / Lab L* / RGB 平均）、插值（线性 / 平滑）、
+  强度 0…100%、反转。
+- 菜单成对：`Color/Look/Gradient Map` 下是算子与插件；登记进
+  `plugin/_shared/edit_targets.py`，「以插件界面编辑」也能拉起这个对话框。
+
+实现坑：GEGL 的 `property_enum` 在 GIMP 3 里暴露成字符串属性（`gchararray`），
+写整数会被静默忽略，要写 nick 字符串；色标串解析用 `g_strsplit` +
+`g_ascii_strtod`（与 locale 无关），并在每次 `process()` 开头解析成局部表（属性改了
+立刻生效，没有跨线程缓存）。
+
+回归：`tools/check_gradient_map_ui.py`（65 条，真 GIMP：渐变列表与采样、压缩、色标串
+与状态串往返、对话框列表与默认选中、参数控件同步、强度 0 逐字节等于原图、黑白渐变
+出纯灰阶、红蓝渐变只在红蓝之间、真像素对拍 ≤3 码、活滤镜写回与重开读回、按色标反查
+渐变名、重置、参数写进 config）。
+
 ### Python 插件：plugin/cmyk-primary-correction（可选颜色 / Selective Color）
 
 PS 的「可选颜色」：红 / 黄 / 绿 / 青 / 蓝 / 洋红 / 白 / 中性 / 黑九组色域，各组记一套
@@ -2326,7 +2356,7 @@ python tools/check_ai_inpaint.py
 python tools/mock_comfy.py --port 8188        # 重绘结果 = 蒙版区填成固定蓝色
 ```
 
-**AI Inpaint 不在 78 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
+**AI Inpaint 不在 79 个算子里**：它是 Python 插件，不编进 GEGL 模块，也不需要
 `./build.sh`。`./install-plugin.sh` 会把 `plugin/ai-inpaint/` 和它依赖的
 `plugin/_shared/` 一起装到 GIMP 用户插件目录。
 
@@ -2715,7 +2745,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 
 ## 在 GIMP 菜单位置
 
-78 个算子注册在同一个菜单目录下，按「找算子时的念头」分一级组（Levels / Curves /
+79 个算子注册在同一个菜单目录下，按「找算子时的念头」分一级组（Levels / Curves /
 Component / Tone / Color / Blend / Mask / Sharpen / Noise / Distort / Layer / Pixel）。
 
 **成对子菜单（2026-12）**：凡是 Python 界面插件和它驱动的 GEGL 算子成对的工具，
@@ -2777,7 +2807,7 @@ SuperMrWang → Retouch → Neutral Grey          → { 中性灰磨皮 (Neutral
 下的共享助手（灰度 → 分量、分量观察层）。其中 Convert 按起点再分一级（见上），
 Retouch 的三个磨皮各自成对子菜单、其余在 Classic 下，都不属于「成对子菜单」。
 
-78 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
+79 个算子按「找算子时的念头」分十二组，避免一个子菜单里平铺二十多项：
 
 | 组 | 想干什么 | 放什么 |
 |---|---|---|

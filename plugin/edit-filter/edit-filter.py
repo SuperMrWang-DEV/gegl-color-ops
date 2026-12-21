@@ -169,7 +169,8 @@ def selftest():
     expect = [
         'lb:levels', 'lb:lab-levels', 'lb:lch-levels', 'lb:hsl-levels',
         'lb:hsb-levels', 'lb:hsi-levels', 'lb:hsy-levels', 'lb:cmyk-levels',
-        'lb:hue-saturation', 'lb:hsl-bands', 'lb:rgb-domain-grayscale',
+        'lb:hue-saturation', 'lb:hsl-bands', 'lb:gradient-map',
+        'lb:rgb-domain-grayscale',
         'lb:channel-mixer-plus', 'lb:clarity-dehaze',
         'lb:cmyk-primary-correction',
         'lb:lab-curves', 'lb:lch-curves', 'lb:hsv-curves', 'lb:hsb-curves',

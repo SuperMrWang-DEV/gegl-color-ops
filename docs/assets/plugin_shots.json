@@ -133,6 +133,13 @@
   "w": 528,
   "zh": "分离半径、是否收进图层组；曲线在生成的两层上改"
  },
+ "gradient-map": {
+  "en": "GIMP's gradient list with a strip preview per row, a large preview of the selected gradient, luminance-source and interpolation menus, strength slider and reverse checkbox",
+  "h": 645,
+  "title": "渐变映射",
+  "w": 482,
+  "zh": "GIMP 渐变列表（每行带小色带预览）、当前渐变大预览条、亮度来源与插值下拉、强度滑块与反转勾选"
+ },
  "hsi-split-curves": {
   "en": "the dialog has a single option — group the result; the curves themselves are edited on the generated layers with GIMP's own Curves",
   "h": 218,

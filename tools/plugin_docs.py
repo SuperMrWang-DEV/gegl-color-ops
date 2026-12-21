@@ -3088,6 +3088,7 @@ BRIEF = {
     "color-equalizer": "照 darktable Color Equalizer 做的：三条长条上下排开（色相条斜向彩虹、饱和度条竖向灰→彩、明度条竖向黑→亮），每条 8 个节点按色相调 色相 / 饱和度 / 明度，节点位置整体平移，取色自动对齐，复用 lb:lch-pull。",
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "hsl-bands": "RAW 编辑器的 HSL 面板：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 洋红八段各记一套 色相 / 饱和度 / 明度，一次改一段，三个滑块；色相带上下两条，下带直接显示八段叠加后的结果。",
+    "gradient-map": "非破坏性的渐变映射：直接读 GIMP 自己的渐变列表（自带 + 用户渐变），每行带小色带预览，选中即把渐变采样成色标挂成可重编辑的活滤镜；亮度来源 / 插值 / 强度 / 反转，渐变存进滤镜随 XCF 走。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
@@ -3174,6 +3175,7 @@ TITLE_EN = {
     "cmyk-primary-correction": "Selective Color (UI)",
     "hue-saturation": "Hue/Saturation (UI)",
     "hsl-bands": "HSL 8 Bands (UI)",
+    "gradient-map": "Gradient Map (UI)",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
@@ -3232,6 +3234,7 @@ BRIEF_EN = {
     "color-equalizer": "A darktable Color Equalizer clone: three stacked strips with per-channel backdrops (diagonal hue rainbow; saturation fading from neutral gray to full chroma; lightness from black to bright), eight nodes each for hue / saturation / lightness, a node-placement slider and an eyedropper that aligns a node to the picked hue; backed by lb:lch-pull.",
     "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
     "hsl-bands": "The RAW editor's HSL panel: eight hue bands (red, orange, yellow, green, cyan, blue, purple, magenta) each keeping their own hue / saturation / luminance, one band at a time, with a hue strip that previews the combined result.",
+    "gradient-map": "A non-destructive Gradient Map: reads GIMP's own gradient list (built-in and user gradients), previews each as a small strip, and attaches the selected gradient as a re-editable live filter; luminance source / interpolation / strength / reverse, with the stops stored in the filter for the XCF.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
@@ -3411,6 +3414,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "cmyk-primary-correction": "Color",
         "hue-saturation": "Color",
         "hsl-bands": "Color",
+        "gradient-map": "Color",
         "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
@@ -3453,6 +3457,7 @@ DEPS = {
     "cmyk-primary-correction": ["lb:cmyk-primary-correction"],
     "hue-saturation": ["lb:hue-saturation"],
     "hsl-bands": ["lb:hsl-bands"],
+    "gradient-map": ["lb:gradient-map"],
     "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
@@ -4135,6 +4140,67 @@ PAGES.append(dict(
          等于原图、红段转色相只动红区、滑块与数值框同步、量程钳位、切段不丢值、
          色相带取样与真像素对拍、八格命中、活滤镜写回与重开读回、重置这段 / 全部
          重置、状态串往返与钳位、参数串写进 config。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='gradient-map',
+    slug='gradient-map',
+    title='渐变映射（Gradient Map，UI）',
+    tag=('调色', 't-color'),
+    count='GIMP 渐变列表 · 色标串',
+    area='Color',
+    menu='SuperMrWang → Color → Look → Gradient Map → Gradient Map（UI）…',
+    menus=['SuperMrWang → Color → Look → Gradient Map → Gradient Map（UI）…'],
+    menus_en=['SuperMrWang → Color → Look → Gradient Map → Gradient Map (UI)…'],
+    pdb='lb-plugin-gradient-map(image, drawable, params, output)',
+    lede="""GIMP 自带的「渐变映射」是破坏性的——一执行就把像素改掉。这里用算子
+       <code>lb:gradient-map</code> 做映射、插件读 GIMP 自己的渐变列表，把结果挂成
+       可重新编辑的活滤镜；渐变色标直接存进滤镜属性，随 XCF 保存，不依赖渐变名字
+       是否还在。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>读 GIMP 自己的渐变</h3><span class="pill">gradients_get_list</span></div>
+      <p>列表直接来自 <code>Gimp.gradients_get_list('')</code>：GIMP 自带的 70 多个渐变
+         （Abstract、Caribbean Blues、Coffee、Deep Sea…）和用户装进去的自定义渐变都在，
+         每行左边一条小色带预览、右边是名字，按名字排序。默认选中当前上下文渐变
+         （<code>Gimp.context_get_gradient()</code>），点一下就换。</p>
+      <p>选中后用 <code>Gradient.get_uniform_samples(64, False)</code> 采 64 个点，
+         读颜色必须用 <code>get_rgba_with_space()</code>（<code>get_rgba()</code> 是
+         线性光，会暗一档），再压掉落在相邻色标连线上的中间点：线性渐变只剩 2 个
+         色标，复杂渐变只留拐点。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>色标串存进滤镜</h3></div>
+      <p>色标写成 <code>pos:r,g,b;pos:r,g,b;…</code>（位置与 sRGB 编码通道都在 0…1），
+         作为字符串属性 <code>stops</code> 写进 <code>lb:gradient-map</code>。算子每次
+         <code>process()</code> 开头解析成局部表，与 locale 无关，属性一改立刻生效。</p>
+      <p>重开对话框时按色标反查渐变名（逐个采样比对，容差 3e-3），匹配不上就显示
+         「已保存的色标」——即使那个渐变后来被删掉，画面也照旧还原。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>四个参数</h3><span class="pill">与算子属性一一对应</span></div>
+      <p><b>亮度来源</b>：Rec.709 亮度（<code>0.2126r + 0.7152g + 0.0722b</code>，在 sRGB
+         域）、Lab L*（sRGB → 线性 → Y → CIELAB L*/100）、RGB 平均。
+         <b>插值</b>：线性或 smoothstep 平滑。<b>强度</b> 0…100%：与原像素线性混合，
+         0% 逐字节等于原图。<b>反转</b>：高光映射到色带暗端。</p>
+      <p>预览条用与算子相同的色标线性插值绘制；打开对话框就在原图层上方插临时副本，
+         换渐变、拖强度主画布立刻变；应用后挂活滤镜，重开读回，也可写入本层。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>回归与配对</h3></div>
+      <p>菜单成对：<code>Color/Look/Gradient Map</code> 下是算子与插件；同时登记进
+         <code>plugin/_shared/edit_targets.py</code>，「以插件界面编辑」也能拉起这个
+         对话框。</p>
+      <p>回归 <code>check_gradient_map_ui.py</code> 65 项：过程注册与菜单、渐变列表读得到
+         且当前渐变在列、每个渐变采样位置升序通道合法、压缩掉共线点、色标串与状态串
+         往返钳位、对话框列表与默认选中、参数控件双向同步、强度 0 逐字节等于原图、
+         黑白渐变出纯灰阶、红蓝渐变只在红蓝之间、真像素对拍 ≤3 码、活滤镜写回与重开
+         读回、按色标反查渐变名、重置、参数写进 config。</p>
     </div>
   </div>""",
 ))
