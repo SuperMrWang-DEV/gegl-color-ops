@@ -4823,3 +4823,86 @@ PLUGIN_EN["levels"] = dict(
      per-card editing, blue frame follows the active card, values kept when switching back),
      the curve backdrop's histogram and grid sizes, the CMYK complementary gradients,
      per-component curve line colours, the colour picker, and Preview / Pick independence.</p>""")
+
+
+PLUGIN_EN["agx"] = dict(
+    lede="""The AgX idea from Blender and darktable: first pull the primaries in towards
+   white (inset), run each channel through log exposure and an S-curve, then put the
+   primaries back (outset). A per-channel curve bent on its own skews highlights
+   towards one primary (bright red turns orange, bright blue turns purple); AgX lets the
+   three channels mix a little first, so highlights roll off smoothly towards white,
+   and hue restoration keeps the look closer to a filmic shoulder. Shipped as a live,
+   non-destructive filter.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The pipeline in seven steps</h3><span class="pill">lb:agx</span></div>
+      <p><b>1</b> Perceptual sRGB is decoded to linear RGB and multiplied by
+         <code>2^exposure</code>.<br>
+         <b>2</b> Multiply by the inset matrix (Blender AgX Log constants, interpolated
+         between identity and full strength by Primaries insetting 0…100%); row sums are
+         always 1, so greys stay put. Remember the inset hue.<br>
+         <b>3</b> Per channel, log exposure
+         <code>x = (log2(max(c/0.18, ε)) − black_ev) / (white_ev − black_ev)</code>,
+         clamped to 0…1.<br>
+         <b>4</b> Three-part curve: below the 18% pivot a scaled sigmoid (or power
+         fallback) forms the toe; around the pivot a straight line of slope
+         <code>contrast × range / 16.5</code>; above it the shoulder. The curve leaves
+         18% mid-grey fixed (encoded 0.18^(1/2.2)).<br>
+         <b>5</b> Look: saturation around Rec.709 luma in the encoded domain, then
+         linearise with <code>pow(·, 2.2)</code>.<br>
+         <b>6</b> Mix the inset hue back by Preserve hue 0…100% using the shortest arc,
+         then multiply by the inverse of the inset matrix (outset).<br>
+         <b>7</b> Encode to sRGB and blend linearly with the source by Strength; alpha
+         is untouched.</p>
+      <p>The curve formulas exist twice — in C (<code>ops/agx/agx.c</code>) and in the
+         plug-in's Python (<code>eval_pixel</code>); the regression compares real pixels
+         within 2 codes (measured 0.5).</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Four presets</h3><span class="pill">strength untouched</span></div>
+      <p><b>AgX Base</b>  contrast 2.4 · preserve hue 60% · primaries inset 100%<br>
+         <b>Punchy</b>  exposure +0.08 EV · contrast 3.4 · saturation 115% · preserve hue 50%<br>
+         <b>Smooth</b>  contrast 2.0 · preserve hue 100% · inset 35%<br>
+         <b>Neutral</b>  contrast 2.6 · preserve hue 0% · inset 0% (plain per-channel curve)</p>
+      <p>Presets only change tone / colour parameters and leave Strength alone; moving
+         any slider turns the status line to "Custom".</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Eight sliders and the real curve</h3><span class="pill">what you see is what you get</span></div>
+      <p><b>Exposure</b> (±4 EV, applied before the curve) · <b>Contrast</b> (0.5…8, pivot
+         slope) · <b>White / Black point</b> (EV relative to 18% grey) ·
+         <b>Saturation</b> (0…200%) · <b>Preserve hue</b> (0…100%) ·
+         <b>Primaries insetting</b> (0…100%) · <b>Strength</b> (0…100%, 0% is
+         byte-identical to the original). Toe / shoulder power (curvature) are not in
+         the dialog but travel in the state string and the live filter.</p>
+      <p>The plot above shows the actual tone curve for the current settings (x: log
+         exposure from black to white point; y: gamma-encoded output), with a dashed
+         18% mid-grey line and a pivot dot — it follows every slider.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>State string and invariants</h3><span class="pill">a1</span></div>
+      <p>The parameter string is <code>a1 exposure white_ev black_ev contrast toe_power
+         shoulder_power saturation preserve_hue primaries strength</code>; non-interactive
+         runs take their settings from it. A grey input (r=g=b) comes out grey; with
+         saturation 0 any colour comes out grey.</p>
+      <p>Opening the dialog inserts a temporary copy above the layer and updates the
+         canvas live; Apply attaches a live filter that the next run reads back and
+         reuses (never a second one); alternatively the result can be baked into the
+         layer. Registered in <code>edit_targets.py</code>, so "Edit as Plug-in" opens
+         this dialog too.</p>
+      <p><code>check_agx_ui.py</code> covers 88 checks: registration and menu, state
+         string round-trip / clamping / preset matching, sRGB round-trip, inset × outset
+         = identity, row sums of 1, all four curves monotonic through both ends and the
+         18% pivot, grey-axis preservation, saturation 0 producing grey, highlights not
+         clipped to pure white, real-pixel comparison across nine states within 2 codes,
+         strength 0 byte-identical to the original, live filter attach / reuse / read-back
+         / bake, dialog widgets in both directions / presets / reset / curve drawing /
+         config prefill / filter taking precedence over config, property names and
+         write-read round-trip, and non-interactive PDB with both filter and replace
+         outputs.</p>
+    </div>
+  </div>""",
+)

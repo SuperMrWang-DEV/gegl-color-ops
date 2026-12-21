@@ -3090,6 +3090,7 @@ BRIEF = {
     "hsl-bands": "RAW 编辑器的 HSL 面板：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 洋红八段各记一套 色相 / 饱和度 / 明度，一次改一段，三个滑块；色相带上下两条，下带直接显示八段叠加后的结果。",
     "gradient-map": "非破坏性的渐变映射：直接读 GIMP 自己的渐变列表（自带 + 用户渐变），每行带小色带预览，选中即把渐变采样成色标挂成可重编辑的活滤镜；亮度来源 / 插值 / 强度 / 反转，渐变存进滤镜随 XCF 走。",
     "gradient-editor": "Photoshop 风格的渐变编辑器：下方颜色标、上方不透明度标，点色带加标、拖动改位置、双击改色、右键删除；棋盘格衬底预览，可载入 GIMP 渐变当起点，保存直接写进 GIMP 用户渐变目录的原生 .ggr 并刷新渐变列表。",
+    "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
@@ -3178,6 +3179,7 @@ TITLE_EN = {
     "hsl-bands": "HSL 8 Bands (UI)",
     "gradient-map": "Gradient Map (UI)",
     "gradient-editor": "Gradient Editor",
+    "agx": "AgX (UI)",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
@@ -3238,6 +3240,7 @@ BRIEF_EN = {
     "hsl-bands": "The RAW editor's HSL panel: eight hue bands (red, orange, yellow, green, cyan, blue, purple, magenta) each keeping their own hue / saturation / luminance, one band at a time, with a hue strip that previews the combined result.",
     "gradient-map": "A non-destructive Gradient Map: reads GIMP's own gradient list (built-in and user gradients), previews each as a small strip, and attaches the selected gradient as a re-editable live filter; luminance source / interpolation / strength / reverse, with the stops stored in the filter for the XCF.",
     "gradient-editor": "A Photoshop-style gradient editor: colour stops below the bar and opacity stops above it — click the bar to add, drag to move, double-click to recolour, right-click or Delete to remove; checkerboard preview, load a GIMP gradient as a starting point, and save straight into GIMP's user gradients folder as a native .ggr while refreshing the gradient list.",
+    "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
@@ -3419,6 +3422,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "hsl-bands": "Color",
         "gradient-map": "Color",
         "gradient-editor": "Tools",
+        "agx": "Color",
         "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
@@ -3463,6 +3467,7 @@ DEPS = {
     "hsl-bands": ["lb:hsl-bands"],
     "gradient-map": ["lb:gradient-map"],
     "gradient-editor": [],
+    "agx": ["lb:agx"],
     "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
@@ -5408,6 +5413,78 @@ PAGES.append(dict(
      两个按钮互相独立）。</p>""",
 ))
 
+
+
+PAGES.append(dict(
+    key='agx',
+    slug='agx',
+    title='AgX 色调映射（AgX，UI）',
+    tag=('调色', 't-color'),
+    count='原色内缩 · 对数曝光 S 曲线',
+    area='Color',
+    menu='SuperMrWang → Color → Look → AgX → AgX（UI）…',
+    menus=['SuperMrWang → Color → Look → AgX → AgX（UI）…'],
+    menus_en=['SuperMrWang → Color → Look → AgX → AgX (UI)…'],
+    pdb='lb-plugin-agx(image, drawable, params, output)',
+    lede="""Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫），AgX 让三条通道先「串一点色」，高光多是
+   平滑褪白；配合色相保护，整体影调更接近胶片肩膀。做成了非破坏的活滤镜。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>管线：七步</h3><span class="pill">lb:agx</span></div>
+      <p><b>①</b> 感知 sRGB 解码成线性 RGB，乘 <code>2^exposure</code>。<br>
+         <b>②</b> 乘内缩矩阵（Blender AgX Log 常量，按原色内缩 0…100% 在单位阵与全量
+         之间插值），行和恒为 1，灰轴不动；记下内缩后的色相。<br>
+         <b>③</b> 逐通道算对数曝光
+         <code>x = (log2(max(c/0.18, ε)) − black_ev) / (white_ev − black_ev)</code>，钳到 0…1。<br>
+         <b>④</b> 三段曲线：<code>x</code> 小于 18% 枢轴走缩放 sigmoid（或幂函数回退）做 toe，
+         枢轴附近是斜率 <code>contrast × range / 16.5</code> 的直线，以上走 shoulder；
+         曲线对 18% 中灰不动（编码值 0.18^(1/2.2)）。<br>
+         <b>⑤</b> look：在编码域绕 Rec.709 亮度调饱和度，再按 <code>pow(·, 2.2)</code> 线性化。<br>
+         <b>⑥</b> 按保留色相 0…100% 用环形最短差把内缩时的色相混回来，乘内缩矩阵的逆外扩。<br>
+         <b>⑦</b> sRGB 编码，按强度与原图线性混合；alpha 原样。</p>
+      <p>曲线公式在 C（<code>ops/agx/agx.c</code>）与插件 Python（<code>eval_pixel</code>）
+         各一份，回归里真像素对拍 ≤2 码（实测 0.5 码）。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>四个预设</h3><span class="pill">强度不变</span></div>
+      <p><b>AgX Base</b>　对比度 2.4 · 保留色相 60% · 原色内缩 100%<br>
+         <b>Punchy</b>　曝光 +0.08 EV · 对比度 3.4 · 饱和 115% · 保留色相 50%<br>
+         <b>Smooth</b>　对比度 2.0 · 保留色相 100% · 内缩 35%<br>
+         <b>Neutral</b>　对比度 2.6 · 保留色相 0% · 内缩 0%（纯逐通道曲线）</p>
+      <p>预设只改影调 / 色彩参数，不碰强度；改任意滑块后状态栏变成「自定义」。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>八个滑块与真实曲线</h3><span class="pill">看得到的结果</span></div>
+      <p><b>曝光</b>（±4 EV，施加在曲线之前）· <b>对比度</b>（0.5…8，曲线枢轴斜率）·
+         <b>白点 / 黑点</b>（相对 18% 灰的 EV）· <b>饱和度</b>（0…200%）·
+         <b>保留色相</b>（0…100%）· <b>原色内缩</b>（0…100%）· <b>强度</b>（0…100%，
+         0% 逐字节等于原图）。toe / shoulder 曲率（power）不进对话框，但随状态串与
+         活滤镜保留。</p>
+      <p>上方曲线图画的是当前参数下真正的色调曲线（横轴黑点→白点的对数曝光，纵轴
+         gamma 编码输出），虚线是 18% 中灰，圆点是枢轴——拖任何滑块它都跟着变。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>状态串与不变量</h3><span class="pill">a1</span></div>
+      <p>参数串 <code>a1 exposure white_ev black_ev contrast toe_power shoulder_power
+         saturation preserve_hue primaries strength</code>，非交互模式用它写参数。
+         灰轴输入（r=g=b）输出仍是灰；饱和度 0 时任意颜色输出都是灰。</p>
+      <p>打开对话框即在原层上方插临时副本、主画布实时变；应用后挂成活滤镜，重开读回
+         并复用同一条（不会叠第二条）；另可选写入本层。登记进
+         <code>edit_targets.py</code>，「以插件界面编辑」同样能拉起这个对话框。</p>
+      <p>回归 <code>check_agx_ui.py</code> 88 项：过程注册与菜单、状态串往返 / 钳位 /
+         预设匹配、sRGB 往返、内缩×外扩=单位阵、行和为 1、四种曲线单调且过黑 / 白端与
+         18% 枢轴、灰轴保持、饱和度 0 出灰、高光不剪成纯白、九组状态真像素对拍 ≤2 码、
+         强度 0 逐字节等于原图、活滤镜挂载 / 复用 / 读回 / 烘焙、对话框控件双向同步 /
+         预设 / 重置 / 曲线可画 / config 预填 / 有滤镜以滤镜为准、属性名与写读往返、
+         非交互 PDB filter 与 replace 两种输出。</p>
+    </div>
+  </div>""",
+))
 
 for _p in PAGES:
     _p["brief"] = BRIEF[_p["key"]]

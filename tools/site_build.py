@@ -3098,6 +3098,22 @@ PLUGIN_SPECS = [
                   "渐变。",
              shared=["lb_style.py", "gradient_edit.py"],
              pdb="lb-plugin-gradient-editor(image, drawable, params)"),
+        dict(key="agx", ops=["agx"],
+             name="gegl-color-ops-plugin-agx.zip",
+             src_dir=os.path.join(ROOT, "plugin", "agx"),
+             py="agx.py",
+             menu="AgX 色调映射 (AgX, UI)",
+             menus="    SuperMrWang → Color → Look → AgX → AgX（UI）",
+             desc="AgX 色调映射：Blender / darktable 风格的场景色调映射，做成非破坏"
+                  "活滤镜。原色内缩（Blender AgX Log 矩阵，按比例插值）→ 逐通道对数"
+                  "曝光 + 缩放 sigmoid 三段曲线（toe / 线性段 / shoulder，18% 枢轴）→ "
+                  "编码域饱和度 → 保留色相（环形最短差混回）→ 外扩；高光平滑褪色、"
+                  "不硬偏色。四个预设（AgX Base / Punchy / Smooth / Neutral），滑块："
+                  "曝光 / 对比度 / 白点 / 黑点 / 饱和度 / 保留色相 / 原色内缩 / 强度，"
+                  "toe / shoulder power 保留在状态串与滤镜；自绘真实色调曲线。打开即"
+                  "实时预览，应用后挂活滤镜重开读回，也可写入本层。",
+             shared=["lb_style.py", "live_canvas.py"],
+             pdb="lb-plugin-agx(image, drawable, params, output)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),
@@ -3578,7 +3594,7 @@ PLUGIN_SPECS = [
               "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来。覆盖色阶"
               "八支、色相/饱和度、HSL 八段色相、黑白、通道混合器、清晰度/去朦胧、"
               "可选颜色、曲线八支、镜头校正、照片滤镜、分离色调、网格变形、木偶变形、"
-              "图层样式、最大/最小值、渐变映射共 30 个算子；"
+              "图层样式、最大/最小值、渐变映射、AgX 共 31 个算子；"
               "参数由插件自己读回，改在同一条滤镜上，不叠第二条。",
          pdb="lb-plugin-edit-filter(image, drawables)"),
 ]

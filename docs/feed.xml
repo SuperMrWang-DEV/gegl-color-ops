@@ -47,6 +47,16 @@
     <summary>USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</summary>
   </entry>
   <entry>
+    <title>插件 · AgX 色调映射（AgX，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/agx.html"/>
+    <id>tag:github.com,2026:plugin-agx</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫），AgX 让三条通道先「串一点色」，高光多是
+   平滑褪白；配合色相保护，整体影调更接近胶片肩膀。做成了非破坏的活滤镜。</summary>
+  </entry>
+  <entry>
     <title>插件 · 色阶（Levels，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/levels.html"/>
     <id>tag:github.com,2026:plugin-levels</id>
@@ -800,6 +810,13 @@
     <id>tag:github.com,2026:lb:apply-image</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>经典图像编辑器 应用图像：把 aux 输入当成源，按混合模式、不透明度与遮罩压到主输入上，可选只作用于某一个通道</summary>
+  </entry>
+  <entry>
+    <title>AgX</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/agx/README.md"/>
+    <id>tag:github.com,2026:lb:agx</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段 /shoulder）→ 饱和度 / 色相保护 → 外扩（outset）。高光平滑褪色、不会出现逐通道曲线常见的「原色硬偏」。</summary>
   </entry>
   <entry>
     <title>Gradient Map</title>

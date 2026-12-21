@@ -98,6 +98,8 @@ PAIRS = [
      [("plugin/photo-filter/photo-filter.py", "explicit", True)]),
     ("Color/Look/Gradient Map", ["gradient-map"],
      [("plugin/gradient-map/gradient-map.py", "explicit", False)]),
+    ("Color/Look/AgX", ["agx"],
+     [("plugin/agx/agx.py", "explicit", False)]),
     ("Blend/Apply Image", ["apply-image"],
      [("plugin/blend/blend.py", "explicit", False)]),
     ("Blend/Calculations", ["calculations"],

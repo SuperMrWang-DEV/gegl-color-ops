@@ -62,6 +62,8 @@ SUITES = [
     ("check_levels_family", "gimp"),
     # 平铺视图：色阶（RGB + 七支分量）与曲线（五空间）的「Tile all channels」开关
     ("check_tile_ui", "gimp"),
+    # AgX 色调映射：曲线/矩阵内核 + 算子对拍 + 对话框 + 非交互 PDB
+    ("check_agx_ui", "gimp"),
     # 「以插件界面编辑」入口：要真插件进程才能拿 Gimp.get_pdb()
     ("check_edit_filter", "python"),
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）

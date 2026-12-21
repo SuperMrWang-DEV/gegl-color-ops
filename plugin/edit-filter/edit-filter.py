@@ -169,7 +169,7 @@ def selftest():
     expect = [
         'lb:levels', 'lb:lab-levels', 'lb:lch-levels', 'lb:hsl-levels',
         'lb:hsb-levels', 'lb:hsi-levels', 'lb:hsy-levels', 'lb:cmyk-levels',
-        'lb:hue-saturation', 'lb:hsl-bands', 'lb:gradient-map',
+        'lb:hue-saturation', 'lb:hsl-bands', 'lb:gradient-map', 'lb:agx',
         'lb:rgb-domain-grayscale',
         'lb:channel-mixer-plus', 'lb:clarity-dehaze',
         'lb:cmyk-primary-correction',
@@ -252,7 +252,8 @@ def selftest():
     for proc in ('lb-plugin-black-white', 'lb-plugin-channel-mixer',
                  'lb-plugin-photo-filter', 'lb-plugin-split-tone',
                  'lb-plugin-clarity-dehaze', 'lb-plugin-lens-correction',
-                 'lb-plugin-layer-style', 'lb-plugin-max-min'):
+                 'lb-plugin-layer-style', 'lb-plugin-max-min',
+                 'lb-plugin-agx'):
         img2 = Gimp.Image.new(32, 32, Gimp.ImageBaseType.RGB)
         lay2 = Gimp.Layer.new(img2, 'twice', 32, 32,
                               Gimp.ImageType.RGBA_IMAGE, 100,

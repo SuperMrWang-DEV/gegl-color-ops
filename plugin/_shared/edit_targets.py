@@ -38,6 +38,8 @@ TARGETS = {
     'lb:hsl-bands':      'lb-plugin-hsl-bands',
     # 渐变映射
     'lb:gradient-map':   'lb-plugin-gradient-map',
+    # AgX 色调映射
+    'lb:agx':            'lb-plugin-agx',
     # 黑白 / black & white
     'lb:rgb-domain-grayscale': 'lb-plugin-black-white',
     # 通道混合器 / channel mixer

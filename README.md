@@ -78,6 +78,7 @@ gegl-color-ops/
 ├── plugin/hsl-bands/         # Python 插件：HSL 八段色相（RAW 编辑器风格：红橙黄绿青蓝紫洋红八段各记一套 H/S/L，一次改一段，色相带预览叠加结果，复用 lb:hsl-bands）
 ├── plugin/gradient-map/      # Python 插件：渐变映射（非破坏性：读 GIMP 自带渐变列表，采样成色标存进 lb:gradient-map 活滤镜，随 XCF 保存）
 ├── plugin/gradient-editor/   # Python 插件：渐变编辑器（PS 风格色标/不透明度标，自绘色带，存进 GIMP 用户渐变目录的原生 .ggr 并刷新列表）
+├── plugin/agx/               # Python 插件：AgX 色调映射（原色内缩 → 对数曝光 + S 曲线 → 保色相 → 外扩；四预设 / 八滑块 / 自绘真实曲线，非破坏活滤镜）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -147,6 +148,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:hue-range-basic` | Hue Range (Basic) | Hue/Saturation Range (Basic) | Color | Point | 色系范围：六色系四柄色条（内二柄全选、外二柄线性过渡），范围内按权重缩放应用色相/饱和度/明度；与上一个串联即「主控 + 分色系」 |
 | `lb:hsl-bands` | HSL 8 Bands | HSL 8 Bands | Color | Point | 八段色相（含洋红）各调 H/S/L，RAW 编辑器 风格 |
 | `lb:gradient-map` | Gradient Map | Gradient Map | Color | Point | 明度经任意色带映射（stops 串存滤镜，非破坏性）；亮度源 luma / Lab L* / avg，线性 / 平滑插值，反转与强度 |
+| `lb:agx` | AgX | AgX Tone Mapping | Color | Point | AgX 色调映射：原色内缩 → 对数曝光 + 缩放 sigmoid 三段曲线 → 编码域饱和度 / 保色相 → 外扩；曝光、白/黑点 EV、对比度、toe/shoulder、原色内缩、强度 |
 | `lb:channel-mixer-plus` | Channel Mixer Plus | Channel Mixer Plus | Blend | Point |经典图像编辑器通道混合器 + 通道 offset + 单色模式 |
 | `lb:channel-range-to-alpha` | Range → Alpha | Channel Range to Alpha | Mask | Point | 通道数值区间 → alpha（混合颜色带） |
 | `lb:max-min` | Maximum / Minimum | Maximum / Minimum | Mask | Area | 形态学最大值（膨胀）/ 最小值（腐蚀）：邻域取极值，方窗可分离 O(n)、圆盘 O(n·r)；u8/u16/float 各自在原生精度里比较，不换算色彩空间 |
@@ -1342,6 +1344,40 @@ GIMP 自带的渐变编辑器藏在停靠对话框里，加色标要 Ctrl 点、
 反转/采样压缩/`.ggr` 往返、过程注册与菜单、默认前景→背景、参数串恢复、十六进制改色、
 真实 GTK 事件链（加标/拖动/钳位/双击/右键/Delete）、写临时目录与写进真 GIMP 渐变
 目录后 `gradients_get_list` 可见且采样与文档同值、同名覆盖、非交互存盘）。
+
+### Python 插件：plugin/agx（AgX 色调映射 / AgX）
+
+Blender 与 darktable 的 AgX 思路做成非破坏活滤镜：逐通道曲线单独弯折时高光容易往
+某个原色硬偏，AgX 让三条通道先经内缩矩阵「串一点色」，高光多是平滑褪白。
+
+- **算子 `lb:agx`**：感知 sRGB → 线性 × `2^exposure` → 内缩矩阵（Blender AgX Log
+  常量，按 `primaries` 在单位阵与全量间插值，行和恒 1）→ 记下 HSV 色相 → 逐通道
+  `x = (log2(max(c/0.18, ε)) − black_ev)/(white_ev − black_ev)` → 缩放 sigmoid 的
+  toe / shoulder（凸凹不足回退幂函数，18% 枢轴 `0.18^(1/2.2)` 不动）→ 编码域绕
+  Rec.709 亮度调饱和度 → `pow(·, 2.2)` 线性化 → 按「保留色相」用环形最短差混回 →
+  乘内缩之逆外扩 → sRGB 编码 → 按强度混合。对比度以 16.5 EV 基准归一，改黑白点
+  不改变枢轴斜率。
+- **四个预设**（只改影调 / 色彩，不动强度）：`AgX Base`（对比 2.4 · 保色相 60% ·
+  内缩 100%）、`Punchy`（曝光 +0.08 EV · 对比 3.4 · 饱和 115% · 保色相 50%）、
+  `Smooth`（对比 2.0 · 保色相 100% · 内缩 35%）、`Neutral`（对比 2.6 · 保色相 0% ·
+  内缩 0%，纯逐通道曲线）。
+- **八个滑块**：曝光（±4 EV）· 对比度 · 白点 / 黑点（EV）· 饱和度（0…200%）·
+  保留色相（0…100%）· 原色内缩（0…100%）· 强度（0…100%）。`toe_power` /
+  `shoulder_power` 不进对话框，但随状态串与活滤镜保留。
+- **真实曲线图**：对话框上方 cairo 自绘当前参数下的曲线（横轴黑点→白点的对数曝光，
+  纵轴编码输出）、18% 虚线、枢轴双环与黑 / 白 EV 读数，滑块一动即重画。
+- **状态串**：`a1 exposure white_ev black_ev contrast toe_power shoulder_power
+  saturation preserve_hue primaries strength`，非交互模式用它写参数。
+- 菜单成对：`Color/Look/AgX` 下是算子与插件（`AgX（UI）…`），登记进
+  `plugin/_shared/edit_targets.py`；应用后挂活滤镜、重开读回并复用同一条，也可
+  写入本层。注意 GEGL 多词属性在 GObject 层是**连字符**形式（`white-ev`、
+  `preserve-hue`…），C 里 `g_object_get` 也要写连字符，写成下划线会读不到、留默认值。
+
+回归：`tools/check_agx_ui.py`（88 条，真 GIMP：过程注册与菜单、状态串往返/钳位/预设
+匹配、sRGB 往返、内缩×外扩=单位阵、行和为 1、四预设曲线单调且过黑白端与 18% 枢轴、
+灰轴保持、饱和度 0 出灰、高光不剪纯白、九组状态真像素对拍 ≤2 码、强度 0 逐字节等于
+原图、活滤镜挂载/复用/读回/烘焙、对话框控件双向同步/预设/重置/曲线可画/config 预填/
+有滤镜以滤镜为准、属性名与写读往返、非交互 PDB filter 与 replace 两种输出）。
 
 ### Python 插件：plugin/cmyk-primary-correction（可选颜色 / Selective Color）
 

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="AgX 色调映射（AgX，UI） · Python 插件 · gegl-color-ops" data-title-en="AgX 色调映射（AgX，UI） · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgX 色调映射（AgX，UI） · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫" data-desc-zh="Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫" data-desc-en="The AgX idea from Blender and darktable: first pull the primaries in towards
+   white (inset), run each channel through ">
+<meta property="og:title" content="AgX 色调映射（AgX，UI） · Python 插件 · gegl-color-ops" data-title-zh="AgX 色调映射（AgX，UI） · Python 插件 · gegl-color-ops" data-title-en="AgX 色调映射（AgX，UI） · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫" data-desc-zh="Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫" data-desc-en="The AgX idea from Blender and darktable: first pull the primaries in towards
+   white (inset), run each channel through ">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../menu.html"><span class="l-zh">菜单</span><span class="l-en">Menu</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Color</p>
+  <h1>AgX 色调映射（AgX，UI）</h1>
+  <div class="meta">
+    <code>plugin/agx</code>
+    <span class="tag t-color">调色</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">Blender 与 darktable 的 AgX 思路：先把原色朝白点收一收（inset），再逐通道走
+   对数曝光和一条 S 曲线，最后把原色放回去（outset）。逐通道曲线单独弯折时高光会
+   往某个原色硬偏（亮红变橙、亮蓝变紫），AgX 让三条通道先「串一点色」，高光多是
+   平滑褪白；配合色相保护，整体影调更接近胶片肩膀。做成了非破坏的活滤镜。</p>
+</section>
+<figure class="shot plugin-shot">
+  <img src="../assets/plugins/agx/dialog.png" width="492" height="814"
+       loading="lazy" alt="对话框截图 / dialog screenshot">
+  <figcaption>插件真实的参数对话框 —— 四个预设、当前参数下真实的 AgX 色调曲线（带 18% 枢轴），以及曝光 / 对比度 / 白点 / 黑点 / 饱和度 / 保留色相 / 原色内缩 / 强度滑块。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → Look → AgX → AgX（UI）…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-agx(image, drawable, params, output)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p>
+      <ul class="deps"><li><code>lb:agx</code></li></ul></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>管线：七步</h3><span class="pill">lb:agx</span></div>
+      <p><b>①</b> 感知 sRGB 解码成线性 RGB，乘 <code>2^exposure</code>。<br>
+         <b>②</b> 乘内缩矩阵（Blender AgX Log 常量，按原色内缩 0…100% 在单位阵与全量
+         之间插值），行和恒为 1，灰轴不动；记下内缩后的色相。<br>
+         <b>③</b> 逐通道算对数曝光
+         <code>x = (log2(max(c/0.18, ε)) − black_ev) / (white_ev − black_ev)</code>，钳到 0…1。<br>
+         <b>④</b> 三段曲线：<code>x</code> 小于 18% 枢轴走缩放 sigmoid（或幂函数回退）做 toe，
+         枢轴附近是斜率 <code>contrast × range / 16.5</code> 的直线，以上走 shoulder；
+         曲线对 18% 中灰不动（编码值 0.18^(1/2.2)）。<br>
+         <b>⑤</b> look：在编码域绕 Rec.709 亮度调饱和度，再按 <code>pow(·, 2.2)</code> 线性化。<br>
+         <b>⑥</b> 按保留色相 0…100% 用环形最短差把内缩时的色相混回来，乘内缩矩阵的逆外扩。<br>
+         <b>⑦</b> sRGB 编码，按强度与原图线性混合；alpha 原样。</p>
+      <p>曲线公式在 C（<code>ops/agx/agx.c</code>）与插件 Python（<code>eval_pixel</code>）
+         各一份，回归里真像素对拍 ≤2 码（实测 0.5 码）。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>四个预设</h3><span class="pill">强度不变</span></div>
+      <p><b>AgX Base</b>　对比度 2.4 · 保留色相 60% · 原色内缩 100%<br>
+         <b>Punchy</b>　曝光 +0.08 EV · 对比度 3.4 · 饱和 115% · 保留色相 50%<br>
+         <b>Smooth</b>　对比度 2.0 · 保留色相 100% · 内缩 35%<br>
+         <b>Neutral</b>　对比度 2.6 · 保留色相 0% · 内缩 0%（纯逐通道曲线）</p>
+      <p>预设只改影调 / 色彩参数，不碰强度；改任意滑块后状态栏变成「自定义」。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>八个滑块与真实曲线</h3><span class="pill">看得到的结果</span></div>
+      <p><b>曝光</b>（±4 EV，施加在曲线之前）· <b>对比度</b>（0.5…8，曲线枢轴斜率）·
+         <b>白点 / 黑点</b>（相对 18% 灰的 EV）· <b>饱和度</b>（0…200%）·
+         <b>保留色相</b>（0…100%）· <b>原色内缩</b>（0…100%）· <b>强度</b>（0…100%，
+         0% 逐字节等于原图）。toe / shoulder 曲率（power）不进对话框，但随状态串与
+         活滤镜保留。</p>
+      <p>上方曲线图画的是当前参数下真正的色调曲线（横轴黑点→白点的对数曝光，纵轴
+         gamma 编码输出），虚线是 18% 中灰，圆点是枢轴——拖任何滑块它都跟着变。</p>
+    </div>
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>状态串与不变量</h3><span class="pill">a1</span></div>
+      <p>参数串 <code>a1 exposure white_ev black_ev contrast toe_power shoulder_power
+         saturation preserve_hue primaries strength</code>，非交互模式用它写参数。
+         灰轴输入（r=g=b）输出仍是灰；饱和度 0 时任意颜色输出都是灰。</p>
+      <p>打开对话框即在原层上方插临时副本、主画布实时变；应用后挂成活滤镜，重开读回
+         并复用同一条（不会叠第二条）；另可选写入本层。登记进
+         <code>edit_targets.py</code>，「以插件界面编辑」同样能拉起这个对话框。</p>
+      <p>回归 <code>check_agx_ui.py</code> 88 项：过程注册与菜单、状态串往返 / 钳位 /
+         预设匹配、sRGB 往返、内缩×外扩=单位阵、行和为 1、四种曲线单调且过黑 / 白端与
+         18% 枢轴、灰轴保持、饱和度 0 出灰、高光不剪成纯白、九组状态真像素对拍 ≤2 码、
+         强度 0 逐字节等于原图、活滤镜挂载 / 复用 / 读回 / 烘焙、对话框控件双向同步 /
+         预设 / 重置 / 曲线可画 / config 预填 / 有滤镜以滤镜为准、属性名与写读往返、
+         非交互 PDB filter 与 replace 两种输出。</p>
+    </div>
+  </div>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>AgX（UI）…</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。 Linux 端的 agx.dll、agx.so 还没进预编译包，要用 Linux 就 <code>./build.sh</code> 自己编一份（Windows 端齐全）。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-agx.zip">下载 AgX（UI）…</a>
+    <p class="muted small">102.6 KB · 校验：<code>SHA256 bb7e879f3c543c6f3c4d00867ec463d7…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">管线：七步</a></li><li><a href="#zh-sec-2">四个预设</a></li><li><a href="#zh-sec-3">八个滑块与真实曲线</a></li><li><a href="#zh-sec-4">状态串与不变量</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="levels.html"><span>上一篇</span>色阶（Levels，UI）</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Color</p>
+  <h1>AgX (UI)</h1>
+  <div class="meta">
+    <code>plugin/agx</code>
+    <span class="tag t-color">Color</span>
+    <span>Color</span>
+  </div>
+  <p class="lede">The AgX idea from Blender and darktable: first pull the primaries in towards
+   white (inset), run each channel through log exposure and an S-curve, then put the
+   primaries back (outset). A per-channel curve bent on its own skews highlights
+   towards one primary (bright red turns orange, bright blue turns purple); AgX lets the
+   three channels mix a little first, so highlights roll off smoothly towards white,
+   and hue restoration keeps the look closer to a filmic shoulder. Shipped as a live,
+   non-destructive filter.</p>
+</section>
+<figure class="shot plugin-shot">
+  <img src="../assets/plugins/agx/dialog.png" width="492" height="814"
+       loading="lazy" alt="对话框截图 / dialog screenshot">
+  <figcaption>The real parameter dialog — four presets, a plot of the real AgX tone curve with the 18% pivot, and sliders for exposure, contrast, white / black EV, saturation, hue preservation, primaries insetting and strength.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Color → Look → AgX → AgX (UI)…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-agx(image, drawable, params, output)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p>
+      <ul class="deps"><li><code>lb:agx</code></li></ul></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>The pipeline in seven steps</h3><span class="pill">lb:agx</span></div>
+      <p><b>1</b> Perceptual sRGB is decoded to linear RGB and multiplied by
+         <code>2^exposure</code>.<br>
+         <b>2</b> Multiply by the inset matrix (Blender AgX Log constants, interpolated
+         between identity and full strength by Primaries insetting 0…100%); row sums are
+         always 1, so greys stay put. Remember the inset hue.<br>
+         <b>3</b> Per channel, log exposure
+         <code>x = (log2(max(c/0.18, ε)) − black_ev) / (white_ev − black_ev)</code>,
+         clamped to 0…1.<br>
+         <b>4</b> Three-part curve: below the 18% pivot a scaled sigmoid (or power
+         fallback) forms the toe; around the pivot a straight line of slope
+         <code>contrast × range / 16.5</code>; above it the shoulder. The curve leaves
+         18% mid-grey fixed (encoded 0.18^(1/2.2)).<br>
+         <b>5</b> Look: saturation around Rec.709 luma in the encoded domain, then
+         linearise with <code>pow(·, 2.2)</code>.<br>
+         <b>6</b> Mix the inset hue back by Preserve hue 0…100% using the shortest arc,
+         then multiply by the inverse of the inset matrix (outset).<br>
+         <b>7</b> Encode to sRGB and blend linearly with the source by Strength; alpha
+         is untouched.</p>
+      <p>The curve formulas exist twice — in C (<code>ops/agx/agx.c</code>) and in the
+         plug-in's Python (<code>eval_pixel</code>); the regression compares real pixels
+         within 2 codes (measured 0.5).</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Four presets</h3><span class="pill">strength untouched</span></div>
+      <p><b>AgX Base</b>  contrast 2.4 · preserve hue 60% · primaries inset 100%<br>
+         <b>Punchy</b>  exposure +0.08 EV · contrast 3.4 · saturation 115% · preserve hue 50%<br>
+         <b>Smooth</b>  contrast 2.0 · preserve hue 100% · inset 35%<br>
+         <b>Neutral</b>  contrast 2.6 · preserve hue 0% · inset 0% (plain per-channel curve)</p>
+      <p>Presets only change tone / colour parameters and leave Strength alone; moving
+         any slider turns the status line to "Custom".</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Eight sliders and the real curve</h3><span class="pill">what you see is what you get</span></div>
+      <p><b>Exposure</b> (±4 EV, applied before the curve) · <b>Contrast</b> (0.5…8, pivot
+         slope) · <b>White / Black point</b> (EV relative to 18% grey) ·
+         <b>Saturation</b> (0…200%) · <b>Preserve hue</b> (0…100%) ·
+         <b>Primaries insetting</b> (0…100%) · <b>Strength</b> (0…100%, 0% is
+         byte-identical to the original). Toe / shoulder power (curvature) are not in
+         the dialog but travel in the state string and the live filter.</p>
+      <p>The plot above shows the actual tone curve for the current settings (x: log
+         exposure from black to white point; y: gamma-encoded output), with a dashed
+         18% mid-grey line and a pivot dot — it follows every slider.</p>
+    </div>
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>State string and invariants</h3><span class="pill">a1</span></div>
+      <p>The parameter string is <code>a1 exposure white_ev black_ev contrast toe_power
+         shoulder_power saturation preserve_hue primaries strength</code>; non-interactive
+         runs take their settings from it. A grey input (r=g=b) comes out grey; with
+         saturation 0 any colour comes out grey.</p>
+      <p>Opening the dialog inserts a temporary copy above the layer and updates the
+         canvas live; Apply attaches a live filter that the next run reads back and
+         reuses (never a second one); alternatively the result can be baked into the
+         layer. Registered in <code>edit_targets.py</code>, so "Edit as Plug-in" opens
+         this dialog too.</p>
+      <p><code>check_agx_ui.py</code> covers 88 checks: registration and menu, state
+         string round-trip / clamping / preset matching, sRGB round-trip, inset × outset
+         = identity, row sums of 1, all four curves monotonic through both ends and the
+         18% pivot, grey-axis preservation, saturation 0 producing grey, highlights not
+         clipped to pure white, real-pixel comparison across nine states within 2 codes,
+         strength 0 byte-identical to the original, live filter attach / reuse / read-back
+         / bake, dialog widgets in both directions / presets / reset / curve drawing /
+         config prefill / filter taking precedence over config, property names and
+         write-read round-trip, and non-interactive PDB with both filter and replace
+         outputs.</p>
+    </div>
+  </div>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>AgX (UI)</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English. The Linux side of agx.dll, agx.so is not in the prebuilt bundle yet; if you need Linux, build it with <code>./build.sh</code> (Windows is complete).</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-agx.zip">Download AgX (UI)</a>
+    <p class="muted small">102.6 KB · checksum: <code>SHA256 bb7e879f3c543c6f3c4d00867ec463d7…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">The pipeline in seven steps</a></li><li><a href="#en-sec-2">Four presets</a></li><li><a href="#en-sec-3">Eight sliders and the real curve</a></li><li><a href="#en-sec-4">State string and invariants</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="levels.html"><span>Previous</span>Levels (UI)</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">3f52a9ce</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

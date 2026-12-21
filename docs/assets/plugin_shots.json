@@ -133,6 +133,13 @@
     "w": 528,
     "zh": "分离半径、是否收进图层组；曲线在生成的两层上改"
   },
+  "agx": {
+    "en": "four presets, a plot of the real AgX tone curve with the 18% pivot, and sliders for exposure, contrast, white / black EV, saturation, hue preservation, primaries insetting and strength",
+    "h": 814,
+    "title": "AgX 色调映射",
+    "w": 492,
+    "zh": "四个预设、当前参数下真实的 AgX 色调曲线（带 18% 枢轴），以及曝光 / 对比度 / 白点 / 黑点 / 饱和度 / 保留色相 / 原色内缩 / 强度滑块"
+  },
   "gradient-editor": {
     "en": "colour stops below and opacity stops above the bar, checkerboard preview and editing bar, position / colour panel for the selected stop, and the save-into-GIMP button",
     "h": 662,

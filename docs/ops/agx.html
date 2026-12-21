@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="AgX · gegl-color-ops" data-title-en="AgX Tone Mapping · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgX · gegl-color-ops</title>
+<meta name="description" content="把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段" data-desc-zh="把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段" data-desc-en="把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段">
+<meta property="og:title" content="AgX · gegl-color-ops" data-title-zh="AgX · gegl-color-ops" data-title-en="AgX Tone Mapping · gegl-color-ops">
+<meta property="og:description" content="把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段" data-desc-zh="把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段" data-desc-en="把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../menu.html"><span class="l-zh">菜单</span><span class="l-en">Menu</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 色彩</p>
+  <h1>AgX</h1>
+  <div class="meta">
+    <code>lb:agx</code>
+    <span class="tag t-color">色彩</span>
+    <span>逐像素</span>
+  </div>
+  <p class="lede">把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktable 的 AgX 模块：原色内缩（inset）→ 逐通道对数曝光 + S 型曲线（toe / 线性段 /shoulder）→ 饱和度 / 色相保护 → 外扩（outset）。高光平滑褪色、不会出现逐通道曲线常见的「原色硬偏」。</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p>灵感来自 Blender 的 AgX 与 darktable 的 AgX 模块的显示色调映射：先把原色朝白点内缩（inset），逐通道走对数曝光与一条三段 S 曲线，再做饱和度 / 色相保护，最后把原色外扩（outset）回去，sRGB 编码后按强度混合。</p>
+<ul><li>GEGL id：<code>lb:agx</code></li><li>菜单：<code>Colors → SuperMrWang → Color → Look → AgX</code>（与 UI 插件成对）</li><li>类型：<code>GeglOperationPointFilter</code>（逐像素，无邻域）</li><li>属性：</li></ul>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>量程</th><th>说明</th></tr></thead><tbody><tr><td><code>exposure</code></td><td>double</td><td><code>0.0</code></td><td>−6…6</td><td>曲线之前的曝光（EV），乘以 <code>2^exposure</code></td></tr><tr><td><code>white-ev</code></td><td>double</td><td><code>2.5</code></td><td>0.5…10</td><td>映射到白的输入电平（相对 18% 中灰，EV）</td></tr><tr><td><code>black-ev</code></td><td>double</td><td><code>-8.0</code></td><td>−16…−0.5</td><td>映射到黑的输入电平（相对 18% 中灰，EV）</td></tr><tr><td><code>contrast</code></td><td>double</td><td><code>2.4</code></td><td>0.5…10</td><td>枢轴附近曲线斜率（按 16.5 EV 基准换算）</td></tr><tr><td><code>toe-power</code></td><td>double</td><td><code>1.5</code></td><td>0.5…8</td><td>暗部 toe 的曲率</td></tr><tr><td><code>shoulder-power</code></td><td>double</td><td><code>1.5</code></td><td>0.5…8</td><td>亮部 shoulder 的曲率</td></tr><tr><td><code>saturation</code></td><td>double</td><td><code>1.0</code></td><td>0…3</td><td>曲线之后的饱和度（0 = 单色）</td></tr><tr><td><code>preserve-hue</code></td><td>double</td><td><code>0.6</code></td><td>0…1</td><td>把内缩时的色相混回多少</td></tr><tr><td><code>primaries</code></td><td>double</td><td><code>1.0</code></td><td>0…1</td><td>原色内缩 / 外扩强度（0 = 纯逐通道曲线）</td></tr><tr><td><code>strength</code></td><td>double</td><td><code>1.0</code></td><td>0…1</td><td>结果与原像素线性混合（0 = 原图）</td></tr></tbody></table></div>
+<h2 id="算法">算法</h2>
+<ol><li>输入感知格式 <code>R~G~B~A float</code>（sRGB 编码值），解码为线性 RGB，乘 <code>2^exposure</code>。</li><li>乘内缩矩阵：Blender AgX Log 的 inset 常量，按 <code>primaries</code> 在单位阵与全量间线性 插值（行和恒为 1，灰轴不动）；外扩矩阵取其逆。 `<code><code> 0.856627153315983  0.0951212405381588  0.0482516061458583 0.137318972929847  0.761241990602591   0.101439036467562 0.11189821299995   0.0767994186031903  0.811302368396859 </code></code>`</li><li>记下内缩后的 HSV 色相（<code>preserve-hue &gt; 0</code> 时）。</li><li>逐通道对数曝光： <code>x = (log2(max(c / 0.18, 1e-6)) − black_ev) / (white_ev − black_ev)</code>，钳到 0…1。</li><li>三段曲线（<code>pivot_x = −black_ev / range</code>，<code>pivot_y = 0.18^(1/2.2)</code>， <code>slope = contrast × range / 16.5</code>）：<ul><li><code>x &lt; pivot_x</code>：缩放 sigmoid <code>scale·σ(slope·(x−tx)/scale) + ty</code>，若凸度不足则回退 幂函数 <code>coef·x^p</code>（darktable 的 toe fallback）；</li><li>直线段 <code>slope·x + intercept</code> 过枢轴点；当前实现 <code>toe_tx = sh_tx = pivot_x</code>， 线性段宽度为 0，只在 <code>x = pivot_x</code> 这一点取到（toe 与 shoulder 在枢轴处相接）；</li><li><code>x &gt; pivot_x</code>：同样形式的 shoulder，凹度不足时回退幂函数；</li><li>结果钳到 <code>[0, 1]</code>。</li></ul></li><li>编码域饱和度：以 Rec.709 亮度 <code>0.2126r + 0.7152g + 0.0722b</code> 为中心缩放。</li><li>线性化：<code>pow(·, 2.2)</code>。</li><li>还原色相：<code>preserve-hue &gt; 0</code> 时，在 HSV 里把第 3 步记下的色相按环形最短距离混回 （<code>original + (1 − mix)·shortest(processed − original)</code>），写回 RGB。</li><li>乘外扩矩阵，钳到 0…1，sRGB 编码。</li><li><code>out = src + (agx − src) × strength</code>；alpha 原样保留。</li></ol>
+<p><code>contrast</code> 以 16.5 EV 的默认范围归一，所以改 <code>white-ev</code> / <code>black-ev</code> 不会改变枢轴附近的对比度。<code>toe-power</code> / <code>shoulder-power</code> 目前只走属性和状态串，不进对话框。</p>
+<h2 id="用法">用法</h2>
+<p>菜单 <code>SuperMrWang → Color → Look → AgX → AgX（UI）…</code>，选预设（AgX Base / Punchy / Smooth / Neutral）或拖滑块；上方画的是当前参数下真实的色调曲线。也可以直接挂算子：</p>
+<pre><code class="language-python">filt = Gimp.DrawableFilter.new(layer, 'lb:agx', 'AgX')
+cfg = filt.get_config()
+cfg.set_property('exposure', 0.0)
+cfg.set_property('white-ev', 2.5)
+cfg.set_property('black-ev', -8.0)
+cfg.set_property('contrast', 2.4)
+cfg.set_property('preserve-hue', 0.6)
+cfg.set_property('primaries', 1.0)
+filt.update()
+layer.append_filter(filt)</code></pre>
+<p>配套插件 <code>plugin/agx/agx.py</code> 的 Python 内核（<code>eval_pixel</code>）与 C 同式，回归 <code>tools/check_agx_ui.py</code>（88 项）做真像素对拍。</p><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>这一版还没把这个模块打进预编译包，可以 <code>./build.sh</code> 自己编一个，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"></div>
+</div><nav class="pager"><a class="prev" href="gradient-map.html"><span>上一个</span>Gradient Map</a><a class="next" href="apply-image.html"><span>下一个</span>Apply Image</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#算法">算法</a></li>
+<li class="l2"><a href="#用法">用法</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Color</p>
+  <h1>AgX Tone Mapping</h1>
+  <div class="meta">
+    <code>lb:agx</code>
+    <span class="tag t-color">Color</span>
+    <span>per-pixel</span>
+  </div>
+  <p class="lede">AgX-style display transform after Blender and darktable — primaries inset, per-channel log exposure with a scaled-sigmoid S-curve, hue preservation and outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p><code>lb:agx</code> · menu <strong>Colors → SuperMrWang → Color → Look → AgX</strong> · one input</p>
+<p>An AgX-inspired display transform after Blender's AgX and darktable's AgX module: primaries inset → per-channel log exposure with a three-part scaled-sigmoid curve → saturation and hue restoration → primaries outset → sRGB encode and blend by strength.</p>
+<ul><li><strong>GEGL id</strong>: <code>lb:agx</code></li><li><strong>Menu</strong>: <code>Colors → SuperMrWang → Color → Look → AgX</code> (paired with the UI plug-in)</li><li><strong>Type</strong>: <code>GeglOperationPointFilter</code> (per pixel, no neighbourhood)</li><li><strong>Properties</strong>:</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>exposure</code></td><td>double</td><td><code>0.0</code></td><td>exposure shift in EV before the curve (multiplies linear RGB by <code>2^exposure</code>), −6…6</td></tr><tr><td><code>white-ev</code></td><td>double</td><td><code>2.5</code></td><td>input level mapped to white, in stops relative to 18% mid-grey (0.5…10)</td></tr><tr><td><code>black-ev</code></td><td>double</td><td><code>-8.0</code></td><td>input level mapped to black, in stops relative to 18% mid-grey (−16…−0.5)</td></tr><tr><td><code>contrast</code></td><td>double</td><td><code>2.4</code></td><td>slope of the curve around the pivot, normalised against the 16.5 EV default range (0.5…10)</td></tr><tr><td><code>toe-power</code></td><td>double</td><td><code>1.5</code></td><td>curvature of the shadow toe (0.5…8)</td></tr><tr><td><code>shoulder-power</code></td><td>double</td><td><code>1.5</code></td><td>curvature of the highlight shoulder (0.5…8)</td></tr><tr><td><code>saturation</code></td><td>double</td><td><code>1.0</code></td><td>post-curve saturation around Rec.709 luma in the encoded domain (0…3, 0 = monochrome)</td></tr><tr><td><code>preserve-hue</code></td><td>double</td><td><code>0.6</code></td><td>how much of the pre-curve hue is mixed back along the shortest arc (0…1)</td></tr><tr><td><code>primaries</code></td><td>double</td><td><code>1.0</code></td><td>strength of the AgX primaries inset / outset (0…1; 0 = plain per-channel curve)</td></tr><tr><td><code>strength</code></td><td>double</td><td><code>1.0</code></td><td>blends the result back towards the source (0…1; 0 is the original)</td></tr></tbody></table></div>
+<h2 id="algorithm">Algorithm</h2>
+<ol><li>The input is the perceptual format <code>R~G~B~A float</code> (sRGB-encoded values). It is decoded to linear RGB and multiplied by <code>2^exposure</code>.</li><li>Multiply by the inset matrix: Blender's AgX Log inset constants, interpolated linearly between the identity and full strength by <code>primaries</code>. Row sums are always 1, so greys stay put; the outset matrix is its inverse. `<code><code> 0.856627153315983  0.0951212405381588  0.0482516061458583 0.137318972929847  0.761241990602591   0.101439036467562 0.11189821299995   0.0767994186031903  0.811302368396859 </code></code>`</li><li>Remember the HSV hue after the inset (when <code>preserve-hue &gt; 0</code>).</li><li>Per channel, log exposure: <code>x = (log2(max(c / 0.18, 1e-6)) − black_ev) / (white_ev − black_ev)</code>, clamped to 0…1.</li><li>Three-part curve (<code>pivot_x = −black_ev / range</code>, <code>pivot_y = 0.18^(1/2.2)</code>, <code>slope = contrast × range / 16.5</code>):<ul><li><code>x &lt; pivot_x</code>: scaled sigmoid <code>scale·σ(slope·(x−tx)/scale) + ty</code>; if the curvature cannot be reached it falls back to a power function <code>coef·x^p</code> (darktable's toe fallback);</li><li>straight line <code>slope·x + intercept</code> through the pivot (with <code>toe_tx = sh_tx = pivot_x</code> its width is zero and it is met only at <code>x = pivot_x</code>, where toe and shoulder join);</li><li><code>x &gt; pivot_x</code>: the same scaled-sigmoid form as shoulder, with a power fallback when it cannot be concave enough;</li><li>the result is clamped to <code>[0, 1]</code>.</li></ul></li><li>Encoded-domain saturation: scale around Rec.709 luma <code>0.2126r + 0.7152g + 0.0722b</code>.</li><li>Linearise: <code>pow(·, 2.2)</code>.</li><li>Hue restoration: when <code>preserve-hue &gt; 0</code>, mix the hue remembered in step 3 back in HSV by shortest distance on the hue circle (<code>original + (1 − mix)·shortest(processed − original)</code>) and convert back to RGB.</li><li>Multiply by the outset matrix, clamp to 0…1 and encode to sRGB.</li><li><code>out = src + (agx − src) × strength</code>; alpha is preserved.</li></ol>
+<p><code>contrast</code> is normalised against the 16.5 EV default range, so changing <code>white-ev</code> / <code>black-ev</code> does not alter the contrast around the pivot. <code>toe-power</code> and <code>shoulder-power</code> currently travel only in properties and the state string, not in the dialog.</p>
+<h2 id="usage">Usage</h2>
+<p>Menu <code>SuperMrWang → Color → Look → AgX → AgX (UI)…</code>: pick a preset (AgX Base / Punchy / Smooth / Neutral) or drag the sliders; the plot above shows the actual tone curve for the current settings. Or attach the operation directly:</p>
+<pre><code class="language-python">filt = Gimp.DrawableFilter.new(layer, 'lb:agx', 'AgX')
+cfg = filt.get_config()
+cfg.set_property('exposure', 0.0)
+cfg.set_property('white-ev', 2.5)
+cfg.set_property('black-ev', -8.0)
+cfg.set_property('contrast', 2.4)
+cfg.set_property('preserve-hue', 0.6)
+cfg.set_property('primaries', 1.0)
+filt.update()
+layer.append_filter(filt)</code></pre>
+<p>The matching plug-in <code>plugin/agx/agx.py</code> mirrors the formulas in Python (<code>eval_pixel</code>); the regression <code>tools/check_agx_ui.py</code> (88 checks) compares real pixels within 2 codes.</p><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>This module is not in the prebuilt bundle yet — build it with <code>./build.sh</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"></div>
+</div><nav class="pager"><a class="prev" href="gradient-map.html"><span>Previous</span>Gradient Map</a><a class="next" href="apply-image.html"><span>Next</span>Apply Image</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#algorithm">Algorithm</a></li>
+<li class="l2"><a href="#usage">Usage</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">3f52a9ce</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>
