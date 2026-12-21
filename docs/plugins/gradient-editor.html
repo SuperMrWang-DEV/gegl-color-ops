@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="渐变编辑器（Gradient Editor） · Python 插件 · gegl-color-ops" data-title-en="渐变编辑器（Gradient Editor） · Python plug-ins · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渐变编辑器（Gradient Editor） · Python 插件 · gegl-color-ops</title>
+<meta name="description" content="GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标" data-desc-zh="GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标" data-desc-en="GIMP&#x27;s own gradient editor lives inside a dockable dialog: New gives you a
+   two-stop ramp, adding a stop means Ctrl-cl">
+<meta property="og:title" content="渐变编辑器（Gradient Editor） · Python 插件 · gegl-color-ops" data-title-zh="渐变编辑器（Gradient Editor） · Python 插件 · gegl-color-ops" data-title-en="渐变编辑器（Gradient Editor） · Python plug-ins · gegl-color-ops">
+<meta property="og:description" content="GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标" data-desc-zh="GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标" data-desc-en="GIMP&#x27;s own gradient editor lives inside a dockable dialog: New gives you a
+   two-stop ramp, adding a stop means Ctrl-cl">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../menu.html"><span class="l-zh">菜单</span><span class="l-en">Menu</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> /
+    <a href="../plugins.html">插件</a> / Tools</p>
+  <h1>渐变编辑器（Gradient Editor）</h1>
+  <div class="meta">
+    <code>plugin/gradient-editor</code>
+    <span class="tag t-tool">工具</span>
+    <span>Tools</span>
+  </div>
+  <p class="lede">GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标、上面一排
+   不透明度标，点色带就加、拖着走、双击改色、右键删；做好后直接写进 GIMP
+   用户渐变目录的原生 <code>.ggr</code> 文件并刷新渐变列表，GIMP 自己的渐变工具
+   立刻就能选到。</p>
+</section>
+<figure class="shot plugin-shot">
+  <img src="../assets/plugins/gradient-editor/dialog.png" width="582" height="662"
+       loading="lazy" alt="对话框截图 / dialog screenshot">
+  <figcaption>插件真实的参数对话框 —— 下方一排颜色标、上方一排不透明度标，棋盘格衬底的预览条与编辑色带，选中色标的位置 / 颜色面板与保存到 GIMP 渐变列表按钮。</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="zh-overview">
+  <dt>菜单位置</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Tools → 渐变编辑器…</li></ul><p>这几条是同一个动作，处理的是<b>当前选中的那一个图层</b>。图层组不行——组没有自己的像素，会直接报错并提示先合并。</p></dd>
+  <dt>脚本调用</dt>
+  <dd><code class="pdb">lb-plugin-gradient-editor(
+    image, drawable, params)</code><p>标准 PDB 过程，参数留空走默认值。</p></dd>
+  <dt>依赖</dt>
+  <dd><p>靠下面这些算子干活。<b>它们已经打进这个插件的下载包</b>（<code>modules-windows-x64</code> / <code>modules-linux-x64</code>），不用另外去下：</p></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="zh-sec-1">
+      <div class="dl-head"><h3>跟 Photoshop 一样的操作</h3><span class="pill">点在条上、拖在标上</span></div>
+      <p><b>下方是颜色标</b>，<b>上方是不透明度标</b>。点色带下半加一个颜色标（自动取
+         该处的插值色），点上半加一个不透明度标；按住任意一个标左右拖改位置，相邻
+         两个标之间自动留出 0.1% 的最小间距，两端的标固定不动。选中后在下面面板里
+         改<b>位置 %</b>、<b>颜色</b>（GTK 取色器或 <code>#rrggbb</code> 输入框）或
+         <b>不透明度 %</b>。</p>
+      <p>双击颜色标直接弹取色器，右键任意可删的标当场删掉，<kbd>Delete</kbd> /
+         <kbd>Backspace</kbd> 删当前选中的标；两端不能删。预览条与色带底下都垫棋盘格，
+         半透明渐变看得见。</p>
+    </div>
+    <div class="dl" id="zh-sec-2">
+      <div class="dl-head"><h3>从 GIMP 渐变起步</h3><span class="pill">gradients_get_list</span></div>
+      <p>「载入」下拉里是 GIMP 自己的渐变列表（自带 + 用户渐变）。选中后
+         <code>get_uniform_samples(64, False)</code> 采样，读颜色用
+         <code>get_rgba_with_space()</code>（不是会暗一档的 <code>get_rgba()</code>），
+         再各自压掉颜色与不透明度里共线的中间点，还原成两套标；线性渐变只剩
+         两端两条。<b>新建</b>按当前前景色 → 背景色起一条不透明渐变，
+         <b>反转</b>把颜色标与不透明度标一起左右镜像。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="zh-sec-3">
+      <div class="dl-head"><h3>存进 GIMP 原生渐变列表</h3><span class="pill">.ggr 原生文件</span></div>
+      <p>「保存到 GIMP 渐变列表」写的是 GIMP 自己的文本格式
+         <code>GIMP Gradient</code>：把两套标的位置取并集，每个并集位置算出
+         sRGB 编码的 RGBA，相邻两个位置之间就是一段线性段（<code>left mid right
+         r0 g0 b0 a0 r1 g1 b1 a1 0 0 0 0</code>，mid 居中）。文件写到
+         <code>Gimp.directory()/gradients/</code>，随后
+         <code>Gimp.gradients_refresh()</code>、把新渐变设为当前上下文渐变
+         （<code>Gimp.context_set_gradient</code>）。GIMP 的渐变面板、「用渐变填充」
+         对话框、渐变工具马上就能用它。</p>
+      <p>同名保存时先按文件里的 <code>Name:</code> 字段反查现有的 <code>.ggr</code>
+         并覆盖它——GIMP 自己存的用户渐变文件名和名字并不一致（例如
+         <code>无标题.ggr</code> 里写的是「饱和度」），按文件名找会多出一条重名的。</p>
+    </div>
+    <div class="dl" id="zh-sec-4">
+      <div class="dl-head"><h3>实现与回归</h3></div>
+      <p>内核在 <code>plugin/_shared/gradient_edit.py</code>，纯 Python 不 import gi：
+         <code>colors [(pos, (r,g,b))]</code> + <code>alphas [(pos, a)]</code>、
+         线性插值、增删移动钳位、采样压缩、<code>.ggr</code> 写读往返、文件名
+         安全化。界面在 <code>plugin/gradient-editor/gradient-editor.py</code>，
+         自绘色带与色标（cairo），事件走真实 GTK 事件链，参数串
+         <code>ge1|name|颜色标|不透明度标</code> 可非交互存盘。</p>
+      <p>回归 <code>check_gradient_editor_ui.py</code> 84 项：内核插值/钳位/端点保护/
+         反转/采样压缩/<code>.ggr</code> 往返、过程注册与菜单、默认前景→背景、
+         参数串恢复、十六进制改色、真实鼠标事件链（加标/拖动/钳位/双击/右键/Delete）、
+         写临时目录与写进真 GIMP 渐变目录后 <code>gradients_get_list</code> 可见、
+         GIMP 读回采样与文档同值、同名覆盖、非交互模式也能存。</p>
+    </div>
+  </div>
+
+<section class="download" id="zh-download">
+  <h2>下载这一个</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>渐变编辑器…</h3><span class="pill">.py · 免编译</span></div>
+    <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-gradient-editor.zip">下载 渐变编辑器…</a>
+    <p class="muted small">104.3 KB · 校验：<code>SHA256 622f773fccc71d7b6d12f2cd899183ec…</code></p>
+  </div>
+</section>
+
+<p class="note">文中「码」指 8 位图上的一个台阶：0–255 共 256 级，
+   相邻两级的差就是 1 码，等于 1/255 ≈ 0.392%%（也就是 RGB 128 与 129 之间的差）。
+   各数量级的含义与「码为什么不是感知量」的说明见
+   <a href="../guide.html#code">安装指南 · 精度里的「码」</a>。</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">本页目录</p>
+    <ul>
+      <li><a href="#zh-overview">概览</a></li>
+<li><a href="#zh-sec-1">跟 Photoshop 一样的操作</a></li><li><a href="#zh-sec-2">从 GIMP 渐变起步</a></li><li><a href="#zh-sec-3">存进 GIMP 原生渐变列表</a></li><li><a href="#zh-sec-4">实现与回归</a></li>
+      <li><a href="#zh-download">下载</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
+  <a class="prev" href="gradient-map.html"><span>上一篇</span>渐变映射（Gradient Map，UI）</a><a class="next" href="super-palette.html"><span>下一篇</span>超级色板</a>
+</nav></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> /
+    <a href="../plugins.html">Plug-ins</a> / Tools</p>
+  <h1>Gradient Editor</h1>
+  <div class="meta">
+    <code>plugin/gradient-editor</code>
+    <span class="tag t-tool">Tools</span>
+    <span>Tools</span>
+  </div>
+  <p class="lede">GIMP's own gradient editor lives inside a dockable dialog: New gives you a
+   two-stop ramp, adding a stop means Ctrl-clicking the bar, and opacity lives on a
+   different page. This plug-in builds a separate window modelled on Photoshop's
+   Gradient Editor — colour stops below the bar, opacity stops above it, click to
+   add, drag to move, double-click to recolour, right-click to remove. When it looks
+   right, save straight into GIMP's user gradients folder as a native
+   <code>.ggr</code> file and refresh the gradient list, so GIMP's own gradient tool
+   can use it immediately.</p>
+</section>
+<figure class="shot plugin-shot">
+  <img src="../assets/plugins/gradient-editor/dialog.png" width="582" height="662"
+       loading="lazy" alt="对话框截图 / dialog screenshot">
+  <figcaption>The real parameter dialog — colour stops below and opacity stops above the bar, checkerboard preview and editing bar, position / colour panel for the selected stop, and the save-into-GIMP button.</figcaption>
+</figure>
+<div class="article-layout">
+  <article class="prose">
+<dl class="spec" id="en-overview">
+  <dt>Menu location</dt>
+  <dd><ul class="menu-list"><li>SuperMrWang → Tools → Gradient Editor…</li></ul><p>These are all the same action, applied to <b>the one layer you have selected</b>. Layer groups do not work — a group has no pixels of its own, so the plug-in stops with an explicit error and asks you to merge first.</p></dd>
+  <dt>Scripting</dt>
+  <dd><code class="pdb">lb-plugin-gradient-editor(
+    image, drawable, params)</code><p>A standard PDB procedure; leave an argument empty to take its default.</p></dd>
+  <dt>Dependencies</dt>
+  <dd><p>The operators below do the work. <b>They are already inside this plug-in's download</b> (<code>modules-windows-x64</code> / <code>modules-linux-x64</code>) — nothing else to fetch:</p></dd>
+</dl>
+<div class="dl-grid">
+    <div class="dl" id="en-sec-1">
+      <div class="dl-head"><h3>The same gestures as Photoshop</h3><span class="pill">click the bar, drag the stops</span></div>
+      <p><b>Colour stops below</b>, <b>opacity stops above</b>. Click the lower half of the
+         bar to add a colour stop (taking the interpolated colour there), click the
+         upper half to add an opacity stop; drag any stop sideways to move it, with a
+         0.1% minimum gap between neighbours and the two end stops pinned. With a stop
+         selected, edit <b>Position %</b>, <b>Colour</b> (GTK colour chooser or a
+         <code>#rrggbb</code> entry) or <b>Opacity %</b> in the panel below.</p>
+      <p>Double-clicking a colour stop opens the colour chooser; right-clicking any
+         removable stop deletes it on the spot, and <kbd>Delete</kbd> /
+         <kbd>Backspace</kbd> removes the selected stop. The end stops cannot be
+         deleted. Both the preview strip and the editing bar sit on a checkerboard so
+         semi-transparent gradients stay readable.</p>
+    </div>
+    <div class="dl" id="en-sec-2">
+      <div class="dl-head"><h3>Start from a GIMP gradient</h3><span class="pill">gradients_get_list</span></div>
+      <p>The Load menu lists GIMP's own gradients (built-in and user ones). The chosen
+         one is sampled with <code>get_uniform_samples(64, False)</code>, reading
+         colours through <code>get_rgba_with_space()</code> (not the darker linear
+         <code>get_rgba()</code>), then collinear interior points are dropped
+         separately for colour and opacity to recover both stop lists; a linear ramp
+         shrinks back to its two ends. <b>New</b> starts an opaque foreground →
+         background ramp, <b>Reverse</b> mirrors both colour and opacity stops.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl" id="en-sec-3">
+      <div class="dl-head"><h3>Saving into GIMP's native gradient list</h3><span class="pill">native .ggr</span></div>
+      <p>Save writes GIMP's own text format, <code>GIMP Gradient</code>: the union of
+         colour-stop and opacity-stop positions is taken, each position evaluates to
+         an sRGB-encoded RGBA, and each neighbouring pair becomes a linear segment
+         (<code>left mid right r0 g0 b0 a0 r1 g1 b1 a1 0 0 0 0</code>, mid centred).
+         The file goes into <code>Gimp.directory()/gradients/</code>; then
+         <code>Gimp.gradients_refresh()</code> runs and the new gradient becomes the
+         current context gradient (<code>Gimp.context_set_gradient</code>), so GIMP's
+         Gradients dock, the Gradient Fill dialog and the gradient tool can use it at
+         once.</p>
+      <p>When saving under an existing name, the plug-in first looks up an existing
+         <code>.ggr</code> by its <code>Name:</code> field and overwrites that file —
+         GIMP's own user gradients often have file names that differ from their
+         gradient name (a file still carrying GIMP's generic untitled file name can
+         hold a gradient called "Saturation"), and matching by file name would leave
+         two gradients with the same name.</p>
+    </div>
+    <div class="dl" id="en-sec-4">
+      <div class="dl-head"><h3>Implementation and regression</h3></div>
+      <p>The core lives in <code>plugin/_shared/gradient_edit.py</code>, pure Python
+         with no gi import: <code>colors [(pos, (r,g,b))]</code> plus
+         <code>alphas [(pos, a)]</code>, linear interpolation, clamped add / move /
+         remove, sample compaction, <code>.ggr</code> write/read round-trip and
+         filename sanitising. The UI is
+         <code>plugin/gradient-editor/gradient-editor.py</code>: cairo-drawn bar and
+         stops, real GTK events, and a state string
+         <code>ge1|name|colour stops|opacity stops</code> that can also save
+         non-interactively.</p>
+      <p><code>check_gradient_editor_ui.py</code> covers 84 checks: core
+         interpolation / clamping / endpoint protection / reverse / sample compaction /
+         <code>.ggr</code> round-trip, registration and menu, foreground → background
+         default, state round-trip, hex recolouring, the real mouse event chain (add,
+         drag, clamp, double-click, right-click, Delete), saving to a temporary folder
+         and to the real GIMP gradients folder with <code>gradients_get_list</code>
+         seeing it, GIMP sampling matching the document, same-name overwrite, and
+         non-interactive saving.</p>
+    </div>
+  </div>
+
+<section class="download" id="en-download">
+  <h2>Download this one</h2>
+  <div class="dl primary-dl">
+    <div class="dl-head"><h3>Gradient Editor</h3><span class="pill">.py · no compile</span></div>
+    <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
+    <a class="btn primary" href="../download/gegl-color-ops-plugin-gradient-editor.zip">Download Gradient Editor</a>
+    <p class="muted small">104.3 KB · checksum: <code>SHA256 622f773fccc71d7b6d12f2cd899183ec…</code></p>
+  </div>
+</section>
+
+<p class="note">In this article a "code" means one step on an 8-bit
+   image: 0–255 is 256 levels, so the gap between neighbours is 1 code, or
+   1/255 ≈ 0.392%% (the difference between RGB 128 and 129). For the order of magnitude
+   of each figure, and why a code is not a perceptual quantity, see
+   <a href="../guide.html#code">Install guide · what a code is</a>.</p>
+  </article>
+  <aside class="toc">
+    <p class="toc-title">On this page</p>
+    <ul>
+      <li><a href="#en-overview">Overview</a></li>
+<li><a href="#en-sec-1">The same gestures as Photoshop</a></li><li><a href="#en-sec-2">Start from a GIMP gradient</a></li><li><a href="#en-sec-3">Saving into GIMP&#x27;s native gradient list</a></li><li><a href="#en-sec-4">Implementation and regression</a></li>
+      <li><a href="#en-download">Download</a></li>
+    </ul>
+  </aside>
+</div>
+<nav class="pager">
+  <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
+  <a class="prev" href="gradient-map.html"><span>Previous</span>Gradient Map (UI)</a><a class="next" href="super-palette.html"><span>Next</span>Super Palette</a>
+</nav></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">ea0a7c77</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

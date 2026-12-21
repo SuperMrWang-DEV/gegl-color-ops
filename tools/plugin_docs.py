@@ -3089,6 +3089,7 @@ BRIEF = {
     "hue-saturation": "PS 的色相/饱和度：全图加六个色环区间各记一套 H/S/L，一次改一组，三个滑块，底部色相环直接显示叠加后的结果。",
     "hsl-bands": "RAW 编辑器的 HSL 面板：红 / 橙 / 黄 / 绿 / 青 / 蓝 / 紫 / 洋红八段各记一套 色相 / 饱和度 / 明度，一次改一段，三个滑块；色相带上下两条，下带直接显示八段叠加后的结果。",
     "gradient-map": "非破坏性的渐变映射：直接读 GIMP 自己的渐变列表（自带 + 用户渐变），每行带小色带预览，选中即把渐变采样成色标挂成可重编辑的活滤镜；亮度来源 / 插值 / 强度 / 反转，渐变存进滤镜随 XCF 走。",
+    "gradient-editor": "Photoshop 风格的渐变编辑器：下方颜色标、上方不透明度标，点色带加标、拖动改位置、双击改色、右键删除；棋盘格衬底预览，可载入 GIMP 渐变当起点，保存直接写进 GIMP 用户渐变目录的原生 .ggr 并刷新渐变列表。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
@@ -3176,6 +3177,7 @@ TITLE_EN = {
     "hue-saturation": "Hue/Saturation (UI)",
     "hsl-bands": "HSL 8 Bands (UI)",
     "gradient-map": "Gradient Map (UI)",
+    "gradient-editor": "Gradient Editor",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
@@ -3235,6 +3237,7 @@ BRIEF_EN = {
     "hue-saturation": "One global H/S/L set plus six hue ranges, one at a time, with a hue ring that shows the combined result.",
     "hsl-bands": "The RAW editor's HSL panel: eight hue bands (red, orange, yellow, green, cyan, blue, purple, magenta) each keeping their own hue / saturation / luminance, one band at a time, with a hue strip that previews the combined result.",
     "gradient-map": "A non-destructive Gradient Map: reads GIMP's own gradient list (built-in and user gradients), previews each as a small strip, and attaches the selected gradient as a re-editable live filter; luminance source / interpolation / strength / reverse, with the stops stored in the filter for the XCF.",
+    "gradient-editor": "A Photoshop-style gradient editor: colour stops below the bar and opacity stops above it — click the bar to add, drag to move, double-click to recolour, right-click or Delete to remove; checkerboard preview, load a GIMP gradient as a starting point, and save straight into GIMP's user gradients folder as a native .ggr while refreshing the gradient list.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
@@ -3415,6 +3418,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "hue-saturation": "Color",
         "hsl-bands": "Color",
         "gradient-map": "Color",
+        "gradient-editor": "Tools",
         "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
@@ -3458,6 +3462,7 @@ DEPS = {
     "hue-saturation": ["lb:hue-saturation"],
     "hsl-bands": ["lb:hsl-bands"],
     "gradient-map": ["lb:gradient-map"],
+    "gradient-editor": [],
     "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
@@ -4201,6 +4206,78 @@ PAGES.append(dict(
          往返钳位、对话框列表与默认选中、参数控件双向同步、强度 0 逐字节等于原图、
          黑白渐变出纯灰阶、红蓝渐变只在红蓝之间、真像素对拍 ≤3 码、活滤镜写回与重开
          读回、按色标反查渐变名、重置、参数写进 config。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='gradient-editor',
+    slug='gradient-editor',
+    title='渐变编辑器（Gradient Editor）',
+    tag=('工具', 't-tool'),
+    count='原生 .ggr · PS 风格色标',
+    area='Tools',
+    menu='SuperMrWang → Tools → 渐变编辑器…',
+    menus=['SuperMrWang → Tools → 渐变编辑器…'],
+    menus_en=['SuperMrWang → Tools → Gradient Editor…'],
+    pdb='lb-plugin-gradient-editor(\n    image, drawable, params)',
+    lede="""GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标、上面一排
+   不透明度标，点色带就加、拖着走、双击改色、右键删；做好后直接写进 GIMP
+   用户渐变目录的原生 <code>.ggr</code> 文件并刷新渐变列表，GIMP 自己的渐变工具
+   立刻就能选到。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>跟 Photoshop 一样的操作</h3><span class="pill">点在条上、拖在标上</span></div>
+      <p><b>下方是颜色标</b>，<b>上方是不透明度标</b>。点色带下半加一个颜色标（自动取
+         该处的插值色），点上半加一个不透明度标；按住任意一个标左右拖改位置，相邻
+         两个标之间自动留出 0.1% 的最小间距，两端的标固定不动。选中后在下面面板里
+         改<b>位置 %</b>、<b>颜色</b>（GTK 取色器或 <code>#rrggbb</code> 输入框）或
+         <b>不透明度 %</b>。</p>
+      <p>双击颜色标直接弹取色器，右键任意可删的标当场删掉，<kbd>Delete</kbd> /
+         <kbd>Backspace</kbd> 删当前选中的标；两端不能删。预览条与色带底下都垫棋盘格，
+         半透明渐变看得见。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>从 GIMP 渐变起步</h3><span class="pill">gradients_get_list</span></div>
+      <p>「载入」下拉里是 GIMP 自己的渐变列表（自带 + 用户渐变）。选中后
+         <code>get_uniform_samples(64, False)</code> 采样，读颜色用
+         <code>get_rgba_with_space()</code>（不是会暗一档的 <code>get_rgba()</code>），
+         再各自压掉颜色与不透明度里共线的中间点，还原成两套标；线性渐变只剩
+         两端两条。<b>新建</b>按当前前景色 → 背景色起一条不透明渐变，
+         <b>反转</b>把颜色标与不透明度标一起左右镜像。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>存进 GIMP 原生渐变列表</h3><span class="pill">.ggr 原生文件</span></div>
+      <p>「保存到 GIMP 渐变列表」写的是 GIMP 自己的文本格式
+         <code>GIMP Gradient</code>：把两套标的位置取并集，每个并集位置算出
+         sRGB 编码的 RGBA，相邻两个位置之间就是一段线性段（<code>left mid right
+         r0 g0 b0 a0 r1 g1 b1 a1 0 0 0 0</code>，mid 居中）。文件写到
+         <code>Gimp.directory()/gradients/</code>，随后
+         <code>Gimp.gradients_refresh()</code>、把新渐变设为当前上下文渐变
+         （<code>Gimp.context_set_gradient</code>）。GIMP 的渐变面板、「用渐变填充」
+         对话框、渐变工具马上就能用它。</p>
+      <p>同名保存时先按文件里的 <code>Name:</code> 字段反查现有的 <code>.ggr</code>
+         并覆盖它——GIMP 自己存的用户渐变文件名和名字并不一致（例如
+         <code>无标题.ggr</code> 里写的是「饱和度」），按文件名找会多出一条重名的。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>实现与回归</h3></div>
+      <p>内核在 <code>plugin/_shared/gradient_edit.py</code>，纯 Python 不 import gi：
+         <code>colors [(pos, (r,g,b))]</code> + <code>alphas [(pos, a)]</code>、
+         线性插值、增删移动钳位、采样压缩、<code>.ggr</code> 写读往返、文件名
+         安全化。界面在 <code>plugin/gradient-editor/gradient-editor.py</code>，
+         自绘色带与色标（cairo），事件走真实 GTK 事件链，参数串
+         <code>ge1|name|颜色标|不透明度标</code> 可非交互存盘。</p>
+      <p>回归 <code>check_gradient_editor_ui.py</code> 84 项：内核插值/钳位/端点保护/
+         反转/采样压缩/<code>.ggr</code> 往返、过程注册与菜单、默认前景→背景、
+         参数串恢复、十六进制改色、真实鼠标事件链（加标/拖动/钳位/双击/右键/Delete）、
+         写临时目录与写进真 GIMP 渐变目录后 <code>gradients_get_list</code> 可见、
+         GIMP 读回采样与文档同值、同名覆盖、非交互模式也能存。</p>
     </div>
   </div>""",
 ))

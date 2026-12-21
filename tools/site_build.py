@@ -3084,6 +3084,20 @@ PLUGIN_SPECS = [
                   "图层上的活滤镜，重开读回（按色标反查渐变名），色标随 XCF 保存。",
              shared=["lb_style.py", "live_canvas.py"],
              pdb="lb-plugin-gradient-map(image, drawable, params, output)"),
+        dict(key="gradient-editor", ops=[],
+             name="gegl-color-ops-plugin-gradient-editor.zip",
+             src_dir=os.path.join(ROOT, "plugin", "gradient-editor"),
+             py="gradient-editor.py",
+             menu="渐变编辑器 (Gradient Editor)",
+             menus="    SuperMrWang → Tools → 渐变编辑器…",
+             desc="渐变编辑器：Photoshop 风格的独立渐变编辑窗口。下方一排颜色标、"
+                  "上方一排不透明度标，点色带加标、拖动改位置、选中后改位置 / 颜色 / "
+                  "不透明度、双击改色、右键或 Delete 删除；棋盘格预览。可从 GIMP 渐变"
+                  "列表载入起点、按前景→背景新建、反转。保存写进 GIMP 用户渐变目录的"
+                  "原生 .ggr 文件并刷新渐变列表（同名按 Name 覆盖），立即成为当前上下文"
+                  "渐变。",
+             shared=["lb_style.py", "gradient_edit.py"],
+             pdb="lb-plugin-gradient-editor(image, drawable, params)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),

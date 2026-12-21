@@ -192,6 +192,17 @@
    摆在旁边随取随用，不用反复开关对话框。</summary>
   </entry>
   <entry>
+    <title>插件 · 渐变编辑器（Gradient Editor）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/gradient-editor.html"/>
+    <id>tag:github.com,2026:plugin-gradient-editor</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>GIMP 自带的渐变编辑藏在停靠对话框里：点「新建」得到一条只有两端的渐变，
+   要加色标得按住 Ctrl 点色带，想改不透明度还得切到另一套界面。这支插件照
+   Photoshop 的「渐变编辑器」另做了一个独立窗口——下面一排颜色标、上面一排
+   不透明度标，点色带就加、拖着走、双击改色、右键删；做好后直接写进 GIMP
+   用户渐变目录的原生 .ggr 文件并刷新渐变列表，GIMP </summary>
+  </entry>
+  <entry>
     <title>插件 · 渐变映射（Gradient Map，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/gradient-map.html"/>
     <id>tag:github.com,2026:plugin-gradient-map</id>

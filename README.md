@@ -77,6 +77,7 @@ gegl-color-ops/
 ├── plugin/color-equalizer/   # Python 插件：色彩均衡器（darktable Color Equalizer 风格：三条长条 × 8 节点，色相 / 饱和度 / 明度，取色自动对齐，复用 lb:lch-pull）
 ├── plugin/hsl-bands/         # Python 插件：HSL 八段色相（RAW 编辑器风格：红橙黄绿青蓝紫洋红八段各记一套 H/S/L，一次改一段，色相带预览叠加结果，复用 lb:hsl-bands）
 ├── plugin/gradient-map/      # Python 插件：渐变映射（非破坏性：读 GIMP 自带渐变列表，采样成色标存进 lb:gradient-map 活滤镜，随 XCF 保存）
+├── plugin/gradient-editor/   # Python 插件：渐变编辑器（PS 风格色标/不透明度标，自绘色带，存进 GIMP 用户渐变目录的原生 .ggr 并刷新列表）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -92,9 +93,9 @@ gegl-color-ops/
 ├── tools/site/           # 站点样式源（生成时拷进 docs/assets/）
 │   ├── blog/             #   博客长文正文（中文），英文在 en/blog/
 │   └── en/               #   算子文章与博客的英文正文
-├── tools/plugin_docs.py  # 六十个插件页的正文与卡片文案（plugins/<slug> 文章页用）
+├── tools/plugin_docs.py  # 六十二个插件页的正文与卡片文案（plugins/<slug> 文章页用）
 ├── docs/                 #  GitHub Pages 站点（tools/site_build.py 生成，别手改）
-│   ├── plugins/          #  六十个插件各一篇（菜单结构、原理、用法、实测）
+│   ├── plugins/          #  六十二个插件各一篇（菜单结构、原理、用法、实测）
 │   └── blog/             #  博客长文（中英双版、带目录）
 ├── build/                # 编译产物（build.sh 生成，可随时删）
 └── LICENSE               # GPL-3.0
@@ -1309,6 +1310,31 @@ GIMP 自带的渐变映射是破坏性的：一执行就把像素改掉。这里
 与状态串往返、对话框列表与默认选中、参数控件同步、强度 0 逐字节等于原图、黑白渐变
 出纯灰阶、红蓝渐变只在红蓝之间、真像素对拍 ≤3 码、活滤镜写回与重开读回、按色标反查
 渐变名、重置、参数写进 config）。
+
+### Python 插件：plugin/gradient-editor（渐变编辑器 / Gradient Editor）
+
+GIMP 自带的渐变编辑器藏在停靠对话框里，加色标要 Ctrl 点、不透明度在另一套界面。
+`plugin/gradient-editor` 照 Photoshop 的渐变编辑器另做了一个独立窗口：
+
+- **色标**：下方一排颜色标、上方一排不透明度标。点色带下半加颜色标（取该处插值色），
+  点上半加不透明度标；按住拖动改位置（相邻标之间至少留 0.1%，两端固定）；选中后在
+  面板里改位置 %、颜色（GTK 取色器或 `#rrggbb` 输入框）或不透明度 %；双击颜色标
+  弹取色器；右键删命中的标、Delete / Backspace 删选中的标（两端不可删）。
+- **起点**：载入下拉读 `Gimp.gradients_get_list('')`，用 `get_uniform_samples(64,
+  False)` + `get_rgba_with_space()` 采样，颜色与不透明度各自压掉共线点还原成两套标；
+  新建按前景色→背景色，反转把两套标一起镜像。
+- **存进原生渐变列表**：写 `GIMP Gradient` 文本到 `Gimp.directory()/gradients/`——
+  两套标位置取并集、每点算 sRGB RGBA，相邻位置之间是线性段（mid 居中）；同名保存
+  先按文件里 `Name:` 字段反查现有 `.ggr` 并覆盖（GIMP 的用户渐变文件名常与名字
+  不同，例如 `无标题.ggr` 里是「饱和度」）；随后 `Gimp.gradients_refresh()` 并把
+  新渐变设为当前上下文渐变。纯 Python 内核 `plugin/_shared/gradient_edit.py`
+  （不 import gi），状态串 `ge1|name|颜色标|不透明度标` 支持非交互存盘。
+- 菜单：`SuperMrWang → Tools → 渐变编辑器…`（独立工具，不配对算子）。
+
+回归：`tools/check_gradient_editor_ui.py`（84 条，真 GIMP：内核插值/钳位/端点保护/
+反转/采样压缩/`.ggr` 往返、过程注册与菜单、默认前景→背景、参数串恢复、十六进制改色、
+真实 GTK 事件链（加标/拖动/钳位/双击/右键/Delete）、写临时目录与写进真 GIMP 渐变
+目录后 `gradients_get_list` 可见且采样与文档同值、同名覆盖、非交互存盘）。
 
 ### Python 插件：plugin/cmyk-primary-correction（可选颜色 / Selective Color）
 

@@ -4095,6 +4095,84 @@ PLUGIN_EN["gradient-map"] = dict(
   </div>""",
 )
 
+PLUGIN_EN["gradient-editor"] = dict(
+    lede="""GIMP's own gradient editor lives inside a dockable dialog: New gives you a
+   two-stop ramp, adding a stop means Ctrl-clicking the bar, and opacity lives on a
+   different page. This plug-in builds a separate window modelled on Photoshop's
+   Gradient Editor — colour stops below the bar, opacity stops above it, click to
+   add, drag to move, double-click to recolour, right-click to remove. When it looks
+   right, save straight into GIMP's user gradients folder as a native
+   <code>.ggr</code> file and refresh the gradient list, so GIMP's own gradient tool
+   can use it immediately.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The same gestures as Photoshop</h3><span class="pill">click the bar, drag the stops</span></div>
+      <p><b>Colour stops below</b>, <b>opacity stops above</b>. Click the lower half of the
+         bar to add a colour stop (taking the interpolated colour there), click the
+         upper half to add an opacity stop; drag any stop sideways to move it, with a
+         0.1% minimum gap between neighbours and the two end stops pinned. With a stop
+         selected, edit <b>Position %</b>, <b>Colour</b> (GTK colour chooser or a
+         <code>#rrggbb</code> entry) or <b>Opacity %</b> in the panel below.</p>
+      <p>Double-clicking a colour stop opens the colour chooser; right-clicking any
+         removable stop deletes it on the spot, and <kbd>Delete</kbd> /
+         <kbd>Backspace</kbd> removes the selected stop. The end stops cannot be
+         deleted. Both the preview strip and the editing bar sit on a checkerboard so
+         semi-transparent gradients stay readable.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Start from a GIMP gradient</h3><span class="pill">gradients_get_list</span></div>
+      <p>The Load menu lists GIMP's own gradients (built-in and user ones). The chosen
+         one is sampled with <code>get_uniform_samples(64, False)</code>, reading
+         colours through <code>get_rgba_with_space()</code> (not the darker linear
+         <code>get_rgba()</code>), then collinear interior points are dropped
+         separately for colour and opacity to recover both stop lists; a linear ramp
+         shrinks back to its two ends. <b>New</b> starts an opaque foreground →
+         background ramp, <b>Reverse</b> mirrors both colour and opacity stops.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Saving into GIMP's native gradient list</h3><span class="pill">native .ggr</span></div>
+      <p>Save writes GIMP's own text format, <code>GIMP Gradient</code>: the union of
+         colour-stop and opacity-stop positions is taken, each position evaluates to
+         an sRGB-encoded RGBA, and each neighbouring pair becomes a linear segment
+         (<code>left mid right r0 g0 b0 a0 r1 g1 b1 a1 0 0 0 0</code>, mid centred).
+         The file goes into <code>Gimp.directory()/gradients/</code>; then
+         <code>Gimp.gradients_refresh()</code> runs and the new gradient becomes the
+         current context gradient (<code>Gimp.context_set_gradient</code>), so GIMP's
+         Gradients dock, the Gradient Fill dialog and the gradient tool can use it at
+         once.</p>
+      <p>When saving under an existing name, the plug-in first looks up an existing
+         <code>.ggr</code> by its <code>Name:</code> field and overwrites that file —
+         GIMP's own user gradients often have file names that differ from their
+         gradient name (a file still carrying GIMP's generic untitled file name can
+         hold a gradient called "Saturation"), and matching by file name would leave
+         two gradients with the same name.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Implementation and regression</h3></div>
+      <p>The core lives in <code>plugin/_shared/gradient_edit.py</code>, pure Python
+         with no gi import: <code>colors [(pos, (r,g,b))]</code> plus
+         <code>alphas [(pos, a)]</code>, linear interpolation, clamped add / move /
+         remove, sample compaction, <code>.ggr</code> write/read round-trip and
+         filename sanitising. The UI is
+         <code>plugin/gradient-editor/gradient-editor.py</code>: cairo-drawn bar and
+         stops, real GTK events, and a state string
+         <code>ge1|name|colour stops|opacity stops</code> that can also save
+         non-interactively.</p>
+      <p><code>check_gradient_editor_ui.py</code> covers 84 checks: core
+         interpolation / clamping / endpoint protection / reverse / sample compaction /
+         <code>.ggr</code> round-trip, registration and menu, foreground → background
+         default, state round-trip, hex recolouring, the real mouse event chain (add,
+         drag, clamp, double-click, right-click, Delete), saving to a temporary folder
+         and to the real GIMP gradients folder with <code>gradients_get_list</code>
+         seeing it, GIMP sampling matching the document, same-name overwrite, and
+         non-interactive saving.</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["black-white"] = dict(
     lede="""The classic editor's Black & White: six hue sliders (red, yellow, green,
    cyan, blue, magenta) decide how much each colour family contributes to the grey

@@ -132,6 +132,7 @@ SUITES = [
     ("check_hue_saturation_ui", "gimp"),
     ("check_hsl_bands_ui", "gimp"),
     ("check_gradient_map_ui", "gimp"),
+    ("check_gradient_editor_ui", "gimp"),
     ("check_cmyk_primary", "gimp"),
     # Tricks 六配方：要真图层、真滤镜栈（混合模式与命名都在合成结果上量）
     ("check_tricks", "gimp"),

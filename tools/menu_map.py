@@ -571,6 +571,7 @@ def _build():
         ("lb-plugin-tricks-sketch", "线稿提取(UI)…", "Line art (UI)…", "tricks"),
         ("lb-plugin-tricks-faded", "褪色胶片(UI)…", "Faded film (UI)…", "tricks"),
         ("lb-plugin-super-palette", "超级色板…", "Super palette…", "super-palette"),
+        ("lb-plugin-gradient-editor", "渐变编辑器…", "Gradient Editor…", "gradient-editor"),
     ]
     groups.append({
         "name": "Tools", "en": "Tools", "paired": False,
