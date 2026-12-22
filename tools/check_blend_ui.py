@@ -469,6 +469,19 @@ pump(320)
 ok("切混合模式后预览层跟着变（正常 → 源亮度）",
    abs(pixel(pv_layers()[0])[0] - luma3) <= 1,
    str(pixel(pv_layers()[0])))
+pchk = c3['preview_chk']
+pcard = pchk.get_parent()
+body = pcard.get_parent() if pcard is not None else None
+bkids = body.get_children() if body is not None else []
+tcol = pcard.get_children()[-1] if pcard is not None else None
+ok("预览区在对话框右侧（与主卡片并排，位于其后）",
+   body is not None and len(bkids) == 2 and bkids[0] is c3['card']
+   and bkids[1] is pcard,
+   str(bkids))
+ok("预览缩略图竖直排列",
+   tcol is not None
+   and tcol.get_orientation() == Gtk.Orientation.VERTICAL
+   and len(tcol.get_children()) == 2)
 th = pv3.thumbs
 ok("应用图像有两张缩略图（源通道 / 结果）",
    'src' in th and 'res' in th

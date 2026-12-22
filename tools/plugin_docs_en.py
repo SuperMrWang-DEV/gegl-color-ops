@@ -5003,11 +5003,12 @@ PLUGIN_EN["apply-image"] = dict(
          Luminosity, 26 in all, with Chinese display names taken from that table. Scale and
          offset are editable only for <b>Linear Dodge (Add)</b> and <b>Subtract</b> and grey
          out for every other mode.</p>
-      <p><b>Preview</b>: a Preview section below Result has "Preview on canvas" ticked by
-         default — a temporary layer sits above the target layer on the canvas and follows
-         any control change after ~0.14 s; unticking the box or closing the dialog removes
-         it without touching the real layer. Two thumbnails underneath show the source
-         channel (after inversion) and the computed result, refreshed with the controls.</p>
+      <p><b>Preview</b>: a vertical Preview card on the right of the dialog has "Preview on
+         canvas" ticked by default — a temporary layer sits above the target layer on the
+         canvas and follows any control change after ~0.14 s; unticking the box or closing
+         the dialog removes it without touching the real layer. Two thumbnails stacked
+         below show the source channel (after inversion) and the computed result, refreshed
+         with the controls.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:apply-image</span></div>
@@ -5036,8 +5037,8 @@ PLUGIN_EN["apply-image"] = dict(
          section order, defaults and control linkage, real pixels with an inverted source
          channel (Gray / Red / Blue), a non-interactive PDB run with
          <code>invert-source</code>, and the live preview (temp layer updates / toggle
-         removal / cleanup on close, real layer untouched; source-channel and result
-         thumbnails).</p>
+         removal / cleanup on close, real layer untouched; right-hand vertical preview
+         card and source-channel / result thumbnails).</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>
@@ -5069,12 +5070,12 @@ PLUGIN_EN["calculations"] = dict(
          selection" switch underneath.</p>
       <p>As in Apply Image, the blend-mode dropdown and names and the channel order come
          from the same table the GEGL operator uses.</p>
-      <p><b>Preview</b>: the Preview section has "Preview on canvas" ticked by default; a
-         temporary layer above the target follows every control (selection / new-channel
-         results are shown as a grey temp layer, layer Alpha as a copy of the target with
-         the computed alpha). Three thumbnails show Source 1 (after inversion), Source 2
-         and the result. Untick or close the dialog and the temp layer is gone; the real
-         layer is never touched.</p>
+      <p><b>Preview</b>: a vertical Preview card on the right has "Preview on canvas" ticked
+         by default; a temporary layer above the target follows every control (selection /
+         new-channel results are shown as a grey temp layer, layer Alpha as a copy of the
+         target with the computed alpha). Three thumbnails stacked below show Source 1
+         (after inversion), Source 2 and the result. Untick or close the dialog and the temp
+         layer is gone; the real layer is never touched.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:calculations</span></div>

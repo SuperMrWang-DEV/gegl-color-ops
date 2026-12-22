@@ -982,22 +982,22 @@ class _Preview:
             pass
 
 
-def _add_preview_section(card, kind, image, drawable, dlg, triggers,
+def _add_preview_section(body, kind, image, drawable, dlg, triggers,
                          thumb_defs, ctx):
-    """结果区之后加「预览」：画布实时预览开关 + 通道 / 结果缩略图。"""
-    card.add(ST.sect(_("Preview")))
-    prow = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
-    prow.add(_plabel("", 56))
+    """右侧竖排「预览」卡片：画布实时预览开关 + 自上而下排列的通道 / 结果缩略图。"""
+    pcard = ST.card(8)
+    pcard.set_valign(Gtk.Align.START)
+    body.add(pcard)
+    pcard.add(ST.sect(_("Preview")))
     chk = _check(_("Preview on canvas"))
     chk.set_active(True)
     chk.set_tooltip_text(
         _("Show the computed result live on the image (temporary layer, "
           "removed when the dialog closes)"))
-    prow.add(chk)
-    card.add(prow)
+    pcard.add(chk)
 
-    trow = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
-    card.add(trow)
+    tcol = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
+    pcard.add(tcol)
     pv = _Preview(kind, image, drawable)
     for key, caption in thumb_defs:
         col = Gtk.Box.new(Gtk.Orientation.VERTICAL, 3)
@@ -1008,7 +1008,7 @@ def _add_preview_section(card, kind, image, drawable, dlg, triggers,
         area.set_halign(Gtk.Align.START)
         area.connect('draw', lambda w, cr, k=key: pv.draw(w, cr, k))
         col.add(area)
-        trow.add(col)
+        tcol.add(col)
         pv.add_thumb(key, area)
 
     if not pv.enabled:
@@ -1055,11 +1055,15 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
         outer.add(ST.header("CALCULATIONS", _("Calculations"),
                             _("PS layout · result to selection / channel / "
                               "grey layer")))
+    body = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 12)
+    body.set_hexpand(True)
+    outer.add(body)
     card = ST.card(8)
     card.set_hexpand(True)
-    outer.add(card)
+    body.add(card)
 
-    ctx = {'kind': kind, 'dlg': dlg, 'card': card, 'proc_name': proc_name}
+    ctx = {'kind': kind, 'dlg': dlg, 'card': card, 'body': body,
+           'proc_name': proc_name}
     if is_apply:
         # -- 源 -----------------------------------------------------------------
         card.add(ST.sect(_("Source")))
@@ -1134,7 +1138,7 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
             'collect': collect,
         })
         _add_preview_section(
-            card, 'apply', image, drawable, dlg,
+            body, 'apply', image, drawable, dlg,
             [src.img_c, src.lay_c, schan, inv_src, blend_c, opacity, keep,
              scale_n, offset_n, target_c, res_c,
              mask.use, mask.picker.img_c, mask.picker.lay_c, mask.chan,
@@ -1217,7 +1221,7 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
         'load_sel': load_sel, 'collect': collect,
     })
     _add_preview_section(
-        card, 'calc', image, drawable, dlg,
+        body, 'calc', image, drawable, dlg,
         [srcs[0][0].img_c, srcs[0][0].lay_c, srcs[0][1], srcs[0][2],
          srcs[1][0].img_c, srcs[1][0].lay_c, srcs[1][1], srcs[1][2],
          blend_c, opacity, scale_n, offset_n, res_c, range_c, load_sel,
