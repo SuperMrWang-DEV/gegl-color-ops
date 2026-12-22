@@ -4,7 +4,7 @@
  SuperMrWang · Combo —— GIMP 常用操作一键面板（TK9 Combo 风格）
  ---------------------------------------------------------------------------
  purpose   把日常修图最常点的 GIMP 操作收进一个面板：图层、选区、蒙版、
-           变换、图像，共 30 个按钮；点击即作用于当前图像 / 当前图层，
+           变换、图像、颜色，共 55 个按钮；点击即作用于当前图像 / 当前图层，
            每步一个 undo group，可用 Ctrl+Z 回退。
  menu      SuperMrWang → Tools → Combo…
  usage     选一个栅格图层 → 菜单项 → 点按钮；面板不关闭，可连续点。
@@ -59,6 +59,20 @@ ACTION_GROUPS = (
          _("Shrink the layer to the active selection")),
         ('delete-layer', _("Delete layer"),
          _("Remove the current layer (disabled for the last layer)")),
+        ('raise-layer', _("Raise layer"),
+         _("Move the current layer one step up")),
+        ('lower-layer', _("Lower layer"),
+         _("Move the current layer one step down")),
+        ('layer-to-top', _("Layer to top"),
+         _("Move the current layer to the top of the stack")),
+        ('layer-to-bottom', _("Layer to bottom"),
+         _("Move the current layer to the bottom of the stack")),
+        ('lock-alpha', _("Toggle lock alpha"),
+         _("Toggle transparency lock on the current layer")),
+        ('set-opacity-50', _("Opacity 50%"),
+         _("Set the current layer opacity to 50%")),
+        ('set-opacity-100', _("Opacity 100%"),
+         _("Set the current layer opacity to 100%")),
     ]),
     (_("Selection"), [
         ('select-all', _("Select all"), _("Select the whole image")),
@@ -70,6 +84,10 @@ ACTION_GROUPS = (
         ('shrink', _("Shrink 4 px"), _("Shrink the selection by 4 px")),
         ('save-selection', _("Selection to channel"),
          _("Save the active selection as a new channel")),
+        ('selection-border', _("Border 4 px"),
+         _("Add a 4 px border around the active selection")),
+        ('selection-sharpen', _("Sharpen selection"),
+         _("Remove antialiasing fringes from the selection")),
     ]),
     (_("Mask"), [
         ('mask-white', _("Add white mask"),
@@ -84,6 +102,10 @@ ACTION_GROUPS = (
          _("Discard the layer mask without changing pixels")),
         ('mask-toggle', _("Show / hide mask"),
          _("Toggle mask display without changing pixels")),
+        ('mask-invert', _("Invert mask"),
+         _("Invert the layer mask greyscale")),
+        ('mask-to-selection', _("Mask to selection"),
+         _("Load the layer mask as the active selection")),
     ]),
     (_("Transform"), [
         ('rotate-90', _("Rotate 90° CW"),
@@ -94,6 +116,14 @@ ACTION_GROUPS = (
          _("Mirror the layer left to right")),
         ('flip-v', _("Flip vertical"),
          _("Mirror the layer top to bottom")),
+        ('rotate-90-ccw', _("Rotate 90° CCW"),
+         _("Rotate the current layer 90 degrees counterclockwise")),
+        ('scale-layer-half', _("Scale layer 50%"),
+         _("Scale the current layer to half size")),
+        ('scale-layer-double', _("Scale layer 200%"),
+         _("Scale the current layer to double size")),
+        ('clear-layer', _("Clear layer"),
+         _("Clear the current layer to transparency")),
     ]),
     (_("Image"), [
         ('duplicate-image', _("Duplicate image"),
@@ -106,6 +136,28 @@ ACTION_GROUPS = (
          _("Resize the canvas so all layers fit")),
         ('copy-visible', _("Copy visible"),
          _("Copy the merged visible pixels to the clipboard")),
+        ('image-flip-h', _("Flip image horizontal"),
+         _("Mirror the whole image left to right")),
+        ('image-flip-v', _("Flip image vertical"),
+         _("Mirror the whole image top to bottom")),
+        ('image-rotate-90', _("Rotate image 90°"),
+         _("Rotate the whole image 90 degrees clockwise")),
+        ('image-scale-half', _("Scale image 50%"),
+         _("Scale the whole image to half size")),
+        ('grayscale', _("Convert to grayscale"),
+         _("Convert the image to grayscale colour mode")),
+        ('rgb', _("Convert to RGB"),
+         _("Convert the image back to RGB colour mode")),
+    ]),
+    (_("Colour"), [
+        ('invert', _("Invert colours"),
+         _("Invert the colours of the current layer")),
+        ('desaturate', _("Desaturate"),
+         _("Remove colour from the current layer (luminance)")),
+        ('auto-levels', _("Auto levels"),
+         _("Stretch the current layer levels automatically")),
+        ('equalize', _("Equalize histogram"),
+         _("Equalize the histogram of the current layer")),
     ]),
 )
 
@@ -146,12 +198,16 @@ def _apply_action(image, drawable, key):
     if key not in ACTION_KEYS:
         return False, _("Unknown action: %s") % key
 
-    # 选区动作不需要图层；其余动作都要一个顶层图层。
-    need_layer = not key in ('select-all', 'select-none', 'selection-invert',
-                             'feather', 'grow', 'shrink', 'save-selection',
-                             'flatten', 'merge-visible', 'duplicate-image',
-                             'crop-image-to-selection', 'autocrop',
-                             'resize-to-layers', 'copy-visible')
+    # 选区 / 整幅图像动作不需要图层；其余动作都要一个顶层图层。
+    no_layer = ('select-all', 'select-none', 'selection-invert',
+                'feather', 'grow', 'shrink', 'save-selection',
+                'selection-border', 'selection-sharpen',
+                'flatten', 'merge-visible', 'duplicate-image',
+                'crop-image-to-selection', 'autocrop',
+                'resize-to-layers', 'copy-visible',
+                'image-flip-h', 'image-flip-v', 'image-rotate-90',
+                'image-scale-half', 'grayscale', 'rgb')
+    need_layer = key not in no_layer
     lay = None
     if need_layer:
         lay, err = _layer_of(image, drawable)
@@ -209,6 +265,19 @@ def _apply_action(image, drawable, key):
         nxt = image.get_layers()[min(1, len(image.get_layers()) - 1)]
         image.remove_layer(lay)
         _select(image, nxt)
+    elif key in ('raise-layer', 'lower-layer'):
+        moved = (image.raise_item(lay) if key == 'raise-layer'
+                 else image.lower_item(lay))
+        return (True, _("Done: %s") % key) if moved else \
+            (False, _("Layer cannot move further in that direction"))
+    elif key == 'layer-to-top':
+        image.raise_item_to_top(lay)
+    elif key == 'layer-to-bottom':
+        image.lower_item_to_bottom(lay)
+    elif key == 'lock-alpha':
+        lay.set_lock_alpha(not bool(lay.get_lock_alpha()))
+    elif key in ('set-opacity-50', 'set-opacity-100'):
+        lay.set_opacity(50.0 if key == 'set-opacity-50' else 100.0)
     elif key == 'select-all':
         Gimp.Selection.all(image)
     elif key == 'select-none':
@@ -225,6 +294,13 @@ def _apply_action(image, drawable, key):
         if image.get_selection().is_empty(image):
             return False, _("No active selection")
         image.get_selection().save(image)
+    elif key in ('selection-border', 'selection-sharpen'):
+        if image.get_selection().is_empty(image):
+            return False, _("No active selection")
+        if key == 'selection-border':
+            Gimp.Selection.border(image, 4)
+        else:
+            Gimp.Selection.sharpen(image)
     elif key in ('mask-white', 'mask-black', 'mask-selection'):
         if lay.get_mask() is not None:
             return False, _("Layer already has a mask")
@@ -242,9 +318,18 @@ def _apply_action(image, drawable, key):
         if lay.get_mask() is None:
             return False, _("Layer has no mask")
         lay.set_show_mask(not bool(lay.get_show_mask()))
-    elif key in ('rotate-90', 'rotate-180'):
-        kind = (Gimp.RotationType.DEGREES90 if key == 'rotate-90'
-                else Gimp.RotationType.DEGREES180)
+    elif key == 'mask-invert':
+        if lay.get_mask() is None:
+            return False, _("Layer has no mask")
+        lay.get_mask().invert()
+    elif key == 'mask-to-selection':
+        if lay.get_mask() is None:
+            return False, _("Layer has no mask")
+        image.select_item(Gimp.ChannelOps.REPLACE, lay.get_mask())
+    elif key in ('rotate-90', 'rotate-180', 'rotate-90-ccw'):
+        kind = {'rotate-90': Gimp.RotationType.DEGREES90,
+                'rotate-180': Gimp.RotationType.DEGREES180,
+                'rotate-90-ccw': Gimp.RotationType.DEGREES270}[key]
         transformed = lay.transform_rotate_simple(kind, True, 0.0, 0.0)
         _select(image, transformed)
     elif key in ('flip-h', 'flip-v'):
@@ -252,6 +337,13 @@ def _apply_action(image, drawable, key):
                 else Gimp.OrientationType.VERTICAL)
         transformed = lay.transform_flip_simple(kind, True, 0.0)
         _select(image, transformed)
+    elif key in ('scale-layer-half', 'scale-layer-double'):
+        factor = 0.5 if key == 'scale-layer-half' else 2.0
+        nw = max(1, int(lay.get_width() * factor))
+        nh = max(1, int(lay.get_height() * factor))
+        lay.scale(nw, nh, False)
+    elif key == 'clear-layer':
+        lay.fill(Gimp.FillType.TRANSPARENT)
     elif key == 'duplicate-image':
         new = image.duplicate()
         try:
@@ -271,6 +363,32 @@ def _apply_action(image, drawable, key):
     elif key == 'copy-visible':
         if not Gimp.edit_copy_visible(image):
             return False, _("Nothing to copy")
+    elif key in ('image-flip-h', 'image-flip-v'):
+        kind = (Gimp.OrientationType.HORIZONTAL if key == 'image-flip-h'
+                else Gimp.OrientationType.VERTICAL)
+        image.flip(kind)
+    elif key == 'image-rotate-90':
+        image.rotate(Gimp.RotationType.DEGREES90)
+    elif key == 'image-scale-half':
+        nw = max(1, image.get_width() // 2)
+        nh = max(1, image.get_height() // 2)
+        image.scale(nw, nh)
+    elif key == 'grayscale':
+        if image.get_base_type() == Gimp.ImageBaseType.GRAY:
+            return False, _("Image is already grayscale")
+        image.convert_grayscale()
+    elif key == 'rgb':
+        if image.get_base_type() == Gimp.ImageBaseType.RGB:
+            return False, _("Image is already RGB")
+        image.convert_rgb()
+    elif key == 'invert':
+        lay.invert()
+    elif key == 'desaturate':
+        lay.desaturate(Gimp.DesaturateMode.LUMINANCE)
+    elif key == 'auto-levels':
+        lay.levels_stretch()
+    elif key == 'equalize':
+        lay.equalize()
     return True, _("Done: %s") % dict(
         (k, l) for _t, items in ACTION_GROUPS for k, l, _d in items)[key]
 
@@ -311,7 +429,7 @@ def build_dialog(proc_name=None, image=None, drawable=None):
     box = dlg.get_content_area()
     box.add(ST.header("CB", _("Combo"),
                       _("One-click GIMP actions on the current image / layer")))
-    hint = ST.label(_("Click a button to act on the current layer; "
+    hint = ST.label(_("Click a button to act on the current image / layer; "
                       "every step is one undo group."), cls='lb-dim')
     box.add(hint)
 
@@ -377,7 +495,7 @@ class ComboPlugin(Gimp.PlugIn):
         procedure.set_menu_label(_("Combo…"))
         procedure.set_documentation(
             _("One-click panel of common GIMP layer / selection / mask / "
-              "transform / image actions"),
+              "transform / image / colour actions"),
             _("A TK9-Combo-style panel: click a button to run a common GIMP "
               "action on the current top-level layer; each action is one "
               "undo group. The same actions can be called non-interactively."),

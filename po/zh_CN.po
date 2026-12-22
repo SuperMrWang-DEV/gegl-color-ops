@@ -6891,3 +6891,156 @@ msgstr "图层没有蒙版"
 
 msgid "Nothing to copy"
 msgstr "没有可复制的内容"
+
+msgid "Raise layer"
+msgstr "图层上移一层"
+
+msgid "Move the current layer one step up"
+msgstr "把当前图层向上移动一层"
+
+msgid "Lower layer"
+msgstr "图层下移一层"
+
+msgid "Move the current layer one step down"
+msgstr "把当前图层向下移动一层"
+
+msgid "Layer to top"
+msgstr "图层置顶"
+
+msgid "Move the current layer to the top of the stack"
+msgstr "把当前图层移到图层栈顶部"
+
+msgid "Layer to bottom"
+msgstr "图层置底"
+
+msgid "Move the current layer to the bottom of the stack"
+msgstr "把当前图层移到图层栈底部"
+
+msgid "Toggle lock alpha"
+msgstr "切换锁定 alpha"
+
+msgid "Toggle transparency lock on the current layer"
+msgstr "切换当前图层的透明度锁定"
+
+msgid "Opacity 50%"
+msgstr "不透明度 50%"
+
+msgid "Set the current layer opacity to 50%"
+msgstr "把当前图层不透明度设为 50%"
+
+msgid "Opacity 100%"
+msgstr "不透明度 100%"
+
+msgid "Set the current layer opacity to 100%"
+msgstr "把当前图层不透明度设为 100%"
+
+msgid "Layer cannot move further in that direction"
+msgstr "图层已无法再往该方向移动"
+
+msgid "Border 4 px"
+msgstr "选区加边框 4 像素"
+
+msgid "Add a 4 px border around the active selection"
+msgstr "给当前选区四周添加 4 像素边框"
+
+msgid "Sharpen selection"
+msgstr "锐化选区"
+
+msgid "Remove antialiasing fringes from the selection"
+msgstr "去掉选区的抗锯齿边缘"
+
+msgid "Mask to selection"
+msgstr "蒙版转选区"
+
+msgid "Load the layer mask as the active selection"
+msgstr "把图层蒙版载入为当前选区"
+
+msgid "Rotate 90° CCW"
+msgstr "逆时针旋转 90°"
+
+msgid "Rotate the current layer 90 degrees counterclockwise"
+msgstr "把当前图层逆时针旋转 90 度"
+
+msgid "Scale layer 50%"
+msgstr "图层缩小到 50%"
+
+msgid "Scale the current layer to half size"
+msgstr "把当前图层缩小一半"
+
+msgid "Scale layer 200%"
+msgstr "图层放大到 200%"
+
+msgid "Scale the current layer to double size"
+msgstr "把当前图层放大一倍"
+
+msgid "Clear layer"
+msgstr "清空图层"
+
+msgid "Clear the current layer to transparency"
+msgstr "把当前图层清除为透明"
+
+msgid "Flip image horizontal"
+msgstr "整图水平翻转"
+
+msgid "Mirror the whole image left to right"
+msgstr "整幅图像左右镜像"
+
+msgid "Flip image vertical"
+msgstr "整图垂直翻转"
+
+msgid "Mirror the whole image top to bottom"
+msgstr "整幅图像上下镜像"
+
+msgid "Rotate image 90°"
+msgstr "整图旋转 90°"
+
+msgid "Rotate the whole image 90 degrees clockwise"
+msgstr "把整幅图像顺时针旋转 90 度"
+
+msgid "Scale image 50%"
+msgstr "整图缩小到 50%"
+
+msgid "Scale the whole image to half size"
+msgstr "把整幅图像缩小一半"
+
+msgid "Convert to grayscale"
+msgstr "转为灰度"
+
+msgid "Convert the image to grayscale colour mode"
+msgstr "把图像转换为灰度模式"
+
+msgid "Image is already grayscale"
+msgstr "图像已是灰度模式"
+
+msgid "Convert to RGB"
+msgstr "转为 RGB"
+
+msgid "Convert the image back to RGB colour mode"
+msgstr "把图像转换回 RGB 模式"
+
+msgid "Image is already RGB"
+msgstr "图像已是 RGB 模式"
+
+msgid "Invert colours"
+msgstr "反相颜色"
+
+msgid "Invert the colours of the current layer"
+msgstr "把当前图层的颜色反相"
+
+msgid "Auto levels"
+msgstr "自动色阶"
+
+msgid "Stretch the current layer levels automatically"
+msgstr "自动拉伸当前图层的色阶"
+
+msgid "Equalize histogram"
+msgstr "直方图均衡化"
+
+msgid "Equalize the histogram of the current layer"
+msgstr "均衡化当前图层的直方图"
+
+msgid "One-click panel of common GIMP layer / selection / mask / transform / image / colour actions"
+msgstr "集成 GIMP 常用图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色操作的一键面板"
+
+msgid "Click a button to act on the current image / layer; every step is one undo group."
+msgstr "点按钮即作用于当前图像 / 图层；每一步都是一次可撤销操作。"

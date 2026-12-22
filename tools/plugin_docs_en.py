@@ -5128,19 +5128,25 @@ PLUGIN_EN["calculations"] = dict(
 
 PLUGIN_EN["combo"] = dict(
     lede="""A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
-   transform / image commands gathered into 30 one-click buttons. Each click acts on
-   the current top-level layer and forms one undo group, so Ctrl+Z steps back normally.""",
+   transform / image / colour commands gathered into 55 one-click buttons. Each click
+   acts on the current top-level layer or the whole image and forms one undo group,
+   so Ctrl+Z steps back normally.""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>Five groups, 30 buttons</h3><span class="pill">Tools</span></div>
+      <div class="dl-head"><h3>Six groups, 55 buttons</h3><span class="pill">Tools</span></div>
       <p><b>Layer</b> — duplicate, merge down, merge visible, flatten, new transparent
-         layer, layer to image size, crop layer to selection, delete layer.<br>
+         layer, layer to image size, crop layer to selection, delete layer, raise /
+         lower / to top / to bottom, lock alpha, opacity 50% / 100%.<br>
          <b>Selection</b> — all / none / invert, feather 8 px, grow / shrink 4 px,
-         selection to channel.<br>
-         <b>Mask</b> — add white / black / selection mask, apply / delete / toggle mask.<br>
-         <b>Transform</b> — rotate 90° / 180°, flip horizontal / vertical.<br>
+         selection to channel, border 4 px, sharpen selection.<br>
+         <b>Mask</b> — add white / black / selection mask, apply / delete / toggle mask,
+         invert mask, mask to selection.<br>
+         <b>Transform</b> — rotate 90° / 180° / 90° CCW, flip horizontal / vertical,
+         scale layer 50% / 200%, clear layer.<br>
          <b>Image</b> — duplicate image, crop to selection, auto-crop, fit canvas to
-         layers, copy visible.</p>
+         layers, copy visible, flip image horizontal / vertical, rotate image 90°,
+         scale image 50%, convert to grayscale / RGB.<br>
+         <b>Colour</b> — invert colours, desaturate, auto levels, equalize histogram.</p>
       <p>Every action is wrapped in <code>undo_group_start/end</code> and followed by a
          display flush, so the built-in Undo/Redo history works as usual. The panel
          stays open between clicks; a status line reports what just ran.</p>
@@ -5152,9 +5158,9 @@ PLUGIN_EN["combo"] = dict(
          <code>mask-white</code>) in non-interactive mode. Image-level actions such as
          <code>flatten</code> and <code>duplicate-image</code> ignore the drawable.
          Top-level raster layers only — merge a group before using the panel.</p>
-      <p>The 44-check regression <code>tools/check_combo_ui.py</code> covers all 30
-         buttons, real layer / selection / mask / transform / image effects, button
-         clicks, and the non-interactive PDB.</p>
+      <p>The 74-check regression <code>tools/check_combo_ui.py</code> covers all 55
+         buttons, real layer / selection / mask / transform / image / colour effects,
+         button clicks, and the non-interactive PDB.</p>
     </div>
   </div>""",
 )

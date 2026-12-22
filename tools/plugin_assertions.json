@@ -1,6 +1,6 @@
 {
   "note": "由 tools/run_plugin_checks.py 生成，勿手改。站点构建读 total。",
-  "generated": "2026-12-22 19:24:57",
+  "generated": "2026-12-22 20:09:56",
   "suites": {
     "check_ai_inpaint": 461,
     "check_comfy_launcher": 54,
@@ -29,7 +29,7 @@
     "check_replace_color_ui": 81,
     "check_point_color_ui": 80,
     "check_blend_ui": 119,
-    "check_combo_ui": 44,
+    "check_combo_ui": 74,
     "check_edit_filter": 30,
     "check_denoise_family": 21,
     "check_stack_denoise_gimp": 22,
@@ -93,5 +93,5 @@
     "check_cmyk_primary": 26,
     "check_tricks": 43
   },
-  "total": 10196
+  "total": 10226
 }

@@ -3092,7 +3092,7 @@ BRIEF = {
     "gradient-editor": "Photoshop 风格的渐变编辑器：下方颜色标、上方不透明度标，点色带加标、拖动改位置、双击改色、右键删除；棋盘格衬底预览，可载入 GIMP 渐变当起点，保存直接写进 GIMP 用户渐变目录的原生 .ggr 并刷新渐变列表。",
     "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
     "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
-    "combo": "把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像五组共 30 个按钮，点一下就执行，每步可撤销。",
+    "combo": "把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色六组共 55 个按钮，点一下就执行，每步可撤销。",
     "point-color": "RAW 编辑器的点颜色：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围（各 0…100）与平滑度圈出同气质的一片颜色，只对这片颜色做三轴偏移；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "apply-image": "PS「应用图像」版式插件：源图像 / 图层 / 通道（可反相）→ 混合模式 / 不透明度 / 缩放补偿（仅加法与减法）→ 第三张图做蒙版 → 写回当前图层或新建灰度层；跨图跨层、结果落到像素，区别于只作用于单层的 lb:apply-image 算子。",
     "calculations": "PS「计算」版式插件：两个通道源各自选图 / 图层 / 通道 / 反相，混合后落入选区、新建 Alpha 通道、灰度层或写入图层 Alpha，还能同时载入选区；区别于单层的 lb:calculations 算子。",
@@ -3252,7 +3252,7 @@ BRIEF_EN = {
     "gradient-editor": "A Photoshop-style gradient editor: colour stops below the bar and opacity stops above it — click the bar to add, drag to move, double-click to recolour, right-click or Delete to remove; checkerboard preview, load a GIMP gradient as a starting point, and save straight into GIMP's user gradients folder as a native .ggr while refreshing the gradient list.",
     "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
     "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
-    "combo": "A one-click panel of common GIMP actions: layer, selection, mask, transform and image — 30 buttons in five groups, each an undo group.",
+    "combo": "A one-click panel of common GIMP actions: layer, selection, mask, transform, image and colour — 55 buttons in six groups, each an undo group.",
     "point-color": "RAW-editor Point Color: pick one colour, select similar pixels with independent hue / saturation / lightness range windows (0…100 each) and smoothness, then shift hue / saturation / lightness only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "apply-image": "A Photoshop-layout Apply Image plug-in: source image / layer / channel (with invert) → blend mode / opacity / scale & offset (Add and Subtract only) → mask from a third image → write back to the current layer or to a new grey layer; cross-image and cross-layer, result lands in pixels — unlike the single-layer lb:apply-image operator.",
     "calculations": "A Photoshop-layout Calculations plug-in: each of the two sources picks image / layer / channel / invert, then the blended result goes to a selection, a new alpha channel, a grey layer or the layer alpha, optionally loading it as the selection too — unlike the single-layer lb:calculations operator.",
@@ -5799,28 +5799,34 @@ PAGES.append(dict(
     slug='combo',
     title='组合面板（Combo）',
     title_en='Combo',
-    brief='把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像五组共 30 个按钮，点一下就执行，每步可撤销。',
-    brief_en='A one-click panel of common GIMP actions: layer, selection, mask, transform and image — 30 buttons in five groups, each an undo group.',
+    brief='把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色六组共 55 个按钮，点一下就执行，每步可撤销。',
+    brief_en='A one-click panel of common GIMP actions: layer, selection, mask, transform, image and colour — 55 buttons in six groups, each an undo group.',
     tag=('工具', 't-tools'),
     tag_en='Tools',
-    count='30 个按钮 · 5 组',
+    count='55 个按钮 · 6 组',
     area='Tools',
     menu='SuperMrWang → Tools → Combo → 组合面板…',
     menus=['SuperMrWang → Tools → Combo → 组合面板…'],
     menus_en=['SuperMrWang → Tools → Combo → Combo…'],
     pdb='lb-plugin-combo(image, drawable, action)',
     lede="""TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z 就能逐步回退。""",
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己的 Ctrl+Z 就能逐步回退。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>五组按钮</h3><span class="pill">Tools</span></div>
+      <div class="dl-head"><h3>六组按钮</h3><span class="pill">Tools</span></div>
       <p><b>图层</b>：复制图层、向下合并、合并可见、拼合图像、新建透明层、
-         图层扩到画布大小、图层裁到选区、删除图层。<br>
-         <b>选区</b>：全选、取消、反相、羽化 8 px、扩大 / 缩小 4 px、选区转通道。<br>
-         <b>蒙版</b>：加白 / 黑 / 选区蒙版、应用 / 删除 / 显隐切换。<br>
-         <b>变换</b>：旋转 90° / 180°、水平 / 垂直翻转。<br>
-         <b>图像</b>：复制图像、裁到选区、自动裁剪、画布适配图层、拷贝可见。</p>
+         图层扩到画布大小、图层裁到选区、删除图层、上移 / 下移 / 置顶 / 置底、
+         锁定 alpha、不透明度 50% / 100%。<br>
+         <b>选区</b>：全选、取消、反相、羽化 8 px、扩大 / 缩小 4 px、选区转通道、
+         边框 4 px、锐化选区。<br>
+         <b>蒙版</b>：加白 / 黑 / 选区蒙版、应用 / 删除 / 显隐切换、反相蒙版、
+         蒙版转选区。<br>
+         <b>变换</b>：旋转 90° / 180° / 逆时针 90°、水平 / 垂直翻转、
+         图层缩放 50% / 200%、清空图层。<br>
+         <b>图像</b>：复制图像、裁到选区、自动裁剪、画布适配图层、拷贝可见、
+         整图水平 / 垂直翻转、整图旋转 90°、整图缩放 50%、转灰度 / RGB。<br>
+         <b>颜色</b>：反相颜色、去色、自动色阶、直方图均衡化。</p>
       <p>每个动作都包在 <code>undo_group_start/end</code> 里，执行后刷新显示；
          面板不关闭，状态行会显示刚执行了什么。只接受当前图像的顶层栅格图层，
          图层组请先合并。</p>
@@ -5830,8 +5836,8 @@ PAGES.append(dict(
       <p><code>lb-plugin-combo(image, drawable, action)</code> 的 action 与按钮一一对应，
          例如 <code>duplicate-layer</code>、<code>mask-white</code>；非交互模式直接执行。
          拼合图像、复制图像这类图像级动作会忽略 drawable。</p>
-      <p><code>tools/check_combo_ui.py</code> 的 44 条回归覆盖 30 个按钮、真实图层 /
-         选区 / 蒙版 / 变换 / 图像效果、按钮点击链与非交互 PDB。</p>
+      <p><code>tools/check_combo_ui.py</code> 的 74 条回归覆盖 55 个按钮、真实图层 /
+         选区 / 蒙版 / 变换 / 图像 / 颜色效果、按钮点击链与非交互 PDB。</p>
     </div>
   </div>""",
 ))

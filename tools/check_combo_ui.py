@@ -6,14 +6,17 @@
         -b "exec(open(r'<repo>/tools/check_combo_ui.py').read())" --quit
 
 验这些事：
-  1 过程注册、29 个动作键、菜单路径与五组按钮
-  2 图层动作：复制 / 向下合并 / 合并可见 / 拼合 / 新建 / 铺满画布 /
-    裁到选区 / 删除（最后一层保护）
-  3 选区动作：全选 / 取消 / 反相 / 羽化 / 扩大 / 缩小 / 存为通道
-  4 蒙版动作：白 / 黑 / 选区蒙版 / 应用 / 删除 / 显隐切换
-  5 变换动作：旋转 90/180、水平 / 垂直镜像
-  6 图像动作：复制图像 / 裁到选区 / 自动裁剪 / 适配图层 / 拷贝可见
-  7 非交互 PDB：action 字符串直达，未知动作报错
+  1 过程注册、55 个动作键、菜单路径与六组按钮
+  2 图层动作：复制 / 合并 / 拼合 / 新建 / 铺满 / 裁到选区 / 删除 /
+    上移下移 / 置顶置底 / 锁透明 / 不透明度
+  3 选区动作：全选 / 取消 / 反相 / 羽化 / 扩大 / 缩小 / 存通道 /
+    边框 / 锐化
+  4 蒙版动作：白 / 黑 / 选区 / 应用 / 删除 / 显隐 / 反相 / 载入选区
+  5 变换动作：旋转 90/180/逆时针 90、镜像、缩放、清空
+  6 图像动作：复制图像 / 裁到选区 / 自动裁剪 / 适配图层 / 拷贝可见 /
+    整图翻转旋转缩放 / 灰度与 RGB 转换
+  7 颜色动作：反相 / 去色 / 自动色阶 / 直方图均衡
+  8 非交互 PDB：action 字符串直达，未知动作报错
 """
 import importlib.util
 import os
@@ -94,13 +97,13 @@ if p is not None:
        str(p.get_menu_label()))
     props = [a.get_name() for a in p.get_arguments()]
     ok("PDB 带 action 字符串参数", 'action' in props, str(props))
-ok("30 个动作键且不重复",
-   len(mod.ACTION_KEYS) == 30 and len(set(mod.ACTION_KEYS)) == 30,
+ok("55 个动作键且不重复",
+   len(mod.ACTION_KEYS) == 55 and len(set(mod.ACTION_KEYS)) == 55,
    str(len(mod.ACTION_KEYS)))
-ok("五组按钮：Layer / Selection / Mask / Transform / Image",
+ok("六组按钮：Layer / Selection / Mask / Transform / Image / Colour",
    [t for t, _items in mod.ACTION_GROUPS]
    == [mod._('Layer'), mod._('Selection'), mod._('Mask'),
-       mod._('Transform'), mod._('Image')])
+       mod._('Transform'), mod._('Image'), mod._('Colour')])
 
 im, lay = mk()
 dlg, ctx = mod.build_dialog('lb-plugin-combo', im, lay)
@@ -157,6 +160,25 @@ ok("删图层：数量 -1", act(im, new, 'delete-layer')[0]
 only = im.get_layers()[0]
 ok("最后一层禁止删除", not act(im, only, 'delete-layer')[0]
    and len(im.get_layers()) == 1)
+# 图层顺序：造 A(下) B(上) 两层
+a = im.get_layers()[0]
+b = a.copy()
+b.set_name("B")
+im.insert_layer(b, None, 0)          # [B, A]
+ok("下移一层：B 从 0 到 1", act(im, b, 'lower-layer')[0]
+   and im.get_layers()[1] is b, [x.get_name() for x in im.get_layers()])
+ok("上移一层：B 回到 0", act(im, b, 'raise-layer')[0]
+   and im.get_layers()[0] is b, [x.get_name() for x in im.get_layers()])
+ok("置底：B 到最后", act(im, b, 'layer-to-bottom')[0]
+   and im.get_layers()[-1] is b)
+ok("置顶：B 回到最前", act(im, b, 'layer-to-top')[0]
+   and im.get_layers()[0] is b)
+ok("锁透明切换", act(im, b, 'lock-alpha')[0]
+   and bool(b.get_lock_alpha()))
+ok("不透明度 50%", act(im, b, 'set-opacity-50')[0]
+   and abs(b.get_opacity() - 50.0) < 0.01)
+ok("不透明度 100%", act(im, b, 'set-opacity-100')[0]
+   and abs(b.get_opacity() - 100.0) < 0.01)
 im.delete()
 
 # ---------------------------------------------------------------------------
@@ -188,6 +210,15 @@ pump(40)
 nch = len(im.get_channels())
 ok("选区存为通道", act(im, lay, 'save-selection')[0]
    and len(im.get_channels()) == nch + 1)
+im.select_rectangle(Gimp.ChannelOps.REPLACE, 10, 10, 4, 4)
+pump(40)
+ok("选区边框 4 px 不报错", act(im, lay, 'selection-border')[0])
+im.select_rectangle(Gimp.ChannelOps.REPLACE, 10, 10, 4, 4)
+pump(40)
+ok("锐化选区不报错", act(im, lay, 'selection-sharpen')[0])
+Gimp.Selection.none(im)
+pump(40)
+ok("空选区时边框被拒绝", not act(im, lay, 'selection-border')[0])
 im.delete()
 
 # ---------------------------------------------------------------------------
@@ -209,6 +240,17 @@ ok("选区蒙版", act(im, lay, 'mask-selection')[0]
 ok("选区蒙版可应用", act(im, lay, 'mask-apply')[0]
    and lay.get_mask() is None)
 ok("无蒙版时应用报错", not act(im, lay, 'mask-apply')[0])
+ok("无蒙版时反相被拒绝", not act(im, lay, 'mask-invert')[0])
+lay.add_mask(lay.create_mask(Gimp.AddMaskType.WHITE))
+ok("反相蒙版不报错", act(im, lay, 'mask-invert')[0]
+   and lay.get_mask() is not None)
+Gimp.Selection.none(im)
+pump(40)
+ok("蒙版载入选区", act(im, lay, 'mask-to-selection')[0]
+   and not im.get_selection().is_empty(im))
+ok("无蒙版时载入选区被拒绝",
+   (lay.remove_mask(Gimp.MaskApplyMode.DISCARD) or True)
+   and not act(im, lay, 'mask-to-selection')[0])
 im.delete()
 
 # ---------------------------------------------------------------------------
@@ -223,6 +265,19 @@ lay = im.get_layers()[0]
 ok("水平镜像：动作成功", act(im, lay, 'flip-h')[0])
 lay = im.get_layers()[0]
 ok("垂直镜像：动作成功", act(im, lay, 'flip-v')[0])
+lay = im.get_layers()[0]
+ok("逆时针 90：动作成功", act(im, lay, 'rotate-90-ccw')[0])
+lay = im.get_layers()[0]
+lay.resize(8, 8, 0, 0)
+ok("图层缩到 50%：8→4", act(im, lay, 'scale-layer-half')[0]
+   and im.get_layers()[0].get_width() == 4,
+   str(im.get_layers()[0].get_width()))
+lay = im.get_layers()[0]
+ok("图层放大 200%：4→8", act(im, lay, 'scale-layer-double')[0]
+   and im.get_layers()[0].get_width() == 8,
+   str(im.get_layers()[0].get_width()))
+lay = im.get_layers()[0]
+ok("清空图层不报错", act(im, lay, 'clear-layer')[0])
 im.delete()
 
 # ---------------------------------------------------------------------------
@@ -242,10 +297,35 @@ lay.resize(4, 3, 2, 1)
 ok("自动裁剪不报错", act(im, lay, 'autocrop')[0])
 ok("适配图层不报错", act(im, lay, 'resize-to-layers')[0])
 ok("拷贝可见不报错", act(im, lay, 'copy-visible')[0])
+ok("整图水平翻转不报错", act(im, lay, 'image-flip-h')[0])
+ok("整图垂直翻转不报错", act(im, lay, 'image-flip-v')[0])
+rw, rh = im.get_width(), im.get_height()
+ok("整图旋转 90：画布尺寸对调", act(im, lay, 'image-rotate-90')[0]
+   and (im.get_width(), im.get_height()) == (rh, rw),
+   "%s×%s -> %s×%s" % (rw, rh, im.get_width(), im.get_height()))
+before_w = im.get_width()
+ok("整图缩放 50%", act(im, lay, 'image-scale-half')[0]
+   and im.get_width() == max(1, before_w // 2),
+   "%s -> %s" % (before_w, im.get_width()))
+ok("转灰度", act(im, lay, 'grayscale')[0]
+   and im.get_base_type() == Gimp.ImageBaseType.GRAY)
+ok("已是灰度时再转被拒绝", not act(im, lay, 'grayscale')[0])
+ok("转回 RGB", act(im, lay, 'rgb')[0]
+   and im.get_base_type() == Gimp.ImageBaseType.RGB)
+ok("已是 RGB 时再转被拒绝", not act(im, lay, 'rgb')[0])
 im.delete()
 
 # ---------------------------------------------------------------------------
-print("\n7 非交互 PDB")
+print("\n7 颜色动作")
+im, lay = mk()
+ok("反相颜色不报错", act(im, lay, 'invert')[0])
+ok("去色不报错", act(im, lay, 'desaturate')[0])
+ok("自动色阶不报错", act(im, lay, 'auto-levels')[0])
+ok("直方图均衡不报错", act(im, lay, 'equalize')[0])
+im.delete()
+
+# ---------------------------------------------------------------------------
+print("\n8 非交互 PDB")
 im, lay = mk()
 if p is not None:
     cfg = p.create_config()

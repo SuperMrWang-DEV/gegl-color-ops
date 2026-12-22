@@ -52,8 +52,8 @@
     <id>tag:github.com,2026:plugin-combo</id>
     <updated>2026-11-17T00:00:00Z</updated>
     <summary>TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z 就能逐步回退。</summary>
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己的 Ctrl+Z 就能逐步回退。</summary>
   </entry>
   <entry>
     <title>插件 · 计算（UI）</title>

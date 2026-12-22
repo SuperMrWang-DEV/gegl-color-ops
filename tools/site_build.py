@@ -3147,9 +3147,9 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "combo"),
              py="combo.py", menu="Combo",
              menus="    SuperMrWang → Tools → Combo → 组合面板…",
-             desc="Combo：把 GIMP 常用操作收进一个面板——图层 8 项、选区 7 项、"
-                  "蒙版 6 项、变换 4 项和图像 5 项，共 30 个按钮。点一下就作用于"
-                  "当前顶层图层，每步一个 undo group；同样可用 PDB 的 action 参数"
+             desc="Combo：把 GIMP 常用操作收进一个面板——图层 15 项、选区 9 项、"
+                  "蒙版 8 项、变换 8 项、图像 11 项和颜色 4 项，共 55 个按钮。点一下就作用于"
+                  "当前顶层图层或整幅图像，每步一个 undo group；同样可用 PDB 的 action 参数"
                   "非交互调用。",
              shared=["lb_style.py"],
              pdb="lb-plugin-combo(image, drawable, action)"),

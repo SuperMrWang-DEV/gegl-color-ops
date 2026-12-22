@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>组合面板（Combo） · Python 插件 · gegl-color-ops</title>
 <meta name="description" content="TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z" data-desc-zh="TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z" data-desc-en="A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
-   transform / image commands gathered into 30">
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己" data-desc-zh="TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己" data-desc-en="A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
+   transform / image / colour commands gathere">
 <meta property="og:title" content="组合面板（Combo） · Python 插件 · gegl-color-ops" data-title-zh="组合面板（Combo） · Python 插件 · gegl-color-ops" data-title-en="组合面板（Combo） · Python plug-ins · gegl-color-ops">
 <meta property="og:description" content="TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z" data-desc-zh="TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z" data-desc-en="A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
-   transform / image commands gathered into 30">
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己" data-desc-zh="TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己" data-desc-en="A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
+   transform / image / colour commands gathere">
 <link rel="stylesheet" href="../assets/style.css?v=03737f353a">
 <link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
 <script>
@@ -61,13 +61,13 @@
     <span>Tools</span>
   </div>
   <p class="lede">TK9 Combo 风格的 GIMP 一键面板：把日常修图最常用的图层、选区、蒙版、
-   变换和图像操作收进五个分组共 30 个按钮。点一下就作用于当前顶层图层，
-   每一步都是一个 undo group，GIMP 自己的 Ctrl+Z 就能逐步回退。</p>
+   变换、图像和颜色操作收进六个分组共 55 个按钮。点一下就作用于当前顶层图层
+   或整幅图像，每一步都是一个 undo group，GIMP 自己的 Ctrl+Z 就能逐步回退。</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/combo/dialog.png" width="732" height="809"
+  <img src="../assets/plugins/combo/dialog.png" width="732" height="1156"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>插件真实的参数对话框 —— TK9 Combo 风格的五组按钮：图层 / 选区 / 蒙版 / 变换 / 图像，共 30 个一键操作。。</figcaption>
+  <figcaption>插件真实的参数对话框 —— TK9 Combo 风格的六组按钮：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色，共 55 个一键操作。。</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -81,13 +81,19 @@
 </dl>
 <div class="dl-grid">
     <div class="dl" id="zh-sec-1">
-      <div class="dl-head"><h3>五组按钮</h3><span class="pill">Tools</span></div>
+      <div class="dl-head"><h3>六组按钮</h3><span class="pill">Tools</span></div>
       <p><b>图层</b>：复制图层、向下合并、合并可见、拼合图像、新建透明层、
-         图层扩到画布大小、图层裁到选区、删除图层。<br>
-         <b>选区</b>：全选、取消、反相、羽化 8 px、扩大 / 缩小 4 px、选区转通道。<br>
-         <b>蒙版</b>：加白 / 黑 / 选区蒙版、应用 / 删除 / 显隐切换。<br>
-         <b>变换</b>：旋转 90° / 180°、水平 / 垂直翻转。<br>
-         <b>图像</b>：复制图像、裁到选区、自动裁剪、画布适配图层、拷贝可见。</p>
+         图层扩到画布大小、图层裁到选区、删除图层、上移 / 下移 / 置顶 / 置底、
+         锁定 alpha、不透明度 50% / 100%。<br>
+         <b>选区</b>：全选、取消、反相、羽化 8 px、扩大 / 缩小 4 px、选区转通道、
+         边框 4 px、锐化选区。<br>
+         <b>蒙版</b>：加白 / 黑 / 选区蒙版、应用 / 删除 / 显隐切换、反相蒙版、
+         蒙版转选区。<br>
+         <b>变换</b>：旋转 90° / 180° / 逆时针 90°、水平 / 垂直翻转、
+         图层缩放 50% / 200%、清空图层。<br>
+         <b>图像</b>：复制图像、裁到选区、自动裁剪、画布适配图层、拷贝可见、
+         整图水平 / 垂直翻转、整图旋转 90°、整图缩放 50%、转灰度 / RGB。<br>
+         <b>颜色</b>：反相颜色、去色、自动色阶、直方图均衡化。</p>
       <p>每个动作都包在 <code>undo_group_start/end</code> 里，执行后刷新显示；
          面板不关闭，状态行会显示刚执行了什么。只接受当前图像的顶层栅格图层，
          图层组请先合并。</p>
@@ -97,8 +103,8 @@
       <p><code>lb-plugin-combo(image, drawable, action)</code> 的 action 与按钮一一对应，
          例如 <code>duplicate-layer</code>、<code>mask-white</code>；非交互模式直接执行。
          拼合图像、复制图像这类图像级动作会忽略 drawable。</p>
-      <p><code>tools/check_combo_ui.py</code> 的 44 条回归覆盖 30 个按钮、真实图层 /
-         选区 / 蒙版 / 变换 / 图像效果、按钮点击链与非交互 PDB。</p>
+      <p><code>tools/check_combo_ui.py</code> 的 74 条回归覆盖 55 个按钮、真实图层 /
+         选区 / 蒙版 / 变换 / 图像 / 颜色效果、按钮点击链与非交互 PDB。</p>
     </div>
   </div>
 
@@ -108,7 +114,7 @@
     <div class="dl-head"><h3>组合面板…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-combo.zip">下载 组合面板…</a>
-    <p class="muted small">100.6 KB · 校验：<code>SHA256 a7a99033273547de440a5de55f772d79…</code></p>
+    <p class="muted small">101.8 KB · 校验：<code>SHA256 cbe895d3aee77ff3e0c446bbc26baa63…</code></p>
   </div>
 </section>
 
@@ -121,7 +127,7 @@
     <p class="toc-title">本页目录</p>
     <ul>
       <li><a href="#zh-overview">概览</a></li>
-<li><a href="#zh-sec-1">五组按钮</a></li><li><a href="#zh-sec-2">脚本调用</a></li>
+<li><a href="#zh-sec-1">六组按钮</a></li><li><a href="#zh-sec-2">脚本调用</a></li>
       <li><a href="#zh-download">下载</a></li>
     </ul>
   </aside>
@@ -140,13 +146,14 @@
     <span>Tools</span>
   </div>
   <p class="lede">A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
-   transform / image commands gathered into 30 one-click buttons. Each click acts on
-   the current top-level layer and forms one undo group, so Ctrl+Z steps back normally.</p>
+   transform / image / colour commands gathered into 55 one-click buttons. Each click
+   acts on the current top-level layer or the whole image and forms one undo group,
+   so Ctrl+Z steps back normally.</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/combo/dialog.png" width="732" height="809"
+  <img src="../assets/plugins/combo/dialog.png" width="732" height="1156"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>The real parameter dialog — TK9-Combo-style panel with five groups: layer / selection / mask / transform / image, 30 one-click actions..</figcaption>
+  <figcaption>The real parameter dialog — TK9-Combo-style panel with six groups: layer / selection / mask / transform / image / colour, 55 one-click actions..</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -160,15 +167,20 @@
 </dl>
 <div class="dl-grid">
     <div class="dl" id="en-sec-1">
-      <div class="dl-head"><h3>Five groups, 30 buttons</h3><span class="pill">Tools</span></div>
+      <div class="dl-head"><h3>Six groups, 55 buttons</h3><span class="pill">Tools</span></div>
       <p><b>Layer</b> — duplicate, merge down, merge visible, flatten, new transparent
-         layer, layer to image size, crop layer to selection, delete layer.<br>
+         layer, layer to image size, crop layer to selection, delete layer, raise /
+         lower / to top / to bottom, lock alpha, opacity 50% / 100%.<br>
          <b>Selection</b> — all / none / invert, feather 8 px, grow / shrink 4 px,
-         selection to channel.<br>
-         <b>Mask</b> — add white / black / selection mask, apply / delete / toggle mask.<br>
-         <b>Transform</b> — rotate 90° / 180°, flip horizontal / vertical.<br>
+         selection to channel, border 4 px, sharpen selection.<br>
+         <b>Mask</b> — add white / black / selection mask, apply / delete / toggle mask,
+         invert mask, mask to selection.<br>
+         <b>Transform</b> — rotate 90° / 180° / 90° CCW, flip horizontal / vertical,
+         scale layer 50% / 200%, clear layer.<br>
          <b>Image</b> — duplicate image, crop to selection, auto-crop, fit canvas to
-         layers, copy visible.</p>
+         layers, copy visible, flip image horizontal / vertical, rotate image 90°,
+         scale image 50%, convert to grayscale / RGB.<br>
+         <b>Colour</b> — invert colours, desaturate, auto levels, equalize histogram.</p>
       <p>Every action is wrapped in <code>undo_group_start/end</code> and followed by a
          display flush, so the built-in Undo/Redo history works as usual. The panel
          stays open between clicks; a status line reports what just ran.</p>
@@ -180,9 +192,9 @@
          <code>mask-white</code>) in non-interactive mode. Image-level actions such as
          <code>flatten</code> and <code>duplicate-image</code> ignore the drawable.
          Top-level raster layers only — merge a group before using the panel.</p>
-      <p>The 44-check regression <code>tools/check_combo_ui.py</code> covers all 30
-         buttons, real layer / selection / mask / transform / image effects, button
-         clicks, and the non-interactive PDB.</p>
+      <p>The 74-check regression <code>tools/check_combo_ui.py</code> covers all 55
+         buttons, real layer / selection / mask / transform / image / colour effects,
+         button clicks, and the non-interactive PDB.</p>
     </div>
   </div>
 
@@ -192,7 +204,7 @@
     <div class="dl-head"><h3>Combo…</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-combo.zip">Download Combo…</a>
-    <p class="muted small">100.6 KB · checksum: <code>SHA256 a7a99033273547de440a5de55f772d79…</code></p>
+    <p class="muted small">101.8 KB · checksum: <code>SHA256 cbe895d3aee77ff3e0c446bbc26baa63…</code></p>
   </div>
 </section>
 
@@ -206,7 +218,7 @@
     <p class="toc-title">On this page</p>
     <ul>
       <li><a href="#en-overview">Overview</a></li>
-<li><a href="#en-sec-1">Five groups, 30 buttons</a></li><li><a href="#en-sec-2">Scripting</a></li>
+<li><a href="#en-sec-1">Six groups, 55 buttons</a></li><li><a href="#en-sec-2">Scripting</a></li>
       <li><a href="#en-download">Download</a></li>
     </ul>
   </aside>
@@ -227,7 +239,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">ba4108d7</span>
+    <span class="muted">33ce5411</span>
   </div>
 </footer>
 <script>
