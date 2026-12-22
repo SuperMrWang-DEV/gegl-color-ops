@@ -266,7 +266,10 @@ def main():
     ctxB["render_sync"]()
     check("同步渲染仍可用", ctxB["pixbuf"] is not None,
           None if ctxB["pixbuf"] is None else ctxB["pixbuf"].get_width())
-    check("预览按长边缩放（< 800）", ctxB["preview_w"] < 800,
+    # 预览边长按屏幕可用区放大、封顶在 PREVIEW_EDGE（大屏可到 800）：断言改成
+    # 与插件常量比，不再写死 < 800（4K/大工作区下本来就是 800）。
+    check("预览按长边缩放（≤ min(800, PREVIEW_EDGE)）",
+          ctxB["preview_w"] <= min(800, int(mod.PREVIEW_EDGE)),
           ctxB["preview_w"])
     if ctxB["id"]:
         GLib.source_remove(ctxB["id"])

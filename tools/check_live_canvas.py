@@ -128,6 +128,8 @@ PLUGINS = [
      "lb-plugin-gradient-map", "proc"),
     ("agx", "plugin/agx/agx.py",
      "lb-plugin-agx", "proc"),
+    ("replace-color", "plugin/replace-color/replace-color.py",
+     "lb-plugin-replace-color", "proc"),
     ("clarity-dehaze", "plugin/clarity-dehaze/clarity-dehaze.py",
      "lb-plugin-clarity-dehaze", "proc"),
     ("lens-correction", "plugin/lens-correction/lens-correction.py",

@@ -79,6 +79,7 @@ gegl-color-ops/
 ├── plugin/gradient-map/      # Python 插件：渐变映射（非破坏性：读 GIMP 自带渐变列表，采样成色标存进 lb:gradient-map 活滤镜，随 XCF 保存）
 ├── plugin/gradient-editor/   # Python 插件：渐变编辑器（PS 风格色标/不透明度标，自绘色带，存进 GIMP 用户渐变目录的原生 .ggr 并刷新列表）
 ├── plugin/agx/               # Python 插件：AgX 色调映射（原色内缩 → 对数曝光 + S 曲线 → 保色相 → 外扩；四预设 / 八滑块 / 自绘真实曲线，非破坏活滤镜）
+├── plugin/replace-color/     # Python 插件：替换颜色（取样色 + 模糊度在 CIELAB 圈选区，只改选区色相 / 饱和度 / 明度；色带显示取样→结果，非破坏活滤镜）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -149,6 +150,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:hsl-bands` | HSL 8 Bands | HSL 8 Bands | Color | Point | 八段色相（含洋红）各调 H/S/L，RAW 编辑器 风格 |
 | `lb:gradient-map` | Gradient Map | Gradient Map | Color | Point | 明度经任意色带映射（stops 串存滤镜，非破坏性）；亮度源 luma / Lab L* / avg，线性 / 平滑插值，反转与强度 |
 | `lb:agx` | AgX | AgX Tone Mapping | Color | Point | AgX 色调映射：原色内缩 → 对数曝光 + 缩放 sigmoid 三段曲线 → 编码域饱和度 / 保色相 → 外扩；曝光、白/黑点 EV、对比度、toe/shoulder、原色内缩、强度 |
+| `lb:replace-color` | Replace Color | Replace Color | Color | Point | Photoshop 替换颜色：取样色 + 模糊度在 CIELAB 圈出 soft 选区（ΔE76 + smoothstep），只改选区色相 / 饱和度 / 明度；alpha 不动 |
 | `lb:channel-mixer-plus` | Channel Mixer Plus | Channel Mixer Plus | Blend | Point |经典图像编辑器通道混合器 + 通道 offset + 单色模式 |
 | `lb:channel-range-to-alpha` | Range → Alpha | Channel Range to Alpha | Mask | Point | 通道数值区间 → alpha（混合颜色带） |
 | `lb:max-min` | Maximum / Minimum | Maximum / Minimum | Mask | Area | 形态学最大值（膨胀）/ 最小值（腐蚀）：邻域取极值，方窗可分离 O(n)、圆盘 O(n·r)；u8/u16/float 各自在原生精度里比较，不换算色彩空间 |
@@ -1378,6 +1380,34 @@ Blender 与 darktable 的 AgX 思路做成非破坏活滤镜：逐通道曲线�
 灰轴保持、饱和度 0 出灰、高光不剪纯白、九组状态真像素对拍 ≤2 码、强度 0 逐字节等于
 原图、活滤镜挂载/复用/读回/烘焙、对话框控件双向同步/预设/重置/曲线可画/config 预填/
 有滤镜以滤镜为准、属性名与写读往返、非交互 PDB filter 与 replace 两种输出）。
+
+### Python 插件：plugin/replace-color（替换颜色 / Replace Color）
+
+Photoshop 的「替换颜色」做成非破坏活滤镜：不画选区，给取样色和模糊度，算法在
+CIELAB 里圈出相似颜色，再只改这片颜色。
+
+- **算子 `lb:replace-color`**：取样色与像素都按 sRGB EOTF → 线性 → XYZ(D65) →
+  CIELAB，算 ΔE76；模糊度 `f∈[0,200]` 映射成外半径 `tol = 2 + 0.40·f`、内半径
+  `inner = 0.30·tol`，`inner` 内全选、`inner…tol` smoothstep 软过渡、`tol` 外不动。
+  选中像素转 HSL：`h += hue/360`（环绕）、`s *= 1 + saturation/100`、明度向白（正）
+  或向黑（负）按比例移动 `l += (lightness/100)·(1−l)` 或 `·l`；按 `权重 × 强度`
+  与原像素线性混合，alpha 原样。色相 / 饱和度 / 明度全 0 时逐字节等于原图。
+- **对话框**：取样色按钮（打开取色器，可吸画面取色）+ 模糊度（0…200）/ 色相
+  （±180°）/ 饱和度（±100，−100 出灰）/ 明度（±100，±100 到黑白）/ 强度
+  （0…100%）五根滑块；上方色带左取样右结果、块内写十六进制色值，状态栏同步显示
+  「取样 → 结果 · 模糊度」。`_draw_swatch` 里不写中文标签（cairo 玩具字体在
+  无头环境下中文会变成豆腐块），只画色块和 `#RRGGBB`。
+- **状态串**：`r1 sample_r sample_g sample_b fuzziness hue saturation lightness
+  strength`（取样色 sRGB 0…1），非交互模式用它写参数。
+- 菜单成对：`Color/Grade/Replace Color` 下是算子与插件（`替换颜色（UI）…`），登记进
+  `plugin/_shared/edit_targets.py`；应用后挂活滤镜、重开读回并复用同一条，也可写入
+  本层。
+
+回归：`tools/check_replace_color_ui.py`（81 条，真 GIMP：过程注册与菜单、状态串往返/
+钳位、HSL 往返、Lab 白/黑/灰、选区权重单调、恒等与强度 0、取样色满权重、远色不动、
+色相 ±180、饱和 −100 出灰、明度 ±100 到黑白、八组状态真像素对拍 ≤2 码、零调整与强度 0
+逐字节等于原图、活滤镜挂载/复用/读回/烘焙、对话框控件双向同步/取色按钮/色带像素/重置/
+config 预填/有滤镜以滤镜为准、属性名与写读往返、非交互 PDB filter 与 replace 两种输出）。
 
 ### Python 插件：plugin/cmyk-primary-correction（可选颜色 / Selective Color）
 

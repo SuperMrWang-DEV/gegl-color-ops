@@ -3114,6 +3114,20 @@ PLUGIN_SPECS = [
                   "实时预览，应用后挂活滤镜重开读回，也可写入本层。",
              shared=["lb_style.py", "live_canvas.py"],
              pdb="lb-plugin-agx(image, drawable, params, output)"),
+        dict(key="replace-color", ops=["replace-color"],
+             name="gegl-color-ops-plugin-replace-color.zip",
+             src_dir=os.path.join(ROOT, "plugin", "replace-color"),
+             py="replace-color.py",
+             menu="替换颜色 (Replace Color, UI)",
+             menus="    SuperMrWang → Color → Grade → Replace Color → 替换颜色（UI）",
+             desc="替换颜色：Photoshop 的替换颜色做成非破坏活滤镜。取样色 + 模糊度"
+                  "在 CIELAB 里按 ΔE76 圈出一片相似颜色（外半径 2 + 0.40·f、内半径 "
+                  "0.30 倍，smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / "
+                  "明度向黑或白按比例移动；对话框上方色带显示「取样色 → 结果色」与"
+                  "十六进制值，5 根滑块 + 取色按钮。打开即实时预览，应用后挂活滤镜"
+                  "重开读回，也可写入本层。",
+             shared=["lb_style.py", "live_canvas.py"],
+             pdb="lb-plugin-replace-color(image, drawable, params, output)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),
@@ -3594,7 +3608,7 @@ PLUGIN_SPECS = [
               "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来。覆盖色阶"
               "八支、色相/饱和度、HSL 八段色相、黑白、通道混合器、清晰度/去朦胧、"
               "可选颜色、曲线八支、镜头校正、照片滤镜、分离色调、网格变形、木偶变形、"
-              "图层样式、最大/最小值、渐变映射、AgX 共 31 个算子；"
+              "图层样式、最大/最小值、渐变映射、AgX、替换颜色共 32 个算子；"
               "参数由插件自己读回，改在同一条滤镜上，不叠第二条。",
          pdb="lb-plugin-edit-filter(image, drawables)"),
 ]

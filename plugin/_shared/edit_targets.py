@@ -40,6 +40,8 @@ TARGETS = {
     'lb:gradient-map':   'lb-plugin-gradient-map',
     # AgX 色调映射
     'lb:agx':            'lb-plugin-agx',
+    # 替换颜色
+    'lb:replace-color':  'lb-plugin-replace-color',
     # 黑白 / black & white
     'lb:rgb-domain-grayscale': 'lb-plugin-black-white',
     # 通道混合器 / channel mixer

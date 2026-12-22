@@ -100,6 +100,8 @@ PAIRS = [
      [("plugin/gradient-map/gradient-map.py", "explicit", False)]),
     ("Color/Look/AgX", ["agx"],
      [("plugin/agx/agx.py", "explicit", False)]),
+    ("Color/Grade/Replace Color", ["replace-color"],
+     [("plugin/replace-color/replace-color.py", "explicit", False)]),
     ("Blend/Apply Image", ["apply-image"],
      [("plugin/blend/blend.py", "explicit", False)]),
     ("Blend/Calculations", ["calculations"],

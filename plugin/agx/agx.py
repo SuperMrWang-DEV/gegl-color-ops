@@ -542,8 +542,8 @@ def _draw_curve(cr, w, h, st, fg=(0.9, 0.9, 0.9)):
         cr.select_font_face('Sans')
         cr.set_font_size(8.5)
         cr.set_source_rgba(fr, fgg, fb, 0.55)
-        lo_txt = _('黑 %+.1f EV') % p['black_ev']
-        hi_txt = _('白 %+.1f EV') % (p['black_ev'] + p['range'])
+        lo_txt = '%+.1f EV' % p['black_ev']
+        hi_txt = '%+.1f EV' % (p['black_ev'] + p['range'])
         base_y = h - 5.0
         cr.move_to(x0 + 1.0, base_y)
         cr.show_text(lo_txt)

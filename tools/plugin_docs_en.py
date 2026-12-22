@@ -4906,3 +4906,79 @@ PLUGIN_EN["agx"] = dict(
     </div>
   </div>""",
 )
+
+
+PLUGIN_EN["replace-color"] = dict(
+    lede="""Photoshop's Replace Color: no selection to draw — give a sample colour and a
+   fuzziness and the algorithm picks out similar colours by itself, then shifts only
+   their hue / saturation / lightness. The selection is a perceptual distance in
+   CIELAB (so greys and saturated colours behave alike) with a smoothstep edge.
+   Shipped as a live, non-destructive filter that reads its values back.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The pipeline in four steps</h3><span class="pill">lb:replace-color</span></div>
+      <p><b>1</b> Sample and pixel are decoded with the sRGB EOTF → linear sRGB →
+         XYZ(D65) → CIELAB, and compared with the ΔE76 distance.<br>
+         <b>2</b> Fuzziness <code>f</code>∈[0, 200] maps to an outer radius
+         <code>tol = 2 + 0.40·f</code> (Lab units) and an inner radius
+         <code>inner = 0.30·tol</code>: <code>d ≤ inner</code> fully selected,
+         smoothstep between <code>inner…tol</code>, <code>d ≥ tol</code> untouched.
+         At <code>f = 0</code> only near-identical colours are picked.<br>
+         <b>3</b> Selected pixels go to HSL: <code>h += hue/360</code> (wrapping),
+         <code>s *= 1 + saturation/100</code> (clamped 0…1), lightness moves
+         proportionally towards white (positive) or black (negative),
+         <code>l += (lightness/100)·(1−l)</code> or <code>·l</code>.<br>
+         <b>4</b> Blend with the source by <code>weight × strength</code>; alpha is
+         untouched. With hue / saturation / lightness all 0 the output is
+         byte-identical to the input.</p>
+      <p>The same formulas exist in C (<code>ops/replace-color/replace-color.c</code>)
+         and in the plug-in's Python (<code>eval_pixel</code>); the regression compares
+         real pixels within 2 codes.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>The dialog</h3><span class="pill">live preview</span></div>
+      <p><b>Sample colour</b> (swatch opens a colour chooser with an eyedropper) ·
+         <b>Fuzziness</b> (0…200) · <b>Hue</b> (±180°) · <b>Saturation</b> (±100, −100
+         is grey, +100 doubles) · <b>Lightness</b> (±100, −100 black / +100 white) ·
+         <b>Strength</b> (0…100%, 0% leaves pixels untouched).</p>
+      <p>The swatch strip above shows the sample colour on the left and its result
+         after the current adjustments on the right, with hex values inside; the status
+         line mirrors "sample → result · fuzziness".</p>
+      <p>Opening inserts a temporary copy above the layer and updates the canvas live;
+         Apply attaches a live filter that the next run reads back and reuses;
+         alternatively the result can be baked into the layer. Registered in
+         <code>edit_targets.py</code>.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>State string and invariants</h3><span class="pill">r1</span></div>
+      <p>The parameter string is <code>r1 sample_r sample_g sample_b fuzziness hue
+         saturation lightness strength</code> (sample in sRGB-encoded 0…1);
+         non-interactive runs take their settings from it. The sample colour itself
+         gets full weight; colours far from the sample (ΔE beyond the outer radius)
+         stay untouched; saturation −100 gives grey; lightness ±100 reaches black /
+         white.</p>
+      <p><code>check_replace_color_ui.py</code> covers 81 checks: registration and menu,
+         state string round-trip / clamping, HSL round-trip, Lab white / black / grey,
+         monotonic selection weight, identity and strength 0, full weight at the sample,
+         distant colours untouched, hue ±180, saturation −100 to grey, lightness ±100 to
+         black / white, real-pixel comparison across eight states within 2 codes,
+         zero-adjustment and strength 0 byte-identical to the original, live filter
+         attach / reuse / read-back / bake, dialog widgets in both directions / colour
+         button / swatch pixels / reset / config prefill / filter taking precedence,
+         property names and write-read round-trip, and non-interactive PDB with both
+         filter and replace outputs.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>How it differs from its neighbours</h3><span class="pill">Color / Grade</span></div>
+      <p>Versus Hue/Saturation: that one selects fixed hue bands; here the centre of the
+         selection is any sampled colour and fuzziness sets how soft the edge is — better
+         for "recolour just this flower".</p>
+      <p>Versus Color Range: that one outputs an alpha mask; this one changes the colours
+         inside the selection directly, as a non-destructive live filter you can re-open
+         any time.</p>
+    </div>
+  </div>""",
+)

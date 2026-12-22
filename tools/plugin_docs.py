@@ -3091,6 +3091,7 @@ BRIEF = {
     "gradient-map": "非破坏性的渐变映射：直接读 GIMP 自己的渐变列表（自带 + 用户渐变），每行带小色带预览，选中即把渐变采样成色标挂成可重编辑的活滤镜；亮度来源 / 插值 / 强度 / 反转，渐变存进滤镜随 XCF 走。",
     "gradient-editor": "Photoshop 风格的渐变编辑器：下方颜色标、上方不透明度标，点色带加标、拖动改位置、双击改色、右键删除；棋盘格衬底预览，可载入 GIMP 渐变当起点，保存直接写进 GIMP 用户渐变目录的原生 .ggr 并刷新渐变列表。",
     "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
+    "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
@@ -3180,6 +3181,7 @@ TITLE_EN = {
     "gradient-map": "Gradient Map (UI)",
     "gradient-editor": "Gradient Editor",
     "agx": "AgX (UI)",
+    "replace-color": "Replace Color (UI)",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
@@ -3241,6 +3243,7 @@ BRIEF_EN = {
     "gradient-map": "A non-destructive Gradient Map: reads GIMP's own gradient list (built-in and user gradients), previews each as a small strip, and attaches the selected gradient as a re-editable live filter; luminance source / interpolation / strength / reverse, with the stops stored in the filter for the XCF.",
     "gradient-editor": "A Photoshop-style gradient editor: colour stops below the bar and opacity stops above it — click the bar to add, drag to move, double-click to recolour, right-click or Delete to remove; checkerboard preview, load a GIMP gradient as a starting point, and save straight into GIMP's user gradients folder as a native .ggr while refreshing the gradient list.",
     "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
+    "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
@@ -3423,6 +3426,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "gradient-map": "Color",
         "gradient-editor": "Tools",
         "agx": "Color",
+        "replace-color": "Color",
         "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
@@ -3468,6 +3472,7 @@ DEPS = {
     "gradient-map": ["lb:gradient-map"],
     "gradient-editor": [],
     "agx": ["lb:agx"],
+    "replace-color": ["lb:replace-color"],
     "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
@@ -5482,6 +5487,75 @@ PAGES.append(dict(
          强度 0 逐字节等于原图、活滤镜挂载 / 复用 / 读回 / 烘焙、对话框控件双向同步 /
          预设 / 重置 / 曲线可画 / config 预填 / 有滤镜以滤镜为准、属性名与写读往返、
          非交互 PDB filter 与 replace 两种输出。</p>
+    </div>
+  </div>""",
+))
+
+
+PAGES.append(dict(
+    key='replace-color',
+    slug='replace-color',
+    title='替换颜色（Replace Color，UI）',
+    tag=('调色', 't-color'),
+    count='Lab 选区 · HSL 替换',
+    area='Color',
+    menu='SuperMrWang → Color → Grade → Replace Color → 替换颜色（UI）…',
+    menus=['SuperMrWang → Color → Grade → Replace Color → 替换颜色（UI）…'],
+    menus_en=['SuperMrWang → Color → Grade → Replace Color → Replace Color (UI)…'],
+    pdb='lb-plugin-replace-color(image, drawable, params, output)',
+    lede="""Photoshop 的「替换颜色」：不用先画选区，给一个取样色和模糊度，算法自己
+   圈出一片相似颜色，再只改这片颜色的色相 / 饱和度 / 明度。选区在 CIELAB 里按
+   感知距离算，灰阶和饱和色一视同仁，边缘用 smoothstep 软过渡。做成了非破坏的
+   活滤镜，重开读回。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>四步管线</h3><span class="pill">lb:replace-color</span></div>
+      <p><b>①</b> 取样色与像素都按 sRGB EOTF 解码 → 线性 sRGB → XYZ(D65) → CIELAB，
+         在 Lab 里算 ΔE76 距离。<br>
+         <b>②</b> 模糊度 <code>f</code>∈[0, 200] 映射成外半径 <code>tol = 2 + 0.40·f</code>
+         （Lab 单位），内半径 <code>inner = 0.30·tol</code>：<code>d ≤ inner</code> 全选，
+         <code>inner…tol</code> 之间 smoothstep 软过渡，<code>d ≥ tol</code> 不选。
+         <code>f = 0</code> 只选中几乎同色的像素。<br>
+         <b>③</b> 选中像素转 HSL：<code>h += hue/360</code>（环绕）、
+         <code>s *= 1 + saturation/100</code>（钳 0…1）、明度向白（正）或向黑（负）
+         按比例移动 <code>l += (lightness/100)·(1−l)</code> 或 <code>·l</code>。<br>
+         <b>④</b> 按 <code>权重 × 强度</code> 与原像素线性混合；alpha 原样保留。
+         色相 / 饱和度 / 明度全为 0 时逐字节等于原图。</p>
+      <p>同一套公式在 C（<code>ops/replace-color/replace-color.c</code>）与插件
+         Python（<code>eval_pixel</code>）各一份，回归里真像素对拍 ≤2 码。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>对话框</h3><span class="pill">实时预览</span></div>
+      <p><b>取样色</b>：色块打开取色器（可吸画面取色）· <b>模糊度</b>（0…200）·
+         <b>色相</b>（±180°）· <b>饱和度</b>（±100，−100 出灰、+100 翻倍）·
+         <b>明度</b>（±100，−100 黑 / +100 白）· <b>强度</b>（0…100%，0% 不动像素）。</p>
+      <p>上方色带左边是取样色、右边是它经过当前调整后的结果色，块内写十六进制
+         色值；状态栏同步显示「取样 → 结果 · 模糊度」。</p>
+      <p>打开即在原层上方插临时副本、主画布实时变；应用后挂成活滤镜，重开读回并
+         复用同一条；另可选写入本层。登记进 <code>edit_targets.py</code>。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>状态串与不变量</h3><span class="pill">r1</span></div>
+      <p>参数串 <code>r1 sample_r sample_g sample_b fuzziness hue saturation
+         lightness strength</code>（取样色为 sRGB 编码 0…1），非交互模式用它写参数。
+         取样色本身满权重；离取样色很远（ΔE 超过外半径）的像素不动；饱和度 −100
+         出灰；明度 ±100 到黑 / 白。</p>
+      <p>回归 <code>check_replace_color_ui.py</code> 81 项：过程注册与菜单、状态串往返 /
+         钳位、HSL 往返、Lab 白/黑/灰、选区权重单调、恒等与强度 0、取样色满权重、
+         远色不动、色相 ±180、饱和 −100 出灰、明度 ±100 到黑白、八组状态真像素对拍
+         ≤2 码、零调整与强度 0 逐字节等于原图、活滤镜挂载 / 复用 / 读回 / 烘焙、
+         对话框控件双向同步 / 取色按钮 / 色带像素 / 重置 / config 预填 / 有滤镜以滤镜
+         为准、属性名与写读往返、非交互 PDB filter 与 replace 两种输出。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>和相邻工具的分工</h3><span class="pill">Color / Grade</span></div>
+      <p>和「色相/饱和度」比：那边选的是固定八段色相区间，这边选区中心是任意取样色，
+         模糊度决定边缘软硬，更适合「只换这朵花的颜色」。</p>
+      <p>和「色彩范围」比：那边输出的是 alpha 蒙版；这边直接把选区内的颜色改掉，
+         而且是非破坏活滤镜，随时能改回来。</p>
     </div>
   </div>""",
 ))
