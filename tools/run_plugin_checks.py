@@ -66,6 +66,8 @@ SUITES = [
     ("check_agx_ui", "gimp"),
     # 替换颜色：Lab 选区 + HSL 调整内核 + 算子对拍 + 对话框 + 非交互 PDB
     ("check_replace_color_ui", "gimp"),
+    # 点颜色：HSL 三轴范围选区 + 偏移内核 + 算子对拍 + 对话框 + 非交互 PDB
+    ("check_point_color_ui", "gimp"),
     # 应用图像 / 计算：PS 版式对话框 + 插件/算子区分 + 源反相
     ("check_blend_ui", "gimp"),
     # 「以插件界面编辑」入口：要真插件进程才能拿 Gimp.get_pdb()

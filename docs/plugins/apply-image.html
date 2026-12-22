@@ -66,9 +66,9 @@
     写回当前图层或新建灰度层。</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/apply-image/dialog.png" width="608" height="579"
+  <img src="../assets/plugins/apply-image/dialog.png" width="634" height="737"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>插件真实的参数对话框 —— PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 图像 / 图层 / 通道 / 反相）→ 结果（目标通道、输出）。</figcaption>
+  <figcaption>插件真实的参数对话框 —— PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 图像 / 图层 / 通道 / 反相）→ 结果（目标通道、输出）；新增「预览」区：画布实时预览开关 + 通道 / 结果缩略图。</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -92,6 +92,10 @@
          Color Burn、Linear Burn、Darker Color、Lighten、Screen … Luminosity 共 26 种，
          中文显示名直接取自那张表。缩放 / 补偿只在 <b>Linear Dodge (Add)</b> 与
          <b>Subtract</b> 时可编辑，其余模式自动变灰。</p>
+      <p><b>预览</b>：结果区下方多一区「预览」——「画布实时预览」默认勾上，在主画布
+         目标图层上方挂一条临时预览层，改任一控件约 0.14 秒后跟着变，关掉开关或关窗
+         即移除，原图层像素不动；下面两张缩略图分别显示源通道（反相之后）和计算结果，
+         改选项同步刷新。</p>
     </div>
     <div class="dl" id="zh-sec-2">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:apply-image</span></div>
@@ -114,7 +118,8 @@
       <p>回归 <code>tools/check_blend_ui.py</code> 覆盖：过程注册与 (UI) 标签区分、
          menu_map 里插件 / 算子两条链接、PS 版式顺序、默认值与控件联动、源通道反相的
          真实像素（Gray / Red / Blue）、非交互 PDB 带 <code>invert-source</code>
-         的实跑结果。</p>
+         的实跑结果，以及实时预览（临时层随控件更新 / 开关移除 / 关窗清理，不动原图层；
+         源通道与结果缩略图）。</p>
     </div>
     <div class="dl" id="zh-sec-4">
       <div class="dl-head"><h3>输出与透明</h3><span class="pill">像素落地</span></div>
@@ -131,7 +136,7 @@
     <div class="dl-head"><h3>应用图像（UI）…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-apply-image.zip">下载 应用图像（UI）…</a>
-    <p class="muted small">143.4 KB · 校验：<code>SHA256 1fcade026b27c198c0760d66a7fa69d5…</code></p>
+    <p class="muted small">148.7 KB · 校验：<code>SHA256 f9f0a878428073137a6641f93418295c…</code></p>
   </div>
 </section>
 
@@ -151,7 +156,7 @@
 </div>
 <nav class="pager">
   <a href="../plugins.html"><span>回到</span>Python 插件总览</a>
-  <a class="prev" href="replace-color.html"><span>上一篇</span>替换颜色（Replace Color，UI）</a><a class="next" href="calculations.html"><span>下一篇</span>计算（UI）</a>
+  <a class="prev" href="point-color.html"><span>上一篇</span>点颜色（Point Color，UI）</a><a class="next" href="calculations.html"><span>下一篇</span>计算（UI）</a>
 </nav></div>
 <div class="l-en"><section class="page-head">
   <p class="eyebrow"><a href="../index.html">Home</a> /
@@ -169,9 +174,9 @@
     new grey layer.</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/apply-image/dialog.png" width="608" height="579"
+  <img src="../assets/plugins/apply-image/dialog.png" width="634" height="737"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>The real parameter dialog — four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + image / layer / channel / invert) and result (target channel and output).</figcaption>
+  <figcaption>The real parameter dialog — four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + image / layer / channel / invert) and result (target channel and output); a Preview section adds a live canvas toggle plus channel / result thumbnails.</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -197,6 +202,11 @@
          Luminosity, 26 in all, with Chinese display names taken from that table. Scale and
          offset are editable only for <b>Linear Dodge (Add)</b> and <b>Subtract</b> and grey
          out for every other mode.</p>
+      <p><b>Preview</b>: a Preview section below Result has "Preview on canvas" ticked by
+         default — a temporary layer sits above the target layer on the canvas and follows
+         any control change after ~0.14 s; unticking the box or closing the dialog removes
+         it without touching the real layer. Two thumbnails underneath show the source
+         channel (after inversion) and the computed result, refreshed with the controls.</p>
     </div>
     <div class="dl" id="en-sec-2">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:apply-image</span></div>
@@ -223,8 +233,10 @@
       <p><code>tools/check_blend_ui.py</code> covers: procedure registration and the
          "(UI)" label split, both menu_map links (plug-in vs operator page), Photoshop
          section order, defaults and control linkage, real pixels with an inverted source
-         channel (Gray / Red / Blue), and a non-interactive PDB run with
-         <code>invert-source</code>.</p>
+         channel (Gray / Red / Blue), a non-interactive PDB run with
+         <code>invert-source</code>, and the live preview (temp layer updates / toggle
+         removal / cleanup on close, real layer untouched; source-channel and result
+         thumbnails).</p>
     </div>
     <div class="dl" id="en-sec-4">
       <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>
@@ -243,7 +255,7 @@
     <div class="dl-head"><h3>Apply Image (UI)</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-apply-image.zip">Download Apply Image (UI)</a>
-    <p class="muted small">143.4 KB · checksum: <code>SHA256 1fcade026b27c198c0760d66a7fa69d5…</code></p>
+    <p class="muted small">148.7 KB · checksum: <code>SHA256 f9f0a878428073137a6641f93418295c…</code></p>
   </div>
 </section>
 
@@ -264,7 +276,7 @@
 </div>
 <nav class="pager">
   <a href="../plugins.html"><span>Back to</span>All plug-ins</a>
-  <a class="prev" href="replace-color.html"><span>Previous</span>Replace Color (UI)</a><a class="next" href="calculations.html"><span>Next</span>Calculations (UI)</a>
+  <a class="prev" href="point-color.html"><span>Previous</span>Point Color (UI)</a><a class="next" href="calculations.html"><span>Next</span>Calculations (UI)</a>
 </nav></div>
 </main>
 <footer class="site-foot">
@@ -278,7 +290,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">2ceebf8b</span>
+    <span class="muted">bd9538fd</span>
   </div>
 </footer>
 <script>

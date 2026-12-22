@@ -3092,6 +3092,7 @@ BRIEF = {
     "gradient-editor": "Photoshop 风格的渐变编辑器：下方颜色标、上方不透明度标，点色带加标、拖动改位置、双击改色、右键删除；棋盘格衬底预览，可载入 GIMP 渐变当起点，保存直接写进 GIMP 用户渐变目录的原生 .ggr 并刷新渐变列表。",
     "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
     "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
+    "point-color": "RAW 编辑器的点颜色：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围（各 0…100）与平滑度圈出同气质的一片颜色，只对这片颜色做三轴偏移；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "apply-image": "PS「应用图像」版式插件：源图像 / 图层 / 通道（可反相）→ 混合模式 / 不透明度 / 缩放补偿（仅加法与减法）→ 第三张图做蒙版 → 写回当前图层或新建灰度层；跨图跨层、结果落到像素，区别于只作用于单层的 lb:apply-image 算子。",
     "calculations": "PS「计算」版式插件：两个通道源各自选图 / 图层 / 通道 / 反相，混合后落入选区、新建 Alpha 通道、灰度层或写入图层 Alpha，还能同时载入选区；区别于单层的 lb:calculations 算子。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
@@ -3184,6 +3185,7 @@ TITLE_EN = {
     "gradient-editor": "Gradient Editor",
     "agx": "AgX (UI)",
     "replace-color": "Replace Color (UI)",
+    "point-color": "Point Color (UI)",
     "apply-image": "Apply Image (UI)",
     "calculations": "Calculations (UI)",
     "ring-palette": "Ring Palette",
@@ -3248,6 +3250,7 @@ BRIEF_EN = {
     "gradient-editor": "A Photoshop-style gradient editor: colour stops below the bar and opacity stops above it — click the bar to add, drag to move, double-click to recolour, right-click or Delete to remove; checkerboard preview, load a GIMP gradient as a starting point, and save straight into GIMP's user gradients folder as a native .ggr while refreshing the gradient list.",
     "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
     "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
+    "point-color": "RAW-editor Point Color: pick one colour, select similar pixels with independent hue / saturation / lightness range windows (0…100 each) and smoothness, then shift hue / saturation / lightness only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "apply-image": "A Photoshop-layout Apply Image plug-in: source image / layer / channel (with invert) → blend mode / opacity / scale & offset (Add and Subtract only) → mask from a third image → write back to the current layer or to a new grey layer; cross-image and cross-layer, result lands in pixels — unlike the single-layer lb:apply-image operator.",
     "calculations": "A Photoshop-layout Calculations plug-in: each of the two sources picks image / layer / channel / invert, then the blended result goes to a selection, a new alpha channel, a grey layer or the layer alpha, optionally loading it as the selection too — unlike the single-layer lb:calculations operator.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
@@ -3433,6 +3436,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "gradient-editor": "Tools",
         "agx": "Color",
         "replace-color": "Color",
+        "point-color": "Color",
         "apply-image": "Blend",
         "calculations": "Blend",
         "color-equalizer": "Color",
@@ -3481,6 +3485,7 @@ DEPS = {
     "gradient-editor": [],
     "agx": ["lb:agx"],
     "replace-color": ["lb:replace-color"],
+    "point-color": ["lb:point-color"],
     "apply-image": [],
     "calculations": [],
     "color-equalizer": ["lb:lch-pull"],
@@ -5570,6 +5575,76 @@ PAGES.append(dict(
   </div>""",
 ))
 
+
+PAGES.append(dict(
+    key='point-color',
+    slug='point-color',
+    title='点颜色（Point Color，UI）',
+    tag=('调色', 't-color'),
+    count='HSL 三轴范围 · 偏移',
+    area='Color',
+    menu='SuperMrWang → Color → Grade → Point Color → 点颜色（UI）…',
+    menus=['SuperMrWang → Color → Grade → Point Color → 点颜色（UI）…'],
+    menus_en=['SuperMrWang → Color → Grade → Point Color → Point Color (UI)…'],
+    pdb='lb-plugin-point-color(image, drawable, params, output)',
+    lede="""RAW 编辑器（Camera Raw / Lightroom）的「点颜色」：吸管取一个颜色，三条独立
+   范围滑块分别决定色相 / 饱和度 / 明度离取样色多远的像素算「同一片颜色」，再只对
+   这片颜色做色相 / 饱和度 / 明度偏移。选区是 HSL 三个轴各自的梯形窗口，边缘软硬
+   由平滑度控制；做成了非破坏的活滤镜，重开读回。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>四步管线</h3><span class="pill">lb:point-color</span></div>
+      <p><b>①</b> 取样色与像素都转到 sRGB 编码域的 HSL（h / s / l 均 0…1）。<br>
+         <b>②</b> 每条轴按范围 <code>r</code>∈[0, 100] 定外半宽：色相
+         <code>outer_h = 0.5·(0.04 + 0.96·r/100)</code>，饱和度 / 明度
+         <code>outer = 0.04 + 0.96·r/100</code>；内半宽
+         <code>inner = outer·(1 − 平滑度/100)</code>。距离 ≤ inner 满权重，
+         ≥ outer 为 0，中间 smoothstep。色相走环形最短差；取样色近乎灰
+         （s &lt; 0.02）时色相轴不参与筛选。<br>
+         <b>③</b> 三轴权重相乘；选中像素在 HSL 里：<code>h += shift_hue·0.005</code>
+         （±100 → ±半圈）、<code>s *= 1 + shift_sat/100</code>（钳 0…1）、明度
+         向白（正）或向黑（负）按比例移动。<br>
+         <b>④</b> 按 <code>权重 × 数量</code> 与原像素线性混合；alpha 原样保留。
+         三项偏移全为 0 或数量为 0 时逐字节等于原图。</p>
+      <p>同一套公式在 C（<code>ops/point-color/point-color.c</code>）与插件
+         Python（<code>eval_pixel</code>）各一份，回归里真像素对拍 ≤2 码。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>对话框</h3><span class="pill">实时预览</span></div>
+      <p><b>取样色</b>：色块打开取色器（可吸画面取色）· <b>范围</b>：色相 / 饱和度 /
+         明度 / 平滑度（各 0…100）· <b>调整</b>：色相 / 饱和度 / 明度（各 ±100）·
+         <b>数量</b>（0…100%，0% 不动像素）。</p>
+      <p>上方色带左边是取样色、右边是它经过当前偏移后的结果色，块内写十六进制
+         色值；状态栏同步显示「取样 → 结果 · 范围 H S L」。</p>
+      <p>打开即在原层上方插临时副本、主画布实时变；应用后挂成活滤镜，重开读回并
+         复用同一条；另可选写入本层。登记进 <code>edit_targets.py</code>。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>状态串与不变量</h3><span class="pill">p1</span></div>
+      <p>参数串 <code>p1 sample_r sample_g sample_b range_hue range_sat
+         range_light smoothness shift_hue shift_sat shift_light amount</code>
+         （取样色为 sRGB 编码 0…1），非交互模式用它写参数。取样色本身满权重；
+         范围收紧后离取样色远的颜色不动；饱和度 −100 出灰；明度 ±100 到黑 / 白。</p>
+      <p>回归 <code>check_point_color_ui.py</code> 80 项：过程注册与菜单、状态串往返 /
+         钳位、HSL 往返、三轴梯形窗口、选区权重、灰取样色相轴不参与、恒等与数量 0、
+         取样色满权重、远色不动、色相 ±100 转半圈、饱和 −100 出灰、明度 ±100 到黑白、
+         八组状态真像素对拍 ≤2 码、零偏移与数量 0 逐字节等于原图、活滤镜挂载 / 复用 /
+         读回 / 烘焙、对话框控件双向同步 / 取色按钮 / 色带像素 / 重置 / config 预填 /
+         有滤镜以滤镜为准、属性名与写读往返、非交互 PDB filter 与 replace 两种输出。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>和相邻工具的分工</h3><span class="pill">Color / Grade</span></div>
+      <p>和「替换颜色」比：那边在 CIELAB 里用单个模糊度画球形选区；这边按 色相 /
+         饱和度 / 明度 三条轴分别定范围，更像 RAW 编辑器里「只动这一片红」的直觉。</p>
+      <p>和「色相/饱和度」比：那边是固定的八段色相区间；这边选区中心是任意取样色，
+         而且饱和度、明度范围都能单独收窄。</p>
+    </div>
+  </div>""",
+))
+
 PAGES.append(dict(
     key='apply-image',
     slug='apply-image',
@@ -5601,6 +5676,10 @@ PAGES.append(dict(
          Color Burn、Linear Burn、Darker Color、Lighten、Screen … Luminosity 共 26 种，
          中文显示名直接取自那张表。缩放 / 补偿只在 <b>Linear Dodge (Add)</b> 与
          <b>Subtract</b> 时可编辑，其余模式自动变灰。</p>
+      <p><b>预览</b>：结果区下方多一区「预览」——「画布实时预览」默认勾上，在主画布
+         目标图层上方挂一条临时预览层，改任一控件约 0.14 秒后跟着变，关掉开关或关窗
+         即移除，原图层像素不动；下面两张缩略图分别显示源通道（反相之后）和计算结果，
+         改选项同步刷新。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:apply-image</span></div>
@@ -5623,7 +5702,8 @@ PAGES.append(dict(
       <p>回归 <code>tools/check_blend_ui.py</code> 覆盖：过程注册与 (UI) 标签区分、
          menu_map 里插件 / 算子两条链接、PS 版式顺序、默认值与控件联动、源通道反相的
          真实像素（Gray / Red / Blue）、非交互 PDB 带 <code>invert-source</code>
-         的实跑结果。</p>
+         的实跑结果，以及实时预览（临时层随控件更新 / 开关移除 / 关窗清理，不动原图层；
+         源通道与结果缩略图）。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>输出与透明</h3><span class="pill">像素落地</span></div>
@@ -5664,6 +5744,10 @@ PAGES.append(dict(
          <b>结果</b> 一行选写入目标（选区 / 新建 Alpha 通道 / 新建灰度图层 / 写入图层
          Alpha）与范围（整幅图层 / 仅选区），下方还有「同时载入为选区」开关。</p>
       <p>与「应用图像」一样，混合模式下拉与中文名、通道下拉顺序都和 GEGL 算子同一张表。</p>
+      <p><b>预览</b>：结果区下方「预览」区默认勾上「画布实时预览」，目标图层上方挂临时
+         预览层随控件实时刷新（选区 / 新通道结果以灰度临时层显示，图层 Alpha 则是乘上
+         灰度的目标副本）；下面三张缩略图分别是源 1 通道（反相之后）、源 2 通道与结果。
+         关掉开关或关窗即移除，原图层像素不动。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:calculations</span></div>
@@ -5687,7 +5771,7 @@ PAGES.append(dict(
          <code>load-selection</code> 同时载入选区。</p>
       <p>回归 <code>tools/check_blend_ui.py</code> 覆盖：PS 版式顺序、默认值（两个源均为
          灰度、正片叠底、100%、结果选区）、两个源独立换图、缩放 / 补偿与蒙版联动、
-         collect 全字段。</p>
+         collect 全字段，以及实时预览（临时层 / 源 1 反相后缩略图 / 图层 Alpha 预览）。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>结果类型怎么选</h3><span class="pill">下游衔接</span></div>

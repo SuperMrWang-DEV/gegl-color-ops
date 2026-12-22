@@ -43,7 +43,7 @@
 <main id="main">
 <section class="page-head">
   <p class="eyebrow"><a href="index.html"><span class="l-zh">首页</span><span class="l-en">Home</span></a> / <span class="l-zh">算子清单</span><span class="l-en">Operators</span></p>
-  <h1><span class="l-zh">80 个算子</span><span class="l-en">80 operators</span></h1>
+  <h1><span class="l-zh">81 个算子</span><span class="l-en">81 operators</span></h1>
   <p class="lede"><span class="l-zh">按 GIMP 菜单里的分组排列。点名字进算法说明。</span><span class="l-en">Grouped the way the GIMP menu is. Open a name for the algorithm notes.</span></p>
 </section>
 <section class="prose wide">
@@ -124,6 +124,7 @@
 <tr><td><a href="ops/gradient-map.html"><b><span class="l-zh">Gradient Map</span><span class="l-en">Gradient Map</span></b></a></td><td><code>lb:gradient-map</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">把像素的明度映射到一条任意渐变色带上，等价于 GIMP 自带的「渐变映射」，但作为 GEGL 滤镜挂在图层上、参数存进 XCF——非破坏性…</span><span class="l-en">Map pixel luminance through any colour ramp — GIMP's built-in…</span></td></tr>
 <tr><td><a href="ops/agx.html"><b><span class="l-zh">AgX</span><span class="l-en">AgX Tone Mapping</span></b></a></td><td><code>lb:agx</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">把线性场景光按 AgX 的显示变换压进显示动态范围——灵感来自Blender 的 AgX（T. J. Sobotka 等）与 darktab…</span><span class="l-en">AgX-style display transform after Blender and darktable — primaries…</span></td></tr>
 <tr><td><a href="ops/replace-color.html"><b><span class="l-zh">替换颜色 / Replace Color</span><span class="l-en">Replace Color</span></b></a></td><td><code>lb:replace-color</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">复刻 Photoshop「替换颜色」：先按取样颜色的相似度（模糊度）圈出一片颜色，再只对这片颜色做色相 / 饱和度 / 明度调整。和「色相/…</span><span class="l-en">Photoshop-style Replace Color — a soft CIELAB selection around a…</span></td></tr>
+<tr><td><a href="ops/point-color.html"><b><span class="l-zh">点颜色 / Point Color</span><span class="l-en">Point Color</span></b></a></td><td><code>lb:point-color</code></td><td class="nowrap"><span class="l-zh">逐像素</span><span class="l-en">per-pixel</span></td><td><span class="l-zh">复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色…</span><span class="l-en">RAW-editor Point Color — select similar pixels with independent hue /…</span></td></tr>
 </tbody></table></div>
 <h2 id="g-Blend"><span class="tag t-blend"><span class="l-zh">混合与通道</span><span class="l-en">Blend</span></span></h2>
 <p class="group-desc"><span class="l-zh">把两层或多路通道混起来：应用图像、计算、通道混合器、XYZ 正片叠底、颜色查找、灰度转分量。</span><span class="l-en">Mix two layers or several channels: apply image, calculations, channel mixer, XYZ multiply, colour lookup, gray to component.</span></p>
@@ -200,7 +201,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">2ceebf8b</span>
+    <span class="muted">bd9538fd</span>
   </div>
 </footer>
 <script>

@@ -6384,3 +6384,225 @@ msgstr "点光"
 msgid "Hard Mix"
 msgstr "实色混合"
 
+#: ops/point-color/point-color.c:38
+#: ops/replace-color/replace-color.c:36
+msgid "Sample colour red"
+msgstr "取样色 红"
+
+#: ops/point-color/point-color.c:40
+#: ops/replace-color/replace-color.c:38
+msgid "Red of the sampled colour, sRGB-encoded (0..1)"
+msgstr "取样色的红分量，sRGB 编码（0..1）"
+
+#: ops/point-color/point-color.c:42
+#: ops/replace-color/replace-color.c:40
+msgid "Sample colour green"
+msgstr "取样色 绿"
+
+#: ops/point-color/point-color.c:44
+#: ops/replace-color/replace-color.c:42
+msgid "Green of the sampled colour, sRGB-encoded (0..1)"
+msgstr "取样色的绿分量，sRGB 编码（0..1）"
+
+#: ops/point-color/point-color.c:46
+#: ops/replace-color/replace-color.c:44
+msgid "Sample colour blue"
+msgstr "取样色 蓝"
+
+#: ops/point-color/point-color.c:48
+#: ops/replace-color/replace-color.c:46
+msgid "Blue of the sampled colour, sRGB-encoded (0..1)"
+msgstr "取样色的蓝分量，sRGB 编码（0..1）"
+
+#: ops/point-color/point-color.c:50
+msgid "Hue range"
+msgstr "色相范围"
+
+#: ops/point-color/point-color.c:52
+msgid "How far around the sampled hue the selection reaches (0 = narrow, 100 = the whole hue circle)"
+msgstr "选区在取样色相两侧延伸多远（0 = 很窄，100 = 整个色相环）"
+
+#: ops/point-color/point-color.c:55
+msgid "Saturation range"
+msgstr "饱和度范围"
+
+#: ops/point-color/point-color.c:57
+msgid "How far around the sampled saturation the selection reaches (0 = narrow, 100 = all saturations)"
+msgstr "选区在取样饱和度两侧延伸多远（0 = 很窄，100 = 全部饱和度）"
+
+#: ops/point-color/point-color.c:60
+msgid "Lightness range"
+msgstr "明度范围"
+
+#: ops/point-color/point-color.c:62
+msgid "How far around the sampled lightness the selection reaches (0 = narrow, 100 = all lightness)"
+msgstr "选区在取样明度两侧延伸多远（0 = 很窄，100 = 全部明度）"
+
+#: ops/point-color/point-color.c:65
+msgid "Smoothness"
+msgstr "平滑度"
+
+#: ops/point-color/point-color.c:67
+msgid "Edge softness of the selection (0 = hard box, 100 = the whole window fades out)"
+msgstr "选区边缘的柔和程度（0 = 硬边，100 = 整个窗口渐隐）"
+
+#: ops/point-color/point-color.c:70
+msgid "Hue shift"
+msgstr "色相偏移"
+
+#: ops/point-color/point-color.c:72
+msgid "Rotate hue of the selected colours (-100..100 maps to -180..+180 degrees)"
+msgstr "旋转选中颜色的色相（-100…100 映射到 -180°…+180°）"
+
+#: ops/point-color/point-color.c:75
+msgid "Saturation shift"
+msgstr "饱和度偏移"
+
+#: ops/point-color/point-color.c:77
+#: ops/replace-color/replace-color.c:59
+msgid "Scale saturation of the selected colours (-100 = grey, +100 = double)"
+msgstr "缩放选中颜色的饱和度（-100 = 变灰，+100 = 翻倍）"
+
+#: ops/point-color/point-color.c:80
+msgid "Lightness shift"
+msgstr "明度偏移"
+
+#: ops/point-color/point-color.c:82
+#: ops/replace-color/replace-color.c:64
+msgid "Move lightness of the selected colours towards black (-100) or white (+100)"
+msgstr "把选中颜色的明度推向黑（-100）或白（+100）"
+
+#: ops/point-color/point-color.c:87
+msgid "Blend the shifted colours back towards the source"
+msgstr "把偏移后的颜色向原像素混合回去"
+
+#: ops/point-color/point-color.c:363
+#: ops/point-color/point-color.c:369
+#: plugin/point-color/point-color.py:372
+#: plugin/point-color/point-color.py:477
+#: plugin/point-color/point-color.py:488
+msgid "Point Color"
+msgstr "点颜色"
+
+#: ops/point-color/point-color.c:364
+msgid "RAW-editor Point Color: select colours by independent hue / saturation / lightness range windows around a sampled colour, then shift hue, saturation and lightness only inside the selection, as a live filter"
+msgstr "RAW 编辑器的点颜色：按取样色周围的色相 / 饱和度 / 明度三条独立范围窗口圈选颜色，只对选区内做色相 / 饱和度 / 明度偏移，非破坏活滤镜"
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:330
+#: plugin/curves/curves.py:1330
+#: plugin/curves/curves.py:2178
+#: plugin/lens-correction/lens-correction.py:374
+#: plugin/point-color/point-color.py:801
+#: plugin/split-tone/split-tone.py:325
+msgid "Live filter (re-editable)"
+msgstr "活滤镜（可重编辑）"
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:333
+#: plugin/curves/curves.py:1331
+#: plugin/curves/curves.py:2181
+#: plugin/lens-correction/lens-correction.py:377
+#: plugin/point-color/point-color.py:804
+#: plugin/split-tone/split-tone.py:327
+msgid "Bake into this layer"
+msgstr "写入本层"
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:334
+#: plugin/curves/curves.py:2182
+#: plugin/lens-correction/lens-correction.py:378
+#: plugin/point-color/point-color.py:805
+#: plugin/split-tone/split-tone.py:328
+msgid "Write the result into the layer pixels"
+msgstr "把结果写进图层像素"
+
+#: plugin/clarity-dehaze/clarity-dehaze.py:338
+#: plugin/curves/curves.py:2184
+#: plugin/lens-correction/lens-correction.py:382
+#: plugin/point-color/point-color.py:807
+#: plugin/split-tone/split-tone.py:332
+msgid "Where the result goes"
+msgstr "结果写到哪里"
+
+#: plugin/point-color/point-color.py:489
+msgid "Pick a colour · select by H/S/L ranges · shift inside"
+msgstr "吸管取色 · 按 色相 / 饱和度 / 明度 范围圈选 · 只改圈内"
+
+#: plugin/point-color/point-color.py:500
+#: plugin/point-color/point-color.py:503
+msgid "Sample colour"
+msgstr "取样颜色"
+
+#: plugin/point-color/point-color.py:510
+msgid "Pick a colour (the chooser has an eyedropper to sample the canvas)"
+msgstr "点开取色器选颜色（取色器里有吸管可点画面取样）"
+
+#: plugin/point-color/point-color.py:519
+msgid "Left: sampled colour; right: that colour after the current shifts"
+msgstr "左：取样色；右：取样色经过当前偏移后的结果色"
+
+#: plugin/point-color/point-color.py:538
+msgid "Shift"
+msgstr "调整"
+
+#: plugin/point-color/point-color.py:576
+msgid "%s → %s · H%d S%d L%d"
+msgstr "%s → %s · 范围 H%d S%d L%d"
+
+#: plugin/point-color/point-color.py:581
+msgid "%s · unchanged"
+msgstr "%s · 未调整"
+
+#: plugin/point-color/point-color.py:583
+msgid " · amount %d%%"
+msgstr " · 数量 %d%%"
+
+#: plugin/point-color/point-color.py:703
+msgid "Back to defaults (sample red, ranges 30 / 60 / 50, smoothness 50, shifts 0, amount 100%)"
+msgstr "回到默认参数（取样红、范围 30 / 60 / 50、平滑度 50、偏移 0、数量 100%）"
+
+#: plugin/point-color/point-color.py:780
+msgid "Point Color (UI)…"
+msgstr "点颜色（UI）…"
+
+#: plugin/point-color/point-color.py:782
+msgid "Point Color: select colours by hue / saturation / lightness range windows around a sampled colour and shift them"
+msgstr "点颜色：按取样色周围的色相 / 饱和度 / 明度范围窗口圈选颜色并偏移"
+
+#: plugin/point-color/point-color.py:784
+msgid "RAW-editor-style Point Color as a live, re-editable filter. Pick a sample colour, set the hue / saturation / lightness ranges and smoothness, then shift hue, saturation and lightness only inside the selection; the swatch shows sample → result and the canvas updates live."
+msgstr "RAW 编辑器风格的点颜色，做成可重编辑的活滤镜。吸管取一个颜色，设定色相 / 饱和度 / 明度范围与平滑度，再只对选区内做色相 / 饱和度 / 明度偏移；色带显示取样 → 结果，主画布实时更新。"
+
+#: plugin/point-color/point-color.py:793
+msgid "Parameters"
+msgstr "参数"
+
+#: plugin/point-color/point-color.py:794
+msgid "State string \"p1 sample_r sample_g sample_b range_hue range_sat range_light smoothness shift_hue shift_sat shift_light amount\"; used only when the plug-in runs non-interactively."
+msgstr "状态串 \"p1 sample_r sample_g sample_b range_hue range_sat range_light smoothness shift_hue shift_sat shift_light amount\"；仅在插件非交互运行时使用。"
+
+#: plugin/point-color/point-color.py:802
+msgid "Attach the result as a live filter: pixels stay untouched and re-running the dialog reads the values back"
+msgstr "把结果挂成活滤镜：像素不动，重开对话框会读回这些值"
+
+#: ops/calculations/calculations.c:87
+#: plugin/blend/blend.py:1225
+msgid "Source 1 channel"
+msgstr "源 1 通道"
+
+#: ops/calculations/calculations.c:94
+#: plugin/blend/blend.py:1225
+msgid "Source 2 channel"
+msgstr "源 2 通道"
+
+#: plugin/blend/blend.py:991
+msgid "Preview on canvas"
+msgstr "画布实时预览"
+
+#: plugin/blend/blend.py:994
+msgid "Show the computed result live on the image (temporary layer, removed when the dialog closes)"
+msgstr "把计算结果实时显示在图像上（临时图层，关闭对话框时移除）"
+
+#: plugin/blend/blend.py:1142
+#: plugin/blend/blend.py:1226
+msgid "Result preview"
+msgstr "结果预览"
+

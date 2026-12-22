@@ -56,11 +56,11 @@
     "zh": "源通道与初始曲线"
   },
   "apply-image": {
-    "en": "four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + image / layer / channel / invert) and result (target channel and output)",
-    "h": 579,
+    "en": "four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + image / layer / channel / invert) and result (target channel and output); a Preview section adds a live canvas toggle plus channel / result thumbnails",
+    "h": 737,
     "title": "应用图像（UI）",
-    "w": 608,
-    "zh": "PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 图像 / 图层 / 通道 / 反相）→ 结果（目标通道、输出）"
+    "w": 634,
+    "zh": "PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 图像 / 图层 / 通道 / 反相）→ 结果（目标通道、输出）；新增「预览」区：画布实时预览开关 + 通道 / 结果缩略图"
   },
   "black-white": {
     "en": "preset, six hue weights, then tint and its strength",
@@ -70,11 +70,11 @@
     "zh": "预设下拉 + 红黄绿青蓝洋红六支权重，下面是色调与强度"
   },
   "calculations": {
-    "en": "five Photoshop-style sections — source 1 and source 2, each with image / layer / channel / invert, blend (26 modes, opacity, scale / offset), mask, and result (destination, range, also load as selection)",
-    "h": 699,
+    "en": "five Photoshop-style sections — source 1 and source 2, each with image / layer / channel / invert, blend (26 modes, opacity, scale / offset), mask, and result (destination, range, also load as selection); a Preview section adds a live canvas toggle plus channel / result thumbnails",
+    "h": 853,
     "title": "计算（UI）",
-    "w": 608,
-    "zh": "PS 版式五区：源 1 与源 2 各自选图 / 层 / 通道 / 反相 → 混合（26 种模式、不透明度、缩放 / 补偿）→ 蒙版 → 结果（写入目标、范围、同时载入为选区）"
+    "w": 634,
+    "zh": "PS 版式五区：源 1 与源 2 各自选图 / 层 / 通道 / 反相 → 混合（26 种模式、不透明度、缩放 / 补偿）→ 蒙版 → 结果（写入目标、范围、同时载入为选区）；新增「预览」区：画布实时预览开关 + 通道 / 结果缩略图"
   },
   "channel-mixer": {
     "en": "a 3×3 mixing matrix (rows out, columns source) plus constants; monochrome folds it into one row",
@@ -281,6 +281,13 @@
     "title": "照片滤镜",
     "w": 798,
     "zh": "滤镜色预设、密度与保留明度"
+  },
+  "point-color": {
+    "en": "a sample-colour swatch with eyedropper, a strip showing sample → result, Range sliders (hue / saturation / lightness / smoothness) and Shift sliders (hue / saturation / lightness / amount)",
+    "h": 695,
+    "title": "点颜色",
+    "w": 492,
+    "zh": "取样色色块（取色器可吸色）、取样→结果色带，范围（色相 / 饱和度 / 明度 / 平滑度）与调整（色相 / 饱和度 / 明度 / 数量）滑块"
   },
   "refine": {
     "en": "preview on the left; radius, smooth, feather and decontaminate on the right",

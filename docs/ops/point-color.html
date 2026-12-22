@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-title-zh="点颜色 / Point Color · gegl-color-ops" data-title-en="Point Color · gegl-color-ops">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>点颜色 / Point Color · gegl-color-ops</title>
+<meta name="description" content="复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 " data-desc-zh="复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 " data-desc-en="复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 ">
+<meta property="og:title" content="点颜色 / Point Color · gegl-color-ops" data-title-zh="点颜色 / Point Color · gegl-color-ops" data-title-en="Point Color · gegl-color-ops">
+<meta property="og:description" content="复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 " data-desc-zh="复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 " data-desc-en="复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 ">
+<link rel="stylesheet" href="../assets/style.css?v=03737f353a">
+<link rel="alternate" type="application/atom+xml" title="算子更新 / Operator feed" href="../feed.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+window.addEventListener("DOMContentLoaded", function () {
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  if (window.mermaid) {
+    var dark = matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: dark ? "dark" : "neutral",
+      themeVariables: { fontSize: "13.5px" },
+      flowchart: { curve: "basis", padding: 10, nodeSpacing: 28, rankSpacing: 38 }
+    });
+    var timer = null;
+    function paint() {
+      var nodes = [].filter.call(document.querySelectorAll("pre.mermaid"), function (n) {
+        return !n.dataset.processed && n.offsetParent !== null;
+      });
+      if (nodes.length) mermaid.run({ nodes: nodes });
+    }
+    paint();
+    document.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-set-lang]")) {
+        clearTimeout(timer); timer = setTimeout(paint, 60);
+      }
+    });
+  }
+});
+</script><script>
+(function () {
+  try {
+    var q = new URLSearchParams(location.search).get("lang");
+    var l = q || localStorage.getItem("gco-lang");
+    if (l === "en") {
+      document.documentElement.setAttribute("data-lang", "en");
+      document.documentElement.lang = "en";
+    }
+  } catch (e) {}
+})();
+</script>
+</head>
+<body class="article">
+<a class="skip" href="#main"><span class="l-zh">跳到正文</span><span class="l-en">Skip to content</span></a>
+<header class="site-head">
+  <a class="brand" href="../index.html"><span class="dot"></span>gegl-color-ops</a>
+  <nav>
+    <a href="../ops.html"><span class="l-zh">算子</span><span class="l-en">Operators</span></a>
+    <a href="../plugins.html"><span class="l-zh">插件</span><span class="l-en">Plug-ins</span></a>
+    <a href="../menu.html"><span class="l-zh">菜单</span><span class="l-en">Menu</span></a>
+    <a href="../blog.html"><span class="l-zh">博客</span><span class="l-en">Blog</span></a>
+    <a href="../guide.html"><span class="l-zh">安装</span><span class="l-en">Install</span></a>
+    <a href="../index.html#download"><span class="l-zh">下载</span><span class="l-en">Download</span></a>
+    <a class="ext" href="https://github.com/SuperMrWang-DEV/gegl-color-ops">GitHub</a>
+  </nav>
+  <div class="lang-sw" role="group" aria-label="语言 / Language">
+    <button type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main id="main">
+<div class="l-zh"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">首页</a> / <a href="../ops.html">算子</a> / 色彩</p>
+  <h1>点颜色 / Point Color</h1>
+  <div class="meta">
+    <code>lb:point-color</code>
+    <span class="tag t-color">色彩</span>
+    <span>逐像素</span>
+  </div>
+  <p class="lede">复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 HSL 三个轴各自的梯形窗口，每条轴单独放宽 / 收紧。做成非破坏的活滤镜。</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p>RAW 编辑器（Camera Raw / Lightroom）的「点颜色」做成 GEGL 点算子 + GIMP 非破坏活滤镜：吸管取一个颜色，按<strong>色相 / 饱和度 / 明度</strong>三条独立范围圈出画面里同气质的一片颜色，再只对这片颜色做色相 / 饱和度 / 明度偏移。</p>
+<ul><li><strong>GEGL id</strong>：<code>lb:point-color</code></li><li><strong>菜单</strong>：<code>SuperMrWang → Color → Grade → Point Color</code>（算子与插件成对）</li><li><strong>类型</strong>：<code>GeglOperationPointFilter</code>（逐像素）</li><li><strong>属性</strong>：</li></ul>
+<div class="table-wrap"><table><thead><tr><th>属性</th><th>类型</th><th>默认</th><th>含义</th></tr></thead><tbody><tr><td><code>sample-r</code> / <code>sample-g</code> / <code>sample-b</code></td><td>double</td><td><code>0.90 / 0.35 / 0.25</code></td><td>取样色（sRGB 编码 0…1）</td></tr><tr><td><code>range-hue</code></td><td>double</td><td><code>30</code></td><td>色相范围 0…100：0 很窄，100 整圈色相环</td></tr><tr><td><code>range-sat</code></td><td>double</td><td><code>60</code></td><td>饱和度范围 0…100：0 很窄，100 全部饱和度</td></tr><tr><td><code>range-light</code></td><td>double</td><td><code>50</code></td><td>明度范围 0…100：0 很窄，100 全部明度</td></tr><tr><td><code>smoothness</code></td><td>double</td><td><code>50</code></td><td>选区边缘柔和度 0…100：0 硬边，100 整个窗口渐隐</td></tr><tr><td><code>shift-hue</code></td><td>double</td><td><code>0</code></td><td>色相偏移 −100…100（映射到 −180°…+180°）</td></tr><tr><td><code>shift-sat</code></td><td>double</td><td><code>0</code></td><td>饱和度偏移 −100…100（−100 出灰，+100 翻倍）</td></tr><tr><td><code>shift-light</code></td><td>double</td><td><code>0</code></td><td>明度偏移 −100…100（向黑 / 向白按比例移动，±100 到端点）</td></tr><tr><td><code>amount</code></td><td>double</td><td><code>1.0</code></td><td>数量 0…1，与原图线性混合</td></tr></tbody></table></div>
+<h2 id="算法">算法</h2>
+<ol><li>取样色与像素都转到 sRGB 编码域的 HSL（h 0…1, s 0…1, l 0…1）。</li><li>每条轴按范围 <code>r</code>∈[0,100] 定外半宽：色相 <code>outer_h = 0.5·(0.04 + 0.96·r/100)</code> （整圈的一半 = 0.5），饱和度 / 明度 <code>outer = 0.04 + 0.96·r/100</code>；内半宽 <code>inner = outer·(1 − smoothness/100)</code>。距离 ≤ inner 满权重，≥ outer 为 0， 中间 smoothstep。色相距离走环形最短差；取样色近乎灰（s &lt; 0.02）时色相轴 不参与筛选。</li><li>总权重 <code>w = w_h · w_s · w_l</code>；选中像素在 HSL 里：<ul><li><code>h += shift_hue · 0.005</code>（±100 → ±半圈）</li><li><code>s *= 1 + shift_sat / 100</code>，钳到 0…1</li><li><code>shift_light ≥ 0</code>：<code>l += (shift_light/100)·(1 − l)</code>；否则 <code>l += (shift_light/100)·l</code></li></ul></li><li>按 <code>w × amount</code> 与原像素线性混合；alpha 原样保留。</li></ol>
+<p>三项偏移全为 0，或 <code>amount = 0</code> 时输出逐字节等于输入。</p>
+<h2 id="用法">用法</h2>
+<ul><li>对话框：色块打开取色器（可吸画面取色）；「范围」四根滑块（色相 / 饱和度 / 明度 / 平滑度）；「调整」四根滑块（色相 / 饱和度 / 明度 / 数量）；上方色带左 取样右结果，状态栏同步显示十六进制值与范围。</li><li>打开即在原层上方插临时副本，主画布实时变；应用后挂成活滤镜，重开读回并复用 同一条，也可写入本层。</li><li>状态串：<code>p1 sample_r sample_g sample_b range_hue range_sat range_light smoothness shift_hue shift_sat shift_light amount</code>。</li><li>菜单：<code>SuperMrWang → Color → Grade → Point Color → 点颜色（UI）…</code></li><li>PDB：<code>lb-plugin-point-color(image, drawable, params, output)</code>， <code>output</code> 取 <code>filter</code>（默认）或 <code>replace</code>。</li></ul><div class="op-dl">
+  <div>
+    <h3>只要这一个</h3>
+    <p>这一版还没把这个模块打进预编译包，可以 <code>./build.sh</code> 自己编一个，然后重启 GIMP。这里的每个模块都是独立的 GEGL 模块，只链接 GIMP 自带的 GEGL 与 babl，不依赖本项目里的其它模块——下这一个就够用，不会缺东西。要一次装齐，用<a href="../index.html#download">整包</a>。</p>
+  </div>
+  <div class="btns"></div>
+</div><nav class="pager"><a class="prev" href="replace-color.html"><span>上一个</span>替换颜色 / Replace Color</a><a class="next" href="apply-image.html"><span>下一个</span>Apply Image</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">本页目录</p>
+  <ul><li class="l2"><a href="#算法">算法</a></li>
+<li class="l2"><a href="#用法">用法</a></li></ul>
+</aside>
+</div></div>
+<div class="l-en"><section class="page-head">
+  <p class="eyebrow"><a href="../index.html">Home</a> / <a href="../ops.html">Operators</a> / Color</p>
+  <h1>Point Color</h1>
+  <div class="meta">
+    <code>lb:point-color</code>
+    <span class="tag t-color">Color</span>
+    <span>per-pixel</span>
+  </div>
+  <p class="lede">RAW-editor Point Color — select similar pixels with independent hue / saturation / lightness range windows around a sampled colour, then shift hue, saturation and lightness only inside the selection; a swatch shows sample → result, as a live non-destructive filter.</p>
+</section><div class="article-layout">
+  <article class="prose">
+<p><code>lb:point-color</code> · menu <strong>Colors → SuperMrWang → Color → Grade → Point Color</strong> · one input</p>
+<p>Pick one colour and three range sliders decide how much of the image counts as "the same colour"; only those pixels get shifted.</p>
+<ul><li><strong>GEGL id</strong>: <code>lb:point-color</code></li><li><strong>Menu</strong>: <code>Colors → SuperMrWang → Color → Grade → Point Color</code> (paired with the UI plug-in)</li><li><strong>Type</strong>: <code>GeglOperationPointFilter</code> (per pixel, no neighbourhood)</li><li><strong>Properties</strong>:</li></ul>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>sample-r</code> / <code>sample-g</code> / <code>sample-b</code></td><td>double</td><td><code>0.90 / 0.35 / 0.25</code></td><td>sampled colour, sRGB-encoded 0…1</td></tr><tr><td><code>range-hue</code></td><td>double</td><td><code>30</code></td><td>0…100 — 0 narrow, 100 the whole hue circle</td></tr><tr><td><code>range-sat</code></td><td>double</td><td><code>60</code></td><td>0…100 — 0 narrow, 100 all saturations</td></tr><tr><td><code>range-light</code></td><td>double</td><td><code>50</code></td><td>0…100 — 0 narrow, 100 all lightness</td></tr><tr><td><code>smoothness</code></td><td>double</td><td><code>50</code></td><td>0…100 — 0 hard box, 100 the whole window fades out</td></tr><tr><td><code>shift-hue</code></td><td>double</td><td><code>0</code></td><td>−100…100, maps to −180…+180 degrees</td></tr><tr><td><code>shift-sat</code></td><td>double</td><td><code>0</code></td><td>−100…100 (−100 = grey, +100 = double)</td></tr><tr><td><code>shift-light</code></td><td>double</td><td><code>0</code></td><td>−100…100 — proportional move towards black (−) or white (+)</td></tr><tr><td><code>amount</code></td><td>double</td><td><code>1.0</code></td><td>0…1, linear blend with the source</td></tr></tbody></table></div>
+<h2 id="algorithm">Algorithm</h2>
+<ol><li>Sample and pixel are converted to sRGB-encoded HSL (h, s, l in 0…1).</li><li>Each axis gets an outer half width from its range <code>r</code>∈[0, 100]: <code>outer_h = 0.5·(0.04 + 0.96·r/100)</code> for hue, <code>outer = 0.04 + 0.96·r/100</code> for saturation and lightness; the inner half width is <code>outer·(1 − smoothness/100)</code>. Weight is 1 up to <code>inner</code>, a smoothstep falloff to 0 at <code>outer</code>, 0 beyond. Hue uses the circular shortest distance; a near-grey sample (s &lt; 0.02) drops the hue axis.</li><li>The three weights multiply (<code>w = w_h · w_s · w_l</code>). Pixels with <code>w &gt; 0</code> go to HSL:<ul><li><code>h += shift_hue · 0.005</code> (±100 maps to ±half a turn)</li><li><code>s *= 1 + shift_sat / 100</code>, clamped to 0…1</li><li><code>shift_light ≥ 0</code>: <code>l += (shift_light/100)·(1 − l)</code>; otherwise <code>l += (shift_light/100)·l</code></li></ul></li><li>Blend with the source by <code>w × amount</code>; alpha is untouched.</li></ol>
+<p>All shifts 0, or <code>amount = 0</code>: byte-identical to the input.</p>
+<h2 id="usage">Usage</h2>
+<ul><li>The dialog: colour swatch (opens a chooser with an eyedropper), four <strong>Range</strong> sliders (hue / saturation / lightness / smoothness), four <strong>Shift</strong> sliders (hue / saturation / lightness / amount), and a strip showing the sample colour on the left and its result on the right; the status line mirrors the hex values and the ranges.</li><li>Opening inserts a temporary copy above the layer and updates the canvas live; Apply attaches a live filter that re-opens with its values (never a second one), or bakes into the layer.</li><li>State string: <code>p1 sample_r sample_g sample_b range_hue range_sat range_light smoothness shift_hue shift_sat shift_light amount</code>.</li><li>PDB: <code>lb-plugin-point-color(image, drawable, params, output)</code> with <code>output</code> <code>filter</code> (default) or <code>replace</code>.</li><li>Regression: <code>tools/check_point_color_ui.py</code> (80 checks, real GIMP).</li></ul><div class="op-dl">
+  <div>
+    <h3>Just this one</h3>
+    <p>This module is not in the prebuilt bundle yet — build it with <code>./build.sh</code>, then restart GIMP. Every module here is a standalone GEGL module: it links only against the GEGL and babl that ship with GIMP, never against another module of this project, so one download is all it needs. The full bundle is on the <a href="../index.html#download">download page</a>.</p>
+  </div>
+  <div class="btns"></div>
+</div><nav class="pager"><a class="prev" href="replace-color.html"><span>Previous</span>Replace Color</a><a class="next" href="apply-image.html"><span>Next</span>Apply Image</a></nav>
+  </article>
+  <aside class="toc">
+  <p class="toc-title">On this page</p>
+  <ul><li class="l2"><a href="#algorithm">Algorithm</a></li>
+<li class="l2"><a href="#usage">Usage</a></li></ul>
+</aside>
+</div></div>
+</main>
+<footer class="site-foot">
+  <div>
+    <p><strong>gegl-color-ops</strong> · <span class="l-zh">GIMP 3 的 GEGL 色彩算子集</span><span class="l-en">a GEGL colour operator set for GIMP 3</span></p>
+    <p class="muted"><span class="l-zh">源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。</span><span class="l-en">Source and docs live in one repository, GPL-3.0-or-later. Most algorithms were matched to observed behaviour rather than ported from source; this project is not affiliated with any vendor or the GIMP team.</span></p>
+  </div>
+  <div class="foot-links">
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops"><span class="l-zh">仓库</span><span class="l-en">Repository</span></a>
+    <a href="https://github.com/SuperMrWang-DEV/gegl-color-ops/issues"><span class="l-zh">问题反馈</span><span class="l-en">Issues</span></a>
+    <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
+    <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
+    <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
+    <span class="muted">bd9538fd</span>
+  </div>
+</footer>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll("[data-set-lang]");
+  function apply(l) {
+    if (l === "en") {
+      root.setAttribute("data-lang", "en");
+      root.lang = "en";
+    } else {
+      root.removeAttribute("data-lang");
+      root.lang = "zh-CN";
+    }
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("aria-pressed",
+        btns[i].getAttribute("data-set-lang") === l ? "true" : "false");
+    }
+    if (root.dataset.titleZh && root.dataset.titleEn) {
+      document.title = l === "en" ? root.dataset.titleEn : root.dataset.titleZh;
+    }
+    // description / og 也跟着换：搜索结果、分享卡片用的是这一份
+    var metas = document.querySelectorAll("meta[data-desc-zh]");
+    for (var j = 0; j < metas.length; j++) {
+      metas[j].setAttribute("content",
+        l === "en" ? metas[j].getAttribute("data-desc-en")
+                   : metas[j].getAttribute("data-desc-zh"));
+    }
+  }
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function () {
+      var l = this.getAttribute("data-set-lang");
+      try { localStorage.setItem("gco-lang", l); } catch (e) {}
+      apply(l);
+      try {
+        var u = new URL(location.href);
+        if (l === "en") u.searchParams.set("lang", "en");
+        else u.searchParams.delete("lang");
+        history.replaceState(null, "", u);
+      } catch (e) {}
+    });
+  }
+  apply(root.getAttribute("data-lang") === "en" ? "en" : "zh");
+})();
+</script>
+</body>
+</html>

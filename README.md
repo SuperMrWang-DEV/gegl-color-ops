@@ -80,6 +80,7 @@ gegl-color-ops/
 ├── plugin/gradient-editor/   # Python 插件：渐变编辑器（PS 风格色标/不透明度标，自绘色带，存进 GIMP 用户渐变目录的原生 .ggr 并刷新列表）
 ├── plugin/agx/               # Python 插件：AgX 色调映射（原色内缩 → 对数曝光 + S 曲线 → 保色相 → 外扩；四预设 / 八滑块 / 自绘真实曲线，非破坏活滤镜）
 ├── plugin/replace-color/     # Python 插件：替换颜色（取样色 + 模糊度在 CIELAB 圈选区，只改选区色相 / 饱和度 / 明度；色带显示取样→结果，非破坏活滤镜）
+├── plugin/point-color/       # Python 插件：点颜色（RAW 编辑器风格：取样色 + 色相 / 饱和度 / 明度 三轴范围 + 平滑度圈选区，只改圈内三轴偏移；色带显示取样→结果，非破坏活滤镜）
 ├── plugin/tricks/            # Python 插件：六个图层配方（红外 / 线稿 / 漂白 / 柔光 / 插画 / 褪色胶片）
 ├── plugin/levels/            # Python 插件：色阶（PS 版式：输入三框压在直方图上、输出两框压在渐变条上，拖手柄不打滑块；可平铺所有通道）
 ├── plugin/levels-lab/        # Python 插件：Lab 色阶（L / a / b 各五个字段，与 levels 同一套版式）
@@ -151,6 +152,7 @@ Python 插件走另一条线，两种取法都行：
 | `lb:gradient-map` | Gradient Map | Gradient Map | Color | Point | 明度经任意色带映射（stops 串存滤镜，非破坏性）；亮度源 luma / Lab L* / avg，线性 / 平滑插值，反转与强度 |
 | `lb:agx` | AgX | AgX Tone Mapping | Color | Point | AgX 色调映射：原色内缩 → 对数曝光 + 缩放 sigmoid 三段曲线 → 编码域饱和度 / 保色相 → 外扩；曝光、白/黑点 EV、对比度、toe/shoulder、原色内缩、强度 |
 | `lb:replace-color` | Replace Color | Replace Color | Color | Point | Photoshop 替换颜色：取样色 + 模糊度在 CIELAB 圈出 soft 选区（ΔE76 + smoothstep），只改选区色相 / 饱和度 / 明度；alpha 不动 |
+| `lb:point-color` | Point Color | Point Color | Color | Point | RAW 编辑器 点颜色：取样色 + 色相 / 饱和度 / 明度 三轴独立范围窗口（梯形 + smoothstep）+ 平滑度，只改选区内三轴偏移；alpha 不动 |
 | `lb:channel-mixer-plus` | Channel Mixer Plus | Channel Mixer Plus | Blend | Point |经典图像编辑器通道混合器 + 通道 offset + 单色模式 |
 | `lb:channel-range-to-alpha` | Range → Alpha | Channel Range to Alpha | Mask | Point | 通道数值区间 → alpha（混合颜色带） |
 | `lb:max-min` | Maximum / Minimum | Maximum / Minimum | Mask | Area | 形态学最大值（膨胀）/ 最小值（腐蚀）：邻域取极值，方窗可分离 O(n)、圆盘 O(n·r)；u8/u16/float 各自在原生精度里比较，不换算色彩空间 |
@@ -271,6 +273,9 @@ GEGL 算子只接住了像素计算那一半；**输入选择**（任意打开�
   - 计算五区：**源 1**、**源 2**（各自 图像 / 图层 / 通道 / 反相）→ **混合** →
     **蒙版** → **结果**（写入 选区 / 新建 Alpha 通道 / 新建灰度图层 /
     写入图层 Alpha；范围 整幅图层 / 仅选区；同时载入为选区）
+- **实时预览**：对话框结果区下方「预览」区——`Preview on canvas`（默认勾）在目标
+  图层上方挂一条临时预览层，改任一控件约 0.14 秒后刷新；关掉开关或关窗即移除，
+  原图层像素不动。下方缩略图实时显示源通道与计算结果（应用图像 2 张、计算 3 张）
 - 源可以是任意打开图像的任意图层；通道含 Gray/R/G/B/Alpha/图层蒙版
 - **源通道反相**（应用图像）：勾上「反相」或 PDB 传 `invert-source`，先把源通道
   按 255 − 值 翻面再混合（加在 apply-image 参数表末尾，保持旧脚本按位置传参不错位）
@@ -1422,6 +1427,35 @@ CIELAB 里圈出相似颜色，再只改这片颜色。
 色相 ±180、饱和 −100 出灰、明度 ±100 到黑白、八组状态真像素对拍 ≤2 码、零调整与强度 0
 逐字节等于原图、活滤镜挂载/复用/读回/烘焙、对话框控件双向同步/取色按钮/色带像素/重置/
 config 预填/有滤镜以滤镜为准、属性名与写读往返、非交互 PDB filter 与 replace 两种输出）。
+
+### Python 插件：plugin/point-color（点颜色 / Point Color）
+
+RAW 编辑器（Camera Raw / Lightroom）的「点颜色」做成非破坏活滤镜：吸管取一个
+颜色，按 色相 / 饱和度 / 明度 三条独立范围圈出同气质的一片颜色，再只改这片颜色。
+
+- **算子 `lb:point-color`**：取样色与像素都转到 sRGB 编码域 HSL；每条轴按范围
+  `r∈[0,100]` 定外半宽（色相 `0.5·(0.04 + 0.96·r/100)`，饱和度 / 明度
+  `0.04 + 0.96·r/100`），内半宽 `outer·(1 − 平滑度/100)`，距离 ≤ inner 满权重、
+  ≥ outer 为 0、中间 smoothstep；色相走环形最短差，取样色近乎灰（s < 0.02）时
+  色相轴不参与。三轴权重相乘；选中像素在 HSL 里 `h += shift_hue·0.005`、
+  `s *= 1 + shift_sat/100`、明度向白 / 黑按比例移动；按 `权重 × 数量` 与原像素
+  线性混合，alpha 原样。三项偏移全 0 或数量 0 时逐字节等于原图。
+- **对话框**：取样色按钮（取色器可吸画面取色）+「范围」四根滑块（色相 / 饱和度 /
+  明度 / 平滑度，0…100）+「调整」四根滑块（色相 / 饱和度 / 明度 ±100、数量
+  0…100%）；上方色带左取样右结果、块内写十六进制色值，状态栏同步显示
+  「取样 → 结果 · 范围 H S L」。
+- **状态串**：`p1 sample_r sample_g sample_b range_hue range_sat range_light
+  smoothness shift_hue shift_sat shift_light amount`（取样色 sRGB 0…1）。
+- 菜单成对：`Color/Grade/Point Color` 下是算子与插件（`点颜色（UI）…`），登记进
+  `plugin/_shared/edit_targets.py`；应用后挂活滤镜、重开读回并复用同一条，也可写入
+  本层。
+
+回归：`tools/check_point_color_ui.py`（80 条，真 GIMP：过程注册与菜单、状态串往返/
+钳位、HSL 往返、三轴梯形窗口、选区权重、灰取样色相轴不参与、恒等与数量 0、取样色
+满权重、远色不动、色相 ±100 转半圈、饱和 −100 出灰、明度 ±100 到黑白、八组状态真
+像素对拍 ≤2 码、零偏移与数量 0 逐字节等于原图、活滤镜挂载/复用/读回/烘焙、对话框
+控件双向同步/取色按钮/色带像素/重置/config 预填/有滤镜以滤镜为准、属性名与写读
+往返、非交互 PDB filter 与 replace 两种输出）。
 
 ### Python 插件：plugin/cmyk-primary-correction（可选颜色 / Selective Color）
 
@@ -2856,7 +2890,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
     -b "exec(open(r'<repo>/tools/check_blend_plugin.py').read())" --quit
 ```
 
-PS 版式对话框与「插件 / 算子」区分的回归（72 条，真 GIMP）：`tools/check_blend_ui.py`
+PS 版式对话框、实时预览与「插件 / 算子」区分的回归（93 条，真 GIMP）：`tools/check_blend_ui.py`
 ——过程注册与 `(UI)` 菜单标签、menu_map 插件页 / 算子页两条链接、源 → 混合 → 缩放 /
 蒙版 → 结果的分区顺序、默认值与控件联动（缩放补偿只在加法 / 减法可用、蒙版勾选才
 启用）、源通道反相的真实像素（Gray / Red / Blue）、非交互 PDB 带 `invert-source`。

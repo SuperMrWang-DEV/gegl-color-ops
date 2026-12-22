@@ -67,6 +67,16 @@
     写回当前图层或新建灰度层。</summary>
   </entry>
   <entry>
+    <title>插件 · 点颜色（Point Color，UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/point-color.html"/>
+    <id>tag:github.com,2026:plugin-point-color</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>RAW 编辑器（Camera Raw / Lightroom）的「点颜色」：吸管取一个颜色，三条独立
+   范围滑块分别决定色相 / 饱和度 / 明度离取样色多远的像素算「同一片颜色」，再只对
+   这片颜色做色相 / 饱和度 / 明度偏移。选区是 HSL 三个轴各自的梯形窗口，边缘软硬
+   由平滑度控制；做成了非破坏的活滤镜，重开读回。</summary>
+  </entry>
+  <entry>
     <title>插件 · 替换颜色（Replace Color，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/replace-color.html"/>
     <id>tag:github.com,2026:plugin-replace-color</id>
@@ -840,6 +850,13 @@
     <id>tag:github.com,2026:lb:apply-image</id>
     <updated>2026-11-15T00:00:00Z</updated>
     <summary>经典图像编辑器 应用图像：把 aux 输入当成源，按混合模式、不透明度与遮罩压到主输入上，可选只作用于某一个通道</summary>
+  </entry>
+  <entry>
+    <title>点颜色 / Point Color</title>
+    <link href="https://github.com/SuperMrWang-DEV/gegl-color-ops/blob/main/ops/point-color/README.md"/>
+    <id>tag:github.com,2026:lb:point-color</id>
+    <updated>2026-11-15T00:00:00Z</updated>
+    <summary>复刻 RAW 编辑器「点颜色」（Point Color）：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围圈出画面里同气质的一片颜色，只对这片颜色做色相 / 饱和度 / 明度偏移。和「替换颜色」的Lab 球形选区不同，这里的选区是 HSL 三个轴各自的梯形窗口，每条轴单独放宽 / 收紧。做成非破坏的活滤镜。</summary>
   </entry>
   <entry>
     <title>替换颜色 / Replace Color</title>

@@ -3128,6 +3128,20 @@ PLUGIN_SPECS = [
                   "重开读回，也可写入本层。",
              shared=["lb_style.py", "live_canvas.py"],
              pdb="lb-plugin-replace-color(image, drawable, params, output)"),
+        dict(key="point-color", ops=["point-color"],
+             name="gegl-color-ops-plugin-point-color.zip",
+             src_dir=os.path.join(ROOT, "plugin", "point-color"),
+             py="point-color.py",
+             menu="点颜色 (Point Color, UI)",
+             menus="    SuperMrWang → Color → Grade → Point Color → 点颜色（UI）",
+             desc="点颜色：RAW 编辑器的点颜色做成非破坏活滤镜。吸管取一个颜色，"
+                  "按色相 / 饱和度 / 明度三条独立范围（各 0..100）与平滑度圈出"
+                  "同气质的一片颜色，再只对这片颜色做色相 / 饱和度 / 明度偏移"
+                  "（各 ±100）与数量；对话框上方色带显示「取样色 → 结果色」，"
+                  "8 根滑块 + 取色按钮。打开即实时预览，应用后挂活滤镜重开读回，"
+                  "也可写入本层。",
+             shared=["lb_style.py", "live_canvas.py"],
+             pdb="lb-plugin-point-color(image, drawable, params, output)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),
@@ -3647,7 +3661,7 @@ PLUGIN_SPECS = [
               "项扫滤镜栈、认出是哪个算子，再把对应的插件对话框拉起来。覆盖色阶"
               "八支、色相/饱和度、HSL 八段色相、黑白、通道混合器、清晰度/去朦胧、"
               "可选颜色、曲线八支、镜头校正、照片滤镜、分离色调、网格变形、木偶变形、"
-              "图层样式、最大/最小值、渐变映射、AgX、替换颜色共 32 个算子；"
+              "图层样式、最大/最小值、渐变映射、AgX、替换颜色、点颜色共 33 个算子；"
               "参数由插件自己读回，改在同一条滤镜上，不叠第二条。",
          pdb="lb-plugin-edit-filter(image, drawables)"),
 ]

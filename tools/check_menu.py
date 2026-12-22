@@ -102,6 +102,8 @@ PAIRS = [
      [("plugin/agx/agx.py", "explicit", False)]),
     ("Color/Grade/Replace Color", ["replace-color"],
      [("plugin/replace-color/replace-color.py", "explicit", False)]),
+    ("Color/Grade/Point Color", ["point-color"],
+     [("plugin/point-color/point-color.py", "explicit", False)]),
     ("Blend/Apply Image", ["apply-image"],
      [("plugin/blend/blend.py", "explicit", False)]),
     ("Blend/Calculations", ["calculations"],

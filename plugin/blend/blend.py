@@ -25,6 +25,11 @@ from gi.repository import Gimp, GLib, GObject, Gio, Gegl
 gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 
+try:
+    import cairo                                # noqa: E402  缩略图预览
+except Exception:                               # pragma: no cover
+    cairo = None
+
 _here = os.path.dirname(os.path.abspath(__file__))
 if _here not in sys.path:
     sys.path.insert(0, _here)
@@ -345,9 +350,12 @@ def _invert_source_channel(aux, sch):
     return out
 
 
-def run_apply_image(image, drawable, p):
-    """p: dict(blend, opacity, tch, sch, src_layer, use_mask, mask_layer,
-               mch, inv_mask, keep_transp, result[, inv_src])"""
+def compute_apply_image(image, drawable, p):
+    """算应用图像的结果，不写回：返回 (rect, out, inb, aux)。
+
+    实时预览与正式执行共用这一份，保证画布上看到的和点确定后写入的一致。
+    Compute the Apply Image result without writing: (rect, out, inb, aux).
+    Live preview and the real run share this so what you see is what you get."""
     ox, oy = _offsets(drawable)
     w, h = drawable.get_width(), drawable.get_height()
     rect = (ox, oy, w, h)                    # 画布坐标 / canvas coords
@@ -361,12 +369,10 @@ def run_apply_image(image, drawable, p):
     aux = read_rgba(sdrawable, rect)
     if p.get('inv_src'):
         aux = _invert_source_channel(aux, sch)
-    mdrawable = mch = None
+    mask = None
     if p['use_mask']:
         mdrawable, mch = source_drawable(p['mask_layer'], p['mch'])
         mask = read_rgba(mdrawable, rect)
-    else:
-        mask = None
 
     out = blend_kernel.apply_image(inb, aux, mask, w * h,
                               p['blend'], p['tch'], sch,
@@ -378,6 +384,14 @@ def run_apply_image(image, drawable, p):
                               p.get('scale', 1.0),
                               p.get('offset', 0.0) / 255.0)
     keep_uncovered(out, inb, rect, sdrawable)
+    return rect, out, inb, aux
+
+
+def run_apply_image(image, drawable, p):
+    """p: dict(blend, opacity, tch, sch, src_layer, use_mask, mask_layer,
+               mch, inv_mask, keep_transp, result[, inv_src])"""
+    rect, out, _inb, _aux = compute_apply_image(image, drawable, p)
+    w, h = rect[2], rect[3]
 
     image.undo_group_start()
     if p['result'] == 0:
@@ -390,25 +404,26 @@ def run_apply_image(image, drawable, p):
 
 # ---- 计算执行 / Calculations engine -----------------------------------------
 
-def run_calculations(image, drawable, p):
-    """p: dict(ch1, inv1, s1_layer, ch2, inv2, s2_layer, blend, opacity,
-               use_mask, mask_layer, mch, inv_mask, result, scope, load_selection)
+def compute_calculations(image, drawable, p):
+    """算计算的结果，不写回：返回 (rect, grey, b1, b2)。
 
-    scope: 0 = 整幅图层，1 = 只算当前选区；load_selection: 结果额外载入为选区。
-    scope: 0 = whole layer, 1 = current selection only; load_selection: also
-    load the result as the image selection."""
+    grey 是画布坐标的 RGBA 浮点数组（RGB 存灰度值、alpha=1）；范围「仅选区」
+    已在里面把选区外归零。实时预览与正式执行共用。
+    Compute the Calculations grey without writing: (rect, grey, b1, b2)."""
     iw, ih = image.get_width(), image.get_height()
     rect = (0, 0, iw, ih)                    # 通道/选区按画布对齐，与 经典图像编辑器 一致
 
+    if p['s1_layer'] is None or p['s2_layer'] is None:
+        raise RuntimeError(_("No source layer"))
     d1, c1 = source_drawable(p['s1_layer'], p['ch1'])
     d2, c2 = source_drawable(p['s2_layer'], p['ch2'])
     b1 = read_rgba(d1, rect)
     b2 = read_rgba(d2, rect)
+    mask = None
     if p['use_mask']:
         md, mc = source_drawable(p['mask_layer'], p['mch'])
-        mask = read_rgba(md, rect)
-    else:
-        mask = None
+        if md is not None:
+            mask = read_rgba(md, rect)
 
     grey = blend_kernel.calculations(b1, b2, mask, iw * ih,
                                 c1, 1 if p['inv1'] else 0,
@@ -428,6 +443,47 @@ def run_calculations(image, drawable, p):
         selmask = read_selection_mask(image, rect)
         if selmask is not None:
             blend_kernel.clip_to_mask(grey, selmask, iw * ih, True)
+    return rect, grey, b1, b2
+
+
+def _layer_alpha_local(grey, b1, drawable, iw, ih):
+    """把画布坐标的 grey 裁成 drawable 本地坐标的 RGBA（alpha = 原 alpha × grey）。
+
+    crop the canvas-coordinate grey to the layer's local rect with alpha =
+    original alpha x grey; RGB keeps the original layer's colours."""
+    ox, oy = _offsets(drawable)
+    dw, dh = _size(drawable)
+    arr = array.array('f', grey)
+    n = iw * ih
+    for i in range(n):
+        j = i * 4
+        g = arr[j]
+        arr[j] = b1[j]
+        arr[j + 1] = b1[j + 1]
+        arr[j + 2] = b1[j + 2]
+        arr[j + 3] = b1[j + 3] * g
+    local = array.array('f', bytes(dw * dh * 16))
+    cx0 = max(0, -ox)
+    cx1 = min(dw, iw - ox)
+    for row in range(dh):
+        cy = oy + row
+        if cy < 0 or cy >= ih or cx1 <= cx0:
+            continue
+        s = (cy * iw + ox + cx0) * 4
+        d = (row * dw + cx0) * 4
+        local[d:d + (cx1 - cx0) * 4] = arr[s:s + (cx1 - cx0) * 4]
+    return local
+
+
+def run_calculations(image, drawable, p):
+    """p: dict(ch1, inv1, s1_layer, ch2, inv2, s2_layer, blend, opacity,
+               use_mask, mask_layer, mch, inv_mask, result, scope, load_selection)
+
+    scope: 0 = 整幅图层，1 = 只算当前选区；load_selection: 结果额外载入为选区。
+    scope: 0 = whole layer, 1 = current selection only; load_selection: also
+    load the result as the image selection."""
+    iw, ih = image.get_width(), image.get_height()
+    rect, grey, b1, _b2 = compute_calculations(image, drawable, p)
 
     image.undo_group_start()
     result = p['result']
@@ -449,36 +505,13 @@ def run_calculations(image, drawable, p):
     elif result == 2:                        # 新建灰度图层 / grey layer
         new_grey_layer(image, rect, grey, _("Calculations"))
     else:                                    # 写入图层 alpha / into layer alpha
-        n = iw * ih
-        for i in range(n):
-            # blend_kernel.calculations 把结果放在 RGB 里、alpha 恒为 1，所以必须
-            # 先把灰度值取出来，再让 alpha = 原 alpha × 灰度值。原来写的是
-            # alpha × 1，等于什么都没做。
-            # blend_kernel.calculations returns the value in RGB with alpha fixed
-            # at 1, so the grey has to be read out first: alpha becomes
-            # original alpha x grey. It used to be alpha x 1, i.e. a no-op.
-            g = grey[i * 4 + 0]
-            grey[i * 4 + 0] = b1[i * 4 + 0]
-            grey[i * 4 + 1] = b1[i * 4 + 1]
-            grey[i * 4 + 2] = b1[i * 4 + 2]
-            grey[i * 4 + 3] = b1[i * 4 + 3] * g
         # 结果是画布坐标，shadow buffer 是图层本地坐标：先裁再写，否则带偏移
         # 或比画布小的图层会整体错位（以前这里直接把画布坐标传进 write_rgba）
         # The result is in canvas coordinates while the shadow buffer is
         # layer-local: crop before writing, or any offset / smaller layer
         # comes out shifted (this used to hand canvas coords to write_rgba).
-        ox, oy = _offsets(drawable)
+        local = _layer_alpha_local(grey, b1, drawable, iw, ih)
         dw, dh = _size(drawable)
-        local = array.array('f', bytes(dw * dh * 16))
-        cx0 = max(0, -ox)
-        cx1 = min(dw, iw - ox)
-        for row in range(dh):
-            cy = oy + row
-            if cy < 0 or cy >= ih or cx1 <= cx0:
-                continue
-            s = (cy * iw + ox + cx0) * 4
-            d = (row * dw + cx0) * 4
-            local[d:d + (cx1 - cx0) * 4] = grey[s:s + (cx1 - cx0) * 4]
         write_rgba(drawable, (0, 0, dw, dh), local)
 
     if wanted_sel:                           # 结果当新选区 / result as selection
@@ -648,7 +681,357 @@ def _scale_row(card):
     return scale_n, offset_n
 
 
-def build_dialog(kind, image, proc_name=None):
+# ---- 实时预览 / live preview ------------------------------------------------
+
+PREVIEW_LAYER_NAME = '__lb_blend_preview__'
+PREVIEW_DELAY = 140
+THUMB_W, THUMB_H = 116, 72
+
+
+def _clamp01(v):
+    return 0.0 if v < 0.0 else (1.0 if v > 1.0 else v)
+
+
+def _thumb_dims(w, h):
+    """缩略图尺寸：等比缩进 THUMB_W×THUMB_H 框内。"""
+    if w <= 0 or h <= 0:
+        return THUMB_W, THUMB_H
+    k = min(float(THUMB_W) / w, float(THUMB_H) / h)
+    return max(1, int(round(w * k))), max(1, int(round(h * k)))
+
+
+def _surface_grey(arr, w, h, ch):
+    """抽一个通道做成灰度缩略图：返回 (surface, buf, tw, th)。
+
+    ch 用 blend_kernel 的通道号（0 灰度 / 1 红 / 2 绿 / 3 蓝 / 4 Alpha /
+    5 蒙版按灰度）；灰度按亮度 0.2126/0.7152/0.0722 取。"""
+    tw, th = _thumb_dims(w, h)
+    buf = bytearray(tw * th * 4)
+    for ty in range(th):
+        sy = min(h - 1, int((ty + 0.5) * h / th))
+        row = sy * w
+        for tx in range(tw):
+            sx = min(w - 1, int((tx + 0.5) * w / tw))
+            i = (row + sx) * 4
+            if ch == blend_kernel.CH_RED:
+                v = arr[i]
+            elif ch == blend_kernel.CH_GREEN:
+                v = arr[i + 1]
+            elif ch == blend_kernel.CH_BLUE:
+                v = arr[i + 2]
+            elif ch == blend_kernel.CH_ALPHA:
+                v = arr[i + 3]
+            else:
+                v = (0.2126 * arr[i] + 0.7152 * arr[i + 1]
+                     + 0.0722 * arr[i + 2])
+            b = int(_clamp01(v) * 255.0 + 0.5)
+            o = (ty * tw + tx) * 4
+            buf[o] = b
+            buf[o + 1] = b
+            buf[o + 2] = b
+            buf[o + 3] = 255
+    surf = cairo.ImageSurface.create_for_data(buf, cairo.FORMAT_RGB24, tw, th,
+                                              tw * 4)
+    return surf, buf, tw, th
+
+
+def _surface_rgb(arr, w, h):
+    """取 RGBA 的 RGB 做成彩色缩略图（结果层外观）。"""
+    tw, th = _thumb_dims(w, h)
+    buf = bytearray(tw * th * 4)
+    for ty in range(th):
+        sy = min(h - 1, int((ty + 0.5) * h / th))
+        row = sy * w
+        for tx in range(tw):
+            sx = min(w - 1, int((tx + 0.5) * w / tw))
+            i = (row + sx) * 4
+            o = (ty * tw + tx) * 4
+            buf[o] = int(_clamp01(arr[i + 2]) * 255.0 + 0.5)
+            buf[o + 1] = int(_clamp01(arr[i + 1]) * 255.0 + 0.5)
+            buf[o + 2] = int(_clamp01(arr[i]) * 255.0 + 0.5)
+            buf[o + 3] = 255
+    surf = cairo.ImageSurface.create_for_data(buf, cairo.FORMAT_RGB24, tw, th,
+                                              tw * 4)
+    return surf, buf, tw, th
+
+
+class _Preview:
+    """对话框的实时预览：主画布临时层 + 对话框里的通道 / 结果缩略图。
+
+    临时层在目标图层上方（合成结果）或最上层（灰度结果），带 undo_disable，
+    对话框关闭（确定 / 取消 / 销毁）时删掉；原图层像素一个字节都不动。
+    The temp layer sits above the target (composite) or on top (grey); it is
+    removed when the dialog closes and never touches the real layer."""
+
+    def __init__(self, kind, image, drawable):
+        self.kind = kind
+        self.image = image
+        self.drawable = drawable
+        self.layer = None
+        self.layer_key = None
+        self.enabled = (drawable is not None
+                        and isinstance(drawable, Gimp.Layer)
+                        and cairo is not None)
+        self.pending = False
+        self.collect = None
+        self.thumbs = {}
+        self.active = []
+        try:
+            self.active = list(image.get_selected_layers() or [])
+        except Exception:
+            self.active = []
+
+    # -- 缩略图 ---------------------------------------------------------------
+    def add_thumb(self, key, area):
+        self.thumbs[key] = {'area': area, 'surf': None, 'buf': None,
+                            'w': 0, 'h': 0}
+
+    def draw(self, area, cr, key):
+        t = self.thumbs.get(key)
+        w = area.get_allocated_width()
+        h = area.get_allocated_height()
+        if w <= 0 or h <= 0:
+            return False
+        cr.set_source_rgba(0.5, 0.5, 0.5, 0.10)
+        ST.round_path(cr, 0.5, 0.5, w - 1.0, h - 1.0, 5)
+        cr.fill()
+        if t is not None and t['surf'] is not None:
+            x = (w - t['w']) // 2
+            y = (h - t['h']) // 2
+            cr.set_source_surface(t['surf'], x, y)
+            cr.paint()
+        cr.set_source_rgba(0.5, 0.5, 0.5, 0.35)
+        cr.set_line_width(1.0)
+        ST.round_path(cr, 0.5, 0.5, w - 1.0, h - 1.0, 5)
+        cr.stroke()
+        return False
+
+    def _set_thumb(self, key, packed):
+        t = self.thumbs.get(key)
+        if t is None:
+            return
+        surf, buf, tw, th = packed
+        t['surf'], t['buf'], t['w'], t['h'] = surf, buf, tw, th
+        try:
+            t['area'].queue_draw()
+        except Exception:
+            pass
+
+    def _clear_thumbs(self):
+        for t in self.thumbs.values():
+            t['surf'] = None
+            t['buf'] = None
+            t['w'] = t['h'] = 0
+            try:
+                t['area'].queue_draw()
+            except Exception:
+                pass
+
+    # -- 调度 -----------------------------------------------------------------
+    def schedule(self):
+        if not self.enabled or self.collect is None or self.pending:
+            return
+        self.pending = True
+        GLib.timeout_add(PREVIEW_DELAY, self._tick)
+
+    def _tick(self):
+        self.pending = False
+        if self.enabled:
+            try:
+                self.refresh()
+            except Exception as exc:
+                # 预览失败不影响对话框本身：停掉画布预览，缩略图留空
+                self.enabled = False
+                try:
+                    Gimp.message("blend preview: %s" % exc)
+                except Exception:
+                    pass
+        return False
+
+    def set_enabled(self, on):
+        on = bool(on) and isinstance(self.drawable, Gimp.Layer) \
+            and cairo is not None
+        self.enabled = on
+        self.pending = False
+        if on:
+            try:
+                self.refresh()
+            except Exception:
+                self.enabled = False
+        else:
+            self._remove_layer()
+            self._clear_thumbs()
+
+    def refresh_now(self):
+        if self.collect is None or not self.enabled:
+            return
+        self.pending = False
+        self.refresh()
+
+    def refresh(self):
+        p = self.collect()
+        if p is None:
+            return
+        if self.kind == 'apply':
+            rect, out, _inb, aux = compute_apply_image(self.image,
+                                                       self.drawable, p)
+            w, h = rect[2], rect[3]
+            self._set_thumb('src', _surface_grey(aux, w, h, p['sch']))
+            self._set_thumb('res', _surface_rgb(out, w, h))
+            if p['result'] == 0:
+                self._show_layer('copy', rect, out)
+            else:
+                self._show_layer('grey', rect, out)
+        else:
+            rect, grey, b1, b2 = compute_calculations(self.image,
+                                                      self.drawable, p)
+            iw, ih = rect[2], rect[3]
+            g1, g2 = b1, b2
+            if p['inv1']:
+                g1 = _invert_source_channel(g1, p['ch1'])
+            if p['inv2']:
+                g2 = _invert_source_channel(g2, p['ch2'])
+            self._set_thumb('s1', _surface_grey(g1, iw, ih, p['ch1']))
+            self._set_thumb('s2', _surface_grey(g2, iw, ih, p['ch2']))
+            self._set_thumb('res',
+                            _surface_grey(grey, iw, ih, blend_kernel.CH_RED))
+            if p['result'] == 3:
+                local = _layer_alpha_local(grey, b1, self.drawable, iw, ih)
+                dw, dh = _size(self.drawable)
+                self._show_layer('copy', (0, 0, dw, dh), local)
+            else:
+                self._show_layer('grey', rect, grey)
+
+    # -- 主画布临时层 ---------------------------------------------------------
+    def _remove_layer(self):
+        lay = self.layer
+        self.layer = None
+        self.layer_key = None
+        if lay is None:
+            return
+        self.image.undo_disable()
+        try:
+            self.image.remove_layer(lay)
+        except Exception:
+            pass
+        finally:
+            self.image.undo_enable()
+        try:
+            Gimp.displays_flush()
+        except Exception:
+            pass
+
+    def _show_layer(self, lkind, rect, pixels):
+        if not isinstance(self.drawable, Gimp.Layer):
+            return
+        x, y, w, h = rect
+        key = (lkind, w, h, x if lkind == 'grey' else 0,
+               y if lkind == 'grey' else 0)
+        if self.layer is None or self.layer_key != key:
+            self._remove_layer()
+            self.image.undo_disable()
+            try:
+                if lkind == 'copy':
+                    lay = self.drawable.copy()
+                    lay.set_name(PREVIEW_LAYER_NAME)
+                    try:
+                        pos = max(0, self.image.get_item_position(self.drawable))
+                    except Exception:
+                        pos = 0
+                    parent = None
+                    try:
+                        parent = self.drawable.get_parent()
+                    except Exception:
+                        pass
+                    self.image.insert_layer(lay, parent, pos)
+                else:
+                    lay = Gimp.Layer.new(self.image, PREVIEW_LAYER_NAME, w, h,
+                                         Gimp.ImageType.RGBA_IMAGE, 100.0,
+                                         Gimp.LayerMode.NORMAL)
+                    lay.set_offsets(x, y)
+                    lay.fill(Gimp.FillType.TRANSPARENT)
+                    self.image.insert_layer(lay, None, 0)
+                self.layer = lay
+                self.layer_key = key
+            finally:
+                self.image.undo_enable()
+        if self.layer is None:
+            return
+        self.image.undo_disable()
+        try:
+            write_rgba(self.layer, (0, 0, w, h), pixels)
+        finally:
+            self.image.undo_enable()
+        try:
+            Gimp.displays_flush()
+        except Exception:
+            pass
+
+    def end(self):
+        self.enabled = False
+        self.pending = False
+        self._remove_layer()
+        try:
+            if self.active:
+                self.image.set_selected_layers(self.active)
+        except Exception:
+            pass
+        try:
+            Gimp.displays_flush()
+        except Exception:
+            pass
+
+
+def _add_preview_section(card, kind, image, drawable, dlg, triggers,
+                         thumb_defs, ctx):
+    """结果区之后加「预览」：画布实时预览开关 + 通道 / 结果缩略图。"""
+    card.add(ST.sect(_("Preview")))
+    prow = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    prow.add(_plabel("", 56))
+    chk = _check(_("Preview on canvas"))
+    chk.set_active(True)
+    chk.set_tooltip_text(
+        _("Show the computed result live on the image (temporary layer, "
+          "removed when the dialog closes)"))
+    prow.add(chk)
+    card.add(prow)
+
+    trow = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 10)
+    card.add(trow)
+    pv = _Preview(kind, image, drawable)
+    for key, caption in thumb_defs:
+        col = Gtk.Box.new(Gtk.Orientation.VERTICAL, 3)
+        cap = ST.label(caption, cls='lb-dim')
+        col.add(cap)
+        area = Gtk.DrawingArea.new()
+        area.set_size_request(THUMB_W, THUMB_H)
+        area.set_halign(Gtk.Align.START)
+        area.connect('draw', lambda w, cr, k=key: pv.draw(w, cr, k))
+        col.add(area)
+        trow.add(col)
+        pv.add_thumb(key, area)
+
+    if not pv.enabled:
+        chk.set_active(False)
+        chk.set_sensitive(False)
+    pv.collect = ctx.get('collect')
+    for trig in triggers:
+        if isinstance(trig, Gtk.ComboBox):
+            trig.connect('changed', lambda *_a: pv.schedule())
+        elif isinstance(trig, Gtk.CheckButton):
+            trig.connect('toggled', lambda *_a: pv.schedule())
+        elif hasattr(trig, '_on_change'):
+            trig._on_change = lambda: pv.schedule()
+    chk.connect('toggled', lambda *_a: pv.set_enabled(chk.get_active()))
+    dlg.connect('destroy', lambda *_a: pv.end())
+    ctx['preview'] = pv
+    ctx['preview_chk'] = chk
+    if pv.enabled:
+        pv.refresh_now()
+    return pv
+
+
+def build_dialog(kind, image, proc_name=None, drawable=None):
     """建 PS 版式对话框但不 run()：无头回归直接调 ctx 里的控件与 collect()。"""
     ST.install_css()
     is_apply = (kind == 'apply')
@@ -750,6 +1133,14 @@ def build_dialog(kind, image, proc_name=None):
             'mask': mask, 'target_c': target_c, 'res_c': res_c,
             'collect': collect,
         })
+        _add_preview_section(
+            card, 'apply', image, drawable, dlg,
+            [src.img_c, src.lay_c, schan, inv_src, blend_c, opacity, keep,
+             scale_n, offset_n, target_c, res_c,
+             mask.use, mask.picker.img_c, mask.picker.lay_c, mask.chan,
+             mask.inv],
+            [('src', _("Source channel")), ('res', _("Result preview"))],
+            ctx)
         return dlg, ctx
 
     # -- 计算 / Calculations ----------------------------------------------------
@@ -825,14 +1216,31 @@ def build_dialog(kind, image, proc_name=None):
         'mask': mask, 'res_c': res_c, 'range_c': range_c,
         'load_sel': load_sel, 'collect': collect,
     })
+    _add_preview_section(
+        card, 'calc', image, drawable, dlg,
+        [srcs[0][0].img_c, srcs[0][0].lay_c, srcs[0][1], srcs[0][2],
+         srcs[1][0].img_c, srcs[1][0].lay_c, srcs[1][1], srcs[1][2],
+         blend_c, opacity, scale_n, offset_n, res_c, range_c, load_sel,
+         mask.use, mask.picker.img_c, mask.picker.lay_c, mask.chan, mask.inv],
+        [('s1', _("Source 1 channel")), ('s2', _("Source 2 channel")),
+         ('res', _("Result preview"))],
+        ctx)
     return dlg, ctx
 
 
-def _run_dialog(procedure, kind, image):
+def _run_dialog(procedure, kind, image, drawable=None):
     dlg, ctx = build_dialog(kind, image,
-                            procedure.get_name() if procedure else None)
+                            procedure.get_name() if procedure else None,
+                            drawable)
     ST.attach_dialog(dlg, procedure.get_name() if procedure else 'lb-plugin-blend')
-    resp = dlg.run()
+    try:
+        resp = dlg.run()
+    finally:
+        # 先撤掉预览临时层再执行正式操作 / drop the preview layer before
+        # the real operation so it never ends up in the result
+        pv = ctx.get('preview')
+        if pv is not None:
+            pv.end()
     dlg.destroy()
     if resp != Gtk.ResponseType.OK:
         return None
@@ -856,7 +1264,7 @@ class PsBlend(Gimp.PlugIn):
         self._image = image
         params = None
         if run_mode == Gimp.RunMode.INTERACTIVE:
-            params = _run_dialog(procedure, kind, image)
+            params = _run_dialog(procedure, kind, image, drawable)
             if params is None:
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, GLib.Error())

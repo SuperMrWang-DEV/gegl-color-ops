@@ -5003,6 +5003,11 @@ PLUGIN_EN["apply-image"] = dict(
          Luminosity, 26 in all, with Chinese display names taken from that table. Scale and
          offset are editable only for <b>Linear Dodge (Add)</b> and <b>Subtract</b> and grey
          out for every other mode.</p>
+      <p><b>Preview</b>: a Preview section below Result has "Preview on canvas" ticked by
+         default — a temporary layer sits above the target layer on the canvas and follows
+         any control change after ~0.14 s; unticking the box or closing the dialog removes
+         it without touching the real layer. Two thumbnails underneath show the source
+         channel (after inversion) and the computed result, refreshed with the controls.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:apply-image</span></div>
@@ -5029,8 +5034,10 @@ PLUGIN_EN["apply-image"] = dict(
       <p><code>tools/check_blend_ui.py</code> covers: procedure registration and the
          "(UI)" label split, both menu_map links (plug-in vs operator page), Photoshop
          section order, defaults and control linkage, real pixels with an inverted source
-         channel (Gray / Red / Blue), and a non-interactive PDB run with
-         <code>invert-source</code>.</p>
+         channel (Gray / Red / Blue), a non-interactive PDB run with
+         <code>invert-source</code>, and the live preview (temp layer updates / toggle
+         removal / cleanup on close, real layer untouched; source-channel and result
+         thumbnails).</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>
@@ -5062,6 +5069,12 @@ PLUGIN_EN["calculations"] = dict(
          selection" switch underneath.</p>
       <p>As in Apply Image, the blend-mode dropdown and names and the channel order come
          from the same table the GEGL operator uses.</p>
+      <p><b>Preview</b>: the Preview section has "Preview on canvas" ticked by default; a
+         temporary layer above the target follows every control (selection / new-channel
+         results are shown as a grey temp layer, layer Alpha as a copy of the target with
+         the computed alpha). Three thumbnails show Source 1 (after inversion), Source 2
+         and the result. Untick or close the dialog and the temp layer is gone; the real
+         layer is never touched.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:calculations</span></div>
@@ -5088,7 +5101,8 @@ PLUGIN_EN["calculations"] = dict(
          also loads the result as the selection.</p>
       <p><code>tools/check_blend_ui.py</code> covers: Photoshop section order, defaults
          (both sources Gray, Multiply, 100%, result selection), independent image switching
-         per source, scale / offset and mask linkage, and every collect() field.</p>
+         per source, scale / offset and mask linkage, every collect() field, and the live
+         preview (temp layer, inverted Source 1 thumbnail, layer-Alpha preview).</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Choosing the result type</h3><span class="pill">downstream</span></div>
@@ -5099,6 +5113,82 @@ PLUGIN_EN["calculations"] = dict(
          Ticking "Also load as selection" loads it once more after committing.</p>
       <p>In selection mode, "selection only" computes inside the existing selection and
          leaves the rest at 0; "whole layer" ignores the current selection.</p>
+    </div>
+  </div>""",
+)
+
+
+PLUGIN_EN["point-color"] = dict(
+    lede="""The RAW editor's Point Color: pick one colour with the eyedropper and three
+   independent range sliders decide which pixels are close enough in hue / saturation /
+   lightness to count as the same colour; only those get shifted. The selection is a
+   trapezoid window on each HSL axis (smoothness sets the edge softness) rather than a
+   Lab sphere, and it ships as a live, non-destructive filter that reads its values
+   back.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The pipeline in four steps</h3><span class="pill">lb:point-color</span></div>
+      <p><b>1</b> Sample and pixel are converted to sRGB-encoded HSL (h / s / l in 0…1).<br>
+         <b>2</b> Each axis gets an outer half width from its range <code>r</code>∈[0, 100]:
+         <code>outer_h = 0.5·(0.04 + 0.96·r/100)</code> for hue and
+         <code>outer = 0.04 + 0.96·r/100</code> for saturation and lightness; the inner
+         half width is <code>inner = outer·(1 − smoothness/100)</code>. Weight is 1 up to
+         inner, a smoothstep falloff to 0 at outer, 0 beyond. Hue uses the circular
+         shortest distance; a near-grey sample (s &lt; 0.02) drops the hue axis.<br>
+         <b>3</b> The three weights multiply. Selected pixels go to HSL:
+         <code>h += shift_hue·0.005</code> (±100 maps to ±half a turn),
+         <code>s *= 1 + shift_sat/100</code> (clamped 0…1), and lightness moves
+         proportionally towards white (positive) or black (negative).<br>
+         <b>4</b> Blend with the source by <code>weight × amount</code>; alpha is
+         untouched. With all shifts 0 or amount 0 the output is byte-identical to the
+         input.</p>
+      <p>The same formulas exist in C (<code>ops/point-color/point-color.c</code>) and in
+         the plug-in's Python (<code>eval_pixel</code>); the regression compares real
+         pixels within 2 codes.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>The dialog</h3><span class="pill">live preview</span></div>
+      <p><b>Sample colour</b> (swatch opens a colour chooser with an eyedropper) ·
+         <b>Range</b>: hue / saturation / lightness / smoothness (0…100 each) ·
+         <b>Shift</b>: hue / saturation / lightness (±100 each) · <b>Amount</b>
+         (0…100%, 0% leaves pixels untouched).</p>
+      <p>The swatch strip above shows the sample colour on the left and its result
+         after the current shifts on the right, with hex values inside; the status line
+         mirrors "sample → result · range H S L".</p>
+      <p>Opening inserts a temporary copy above the layer and updates the canvas live;
+         Apply attaches a live filter that the next run reads back and reuses;
+         alternatively the result can be baked into the layer. Registered in
+         <code>edit_targets.py</code>.</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>State string and invariants</h3><span class="pill">p1</span></div>
+      <p>The parameter string is <code>p1 sample_r sample_g sample_b range_hue range_sat
+         range_light smoothness shift_hue shift_sat shift_light amount</code> (sample in
+         sRGB-encoded 0…1); non-interactive runs take their settings from it. The sample
+         colour itself gets full weight; with tight ranges distant colours stay untouched;
+         saturation −100 gives grey; lightness ±100 reaches black / white.</p>
+      <p><code>check_point_color_ui.py</code> covers 80 checks: registration and menu,
+         state string round-trip / clamping, HSL round-trip, the trapezoid window per
+         axis, selection weight, grey sample dropping the hue axis, identity and amount 0,
+         full weight at the sample, distant colours untouched, hue ±100 half a turn,
+         saturation −100 to grey, lightness ±100 to black / white, real-pixel comparison
+         across eight states within 2 codes, zero shifts and amount 0 byte-identical to
+         the input, live filter attach / reuse / read-back / bake, dialog two-way sync /
+         colour button / swatch pixels / reset / config prefill / live filter precedence,
+         property names and write-read round-trip, non-interactive PDB filter and replace
+         outputs.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>How it differs from neighbours</h3><span class="pill">Color / Grade</span></div>
+      <p>Versus Replace Color: that one draws a single Lab sphere from fuzziness; this one
+         sets a range on each of hue / saturation / lightness, closer to the RAW-editor
+         intuition of "only touch this patch of red".</p>
+      <p>Versus Hue/Saturation: that one uses eight fixed hue bands; here the selection
+         centre is any sampled colour and the saturation and lightness ranges can be
+         narrowed independently.</p>
     </div>
   </div>""",
 )

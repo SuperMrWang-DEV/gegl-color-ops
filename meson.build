@@ -52,6 +52,7 @@ ops = [
   ['gradient-map',            'gradient-map',            'gradient-map.c'],
   ['agx',                     'agx',                     'agx.c'],
   ['replace-color',           'replace-color',           'replace-color.c'],
+  ['point-color',             'point-color',             'point-color.c'],
   ['lab-levels',              'lab-levels',              'lab-levels.c'],
   ['hsl-levels',              'hsl-levels',              'hsl-levels.c'],
   ['hsb-levels',              'hsb-levels',              'hsb-levels.c'],

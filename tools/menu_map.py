@@ -196,7 +196,7 @@ def _build():
     groups.append({
         "name": "Color", "en": "Color", "paired": True,
         "items": [
-            cat("Grade", "Grade", "2 对 · 4 个平铺算子", "2 pairs · 4 flat operators", [
+            cat("Grade", "Grade", "3 对 · 4 个平铺算子", "3 pairs · 4 flat operators", [
                 pair("Color Grading", "Color Grading",
                      [PL("lb-plugin-split-tone", "分离色调（UI）…",
                          "Split Tone (UI)…", "split-tone")],
@@ -207,6 +207,10 @@ def _build():
                      [PL("lb-plugin-replace-color", "替换颜色（UI）…",
                          "Replace Color (UI)…", "replace-color")],
                      [OP("replace-color")]),
+                pair("Point Color", "Point Color",
+                     [PL("lb-plugin-point-color", "点颜色（UI）…",
+                         "Point Color (UI)…", "point-color")],
+                     [OP("point-color")]),
             ]),
             cat("Hue", "Hue", "2 对 · 5 个平铺算子 · 均衡器",
                 "2 pairs · 5 flat operators · equalizer", [

@@ -15,6 +15,8 @@
     缩放/补偿与蒙版联动、collect() 参数完整
   4 应用图像源反相：Gray / Red 通道反相后的真实像素，默认不反相保持原行为
   5 非交互 PDB：invert-source 参数写入并生效
+  6 实时预览：主画布临时层（随控件更新 / 关开关移除 / 关窗清理，不动原图层）、
+    源通道与结果缩略图（应用图像 2 张、计算 3 张）
 """
 import array
 import importlib.util
@@ -423,6 +425,113 @@ if p_ai is not None:
        abs(pixel(tgt)[0] - round(255 - g_luma)) <= 2, str(pixel(tgt)))
 else:
     ok("PDB 过程可用", False, "未注册")
+
+# ---------------------------------------------------------------------------
+print("\n6 实时预览：画布临时层 + 通道 / 结果缩略图")
+im3 = Gimp.Image.new(8, 8, Gimp.ImageBaseType.RGB)
+im3.undo_disable()
+tgt3 = Gimp.Layer.new(im3, "T3", 8, 8, Gimp.ImageType.RGBA_IMAGE, 100.0,
+                      Gimp.LayerMode.NORMAL)
+im3.insert_layer(tgt3, None, 0)
+src3 = Gimp.Layer.new(im3, "S3", 8, 8, Gimp.ImageType.RGBA_IMAGE, 100.0,
+                      Gimp.LayerMode.NORMAL)
+im3.insert_layer(src3, None, 0)
+fill(tgt3, (51, 51, 51, 255))
+fill(src3, (204, 102, 51, 255))
+luma3 = round(0.2126 * 204 + 0.7152 * 102 + 0.0722 * 51)
+
+
+def pv_layers():
+    return [l for l in im3.get_layers()
+            if l.get_name() == mod.PREVIEW_LAYER_NAME]
+
+
+dlg3, c3 = mod.build_dialog('apply', im3, 'lb-plugin-apply-image', tgt3)
+pump(80)
+pv3 = c3['preview']
+ok("预览开关默认打开且可用",
+   c3['preview_chk'].get_active() and c3['preview_chk'].get_sensitive()
+   and pv3.enabled)
+names = [l.get_name() for l in im3.get_layers()]
+ok("构建后出现预览临时层", mod.PREVIEW_LAYER_NAME in names, str(names))
+pls = pv_layers()
+ok("预览层紧贴在目标图层上方",
+   len(pls) == 1
+   and im3.get_layers().index(pls[0]) < im3.get_layers().index(tgt3),
+   str(names))
+mul_exp = round(51 * luma3 / 255.0)
+ok("预览层像素 = 正片叠底结果（目标 × 源亮度）",
+   abs(pixel(pls[0])[0] - mul_exp) <= 1,
+   "%s vs %s" % (pixel(pls[0]), mul_exp))
+ok("原图层像素没被预览改动", pixel(tgt3)[0] == 51, str(pixel(tgt3)))
+c3['blend_c'].set_active(BK.BLEND_INDEX['normal'])
+pump(320)
+ok("切混合模式后预览层跟着变（正常 → 源亮度）",
+   abs(pixel(pv_layers()[0])[0] - luma3) <= 1,
+   str(pixel(pv_layers()[0])))
+th = pv3.thumbs
+ok("应用图像有两张缩略图（源通道 / 结果）",
+   'src' in th and 'res' in th
+   and th['src']['surf'] is not None and th['res']['surf'] is not None)
+ok("源通道缩略图 = 源 Gray 亮度",
+   abs(th['src']['buf'][0] - luma3) <= 2, str(th['src']['buf'][:4]))
+ok("结果缩略图 = 当前结果（正常模式 RGB 灰度）",
+   abs(th['res']['buf'][0] - luma3) <= 2, str(th['res']['buf'][:4]))
+c3['preview_chk'].set_active(False)
+pump(80)
+ok("关掉预览 → 临时层移除、缩略图清空",
+   not pv_layers() and th['res']['surf'] is None)
+c3['preview_chk'].set_active(True)
+pump(80)
+ok("重新打开预览 → 临时层回来、缩略图重画",
+   len(pv_layers()) == 1 and th['res']['surf'] is not None)
+c3['res_c'].set_active(1)
+pump(320)
+pls = pv_layers()
+ok("输出=新建灰度图层：预览层移到顶层且显示灰度结果",
+   len(pls) == 1
+   and im3.get_layers()[0].get_name() == mod.PREVIEW_LAYER_NAME
+   and abs(pixel(pls[0])[0] - luma3) <= 1,
+   str([l.get_name() for l in im3.get_layers()]))
+dlg3.destroy()
+pump(80)
+ok("销毁对话框 → 预览临时层清理干净", not pv_layers(),
+   str([l.get_name() for l in im3.get_layers()]))
+ok("预览全程原图层像素不变", pixel(tgt3)[0] == 51, str(pixel(tgt3)))
+
+# 计算：源 1 / 源 2 / 结果三张缩略图 + 预览层
+dlg4, c4 = mod.build_dialog('calc', im3, 'lb-plugin-calculations', tgt3)
+pump(80)
+pv4 = c4['preview']
+cpls = pv_layers()
+calc_exp = round(luma3 * luma3 / 255.0)
+ok("计算预览层出现（默认两路 Gray 正片叠底）",
+   len(cpls) == 1 and abs(pixel(cpls[0])[0] - calc_exp) <= 2,
+   "%s vs %s" % (pixel(cpls[0]) if cpls else None, calc_exp))
+th4 = pv4.thumbs
+ok("计算有三张缩略图（源 1 / 源 2 / 结果）",
+   all(k in th4 and th4[k]['surf'] is not None
+       for k in ('s1', 's2', 'res')))
+ok("计算源通道缩略图 = 源 Gray 亮度",
+   abs(th4['s1']['buf'][0] - luma3) <= 2, str(th4['s1']['buf'][:4]))
+c4['inv1'].set_active(True)
+pump(320)
+ok("源 1 反相后缩略图跟着变成 255 − 亮度",
+   abs(th4['s1']['buf'][0] - (255 - luma3)) <= 2,
+   str(th4['s1']['buf'][:4]))
+c4['res_c'].set_active(3)
+pump(320)
+cpls = pv_layers()
+alpha_exp = round((255 - luma3) * luma3 / 255.0)   # 源 1 已反相
+ok("输出=图层 Alpha：预览层 RGB 取源 1、alpha 被乘上灰度",
+   len(cpls) == 1 and pixel(cpls[0])[:3] == [204, 102, 51]
+   and abs(pixel(cpls[0])[3] - alpha_exp) <= 2,
+   "%s vs alpha %s" % (pixel(cpls[0]) if cpls else None, alpha_exp))
+dlg4.destroy()
+pump(80)
+ok("计算对话框销毁 → 预览层清理干净", not pv_layers())
+ok("计算预览全程原图层像素不变", pixel(tgt3)[0] == 51, str(pixel(tgt3)))
+im3.delete()
 
 im.delete()
 img.delete()

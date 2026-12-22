@@ -130,6 +130,8 @@ PLUGINS = [
      "lb-plugin-agx", "proc"),
     ("replace-color", "plugin/replace-color/replace-color.py",
      "lb-plugin-replace-color", "proc"),
+    ("point-color", "plugin/point-color/point-color.py",
+     "lb-plugin-point-color", "proc"),
     ("clarity-dehaze", "plugin/clarity-dehaze/clarity-dehaze.py",
      "lb-plugin-clarity-dehaze", "proc"),
     ("lens-correction", "plugin/lens-correction/lens-correction.py",
