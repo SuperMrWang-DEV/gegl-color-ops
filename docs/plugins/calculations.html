@@ -66,9 +66,9 @@
     Alpha 通道、灰度图层，或写入图层 Alpha。</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/calculations/dialog.png" width="772" height="680"
+  <img src="../assets/plugins/calculations/dialog.png" width="816" height="723"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>插件真实的参数对话框 —— PS 版式五区：源 1 与源 2 各自选图 / 层 / 通道 / 反相 → 混合（26 种模式、不透明度、缩放 / 补偿）→ 蒙版 → 结果（写入目标、范围、同时载入为选区）；右侧竖排「预览」卡片：画布实时预览开关 + 自上而下的源 1 / 源 2 / 蒙版 / 结果缩略图。</figcaption>
+  <figcaption>插件真实的参数对话框 —— PS 版式五区：源 1 与源 2 各自选图 / 层 / 通道 / 反相 → 混合（26 种模式、不透明度、缩放 / 补偿）→ 蒙版 → 结果（写入目标、范围、同时载入为选区）；右侧竖排三个独立预览区：通道预览（源 1 / 源 2）/ 结果预览 / 蒙版预览。</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -89,10 +89,11 @@
          <b>结果</b> 一行选写入目标（选区 / 新建 Alpha 通道 / 新建灰度图层 / 写入图层
          Alpha）与范围（整幅图层 / 仅选区），下方还有「同时载入为选区」开关。</p>
       <p>与「应用图像」一样，混合模式下拉与中文名、通道下拉顺序都和 GEGL 算子同一张表。</p>
-      <p><b>预览</b>：对话框右侧竖排「预览」卡片，顶部默认勾上「画布实时预览」，目标图层
+      <p><b>预览</b>：对话框右侧竖排三个独立预览区——<b>通道预览</b>（源 1 与源 2 两条通道，
+         各自反相之后）、<b>结果预览</b>（计算结果）和 <b>蒙版预览</b>（启用蒙版后显示
+         反相之后的实际蒙版，未启用时显示提示）；顶部「画布实时预览」默认勾上，目标图层
          上方挂临时预览层随控件实时刷新（选区 / 新通道结果以灰度临时层显示，图层 Alpha
-         则是乘上灰度的目标副本）；下面自上而下排列源 1 通道（反相之后）、源 2 通道、
-         蒙版（启用时出现，反相之后的实际蒙版）与结果四张缩略图。关掉开关或关窗即移除，原图层像素不动。</p>
+         则是乘上灰度的目标副本）。关掉开关或关窗即移除，原图层像素不动。</p>
     </div>
     <div class="dl" id="zh-sec-2">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:calculations</span></div>
@@ -135,7 +136,7 @@
     <div class="dl-head"><h3>计算（UI）…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-calculations.zip">下载 计算（UI）…</a>
-    <p class="muted small">150.5 KB · 校验：<code>SHA256 9d71d90f2a3cb678e25cfcd0b4f82e1a…</code></p>
+    <p class="muted small">150.7 KB · 校验：<code>SHA256 86f8a4f09c73ca969758da87fd2f3883…</code></p>
   </div>
 </section>
 
@@ -173,9 +174,9 @@
     new alpha channel, a grey layer, or the layer's alpha.</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/calculations/dialog.png" width="772" height="680"
+  <img src="../assets/plugins/calculations/dialog.png" width="816" height="723"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>The real parameter dialog — five Photoshop-style sections — source 1 and source 2, each with image / layer / channel / invert, blend (26 modes, opacity, scale / offset), mask, and result (destination, range, also load as selection); a vertical Preview card on the right adds a live canvas toggle plus stacked source 1 / source 2 / mask / result thumbnails.</figcaption>
+  <figcaption>The real parameter dialog — five Photoshop-style sections — source 1 and source 2, each with image / layer / channel / invert, blend (26 modes, opacity, scale / offset), mask, and result (destination, range, also load as selection); three separate preview cards on the right: channel preview (source 1 / source 2), result preview and mask preview.</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -199,12 +200,14 @@
          selection" switch underneath.</p>
       <p>As in Apply Image, the blend-mode dropdown and names and the channel order come
          from the same table the GEGL operator uses.</p>
-      <p><b>Preview</b>: a vertical Preview card on the right has "Preview on canvas" ticked
-         by default; a temporary layer above the target follows every control (selection /
-         new-channel results are shown as a grey temp layer, layer Alpha as a copy of the
-         target with the computed alpha). Three thumbnails stacked below show Source 1
-         (after inversion), Source 2 and the result. Untick or close the dialog and the temp
-         layer is gone; the real layer is never touched.</p>
+      <p><b>Preview</b>: three separate preview cards stacked on the right — <b>Channel
+         preview</b> (Source 1 and Source 2 channels, each after inversion), <b>Result
+         preview</b> (computed result) and <b>Mask preview</b> (the actual mask after
+         inversion once enabled, or a hint while disabled). Above them "Preview on canvas"
+         is ticked by default; a temporary layer above the target follows every control
+         (selection / new-channel results are shown as a grey temp layer, layer Alpha as a
+         copy of the target with the computed alpha). Untick or close the dialog and the
+         temp layer is gone; the real layer is never touched.</p>
     </div>
     <div class="dl" id="en-sec-2">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:calculations</span></div>
@@ -252,7 +255,7 @@
     <div class="dl-head"><h3>Calculations (UI)</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-calculations.zip">Download Calculations (UI)</a>
-    <p class="muted small">150.5 KB · checksum: <code>SHA256 9d71d90f2a3cb678e25cfcd0b4f82e1a…</code></p>
+    <p class="muted small">150.7 KB · checksum: <code>SHA256 86f8a4f09c73ca969758da87fd2f3883…</code></p>
   </div>
 </section>
 
@@ -287,7 +290,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">aa9bc372</span>
+    <span class="muted">bd96a398</span>
   </div>
 </footer>
 <script>

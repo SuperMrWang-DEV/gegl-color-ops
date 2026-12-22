@@ -471,20 +471,27 @@ pump(320)
 ok("切混合模式后预览层跟着变（正常 → 源亮度）",
    abs(pixel(pv_layers()[0])[0] - luma3) <= 1,
    str(pixel(pv_layers()[0])))
-pchk = c3['preview_chk']
-pcard = pchk.get_parent()
-body = pcard.get_parent() if pcard is not None else None
+pcol = c3['preview_col']
+body = pcol.get_parent() if pcol is not None else None
 bkids = body.get_children() if body is not None else []
-tcol = pcard.get_children()[-1] if pcard is not None else None
-ok("预览区在对话框右侧（与主卡片并排，位于其后）",
+pkids = pcol.get_children() if pcol is not None else []
+stexts = [(k.get_children()[0].get_text()
+           if k.get_children() else '') for k in pkids[1:]]
+ok("预览列在对话框右侧（与主卡片并排，位于其后）",
    body is not None and len(bkids) == 2 and bkids[0] is c3['card']
-   and bkids[1] is pcard,
+   and bkids[1] is pcol,
    str(bkids))
-ok("预览缩略图竖直排列",
-   tcol is not None
-   and tcol.get_orientation() == Gtk.Orientation.VERTICAL
-   and len(tcol.get_children()) == 3)
+ok("右侧分三个独立预览卡片：通道 / 结果 / 蒙版",
+   pcol is not None and pcol.get_orientation() == Gtk.Orientation.VERTICAL
+   and len(pkids) == 4
+   and stexts == [mod._('Channel preview').upper(),
+                  mod._('Result preview').upper(),
+                  mod._('Mask preview').upper()],
+   str(stexts))
 th = pv3.thumbs
+ok("蒙版预览区未启用蒙版时显示提示、缩略图空",
+   pv3.mask_hint is not None and pv3.mask_hint.get_visible()
+   and th['mask']['surf'] is None)
 ok("应用图像有两张缩略图（源通道 / 结果）",
    'src' in th and 'res' in th
    and th['src']['surf'] is not None and th['res']['surf'] is not None)
@@ -640,21 +647,26 @@ ok("蒙版来源下拉：Channel / Layer mask / Selection 三项",
 ok("默认来源 = 通道：通道下拉可见、蒙版列表 / 选区标签隐藏",
    mk.kind_c.get_active() == 0 and mk.chan.get_visible()
    and not mk.mask_c.get_visible() and not mk.sel_lbl.get_visible())
-mk.use.set_active(True)
-pump(320)
 pv5 = c5['preview']
 th5 = pv5.thumbs
+ok("未启用蒙版：蒙版预览区提示可见且已分配高度、缩略图空",
+   pv5.mask_hint is not None and pv5.mask_hint.get_visible()
+   and pv5.mask_hint.get_mapped()
+   and pv5.mask_hint.get_allocated_height() > 1
+   and th5['mask']['surf'] is None,
+   "h=%s" % (pv5.mask_hint.get_allocated_height(),))
+mk.use.set_active(True)
+pump(320)
 ok("勾选蒙版后出现蒙版缩略图（默认通道 Gray=源亮度）",
    'mask' in th5 and th5['mask']['surf'] is not None
    and abs(th5['mask']['buf'][0] - luma5) <= 2,
    str(th5['mask']['buf'][:4] if th5['mask']['buf'] else None))
-_mcol = pv5.cols['mask']
-ok("蒙版列真正显示：子控件可见且分配了缩略图高度",
-   _mcol.get_mapped()
-   and all(ch.get_visible() for ch in _mcol.get_children())
-   and _mcol.get_allocated_height() >= mod.THUMB_H,
-   "h=%s kids=%s" % (_mcol.get_allocated_height(),
-                     [ch.get_visible() for ch in _mcol.get_children()]))
+ok("启用蒙版后：提示隐藏、蒙版缩略图已映射并分配高度",
+   not pv5.mask_hint.get_visible()
+   and th5['mask']['area'].get_mapped()
+   and th5['mask']['area'].get_allocated_height() >= mod.THUMB_H,
+   "hint=%s h=%s" % (pv5.mask_hint.get_visible(),
+                     th5['mask']['area'].get_allocated_height()))
 mk.kind_c.set_active(1)
 pump(320)
 txts = [mk.mask_c.get_model()[i][0]

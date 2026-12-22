@@ -6630,3 +6630,9 @@ msgstr "蒙版来源"
 
 msgid "0 channel, 1 layer mask, 2 selection"
 msgstr "0 通道，1 图层蒙版，2 选区"
+
+msgid "Channel preview"
+msgstr "通道预览"
+
+msgid "Enable mask to preview"
+msgstr "启用蒙版后预览"

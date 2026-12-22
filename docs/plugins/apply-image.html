@@ -66,9 +66,9 @@
     写回当前图层或新建灰度层。</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/apply-image/dialog.png" width="772" height="564"
+  <img src="../assets/plugins/apply-image/dialog.png" width="816" height="607"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>插件真实的参数对话框 —— PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 来源 通道 / 图层蒙版 / 选区 + 反相）→ 结果（目标通道、输出）；右侧竖排「预览」卡片：画布实时预览开关 + 自上而下的源通道 / 蒙版 / 结果缩略图。</figcaption>
+  <figcaption>插件真实的参数对话框 —— PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 来源 通道 / 图层蒙版 / 选区 + 反相）→ 结果（目标通道、输出）；右侧竖排三个独立预览区：通道预览 / 结果预览 / 蒙版预览（未启用蒙版时显示提示）。</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -92,10 +92,11 @@
          Color Burn、Linear Burn、Darker Color、Lighten、Screen … Luminosity 共 26 种，
          中文显示名直接取自那张表。缩放 / 补偿只在 <b>Linear Dodge (Add)</b> 与
          <b>Subtract</b> 时可编辑，其余模式自动变灰。</p>
-      <p><b>预览</b>：对话框右侧是一列竖排「预览」卡片——顶部「画布实时预览」默认勾上，
-         在主画布目标图层上方挂一条临时预览层，改任一控件约 0.14 秒后跟着变，关掉开关
-         或关窗即移除，原图层像素不动；下面自上而下排列缩略图：源通道（反相之后）、
-         蒙版（启用时出现，显示反相之后的实际蒙版）和计算结果，改选项同步刷新。</p>
+      <p><b>预览</b>：对话框右侧竖排三个独立预览区——<b>通道预览</b>（源通道，反相之后）、
+         <b>结果预览</b>（计算结果）和 <b>蒙版预览</b>（启用蒙版后显示反相之后的实际蒙版，
+         未启用时显示「Enable mask to preview」提示）；顶部另有「画布实时预览」开关，
+         默认勾上，在主画布目标图层上方挂一条临时预览层，改任一控件约 0.14 秒后跟着变，
+         关掉开关或关窗即移除，原图层像素不动。改选项时三块预览同步刷新。</p>
     </div>
     <div class="dl" id="zh-sec-2">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:apply-image</span></div>
@@ -119,7 +120,7 @@
          menu_map 里插件 / 算子两条链接、PS 版式顺序、默认值与控件联动、源通道反相的
          真实像素（Gray / Red / Blue）、非交互 PDB 带 <code>invert-source</code>
          的实跑结果，以及实时预览（临时层随控件更新 / 开关移除 / 关窗清理，不动原图层；
-         右侧竖排预览区与源通道 / 结果缩略图）。</p>
+         右侧竖排三个预览区：通道 / 结果 / 蒙版）。</p>
     </div>
     <div class="dl" id="zh-sec-4">
       <div class="dl-head"><h3>输出与透明</h3><span class="pill">像素落地</span></div>
@@ -136,7 +137,7 @@
     <div class="dl-head"><h3>应用图像（UI）…</h3><span class="pill">.py · 免编译</span></div>
     <p>包里是一个 <code>.py</code>、一份安装说明，以及 <code>_shared/</code> 与 <code>locale/</code>。整包解压到 GIMP 的 <code>plug-ins</code> 目录（Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>，Linux <code>~/.config/GIMP/3.x/plug-ins</code>），<b>重启 GIMP</b> 才注册。少了 <code>_shared/</code> 和 <code>locale/</code> 也能跑，但界面只有英文。</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-apply-image.zip">下载 应用图像（UI）…</a>
-    <p class="muted small">150.5 KB · 校验：<code>SHA256 3e9f565c501bcef91d77527ec2707394…</code></p>
+    <p class="muted small">150.6 KB · 校验：<code>SHA256 deece2a45908278e15e2c00f4d00947f…</code></p>
   </div>
 </section>
 
@@ -174,9 +175,9 @@
     new grey layer.</p>
 </section>
 <figure class="shot plugin-shot">
-  <img src="../assets/plugins/apply-image/dialog.png" width="772" height="564"
+  <img src="../assets/plugins/apply-image/dialog.png" width="816" height="607"
        loading="lazy" alt="对话框截图 / dialog screenshot">
-  <figcaption>The real parameter dialog — four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + source Channel / Layer mask / Selection + invert) and result (target channel and output); a vertical Preview card on the right adds a live canvas toggle plus stacked source / mask / result thumbnails.</figcaption>
+  <figcaption>The real parameter dialog — four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + source Channel / Layer mask / Selection + invert) and result (target channel and output); three separate preview cards on the right: channel preview, result preview and mask preview (with a hint while disabled).</figcaption>
 </figure>
 <div class="article-layout">
   <article class="prose">
@@ -204,12 +205,13 @@
          Luminosity, 26 in all, with Chinese display names taken from that table. Scale and
          offset are editable only for <b>Linear Dodge (Add)</b> and <b>Subtract</b> and grey
          out for every other mode.</p>
-      <p><b>Preview</b>: a vertical Preview card on the right of the dialog has "Preview on
-         canvas" ticked by default — a temporary layer sits above the target layer on the
-         canvas and follows any control change after ~0.14 s; unticking the box or closing
-         the dialog removes it without touching the real layer. Thumbnails stacked below show the source
-         channel (after inversion), the mask (only while enabled, after inversion) and the
-         computed result, refreshed with the controls.</p>
+      <p><b>Preview</b>: three separate preview cards stacked on the right — <b>Channel
+         preview</b> (source channel, after inversion), <b>Result preview</b> (computed
+         result) and <b>Mask preview</b> (the actual mask after inversion once enabled, or
+         an "Enable mask to preview" hint while disabled). Above them "Preview on canvas"
+         is ticked by default — a temporary layer sits above the target layer and follows
+         any control change after ~0.14 s; unticking the box or closing the dialog removes
+         it without touching the real layer. All three refresh with the controls.</p>
     </div>
     <div class="dl" id="en-sec-2">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:apply-image</span></div>
@@ -240,8 +242,8 @@
          channel (Gray / Red / Blue), a non-interactive PDB run with
          <code>invert-source</code>, and the live preview (temp layer updates / toggle
          removal / cleanup on close, real layer untouched; right-hand vertical preview
-         card, mask source list / selection handling and mask / source-channel / result
-         thumbnails; 117 checks in all).</p>
+         card, mask source list / selection handling and three separate preview areas
+         (channel / result / mask); 119 checks in all).</p>
     </div>
     <div class="dl" id="en-sec-4">
       <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>
@@ -260,7 +262,7 @@
     <div class="dl-head"><h3>Apply Image (UI)</h3><span class="pill">.py · no compile</span></div>
     <p>The archive holds a single <code>.py</code>, an install note and the <code>_shared/</code> + <code>locale/</code> pair. Unpack all of it into GIMP's <code>plug-ins</code> directory (Windows <code>%%APPDATA%%\GIMP\3.x\plug-ins</code>, Linux <code>~/.config/GIMP/3.x/plug-ins</code>) and <b>restart GIMP</b> for it to register. Without <code>_shared/</code> and <code>locale/</code> it still runs, but only in English.</p>
     <a class="btn primary" href="../download/gegl-color-ops-plugin-apply-image.zip">Download Apply Image (UI)</a>
-    <p class="muted small">150.5 KB · checksum: <code>SHA256 3e9f565c501bcef91d77527ec2707394…</code></p>
+    <p class="muted small">150.6 KB · checksum: <code>SHA256 deece2a45908278e15e2c00f4d00947f…</code></p>
   </div>
 </section>
 
@@ -295,7 +297,7 @@
     <a href="../guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="../overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="../overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">aa9bc372</span>
+    <span class="muted">bd96a398</span>
   </div>
 </footer>
 <script>

@@ -901,7 +901,7 @@ class _Preview:
         self.pending = False
         self.collect = None
         self.thumbs = {}
-        self.cols = {}
+        self.mask_hint = None
         self.active = []
         try:
             self.active = list(image.get_selected_layers() or [])
@@ -949,18 +949,15 @@ class _Preview:
         except Exception:
             pass
 
-    def _show_col(self, key, on):
-        col = self.cols.get(key)
-        if col is None:
+    def _set_mask_hint(self, on):
+        """蒙版预览区未启用时显示「启用蒙版后预览」提示。"""
+        if self.mask_hint is None:
             return
         try:
             if on:
-                # 蒙版列建好时 hide + no_show_all，dlg.show_all() 会连它的子控件
-                # 一起跳过；只 set_visible(True) 的话子控件仍是隐藏的，整列高度 1。
-                col.set_no_show_all(False)
-                col.show_all()
+                self.mask_hint.show()
             else:
-                col.hide()
+                self.mask_hint.hide()
         except Exception:
             pass
 
@@ -968,7 +965,7 @@ class _Preview:
         """蒙版缩略图：蒙版启用时显示实际用的蒙版（反相之后）。"""
         if not p['use_mask']:
             self._set_thumb('mask', None)
-            self._show_col('mask', False)
+            self._set_mask_hint(True)
             return
         w, h = rect[2], rect[3]
         m = read_mask_rgba(self.image, rect, p['mask_layer'], p['mch'],
@@ -976,7 +973,7 @@ class _Preview:
         if p.get('inv_mask'):
             m = _invert_mask_rgba(m)
         self._set_thumb('mask', _surface_grey(m, w, h, blend_kernel.CH_GRAY))
-        self._show_col('mask', True)
+        self._set_mask_hint(False)
 
     def _clear_thumbs(self):
         for key, t in self.thumbs.items():
@@ -987,7 +984,7 @@ class _Preview:
                 t['area'].queue_draw()
             except Exception:
                 pass
-        self._show_col('mask', False)
+        self._set_mask_hint(False)
 
     # -- 调度 -----------------------------------------------------------------
     def schedule(self):
@@ -1147,37 +1144,45 @@ class _Preview:
 
 
 def _add_preview_section(body, kind, image, drawable, dlg, triggers,
-                         thumb_defs, ctx):
-    """右侧竖排「预览」卡片：画布实时预览开关 + 自上而下排列的通道 / 结果缩略图。"""
-    pcard = ST.card(8)
-    pcard.set_valign(Gtk.Align.START)
-    body.add(pcard)
-    pcard.add(ST.sect(_("Preview")))
+                         sections, ctx):
+    """右侧竖排预览：画布开关 + 三个独立预览区（通道 / 结果 / 蒙版）。
+
+    sections: [(标题, [(缩略图 key, 小标签或 None), ...]), ...]
+    A vertical column of three separate preview cards: channel, result, mask."""
+    pcol = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
+    pcol.set_valign(Gtk.Align.START)
+    body.add(pcol)
+
+    chkcard = ST.card(6)
     chk = _check(_("Preview on canvas"))
     chk.set_active(True)
     chk.set_tooltip_text(
         _("Show the computed result live on the image (temporary layer, "
           "removed when the dialog closes)"))
-    pcard.add(chk)
+    chkcard.add(chk)
+    pcol.add(chkcard)
 
-    tcol = Gtk.Box.new(Gtk.Orientation.VERTICAL, 8)
-    pcard.add(tcol)
     pv = _Preview(kind, image, drawable)
-    for key, caption in thumb_defs:
-        col = Gtk.Box.new(Gtk.Orientation.VERTICAL, 3)
-        cap = ST.label(caption, cls='lb-dim')
-        col.add(cap)
-        area = Gtk.DrawingArea.new()
-        area.set_size_request(THUMB_W, THUMB_H)
-        area.set_halign(Gtk.Align.START)
-        area.connect('draw', lambda w, cr, k=key: pv.draw(w, cr, k))
-        col.add(area)
-        tcol.add(col)
-        pv.add_thumb(key, area)
-        pv.cols[key] = col
-    if 'mask' in pv.cols:
-        pv.cols['mask'].set_no_show_all(True)
-        pv.cols['mask'].hide()
+    for title, items in sections:
+        scard = ST.card(8)
+        scard.add(ST.sect(_(title)))
+        for key, caption in items:
+            box = Gtk.Box.new(Gtk.Orientation.VERTICAL, 3)
+            if caption:
+                box.add(ST.label(_(caption), cls='lb-dim'))
+            area = Gtk.DrawingArea.new()
+            area.set_size_request(THUMB_W, THUMB_H)
+            area.set_halign(Gtk.Align.START)
+            area.connect('draw', lambda w, cr, k=key: pv.draw(w, cr, k))
+            box.add(area)
+            scard.add(box)
+            pv.add_thumb(key, area)
+            if key == 'mask':
+                hint = ST.label(_("Enable mask to preview"), cls='lb-dim')
+                hint.set_halign(Gtk.Align.START)
+                scard.add(hint)
+                pv.mask_hint = hint
+        pcol.add(scard)
 
     if not pv.enabled:
         chk.set_active(False)
@@ -1194,6 +1199,7 @@ def _add_preview_section(body, kind, image, drawable, dlg, triggers,
     dlg.connect('destroy', lambda *_a: pv.end())
     ctx['preview'] = pv
     ctx['preview_chk'] = chk
+    ctx['preview_col'] = pcol
     if pv.enabled:
         pv.refresh_now()
     return pv
@@ -1312,8 +1318,9 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
              scale_n, offset_n, target_c, res_c,
              mask.use, mask.kind_c, mask.mask_c, mask.picker.img_c,
              mask.picker.lay_c, mask.chan, mask.inv],
-            [('src', _("Source channel")), ('mask', _("Mask preview")),
-             ('res', _("Result preview"))],
+            [("Channel preview", [('src', None)]),
+             ("Result preview", [('res', None)]),
+             ("Mask preview", [('mask', None)])],
             ctx)
         return dlg, ctx
 
@@ -1398,8 +1405,9 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
          blend_c, opacity, scale_n, offset_n, res_c, range_c, load_sel,
          mask.use, mask.kind_c, mask.mask_c, mask.picker.img_c,
          mask.picker.lay_c, mask.chan, mask.inv],
-        [('s1', _("Source 1 channel")), ('s2', _("Source 2 channel")),
-         ('mask', _("Mask preview")), ('res', _("Result preview"))],
+        [("Channel preview", [('s1', "Source 1"), ('s2', "Source 2")]),
+         ("Result preview", [('res', None)]),
+         ("Mask preview", [('mask', None)])],
         ctx)
     return dlg, ctx
 
