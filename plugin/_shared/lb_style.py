@@ -344,10 +344,11 @@ def num_cls():
     class NumField(Gtk.Entry):
         __gtype_name__ = 'LbNumField'
 
-        def __init__(self, lo, hi, step, val, width=3):
+        def __init__(self, lo, hi, step, val, width=3, digits=None):
             Gtk.Entry.__init__(self)
             self._lo, self._hi = float(lo), float(hi)
             self._step = float(step) or 1.0
+            self._digits = digits
             self._val = min(max(float(val), self._lo), self._hi)
             self._busy = False
             self._drag = None
@@ -368,6 +369,8 @@ def num_cls():
 
         # -- 值 -------------------------------------------------------------
         def _fmt(self, v):
+            if self._digits is not None:
+                return ("%.*f" % (int(self._digits), v))
             if abs(self._step - round(self._step)) < 1e-9:
                 return "%d" % int(round(v))
             return ("%.2f" % v).rstrip('0').rstrip('.')
@@ -473,9 +476,9 @@ def num_cls():
     return NumField
 
 
-def num(lo, hi, step, val, width=3):
-    """造一个数值框。"""
-    return num_cls()(lo, hi, step, val, width)
+def num(lo, hi, step, val, width=3, digits=None):
+    """造一个数值框。digits 指定固定小数位（如缩放 1.000 用 3 位）。"""
+    return num_cls()(lo, hi, step, val, width, digits)
 
 
 # ---- 自动生成的参数框：贴皮 -------------------------------------------------

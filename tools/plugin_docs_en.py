@@ -4982,3 +4982,123 @@ PLUGIN_EN["replace-color"] = dict(
     </div>
   </div>""",
 )
+
+PLUGIN_EN["apply-image"] = dict(
+    lede="""Photoshop's Image > Apply Image as a GIMP 3 plug-in: the source can be
+    any layer / channel (Gray, R, G, B, Alpha, layer mask) of any open image, optionally
+    inverted; pick a blend mode, opacity and scale / offset (Add and Subtract only),
+    optionally mask it with a third image, and write back to the current layer or to a
+    new grey layer.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The four Photoshop sections</h3><span class="pill">Source / Blend / Mask / Result</span></div>
+      <p>The dialog follows Photoshop's top-to-bottom order: <b>Source</b> (image · layer ·
+         channel · Invert) → <b>Blend</b> (26 blend modes in Photoshop order · opacity ·
+         Preserve Transparency · scale / offset) → <b>Mask</b> (Enable mask · image / layer /
+         channel · invert; the three pickers only light up once the box is ticked) →
+         <b>Result</b> (target channel RGB / R / G / B / Alpha · output "Write to current
+         layer" or "New grey layer").</p>
+      <p>Mode names and order come straight from the same table the GEGL operator uses:
+         Normal, Darken, Multiply, Color Burn, Linear Burn, Darker Color, Lighten, Screen …
+         Luminosity, 26 in all, with Chinese display names taken from that table. Scale and
+         offset are editable only for <b>Linear Dodge (Add)</b> and <b>Subtract</b> and grey
+         out for every other mode.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:apply-image</span></div>
+      <p>The GEGL operator <code>lb:apply-image</code> is a <b>single-layer filter</b>: it
+         only sees two channels of the same layer and lives in the filter stack. This
+         plug-in is a <b>menu / PDB-level action</b>: sources and the mask may come from any
+         open image or layer, the mask can point at any channel of a third image, and the
+         result lands directly in pixels or in a new layer — none of which a single-layer
+         filter can do.</p>
+      <p>Both sides share one pixel formula (<code>common/blend.h</code> and
+         <code>blend_kernel.py</code>, preferring the <code>blend_core.dll</code> accelerator),
+         and the menu labels deliberately differ: the plug-in reads
+         "Apply Image (UI)…", the operator just "Apply Image".</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>State, PDB and regression</h3><span class="pill">check_blend_ui.py</span></div>
+      <p>Non-interactively, call the PDB procedure directly: channels and target channels
+         are integers 0…5 / 0…4 and blend mode 2 = Multiply, 9 = Linear Dodge (Add),
+         20 = Subtract (Photoshop order). <code>invert-source</code> is appended at the end
+         of the argument list so scripts passing positional arguments keep working.</p>
+      <p><code>tools/check_blend_ui.py</code> covers: procedure registration and the
+         "(UI)" label split, both menu_map links (plug-in vs operator page), Photoshop
+         section order, defaults and control linkage, real pixels with an inverted source
+         channel (Gray / Red / Blue), and a non-interactive PDB run with
+         <code>invert-source</code>.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>
+      <p>With Preserve Transparency ticked, transparent pixels stay untouched; at opacity 0
+         nothing moves. Writing back edits the current layer once and is undone through
+         GIMP's normal undo history.</p>
+      <p>A new grey layer is inserted above the current one; choosing "Layer mask" as the
+         source channel reads that layer's own mask, treating it as fully opaque when there
+         is none.</p>
+    </div>
+  </div>""",
+)
+
+PLUGIN_EN["calculations"] = dict(
+    lede="""Photoshop's Image > Calculations as a GIMP 3 plug-in: each of the two
+    channel sources picks any layer and channel (Gray / R / G / B / Alpha / layer mask,
+    each independently invertible) of any open image, blends them with 26 blend modes and
+    opacity, optionally masks with a third image, and sends the result to a selection, a
+    new alpha channel, a grey layer, or the layer's alpha.""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>The five Photoshop sections</h3><span class="pill">Source 1 · Source 2 · Blend · Mask · Result</span></div>
+      <p>Top to bottom like Photoshop: <b>Source 1</b> and <b>Source 2</b> each get
+         "image · layer · channel · invert", independently switchable; <b>Blend</b> offers
+         26 modes, opacity and scale / offset (editable for Add and Subtract only);
+         <b>Mask</b> takes any channel of a third image and can be inverted; <b>Result</b>
+         picks the destination (selection / new alpha channel / new grey layer / write to
+         layer Alpha) and the range (whole layer / selection only), with a "Also load as
+         selection" switch underneath.</p>
+      <p>As in Apply Image, the blend-mode dropdown and names and the channel order come
+         from the same table the GEGL operator uses.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:calculations</span></div>
+      <p>The GEGL operator <code>lb:calculations</code> only blends two channels of one
+         layer and writes back (good for the filter stack / LUT export); this plug-in can
+         pull Source 1, Source 2 and the mask from different images and land the result as
+         a selection or a new channel — the classic recipe being "multiply two channels into
+         a selection, load it, and use it as a mask".</p>
+      <p>Same formula: <code>common/blend.h</code> and <code>blend_kernel.py</code>
+         (preferring <code>blend_core.dll</code>), checked to ≤2 codes in the regression.
+         The plug-in menu label carries "(UI)" to distinguish it from the operator's
+         "Calculations".</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>State, PDB and regression</h3><span class="pill">check_blend_ui.py</span></div>
+      <p>Non-interactive arguments: each source has <code>sourceN-channel</code> (0 Gray,
+         1 R, 2 G, 3 B, 4 Alpha, 5 layer mask), <code>invert-sourceN</code>,
+         <code>sourceN-image</code> (-1 = this image) and <code>sourceN-layer</code>;
+         <code>result</code> is 0 selection / 1 new channel / 2 grey layer / 3 layer alpha;
+         <code>scope</code> 0 whole layer / 1 selection only; <code>load-selection</code>
+         also loads the result as the selection.</p>
+      <p><code>tools/check_blend_ui.py</code> covers: Photoshop section order, defaults
+         (both sources Gray, Multiply, 100%, result selection), independent image switching
+         per source, scale / offset and mask linkage, and every collect() field.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Choosing the result type</h3><span class="pill">downstream</span></div>
+      <p><b>Selection</b>: the computed grey becomes the active selection — ready to paint
+         or mask. <b>New alpha channel</b>: stored in the Channels dock for later loading.
+         <b>New grey layer</b>: appears in the Layers dock as pixels. <b>Write to layer
+         Alpha</b>: changes the current layer's transparency for knock-outs / fades.
+         Ticking "Also load as selection" loads it once more after committing.</p>
+      <p>In selection mode, "selection only" computes inside the existing selection and
+         leaves the rest at 0; "whole layer" ignores the current selection.</p>
+    </div>
+  </div>""",
+)

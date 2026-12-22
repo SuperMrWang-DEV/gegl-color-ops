@@ -258,10 +258,24 @@ GEGL 算子只接住了像素计算那一半；**输入选择**（任意打开�
 遮罩指向第三张图）和**结果落地**（直接生成选区/新建 Alpha 通道）是插件 API 的
 主场。`plugin/blend` 是一对 Python-Fu 插件，把经典图像编辑器对话框完整搬过来：
 
-- `Apply Image` / `Calculations`，位于 **SuperMrWang**
+- 菜单标签分开写，算子与插件一眼可辨：插件是 **应用图像（UI）…**
+  （`Apply Image (UI)…`）/ **计算（UI）…**（`Calculations (UI)…`），位于
+  **SuperMrWang → Blend → Apply Image / Calculations**；GEGL 算子保持
+  **Apply Image** / **Calculations** 原名。文档各有一页：
+  `docs/plugins/apply-image.html`、`docs/plugins/calculations.html`
+- **PS 版式对话框**（与 Photoshop 的 图像 → 应用图像 / 计算 同序）：
+  - 应用图像四区：**源**（图像 / 图层 / 通道 / 反相）→ **混合**（26 种混合模式
+    中文显示名 · 不透明度 · 保留透明区域 · 缩放 / 补偿）→ **蒙版**（启用蒙版 ·
+    图像 / 图层 / 通道 / 反相；勾选才启用）→ **结果**（目标通道 RGB/R/G/B/Alpha ·
+    输出 写入当前图层 / 新建灰度图层）
+  - 计算五区：**源 1**、**源 2**（各自 图像 / 图层 / 通道 / 反相）→ **混合** →
+    **蒙版** → **结果**（写入 选区 / 新建 Alpha 通道 / 新建灰度图层 /
+    写入图层 Alpha；范围 整幅图层 / 仅选区；同时载入为选区）
 - 源可以是任意打开图像的任意图层；通道含 Gray/R/G/B/Alpha/图层蒙版
+- **源通道反相**（应用图像）：勾上「反相」或 PDB 传 `invert-source`，先把源通道
+  按 255 − 值 翻面再混合（加在 apply-image 参数表末尾，保持旧脚本按位置传参不错位）
 - 混合模式选 加法/减法时多出 **缩放（1.0..2.0）与 补偿值（-255..255）**
-  两个输入框，其余模式忽略；GEGL 算子同名参数 `scale`/`offset`
+  两个输入框，其余模式自动变灰；GEGL 算子同名参数 `scale`/`offset`
 - 计算结果四选一：活动选区 / 新建 Alpha 通道 / 新建灰度图层 / 写入图层 alpha
 - 计算多两个开关：
   - **Range（计算范围）**：`Whole layer` 整幅图层 / `Selection only` 只算当前
@@ -2840,6 +2854,17 @@ touch plugin/blend/.disabled        # 停用 Python 插件
 "D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
     --batch-interpreter=python-fu-eval \
     -b "exec(open(r'<repo>/tools/check_blend_plugin.py').read())" --quit
+```
+
+PS 版式对话框与「插件 / 算子」区分的回归（72 条，真 GIMP）：`tools/check_blend_ui.py`
+——过程注册与 `(UI)` 菜单标签、menu_map 插件页 / 算子页两条链接、源 → 混合 → 缩放 /
+蒙版 → 结果的分区顺序、默认值与控件联动（缩放补偿只在加法 / 减法可用、蒙版勾选才
+启用）、源通道反相的真实像素（Gray / Red / Blue）、非交互 PDB 带 `invert-source`。
+
+```bash
+"D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
+    --batch-interpreter=python-fu-eval \
+    -b "exec(open(r'<repo>/tools/check_blend_ui.py').read())" --quit
 ```
 
 ## 在 GIMP 菜单位置

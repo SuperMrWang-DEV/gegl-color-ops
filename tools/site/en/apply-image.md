@@ -75,6 +75,7 @@ flowchart TD
 - Darker / Lighter Color compare whole-pixel luminance and then take **all**
   channels of the winner, not per-channel min/max — that is what separates them
   from Darken / Lighten.
+- **Inverting the source is a plug-in extra**: the GEGL operator only has `invert-mask`; the **Apply Image (UI)…** plug-in adds an Invert box and the PDB argument `invert-source` (flip the source channel to 255 − value before blending; see `docs/plugins/apply-image.html`).
 - Everything runs in the 8-bit sRGB gamma domain, the same domain the classic editor's blend
   modes are defined in; the result is clipped to 0..1.
 - In GIMP these aux-carrying filters can currently only be applied destructively —

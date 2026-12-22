@@ -47,6 +47,26 @@
     <summary>USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</summary>
   </entry>
   <entry>
+    <title>插件 · 计算（UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/calculations.html"/>
+    <id>tag:github.com,2026:plugin-calculations</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>Photoshop 的「图像 → 计算」做成 GIMP 3 插件：两个通道源各自可选任意
+    打开图像的图层与通道（灰度 / R / G / B / Alpha / 图层蒙版，可分别反相），
+    按 26 种混合模式与不透明度混合，再加第三张图的蒙版；结果可以是选区、新建
+    Alpha 通道、灰度图层，或写入图层 Alpha。</summary>
+  </entry>
+  <entry>
+    <title>插件 · 应用图像（UI）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/apply-image.html"/>
+    <id>tag:github.com,2026:plugin-apply-image</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>Photoshop 的「图像 → 应用图像」做成 GIMP 3 插件：源可以是任意打开图像
+    的任意图层 / 通道（灰度、R、G、B、Alpha、图层蒙版），可先反相；配混合模式、
+    不透明度、缩放 / 补偿（只在加法与减法时可用），还能拿第三张图当蒙版；结果
+    写回当前图层或新建灰度层。</summary>
+  </entry>
+  <entry>
     <title>插件 · 替换颜色（Replace Color，UI）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/replace-color.html"/>
     <id>tag:github.com,2026:plugin-replace-color</id>

@@ -9,7 +9,8 @@
            （lb:apply-image / lb:calculations）做不了的部分。
            Pixel math lives in blend_kernel.py（优先 blend_core.dll 加速，公式
            与 GEGL 算子共用 common/blend.h，两边结果一致）。
- menu      SuperMrWang → Blend → Apply Image / Calculations（各自成对：UI… + 算子）
+ menu      SuperMrWang → Blend → Apply Image → 应用图像（UI）…
+           SuperMrWang → Blend → Calculations → 计算（UI）…
  usage     交互模式弹自定义对话框；批处理用注册的参数（见 do_create_procedure）。
  license   GPL-3.0-or-later，见工程根目录 LICENSE
  ==========================================================================="""
@@ -50,6 +51,11 @@ try:
 except Exception:                  # helper 不在：保持可用，只是不翻译
     def _(message):
         return GLib.dgettext(None, message)
+
+try:
+    import lb_style as ST          # noqa: E402  对话框皮肤 / 数值框
+except Exception:                  # pragma: no cover - 只在缺 _shared 时
+    ST = None
 
 
 # ---- 通用小件 / small helpers ----------------------------------------------
@@ -314,9 +320,34 @@ def grey_to_channel(image, rect, floats, name):
 
 # ---- 应用图像执行 / Apply Image engine --------------------------------------
 
+def _invert_source_channel(aux, sch):
+    """把取样的源通道反相（PS 应用图像的 Invert）。aux 是 RGBA 浮点数组。
+
+    合成 / Gray / 蒙版通道按亮度取，反相 RGB 三路即可；单通道只翻那一项。
+    Invert the sampled source channel: Gray/composite/mask invert all RGB (the
+    luminance is 1 - luma), single channels flip just that channel."""
+    out = array.array('f', aux)
+    n = len(out) // 4
+    if sch == blend_kernel.CH_RED:
+        idxs = (0,)
+    elif sch == blend_kernel.CH_GREEN:
+        idxs = (1,)
+    elif sch == blend_kernel.CH_BLUE:
+        idxs = (2,)
+    elif sch == blend_kernel.CH_ALPHA:
+        idxs = (3,)
+    else:
+        idxs = (0, 1, 2)
+    for i in range(0, n * 4, 4):
+        for k in idxs:
+            v = 1.0 - out[i + k]
+            out[i + k] = 0.0 if v < 0.0 else (1.0 if v > 1.0 else v)
+    return out
+
+
 def run_apply_image(image, drawable, p):
     """p: dict(blend, opacity, tch, sch, src_layer, use_mask, mask_layer,
-               mch, inv_mask, keep_transp, result)"""
+               mch, inv_mask, keep_transp, result[, inv_src])"""
     ox, oy = _offsets(drawable)
     w, h = drawable.get_width(), drawable.get_height()
     rect = (ox, oy, w, h)                    # 画布坐标 / canvas coords
@@ -328,6 +359,8 @@ def run_apply_image(image, drawable, p):
     sdrawable, sch = source_drawable(src, p['sch'])
     inb = read_rgba(drawable, rect)          # 与 aux 同一套画布坐标
     aux = read_rgba(sdrawable, rect)
+    if p.get('inv_src'):
+        aux = _invert_source_channel(aux, sch)
     mdrawable = mch = None
     if p['use_mask']:
         mdrawable, mch = source_drawable(p['mask_layer'], p['mch'])
@@ -458,218 +491,364 @@ def run_calculations(image, drawable, p):
     Gimp.displays_flush()
 
 
-# ---- 对话框 / dialogs -------------------------------------------------------
+# ---- 对话框 / dialogs（PS 版式：应用图像 / 计算） ---------------------------
 
-class _Picker:
-    """图像 + 图层 + 通道 三联选择 / image, layer and channel pickers"""
+PS_SCALE_MODES = (blend_kernel.BLEND_INDEX["linear-dodge"],
+                  blend_kernel.BLEND_INDEX["subtract"])
 
-    def __init__(self, grid, row, label, current_image, channels_with_mask):
+APPLY_TARGETS = [("rgb", "RGB"), ("red", "Red"), ("green", "Green"),
+                 ("blue", "Blue"), ("alpha", "Alpha")]
+
+# 下拉显示名一律走 gettext：msgid 用 blend_kernel 表里的英文标签，中文译文在
+# po/zh_CN.po（缺译时退回英文，英文界面不会看到中文）。
+
+
+def _check(label):
+    chk = Gtk.CheckButton.new_with_label(label)
+    chk.set_halign(Gtk.Align.START)
+    return chk
+
+
+def _plabel(text, width=56):
+    lbl = ST.label(text, cls='lb-dim')
+    lbl.set_xalign(0.0)
+    lbl.set_size_request(width, -1)
+    return lbl
+
+
+def _combo(labels, active=0, width=None):
+    c = Gtk.ComboBoxText.new()
+    for text in labels:
+        c.append_text(text)
+    if labels:
+        c.set_active(active if 0 <= active < len(labels) else 0)
+    if width:
+        c.set_size_request(width, -1)
+    return c
+
+
+def _channel_combo(active=0, width=118):
+    return _combo([_(label) for _nick, label in blend_kernel.CHANNELS],
+                  active, width)
+
+
+class _SourcePicker:
+    """图像 + 图层 两级下拉（PS 的 Source / Layer）"""
+
+    def __init__(self, current_image):
         self.images = list(Gimp.get_images())
-        if current_image not in self.images:
-            self.images.insert(0, current_image)
-        self.channels = list(channels_with_mask)
-
-        lbl = Gtk.Label.new(label)
-        lbl.set_halign(Gtk.Align.START)
-        grid.attach(lbl, 0, row, 1, 1)
-
-        self.img_c = Gtk.ComboBoxText.new()
-        for im in self.images:
+        cur = None
+        for i, im in enumerate(self.images):
             try:
-                name = im.get_file().get_basename()
+                if im.get_id() == current_image.get_id():
+                    cur = i
+                    break
             except Exception:
-                name = "image-%d" % im.get_id()
-            self.img_c.append_text(name)
-        self.img_c.set_active(0)
+                pass
+        if cur is None:
+            self.images.insert(0, current_image)
+            cur = 0
+        elif cur != 0:
+            self.images.insert(0, self.images.pop(cur))
+        self.img_c = _combo([self._name(im) for im in self.images], 0, 132)
+        self.lay_c = _combo([], -1, 140)
         self.img_c.connect('changed', self._on_image)
-        grid.attach(self.img_c, 1, row, 1, 1)
-
-        self.lay_c = Gtk.ComboBoxText.new()
-        grid.attach(self.lay_c, 2, row, 1, 1)
-
-        self.chan_c = Gtk.ComboBoxText.new()
-        for _nick, lab in self.channels:
-            self.chan_c.append_text(lab)
-        self.chan_c.set_active(0)
-        grid.attach(self.chan_c, 3, row, 1, 1)
-
         self._on_image(self.img_c)
 
-    def _on_image(self, _combo):
+    @staticmethod
+    def _name(im):
+        try:
+            return im.get_file().get_basename()
+        except Exception:
+            return "image-%d" % im.get_id()
+
+    def _on_image(self, _combo_w):
         idx = self.img_c.get_active()
-        self.layers = _all_layers(self.images[idx]) if idx >= 0 else []
+        self.image = self.images[idx] if 0 <= idx < len(self.images) else None
+        self.layers = _all_layers(self.image) if self.image is not None else []
         self.lay_c.get_model().clear()
         for lay in self.layers:
             self.lay_c.append_text(lay.get_name())
         self.lay_c.set_active(0 if self.layers else -1)
 
     def get(self):
-        idx = self.img_c.get_active()
-        image = self.images[idx] if idx >= 0 else None
-        lidx = self.lay_c.get_active()
-        layer = self.layers[lidx] if 0 <= lidx < len(self.layers) else None
-        return image, layer, self.chan_c.get_active()
+        idx = self.lay_c.get_active()
+        layer = self.layers[idx] if 0 <= idx < len(self.layers) else None
+        return self.image, layer
 
 
-def _add_combo(grid, row, label, entries, default=0):
-    lbl = Gtk.Label.new(label)
-    lbl.set_halign(Gtk.Align.START)
-    grid.attach(lbl, 0, row, 1, 1)
-    c = Gtk.ComboBoxText.new()
-    for _nick, lab in entries:
-        c.append_text(lab)
-    c.set_active(default)
-    grid.attach(c, 1, row, 1, 1)
-    return c
+class _MaskRow:
+    """PS 的 Mask 一栏：启用 + 图像 / 图层 / 通道 + 反相"""
+
+    def __init__(self, image):
+        self.use = _check(_("Enable mask"))
+        self.use.set_tooltip_text(
+            _("Use one channel as a mask to limit the effect"))
+        self.picker = _SourcePicker(image)
+        self.chan = _channel_combo()
+        self.inv = _check(_("Invert"))
+        self.box = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
+        r1 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        r1.add(_plabel("", 56))
+        r1.add(self.use)
+        self.box.add(r1)
+        r2 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 6)
+        r2.add(_plabel("", 56))
+        r2.add(self.picker.img_c)
+        r2.add(self.picker.lay_c)
+        r2.add(self.chan)
+        r2.add(self.inv)
+        self.box.add(r2)
+        self.use.connect('toggled', lambda *_a: self.update())
+        self.update()
+
+    def update(self):
+        on = bool(self.use.get_active())
+        for w in (self.picker.img_c, self.picker.lay_c, self.chan, self.inv):
+            w.set_sensitive(on)
+
+    def get(self):
+        _img, layer = self.picker.get()
+        return layer, self.chan.get_active()
 
 
-def _add_check(grid, row, label, col=1):
-    chk = Gtk.CheckButton.new_with_label(label)
-    grid.attach(chk, col, row, 1, 1)
-    return chk
+def _blend_row(card):
+    """混合模式 + 不透明度 一行。返回 (blend_c, opacity_n)。"""
+    row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    row.add(_plabel(_("Blend mode")))
+    blend_c = _combo([_(lab) for _nick, lab in blend_kernel.BLENDS],
+                     2, 170)
+    blend_c.set_hexpand(True)
+    row.add(blend_c)
+    row.add(ST.label(_("Opacity"), cls='lb-dim'))
+    opacity = ST.num(0, 100, 1, 100, 4)
+    row.add(opacity)
+    row.add(ST.label("%", cls='lb-dim'))
+    card.add(row)
+    return blend_c, opacity
 
 
-def _add_spin(grid, row, label, lo, hi, val):
-    lbl = Gtk.Label.new(label)
-    lbl.set_halign(Gtk.Align.START)
-    grid.attach(lbl, 0, row, 1, 1)
-    adj = Gtk.Adjustment.new(val, lo, hi, 1.0, 10.0, 0.0)
-    sp = Gtk.SpinButton.new(adj, 1.0, 0)
-    grid.attach(sp, 1, row, 1, 1)
-    return sp
+def _scale_row(card):
+    """缩放 + 补偿值 一行（仅加法 / 减法可用）。返回 (scale_n, offset_n)。"""
+    row = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    l1 = _plabel(_("Scale"))
+    scale_n = ST.num(1.0, 2.0, 0.001, 1.0, 6, 3)
+    scale_n.set_tooltip_text(
+        _("Add/Subtract only: result = (A ± B) / scale + offset"))
+    l2 = ST.label(_("Offset"), cls='lb-dim')
+    l2.set_margin_start(6)
+    offset_n = ST.num(-255, 255, 1, 0, 5)
+    offset_n.set_tooltip_text(
+        _("Add/Subtract only: value added after scaling (-255..255)"))
+    row.add(l1)
+    row.add(scale_n)
+    row.add(l2)
+    row.add(offset_n)
+    card.add(row)
+    return scale_n, offset_n
 
 
-def _add_spin_f(grid, row, label, lo, hi, val, step, digits):
-    """浮点微调框（缩放/补偿值用）/ float spinbutton for scale & offset"""
-    lbl = Gtk.Label.new(label)
-    lbl.set_halign(Gtk.Align.START)
-    grid.attach(lbl, 0, row, 1, 1)
-    adj = Gtk.Adjustment.new(val, lo, hi, step, step * 10.0, 0.0)
-    sp = Gtk.SpinButton.new(adj, step, digits)
-    grid.attach(sp, 1, row, 1, 1)
-    return sp
-
-
-def _mask_widgets(grid, row, title, current_image):
-    use = _add_check(grid, row, title)
-    use.set_halign(Gtk.Align.START)
-    pick = _Picker(grid, row + 1, _("Mask source"), current_image,
-                   blend_kernel.CHANNELS)
-    invert = _add_check(grid, row + 2, _("Invert mask"))
-    invert.set_halign(Gtk.Align.START)
-    return use, pick, invert
-
-
-def _run_dialog(title, build, collect):
-    import lb_style as ST
+def build_dialog(kind, image, proc_name=None):
+    """建 PS 版式对话框但不 run()：无头回归直接调 ctx 里的控件与 collect()。"""
+    ST.install_css()
+    is_apply = (kind == 'apply')
     dlg = Gtk.Dialog.new()
-    dlg.set_title(title)
+    dlg.set_title(_("Apply Image") if is_apply else _("Calculations"))
     dlg.add_button(_("_Cancel"), Gtk.ResponseType.CANCEL)
     ok = dlg.add_button(_("_OK"), Gtk.ResponseType.OK)
     ok.grab_default()
-    box = dlg.get_content_area()
-    grid = Gtk.Grid.new()
-    grid.set_column_spacing(8)
-    grid.set_row_spacing(6)
-    wrap = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
-    wrap.add(ST.header("BLEND", title))
-    wrap.add(grid)
-    box.add(wrap)
-    widgets = build(grid)
-    # 贴皮：整块收进一张卡片，按钮分主次（控件与取值逻辑不动）
-    ST.skin_dialog(dlg, wrap)
-    grid.show_all()
-    ST.attach_dialog(dlg, 'lb-plugin-blend')   # 挂到主窗口，别藏在它后面
+    dlg.set_default_response(Gtk.ResponseType.OK)
+    dlg.get_style_context().add_class('lb-dialog')
+    ST._style_action_buttons(dlg, adaptive=True)
+
+    outer = Gtk.Box.new(Gtk.Orientation.VERTICAL, 10)
+    outer.set_border_width(16)
+    dlg.get_content_area().add(outer)
+    if is_apply:
+        outer.add(ST.header("APPLY IMAGE", _("Apply Image"),
+                            _("PS layout · write back to the current layer "
+                              "(undoable)")))
+    else:
+        outer.add(ST.header("CALCULATIONS", _("Calculations"),
+                            _("PS layout · result to selection / channel / "
+                              "grey layer")))
+    card = ST.card(8)
+    card.set_hexpand(True)
+    outer.add(card)
+
+    ctx = {'kind': kind, 'dlg': dlg, 'card': card, 'proc_name': proc_name}
+    if is_apply:
+        # -- 源 -----------------------------------------------------------------
+        card.add(ST.sect(_("Source")))
+        src = _SourcePicker(image)
+        r1 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        r1.add(_plabel(_("Image")))
+        r1.add(src.img_c)
+        r1.add(src.lay_c)
+        card.add(r1)
+        schan = _channel_combo()
+        inv_src = _check(_("Invert"))
+        r2 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        r2.add(_plabel(_("Channel")))
+        r2.add(schan)
+        r2.add(inv_src)
+        card.add(r2)
+
+        # -- 混合 ---------------------------------------------------------------
+        card.add(ST.sect(_("Blend")))
+        blend_c, opacity = _blend_row(card)
+        keep = _check(_("Preserve transparency"))
+        card.add(keep)
+        scale_n, offset_n = _scale_row(card)
+
+        def update_scale():
+            on = blend_c.get_active() in PS_SCALE_MODES
+            scale_n.set_sensitive(on)
+            offset_n.set_sensitive(on)
+        blend_c.connect('changed', lambda *_a: update_scale())
+        update_scale()
+
+        # -- 蒙版 ---------------------------------------------------------------
+        card.add(ST.sect(_("Mask")))
+        mask = _MaskRow(image)
+        card.add(mask.box)
+
+        # -- 结果 ---------------------------------------------------------------
+        card.add(ST.sect(_("Result")))
+        target_c = _combo([_(lab) for _nick, lab in APPLY_TARGETS], 0, 112)
+        res_c = _combo([_(lab) for _nick, lab in blend_kernel.APPLY_RESULTS],
+                       0, 156)
+        r3 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        r3.add(_plabel(_("Target channel")))
+        r3.add(target_c)
+        r3.add(ST.label(_("Output"), cls='lb-dim'))
+        r3.add(res_c)
+        card.add(r3)
+
+        def collect():
+            _img, layer = src.get()
+            mlayer, mch = mask.get()
+            return dict(blend=blend_c.get_active(),
+                        opacity=opacity.get_value(),
+                        scale=scale_n.get_value(),
+                        offset=offset_n.get_value(),
+                        tch=target_c.get_active(),
+                        sch=schan.get_active(),
+                        src_layer=layer,
+                        inv_src=bool(inv_src.get_active()),
+                        use_mask=bool(mask.use.get_active()),
+                        mask_layer=mlayer,
+                        mch=mch,
+                        inv_mask=bool(mask.inv.get_active()),
+                        keep_transp=bool(keep.get_active()),
+                        result=res_c.get_active())
+        ctx.update({
+            'src': src, 'schan': schan, 'inv_src': inv_src,
+            'blend_c': blend_c, 'opacity': opacity, 'keep': keep,
+            'scale': scale_n, 'offset': offset_n,
+            'update_scale': update_scale,
+            'mask': mask, 'target_c': target_c, 'res_c': res_c,
+            'collect': collect,
+        })
+        return dlg, ctx
+
+    # -- 计算 / Calculations ----------------------------------------------------
+    srcs = []
+    for key, sect_title in (("s1", _("Source 1")), ("s2", _("Source 2"))):
+        card.add(ST.sect(sect_title))
+        sp = _SourcePicker(image)
+        ch = _channel_combo()
+        inv = _check(_("Invert"))
+        r1 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        r1.add(_plabel(_("Image")))
+        r1.add(sp.img_c)
+        r1.add(sp.lay_c)
+        card.add(r1)
+        r2 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+        r2.add(_plabel(_("Channel")))
+        r2.add(ch)
+        r2.add(inv)
+        card.add(r2)
+        srcs.append((sp, ch, inv))
+
+    card.add(ST.sect(_("Blend")))
+    blend_c, opacity = _blend_row(card)
+    scale_n, offset_n = _scale_row(card)
+
+    def update_scale():
+        on = blend_c.get_active() in PS_SCALE_MODES
+        scale_n.set_sensitive(on)
+        offset_n.set_sensitive(on)
+    blend_c.connect('changed', lambda *_a: update_scale())
+    update_scale()
+
+    card.add(ST.sect(_("Mask")))
+    mask = _MaskRow(image)
+    card.add(mask.box)
+
+    card.add(ST.sect(_("Result")))
+    res_c = _combo([_(lab) for _nick, lab in blend_kernel.CALC_RESULTS],
+                   0, 164)
+    range_c = _combo([_("Whole layer"), _("Selection only")], 0, 124)
+    load_sel = _check(_("Load result as selection"))
+    r3 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    r3.add(_plabel(_("Write to")))
+    r3.add(res_c)
+    r3.add(ST.label(_("Range"), cls='lb-dim'))
+    r3.add(range_c)
+    card.add(r3)
+    r4 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
+    r4.add(_plabel("", 56))
+    r4.add(load_sel)
+    card.add(r4)
+
+    def collect():
+        (s1, c1, i1), (s2, c2, i2) = srcs
+        _i1, l1 = s1.get()
+        _i2, l2 = s2.get()
+        mlayer, mch = mask.get()
+        return dict(ch1=c1.get_active(), inv1=bool(i1.get_active()),
+                    s1_layer=l1, ch2=c2.get_active(),
+                    inv2=bool(i2.get_active()), s2_layer=l2,
+                    blend=blend_c.get_active(), opacity=opacity.get_value(),
+                    scale=scale_n.get_value(), offset=offset_n.get_value(),
+                    use_mask=bool(mask.use.get_active()),
+                    mask_layer=mlayer,
+                    mch=mch, inv_mask=bool(mask.inv.get_active()),
+                    scope=range_c.get_active(), result=res_c.get_active(),
+                    load_selection=bool(load_sel.get_active()))
+    ctx.update({
+        'src1': srcs[0][0], 'chan1': srcs[0][1], 'inv1': srcs[0][2],
+        'src2': srcs[1][0], 'chan2': srcs[1][1], 'inv2': srcs[1][2],
+        'blend_c': blend_c, 'opacity': opacity,
+        'scale': scale_n, 'offset': offset_n, 'update_scale': update_scale,
+        'mask': mask, 'res_c': res_c, 'range_c': range_c,
+        'load_sel': load_sel, 'collect': collect,
+    })
+    return dlg, ctx
+
+
+def _run_dialog(procedure, kind, image):
+    dlg, ctx = build_dialog(kind, image,
+                            procedure.get_name() if procedure else None)
+    ST.attach_dialog(dlg, procedure.get_name() if procedure else 'lb-plugin-blend')
     resp = dlg.run()
     dlg.destroy()
     if resp != Gtk.ResponseType.OK:
         return None
-    return collect(widgets)
+    return ctx['collect']()
 
 
 # ---- 插件类 / the plug-in ---------------------------------------------------
 
 class PsBlend(Gimp.PlugIn):
 
-    # -- Apply Image --
-
-    def _ai_build(self, grid):
-        image = self._image
-        ch = [c for c in blend_kernel.CHANNELS]           # 含图层蒙版选项
-        tgt = [("rgb", _("RGB")), ("red", _("Red")), ("green", _("Green")),
-               ("blue", _("Blue")), ("alpha", _("Alpha"))]
-
-        r = 0
-        src = _Picker(grid, r, _("Source"), image, ch); r += 1
-        tc = _add_combo(grid, r, _("Target"), tgt); r += 1
-        bl = _add_combo(grid, r, _("Blending"),
-                        [(n, l) for n, l in blend_kernel.BLENDS], 2); r += 1
-        op = _add_spin(grid, r, _("Opacity"), 0, 100, 100); r += 1
-        # 缩放/补偿值：只对 加法（Linear Dodge）/ 减法 生效，其余模式忽略
-        sc = _add_spin_f(grid, r, _("Scale"), 1.0, 2.0, 1.0, 0.001, 3); r += 1
-        of = _add_spin_f(grid, r, _("Offset"), -255.0, 255.0, 0.0, 1.0, 0); r += 1
-        kt = _add_check(grid, r, _("Preserve transparency")); r += 1
-        kt.set_halign(Gtk.Align.START)
-        use, pick, inv = _mask_widgets(grid, r, _("Mask"), image); r += 4
-        res = _add_combo(grid, r, _("Result"),
-                         [(n, _(l)) for n, l in blend_kernel.APPLY_RESULTS]); r += 1
-        return (src, tc, bl, op, sc, of, kt, use, pick, inv, res)
-
-    def _ai_collect(self, w):
-        src, tc, bl, op, sc, of, kt, use, pick, inv, res = w
-        _img, layer, sch = pick.get()
-        return dict(blend=bl.get_active(), opacity=op.get_value(),
-                    scale=sc.get_value(), offset=of.get_value(),
-                    tch=tc.get_active(), sch=sch, src_layer=layer,
-                    use_mask=use.get_active(), mask_layer=pick.get()[1],
-                    mch=pick.get()[2], inv_mask=inv.get_active(),
-                    keep_transp=kt.get_active(), result=res.get_active())
-
-    # -- Calculations --
-
-    def _calc_build(self, grid):
-        image = self._image
-        ch = [c for c in blend_kernel.CHANNELS]
-        results = [(n, _(l)) for n, l in blend_kernel.CALC_RESULTS]
-        ranges = [("whole", _("Whole layer")), ("selection", _("Selection only"))]
-
-        r = 0
-        s1 = _Picker(grid, r, _("Source 1"), image, ch); r += 1
-        i1 = _add_check(grid, r, _("Invert source 1")); r += 1
-        i1.set_halign(Gtk.Align.START)
-        s2 = _Picker(grid, r, _("Source 2"), image, ch); r += 1
-        i2 = _add_check(grid, r, _("Invert source 2")); r += 1
-        i2.set_halign(Gtk.Align.START)
-        bl = _add_combo(grid, r, _("Blending"),
-                        [(n, l) for n, l in blend_kernel.BLENDS], 2); r += 1
-        op = _add_spin(grid, r, _("Opacity"), 0, 100, 100); r += 1
-        sc = _add_spin_f(grid, r, _("Scale"), 1.0, 2.0, 1.0, 0.001, 3); r += 1
-        of = _add_spin_f(grid, r, _("Offset"), -255.0, 255.0, 0.0, 1.0, 0); r += 1
-        use, pick, inv = _mask_widgets(grid, r, _("Mask"), image); r += 4
-        rg = _add_combo(grid, r, _("Range"), ranges); r += 1
-        res = _add_combo(grid, r, _("Result"), results); r += 1
-        ls = _add_check(grid, r, _("Load result as selection")); r += 1
-        ls.set_halign(Gtk.Align.START)
-        return (s1, i1, s2, i2, bl, op, sc, of, use, pick, inv, rg, res, ls)
-
-    def _calc_collect(self, w):
-        s1, i1, s2, i2, bl, op, sc, of, use, pick, inv, rg, res, ls = w
-        _img, lay1, c1 = s1.get()
-        _img2, lay2, c2 = s2.get()
-        return dict(ch1=c1, inv1=i1.get_active(), s1_layer=lay1,
-                    ch2=c2, inv2=i2.get_active(), s2_layer=lay2,
-                    blend=bl.get_active(), opacity=op.get_value(),
-                    scale=sc.get_value(), offset=of.get_value(),
-                    use_mask=use.get_active(), mask_layer=pick.get()[1],
-                    mch=pick.get()[2], inv_mask=inv.get_active(),
-                    scope=rg.get_active(), result=res.get_active(),
-                    load_selection=ls.get_active())
+    # -- 对话框 / dialogs -----------------------------------------------------
 
     # -- 通用 run / common run --
 
     def _run_common(self, procedure, run_mode, image, drawable, config,
-                    interactive_build, interactive_collect, engine,
-                    noninteractive_params):
+                    kind, engine, noninteractive_params):
         if image is None:
             return procedure.new_return_values(
                 Gimp.PDBStatusType.CALLING_ERROR, GLib.Error(_("No image")))
@@ -677,8 +856,7 @@ class PsBlend(Gimp.PlugIn):
         self._image = image
         params = None
         if run_mode == Gimp.RunMode.INTERACTIVE:
-            params = _run_dialog(procedure.get_name(),
-                                 interactive_build, interactive_collect)
+            params = _run_dialog(procedure, kind, image)
             if params is None:
                 return procedure.new_return_values(
                     Gimp.PDBStatusType.CANCEL, GLib.Error())
@@ -713,6 +891,7 @@ class PsBlend(Gimp.PlugIn):
                         tch=cfg.get_property('target-channel'),
                         sch=cfg.get_property('source-channel'),
                         src_layer=slay,
+                        inv_src=cfg.get_property('invert-source'),
                         use_mask=cfg.get_property('use-mask'),
                         mask_layer=mlay,
                         mch=cfg.get_property('mask-channel'),
@@ -721,8 +900,8 @@ class PsBlend(Gimp.PlugIn):
                         result=cfg.get_property('result'))
 
         return self._run_common(procedure, run_mode, image, drawables[0],
-                                config, self._ai_build, self._ai_collect,
-                                run_apply_image, noninteractive)
+                                config, 'apply', run_apply_image,
+                                noninteractive)
 
     def calculations_run(self, procedure, run_mode, image, drawables, config,
                          data):
@@ -752,8 +931,8 @@ class PsBlend(Gimp.PlugIn):
                         load_selection=cfg.get_property('load-selection'))
 
         return self._run_common(procedure, run_mode, image, drawables[0],
-                                config, self._calc_build, self._calc_collect,
-                                run_calculations, noninteractive)
+                                config, 'calc', run_calculations,
+                                noninteractive)
 
     # -- boilerplate --
 
@@ -778,7 +957,7 @@ class PsBlend(Gimp.PlugIn):
                 _("Apply Image: blend a layer from any open image onto "
                   "this one, per channel, with mask and opacity"),
                 _("Replicates Image > Apply Image from the classic image editor."), name)
-            procedure.set_menu_label(_("Apply Image..."))
+            procedure.set_menu_label(_("Apply Image (UI)…"))
             procedure.add_menu_path("<Image>/SuperMrWang/Blend/Apply Image")
 
             procedure.add_int_argument("blend", _("Blend mode"),
@@ -829,12 +1008,18 @@ class PsBlend(Gimp.PlugIn):
             procedure.add_int_argument("result", _("Result"),
                                        _("0 composite, 1 new grey layer"),
                                        0, 1, 0, GObject.ParamFlags.READWRITE)
+            # 追加在末尾：PDB 参数按声明顺序排列，插到中间会让按位置传参的
+            # 旧脚本整体错位。/ Appended last: PDB arguments are positional.
+            procedure.add_boolean_argument(
+                "invert-source", _("Invert source"),
+                _("Invert the source channel before blending"),
+                False, GObject.ParamFlags.READWRITE)
         else:
             procedure.set_documentation(
                 _("Calculations: blend two channels from any open image "
                   "into a selection, channel, grey layer or layer alpha"),
                 _("Replicates Image > Calculations from the classic image editor."), name)
-            procedure.set_menu_label(_("Calculations..."))
+            procedure.set_menu_label(_("Calculations (UI)…"))
             procedure.add_menu_path("<Image>/SuperMrWang/Blend/Calculations")
 
             # Source 1 / Source 2 各一套：通道、反相、图像、图层

@@ -80,6 +80,9 @@ flowchart TD
   reduced to luminance.
 - 深色 / 浅色（Darker / Lighter Color）比较整像素亮度后取其中一方**全部通道**，
   不是逐通道取最小/最大——这一点和「变暗 / 变亮」不同。
+- **源反相在插件里有**：GEGL 算子只有 `invert-mask`，没有源通道反相；
+  `plugin/blend` 的「应用图像（UI）…」多了「反相」复选框与 PDB 参数
+  `invert-source`（混合前按 255 − 值翻转源通道，见 `docs/plugins/apply-image.html`）。
 - 在 8bit sRGB 伽马域计算，与 经典图像编辑器的混合模式定义同域；结果会裁到 0..1。
 - GIMP 里这类带 aux 的滤镜目前**只能合并应用**，不能保存成非破坏性 fx。
 

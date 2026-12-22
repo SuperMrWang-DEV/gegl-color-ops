@@ -3092,6 +3092,8 @@ BRIEF = {
     "gradient-editor": "Photoshop 风格的渐变编辑器：下方颜色标、上方不透明度标，点色带加标、拖动改位置、双击改色、右键删除；棋盘格衬底预览，可载入 GIMP 渐变当起点，保存直接写进 GIMP 用户渐变目录的原生 .ggr 并刷新渐变列表。",
     "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
     "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
+    "apply-image": "PS「应用图像」版式插件：源图像 / 图层 / 通道（可反相）→ 混合模式 / 不透明度 / 缩放补偿（仅加法与减法）→ 第三张图做蒙版 → 写回当前图层或新建灰度层；跨图跨层、结果落到像素，区别于只作用于单层的 lb:apply-image 算子。",
+    "calculations": "PS「计算」版式插件：两个通道源各自选图 / 图层 / 通道 / 反相，混合后落入选区、新建 Alpha 通道、灰度层或写入图层 Alpha，还能同时载入选区；区别于单层的 lb:calculations 算子。",
     "ring-palette": "色相环取色：点环上任意处得到一整套同气质颜色，拖动旋转就是换色系。",
     "super-palette": "常驻取色面板：给一个基色，铺出一整套同色系颜色，点一下换前景色。",
     "curves": "八个空间各一条任意曲线（Lab / LCh / HSV / HSB / HSI / HSY / CMYK / LCh Pull），自绘编辑器拖动即预览，主画布同步跟手；色相是偏移曲线，整体旋转不留接缝。",
@@ -3182,6 +3184,8 @@ TITLE_EN = {
     "gradient-editor": "Gradient Editor",
     "agx": "AgX (UI)",
     "replace-color": "Replace Color (UI)",
+    "apply-image": "Apply Image (UI)",
+    "calculations": "Calculations (UI)",
     "ring-palette": "Ring Palette",
     "super-palette": "Super Palette",
     "curves": "Curves (UI)",
@@ -3244,6 +3248,8 @@ BRIEF_EN = {
     "gradient-editor": "A Photoshop-style gradient editor: colour stops below the bar and opacity stops above it — click the bar to add, drag to move, double-click to recolour, right-click or Delete to remove; checkerboard preview, load a GIMP gradient as a starting point, and save straight into GIMP's user gradients folder as a native .ggr while refreshing the gradient list.",
     "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
     "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
+    "apply-image": "A Photoshop-layout Apply Image plug-in: source image / layer / channel (with invert) → blend mode / opacity / scale & offset (Add and Subtract only) → mask from a third image → write back to the current layer or to a new grey layer; cross-image and cross-layer, result lands in pixels — unlike the single-layer lb:apply-image operator.",
+    "calculations": "A Photoshop-layout Calculations plug-in: each of the two sources picks image / layer / channel / invert, then the blended result goes to a selection, a new alpha channel, a grey layer or the layer alpha, optionally loading it as the selection too — unlike the single-layer lb:calculations operator.",
     "ai-expand": "Grow the canvas and let AI paint the new band; not one original pixel moves.",
     "ai-upscale": "2–4× with a real upscaler network: new detail, not interpolation.",
     "ring-palette": "A colour wheel you can click anywhere on to get a whole family; rotate it by dragging to change the colour scheme.",
@@ -3427,6 +3433,8 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "gradient-editor": "Tools",
         "agx": "Color",
         "replace-color": "Color",
+        "apply-image": "Blend",
+        "calculations": "Blend",
         "color-equalizer": "Color",
         "layer-style": "Layer",
         "ai-inpaint": "AI",
@@ -3473,6 +3481,8 @@ DEPS = {
     "gradient-editor": [],
     "agx": ["lb:agx"],
     "replace-color": ["lb:replace-color"],
+    "apply-image": [],
+    "calculations": [],
     "color-equalizer": ["lb:lch-pull"],
     "ai-inpaint": [],
     "ai-expand": [],
@@ -5556,6 +5566,137 @@ PAGES.append(dict(
          模糊度决定边缘软硬，更适合「只换这朵花的颜色」。</p>
       <p>和「色彩范围」比：那边输出的是 alpha 蒙版；这边直接把选区内的颜色改掉，
          而且是非破坏活滤镜，随时能改回来。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='apply-image',
+    slug='apply-image',
+    title='应用图像（UI）',
+    tag=('合成', 't-blend'),
+    count='PS 版式 · 跨图跨层',
+    area='Blend',
+    menu='SuperMrWang → Blend → Apply Image → 应用图像（UI）…',
+    menus=['SuperMrWang → Blend → Apply Image → 应用图像（UI）…',
+           '图层右键 → SuperMrWang → Blend → Apply Image → 应用图像（UI）…'],
+    menus_en=['SuperMrWang → Blend → Apply Image → Apply Image (UI)…'],
+    pdb='lb-plugin-apply-image(image, drawable, blend, opacity, scale, offset, '
+        'target-channel, source-channel, source-image, source-layer, use-mask, '
+        'mask-image, mask-layer, mask-channel, invert-mask, '
+        'preserve-transparency, result, invert-source)',
+    lede="""Photoshop 的「图像 → 应用图像」做成 GIMP 3 插件：源可以是任意打开图像
+    的任意图层 / 通道（灰度、R、G、B、Alpha、图层蒙版），可先反相；配混合模式、
+    不透明度、缩放 / 补偿（只在加法与减法时可用），还能拿第三张图当蒙版；结果
+    写回当前图层或新建灰度层。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>PS 版式四区</h3><span class="pill">源 / 混合 / 蒙版 / 结果</span></div>
+      <p>对话框按 Photoshop 的顺序分区：<b>源</b>（图像 · 图层 · 通道 · 反相）→
+         <b>混合</b>（混合模式 26 种 PS 顺序 · 不透明度 · 保留透明区域 · 缩放 / 补偿）→
+         <b>蒙版</b>（启用蒙版 · 图像 / 图层 / 通道 · 反相，勾上才启用下面三个控件）→
+         <b>结果</b>（目标通道 RGB / R / G / B / Alpha · 输出「写入当前图层」或
+         「新建灰度图层」）。</p>
+      <p>混合模式的名称、顺序与 GEGL 算子同一张表：Normal、Darken、Multiply、
+         Color Burn、Linear Burn、Darker Color、Lighten、Screen … Luminosity 共 26 种，
+         中文显示名直接取自那张表。缩放 / 补偿只在 <b>Linear Dodge (Add)</b> 与
+         <b>Subtract</b> 时可编辑，其余模式自动变灰。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:apply-image</span></div>
+      <p>GEGL 算子 <code>lb:apply-image</code> 是<b>单层滤镜</b>：只能吃同一图层的
+         两个通道，活在滤镜栈里。这个插件是<b>菜单/PDB 级动作</b>：可以跨打开的图像、
+         跨图层取源与蒙版，蒙版还能指向第三张图的任意通道，结果直接落到像素或新图层
+         ——这些是单层算子做不到的。</p>
+      <p>两边共用同一份像数公式（<code>common/blend.h</code> 与
+         <code>blend_kernel.py</code>，优先 <code>blend_core.dll</code> 加速），
+         菜单标签也刻意分开：插件是「应用图像（UI）…」，算子是「Apply Image」。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>状态、PDB 与回归</h3><span class="pill">check_blend_ui.py</span></div>
+      <p>非交互直接调 PDB 过程：通道与目标通道用 0…5 / 0…4 的整数，混合模式 2 =
+         正片叠底、9 = 线性减淡（加法）、20 = 减法（PS 顺序）。<code>invert-source</code>
+         追加在参数表末尾，保持按位置传参的旧脚本不错位。</p>
+      <p>回归 <code>tools/check_blend_ui.py</code> 覆盖：过程注册与 (UI) 标签区分、
+         menu_map 里插件 / 算子两条链接、PS 版式顺序、默认值与控件联动、源通道反相的
+         真实像素（Gray / Red / Blue）、非交互 PDB 带 <code>invert-source</code>
+         的实跑结果。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>输出与透明</h3><span class="pill">像素落地</span></div>
+      <p>「保留透明区域」勾上时透明像素保持原样；不透明度为 0 时画面不动。写回是
+         对当前图层像素的一次性修改，靠 GIMP 的撤销记录回退。</p>
+      <p>新建灰度图层写在当前层上方；源通道选「图层蒙版」读的是源图层自己的蒙版，
+         没有蒙版时按全不透明处理。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='calculations',
+    slug='calculations',
+    title='计算（UI）',
+    tag=('合成', 't-blend'),
+    count='PS 版式 · 选区/通道',
+    area='Blend',
+    menu='SuperMrWang → Blend → Calculations → 计算（UI）…',
+    menus=['SuperMrWang → Blend → Calculations → 计算（UI）…',
+           '图层右键 → SuperMrWang → Blend → Calculations → 计算（UI）…'],
+    menus_en=['SuperMrWang → Blend → Calculations → Calculations (UI)…'],
+    pdb='lb-plugin-calculations(image, drawable, source1-channel, invert-source1, '
+        'source1-image, source1-layer, source2-channel, invert-source2, '
+        'source2-image, source2-layer, blend, opacity, scale, offset, use-mask, '
+        'mask-image, mask-layer, mask-channel, invert-mask, result, scope, '
+        'load-selection)',
+    lede="""Photoshop 的「图像 → 计算」做成 GIMP 3 插件：两个通道源各自可选任意
+    打开图像的图层与通道（灰度 / R / G / B / Alpha / 图层蒙版，可分别反相），
+    按 26 种混合模式与不透明度混合，再加第三张图的蒙版；结果可以是选区、新建
+    Alpha 通道、灰度图层，或写入图层 Alpha。""",
+    body="""  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>PS 版式五区</h3><span class="pill">源 1 · 源 2 · 混合 · 蒙版 · 结果</span></div>
+      <p>对话框按 Photoshop 从上到下排列：<b>源 1</b> 与 <b>源 2</b> 各有「图像 · 图层 ·
+         通道 · 反相」两行，两个源互相独立可换图换层；<b>混合</b> 给 26 种模式、不透明度、
+         缩放 / 补偿（仅加法与减法可调）；<b>蒙版</b> 用第三张图的任意通道并支持反相；
+         <b>结果</b> 一行选写入目标（选区 / 新建 Alpha 通道 / 新建灰度图层 / 写入图层
+         Alpha）与范围（整幅图层 / 仅选区），下方还有「同时载入为选区」开关。</p>
+      <p>与「应用图像」一样，混合模式下拉与中文名、通道下拉顺序都和 GEGL 算子同一张表。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:calculations</span></div>
+      <p>GEGL 算子 <code>lb:calculations</code> 只在一个图层的两个通道之间做混合并
+         写回（适合放进滤镜栈 / 导出 LUT）；这个插件可以跨图像取源 1、源 2 与蒙版，
+         并把混合结果落成选区或新通道——典型用法是「两个通道正片叠底出选区，载入后
+         直接拿去做蒙版」。</p>
+      <p>公式同源：<code>common/blend.h</code> 与 <code>blend_kernel.py</code>
+         （优先 <code>blend_core.dll</code>），回归里对拍 ≤2 码。插件菜单标签带
+         「（UI）」，区分于算子的「Calculations」。</p>
+    </div>
+  </div>
+
+  <div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>状态、PDB 与回归</h3><span class="pill">check_blend_ui.py</span></div>
+      <p>非交互参数：两个源各自 <code>sourceN-channel</code>（0 灰度、1 R、2 G、3 B、
+         4 Alpha、5 图层蒙版）、<code>invert-sourceN</code>、<code>sourceN-image</code>
+         （-1 当前图）、<code>sourceN-layer</code>；结果 <code>result</code> 0 选区 /
+         1 新通道 / 2 灰度层 / 3 图层 Alpha；<code>scope</code> 0 整幅 / 1 仅选区；
+         <code>load-selection</code> 同时载入选区。</p>
+      <p>回归 <code>tools/check_blend_ui.py</code> 覆盖：PS 版式顺序、默认值（两个源均为
+         灰度、正片叠底、100%、结果选区）、两个源独立换图、缩放 / 补偿与蒙版联动、
+         collect 全字段。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>结果类型怎么选</h3><span class="pill">下游衔接</span></div>
+      <p><b>选区</b>：算出的灰度直接变成活动选区，适合立刻上蒙版 / 调色。
+         <b>新建 Alpha 通道</b>：存进图像通道面板，之后随时载入。
+         <b>新建灰度图层</b>：落到图层面板当像素看。
+         <b>写入图层 Alpha</b>：改当前层的透明度，用来做挖空 / 淡出。
+         「同时载入为选区」勾上时在落结果之外再载入一次选区。</p>
+      <p>选区模式下「仅选区」只在原选区内部计算，外部保持 0；「整幅图层」忽略现选区。</p>
     </div>
   </div>""",
 ))

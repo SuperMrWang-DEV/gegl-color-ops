@@ -1173,7 +1173,7 @@ msgstr "确定"
 
 #: plugin/color-range/color-range.py:223
 msgid "Selection"
-msgstr "选择"
+msgstr "选区"
 
 #: plugin/color-range/color-range.py:257
 msgid "Red overlay preview"
@@ -1757,7 +1757,7 @@ msgstr "亮度"
 #: ops/displace/displace.c:56
 #: plugin/blend/blend.py:594
 msgid "Alpha"
-msgstr "Alpha 通道"
+msgstr "Alpha"
 
 #: ops/displace/displace.c:77
 msgid "Horizontal amount"
@@ -3064,7 +3064,7 @@ msgid "Put a flat colour layer under the cut-out"
 msgstr "在抠好的图下面垫一层纯色"
 
 msgid "Image"
-msgstr "图片"
+msgstr "图像"
 
 msgid "Put a picture under the cut-out, scaled to cover the canvas"
 msgstr "在下面垫一张图，等比铺满画布"
@@ -4892,7 +4892,7 @@ msgid "Selection only (subject)"
 msgstr "只做选区（主体）"
 
 msgid "Selection only"
-msgstr "只做选区"
+msgstr "仅选区"
 
 msgid "Preview %s · layer %s · background %s\n%.1f%% erased · %.0f ms%s"
 msgstr "预览 %s · 图层 %s · 背景色 %s\n擦掉 %.1f%% · %.0f 毫秒%s"
@@ -6021,3 +6021,366 @@ msgstr "Preview 用缩略预览取色 · Pick 跟随 GIMP 取色器（O 键）"
 #: plugin/curves/curves.py
 msgid "Curves"
 msgstr "曲线"
+
+#: ops/apply-image/apply-image.c:91
+#: ops/calculations/calculations.c:101
+#: plugin/blend/blend.py:618
+#: plugin/blend/blend.py:963
+#: plugin/blend/blend.py:1045
+msgid "Blend mode"
+msgstr "混合模式"
+
+#: ops/apply-image/apply-image.c:99
+#: ops/calculations/calculations.c:109
+#: ops/lens-correction/lens-correction.c:71
+#: ops/procedural-texture/procedural-texture.c:59
+#: plugin/blend/blend.py:634
+#: plugin/blend/blend.py:970
+#: plugin/blend/blend.py:1052
+msgid "Scale"
+msgstr "缩放"
+
+#: ops/apply-image/apply-image.c:100
+#: ops/calculations/calculations.c:110
+#: plugin/blend/blend.py:637
+#: plugin/blend/blend.py:971
+#: plugin/blend/blend.py:1053
+msgid "Add/Subtract only: result = (A ± B) / scale + offset"
+msgstr "仅加法 / 减法：结果 = (A ± B) / 缩放 + 补偿值"
+
+#: ops/apply-image/apply-image.c:103
+#: ops/calculations/calculations.c:113
+#: ops/exposure/lb-exposure.c:57
+#: plugin/blend/blend.py:638
+#: plugin/blend/blend.py:974
+#: plugin/blend/blend.py:1056
+msgid "Offset"
+msgstr "补偿值"
+
+#: ops/apply-image/apply-image.c:107
+#: ops/calculations/calculations.c:117
+#: plugin/blend/blend.py:623
+#: plugin/blend/blend.py:966
+#: plugin/blend/blend.py:1048
+msgid "Opacity"
+msgstr "不透明度"
+
+#: ops/apply-image/apply-image.c:111
+#: plugin/blend/blend.py:722
+#: plugin/blend/blend.py:977
+msgid "Target channel"
+msgstr "目标通道"
+
+#: ops/apply-image/apply-image.c:119
+#: ops/calculations/calculations.c:121
+#: plugin/blend/blend.py:989
+#: plugin/blend/blend.py:1059
+msgid "Use mask"
+msgstr "使用蒙版"
+
+#: ops/apply-image/apply-image.c:125
+#: ops/calculations/calculations.c:124
+#: plugin/blend/blend.py:998
+#: plugin/blend/blend.py:1068
+msgid "Mask channel"
+msgstr "蒙版通道"
+
+#: ops/apply-image/apply-image.c:129
+#: ops/calculations/calculations.c:128
+#: plugin/blend/blend.py:1001
+#: plugin/blend/blend.py:1071
+msgid "Invert mask"
+msgstr "反相蒙版"
+
+#: ops/apply-image/apply-image.c:132
+#: plugin/blend/blend.py:700
+#: plugin/blend/blend.py:1005
+msgid "Preserve transparency"
+msgstr "保留透明区域"
+
+#: ops/apply-image/apply-image.c:485
+#: ops/match-color/match-color.c:939
+#: plugin/blend/blend.py:682
+msgid "Source"
+msgstr "源"
+
+#: ops/apply-image/apply-image.c:490
+#: ops/apply-image/apply-image.c:495
+#: plugin/blend/blend.py:386
+#: plugin/blend/blend.py:656
+#: plugin/blend/blend.py:668
+msgid "Apply Image"
+msgstr "应用图像"
+
+#: ops/apply-image/apply-image.c:85
+#: plugin/blend/blend.py:986
+msgid "Source layer"
+msgstr "源图层"
+
+#: ops/calculations/calculations.c:272
+#: plugin/blend/blend.py:757
+#: plugin/blend/blend.py:1028
+msgid "Source 2"
+msgstr "源 2"
+
+#: ops/calculations/calculations.c:277
+#: ops/calculations/calculations.c:282
+#: plugin/blend/blend.py:448
+#: plugin/blend/blend.py:450
+#: plugin/blend/blend.py:485
+#: plugin/blend/blend.py:656
+#: plugin/blend/blend.py:672
+msgid "Calculations"
+msgstr "计算"
+
+#: plugin/blend/blend.py:357
+msgid "No source layer"
+msgstr "没有源图层"
+
+#: plugin/blend/blend.py:584
+msgid "Enable mask"
+msgstr "启用蒙版"
+
+#: plugin/blend/blend.py:586
+msgid "Use one channel as a mask to limit the effect"
+msgstr "用一路通道作蒙版，限制作用范围"
+
+#: plugin/blend/blend.py:642
+#: plugin/blend/blend.py:975
+#: plugin/blend/blend.py:1057
+msgid "Add/Subtract only: value added after scaling (-255..255)"
+msgstr "仅加法 / 减法：缩放之后加上的值（−255…255）"
+
+#: plugin/blend/blend.py:669
+msgid "PS layout · write back to the current layer (undoable)"
+msgstr "PS 版式 · 写回当前图层（可撤销）"
+
+#: plugin/blend/blend.py:673
+msgid "PS layout · result to selection / channel / grey layer"
+msgstr "PS 版式 · 结果落入选区 / 通道 / 灰度图层"
+
+#: plugin/blend/blend.py:712
+#: plugin/blend/blend.py:785
+msgid "Mask"
+msgstr "蒙版"
+
+#: plugin/blend/blend.py:717
+#: plugin/blend/blend.py:789
+#: plugin/blend/blend.py:1008
+#: plugin/blend/blend.py:1075
+msgid "Result"
+msgstr "结果"
+
+#: plugin/blend/blend.py:757
+#: plugin/blend/blend.py:1027
+msgid "Source 1"
+msgstr "源 1"
+
+#: plugin/blend/blend.py:792
+msgid "Whole layer"
+msgstr "整幅图层"
+
+#: plugin/blend/blend.py:793
+#: plugin/blend/blend.py:1086
+msgid "Load result as selection"
+msgstr "同时载入为选区"
+
+#: plugin/blend/blend.py:795
+msgid "Write to"
+msgstr "写入"
+
+#: plugin/blend/blend.py:957
+msgid "Apply Image: blend a layer from any open image onto this one, per channel, with mask and opacity"
+msgstr "应用图像：把任意打开图像的图层按通道混合到本层，可加蒙版与不透明度"
+
+#: plugin/blend/blend.py:960
+msgid "Apply Image (UI)…"
+msgstr "应用图像（UI）…"
+
+#: plugin/blend/blend.py:964
+#: plugin/blend/blend.py:1046
+msgid "0 = Normal .. 25 = Luminosity (PS order)"
+msgstr "0 = 正常 … 25 = 明度（PS 顺序）"
+
+#: plugin/blend/blend.py:967
+#: plugin/blend/blend.py:1049
+msgid "Blend strength"
+msgstr "混合强度"
+
+#: plugin/blend/blend.py:978
+msgid "0 RGB, 1 R, 2 G, 3 B, 4 Alpha"
+msgstr "0 RGB，1 红，2 绿，3 蓝，4 Alpha"
+
+#: plugin/blend/blend.py:981
+#: plugin/blend/blend.py:1031
+msgid "0 Gray, 1 R, 2 G, 3 B, 4 Alpha, 5 mask"
+msgstr "0 灰度，1 红，2 绿，3 蓝，4 Alpha，5 蒙版"
+
+#: plugin/blend/blend.py:983
+msgid "Source image"
+msgstr "源图像"
+
+#: plugin/blend/blend.py:984
+msgid "-1 = this image, else index of open images"
+msgstr "-1 = 当前图像，否则为打开图像的序号"
+
+#: plugin/blend/blend.py:987
+#: plugin/blend/blend.py:996
+#: plugin/blend/blend.py:1043
+#: plugin/blend/blend.py:1066
+msgid "Layer name; empty = first layer"
+msgstr "图层名；留空 = 第一层"
+
+#: plugin/blend/blend.py:990
+#: plugin/blend/blend.py:1060
+msgid "Limit the effect with a mask"
+msgstr "用蒙版限制作用范围"
+
+#: plugin/blend/blend.py:992
+#: plugin/blend/blend.py:1062
+msgid "Mask image"
+msgstr "蒙版图像"
+
+#: plugin/blend/blend.py:993
+#: plugin/blend/blend.py:1039
+#: plugin/blend/blend.py:1063
+msgid "-1 = this image"
+msgstr "-1 = 当前图像"
+
+#: plugin/blend/blend.py:995
+#: plugin/blend/blend.py:1065
+msgid "Mask layer"
+msgstr "蒙版图层"
+
+#: plugin/blend/blend.py:999
+#: plugin/blend/blend.py:1069
+msgid "0 Gray .. 5 layer mask"
+msgstr "0 灰度 … 5 图层蒙版"
+
+#: plugin/blend/blend.py:1002
+#: plugin/blend/blend.py:1072
+msgid "Use the inverted mask"
+msgstr "使用反相的蒙版"
+
+#: plugin/blend/blend.py:1006
+msgid "Leave transparent pixels alone"
+msgstr "透明像素保持不动"
+
+#: plugin/blend/blend.py:1009
+msgid "0 composite, 1 new grey layer"
+msgstr "0 合成写回，1 新建灰度图层"
+
+#: plugin/blend/blend.py:1014
+msgid "Invert source"
+msgstr "反相源"
+
+#: plugin/blend/blend.py:1015
+msgid "Invert the source channel before blending"
+msgstr "混合前先反相源通道"
+
+#: plugin/blend/blend.py:1019
+msgid "Calculations: blend two channels from any open image into a selection, channel, grey layer or layer alpha"
+msgstr "计算：把任意打开图像的两路通道混合成选区、通道、灰度图层或图层 Alpha"
+
+#: plugin/blend/blend.py:1022
+msgid "Calculations (UI)…"
+msgstr "计算（UI）…"
+
+#: plugin/blend/blend.py:1030
+msgid "%s channel"
+msgstr "%s 通道"
+
+#: plugin/blend/blend.py:1034
+msgid "Invert %s"
+msgstr "反相%s"
+
+#: plugin/blend/blend.py:1035
+msgid "Invert this channel first"
+msgstr "先反相这条通道"
+
+#: plugin/blend/blend.py:1038
+msgid "%s image"
+msgstr "%s 图像"
+
+#: plugin/blend/blend.py:1042
+msgid "%s layer"
+msgstr "%s 图层"
+
+#: plugin/blend/blend.py:1076
+msgid "0 selection, 1 new channel, 2 grey layer, 3 layer alpha"
+msgstr "0 选区，1 新通道，2 灰度图层，3 图层 Alpha"
+
+#: plugin/blend/blend.py:1083
+msgid "0 whole layer, 1 current selection only"
+msgstr "0 整幅图层，1 仅当前选区"
+
+#: plugin/blend/blend.py:1087
+msgid "Also load the computed grey as the image selection"
+msgstr "同时把算出的灰度载入为图像选区"
+
+#: ops/apply-image/apply-image.c:68
+#: ops/apply-image/apply-image.c:78
+#: plugin/levels/levels.py:81
+msgid "Composite"
+msgstr "写入当前图层"
+
+#: ops/apply-image/apply-image.c:41
+#: ops/calculations/calculations.c:34
+msgid "Color Burn"
+msgstr "颜色加深"
+
+#: ops/apply-image/apply-image.c:42
+#: ops/calculations/calculations.c:35
+msgid "Linear Burn"
+msgstr "线性加深"
+
+#: ops/apply-image/apply-image.c:58
+#: ops/calculations/calculations.c:51
+msgid "Darker Color"
+msgstr "深色"
+
+#: ops/apply-image/apply-image.c:45
+#: ops/calculations/calculations.c:38
+msgid "Color Dodge"
+msgstr "颜色减淡"
+
+#: ops/apply-image/apply-image.c:46
+#: ops/calculations/calculations.c:39
+msgid "Linear Dodge (Add)"
+msgstr "线性减淡（添加）"
+
+#: ops/apply-image/apply-image.c:59
+#: ops/calculations/calculations.c:52
+msgid "Lighter Color"
+msgstr "浅色"
+
+#: ops/apply-image/apply-image.c:48
+#: ops/calculations/calculations.c:41
+msgid "Soft Light"
+msgstr "柔光"
+
+#: ops/apply-image/apply-image.c:49
+#: ops/calculations/calculations.c:42
+msgid "Hard Light"
+msgstr "强光"
+
+#: ops/apply-image/apply-image.c:50
+#: ops/calculations/calculations.c:43
+msgid "Vivid Light"
+msgstr "亮光"
+
+#: ops/apply-image/apply-image.c:51
+#: ops/calculations/calculations.c:44
+msgid "Linear Light"
+msgstr "线性光"
+
+#: ops/apply-image/apply-image.c:52
+#: ops/calculations/calculations.c:45
+msgid "Pin Light"
+msgstr "点光"
+
+#: ops/apply-image/apply-image.c:53
+#: ops/calculations/calculations.c:46
+msgid "Hard Mix"
+msgstr "实色混合"
+

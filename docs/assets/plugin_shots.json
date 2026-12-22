@@ -1,4 +1,11 @@
 {
+  "agx": {
+    "en": "four presets, a plot of the real AgX tone curve with the 18% pivot, and sliders for exposure, contrast, white / black EV, saturation, hue preservation, primaries insetting and strength",
+    "h": 776,
+    "title": "AgX 色调映射",
+    "w": 492,
+    "zh": "四个预设、当前参数下真实的 AgX 色调曲线（带 18% 枢轴），以及曝光 / 对比度 / 白点 / 黑点 / 饱和度 / 保留色相 / 原色内缩 / 强度滑块"
+  },
   "ai-dodge-burn": {
     "en": "what it should look like, where the reference comes from, strength and denoise",
     "h": 629,
@@ -48,12 +55,26 @@
     "w": 562,
     "zh": "源通道与初始曲线"
   },
+  "apply-image": {
+    "en": "four Photoshop-style sections — source (image / layer / channel / invert), blend (26 modes, opacity, preserve transparency, scale / offset), mask (enable + image / layer / channel / invert) and result (target channel and output)",
+    "h": 579,
+    "title": "应用图像（UI）",
+    "w": 608,
+    "zh": "PS 版式四区：源（图像 / 图层 / 通道 / 反相）→ 混合（26 种模式、不透明度、保留透明区域、缩放 / 补偿）→ 蒙版（启用 + 图像 / 图层 / 通道 / 反相）→ 结果（目标通道、输出）"
+  },
   "black-white": {
     "en": "preset, six hue weights, then tint and its strength",
     "h": 591,
     "title": "黑白",
     "w": 841,
     "zh": "预设下拉 + 红黄绿青蓝洋红六支权重，下面是色调与强度"
+  },
+  "calculations": {
+    "en": "five Photoshop-style sections — source 1 and source 2, each with image / layer / channel / invert, blend (26 modes, opacity, scale / offset), mask, and result (destination, range, also load as selection)",
+    "h": 699,
+    "title": "计算（UI）",
+    "w": 608,
+    "zh": "PS 版式五区：源 1 与源 2 各自选图 / 层 / 通道 / 反相 → 混合（26 种模式、不透明度、缩放 / 补偿）→ 蒙版 → 结果（写入目标、范围、同时载入为选区）"
   },
   "channel-mixer": {
     "en": "a 3×3 mixing matrix (rows out, columns source) plus constants; monochrome folds it into one row",
@@ -132,20 +153,6 @@
     "title": "双曲线磨皮（分频）",
     "w": 528,
     "zh": "分离半径、是否收进图层组；曲线在生成的两层上改"
-  },
-  "replace-color": {
-    "en": "a sample-colour swatch with eyedropper, a strip showing sample → result, and sliders for fuzziness, hue, saturation, lightness and strength",
-    "h": 524,
-    "title": "替换颜色",
-    "w": 492,
-    "zh": "取样色色块（取色器可吸色）、取样→结果色带，以及模糊度 / 色相 / 饱和度 / 明度 / 强度滑块"
-  },
-  "agx": {
-    "en": "four presets, a plot of the real AgX tone curve with the 18% pivot, and sliders for exposure, contrast, white / black EV, saturation, hue preservation, primaries insetting and strength",
-    "h": 776,
-    "title": "AgX 色调映射",
-    "w": 492,
-    "zh": "四个预设、当前参数下真实的 AgX 色调曲线（带 18% 枢轴），以及曝光 / 对比度 / 白点 / 黑点 / 饱和度 / 保留色相 / 原色内缩 / 强度滑块"
   },
   "gradient-editor": {
     "en": "colour stops below and opacity stops above the bar, checkerboard preview and editing bar, position / colour panel for the selected stop, and the save-into-GIMP button",
@@ -281,6 +288,13 @@
     "title": "选择并遮住",
     "w": 984,
     "zh": "左侧预览、右侧半径/平滑/羽化/去色边，边缘实时重算"
+  },
+  "replace-color": {
+    "en": "a sample-colour swatch with eyedropper, a strip showing sample → result, and sliders for fuzziness, hue, saturation, lightness and strength",
+    "h": 524,
+    "title": "替换颜色",
+    "w": 492,
+    "zh": "取样色色块（取色器可吸色）、取样→结果色带，以及模糊度 / 色相 / 饱和度 / 明度 / 强度滑块"
   },
   "sky-replace": {
     "en": "left: the shot as taken; right: new sky, decontaminated edges, matched tone, relit foreground",

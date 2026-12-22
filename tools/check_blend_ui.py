@@ -1,0 +1,433 @@
+# -*- coding: utf-8 -*-
+"""回归：应用图像 / 计算 的 PS 版式对话框 + 插件/算子区分 + 源反相。
+
+    "D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
+        --batch-interpreter=python-fu-eval \
+        -b "exec(open(r'<repo>/tools/check_blend_ui.py').read())" --quit
+
+验这些事：
+  1 过程注册：插件 lb-plugin-apply-image / lb-plugin-calculations 可查，菜单标签带
+    (UI) 区分于算子；menu_map 里 UI 链到插件页、OP 链到算子页
+  2 应用图像对话框：PS 版式顺序（源 → 混合 → 缩放/补偿 → 蒙版 → 结果）、默认值、
+    缩放/补偿只在加法/减法可用、蒙版控件随勾选启用、换源图刷新图层下拉、
+    collect() 参数完整
+  3 计算对话框：源 1 / 源 2 / 混合 / 蒙版 / 结果 顺序、默认值、两个源独立换图、
+    缩放/补偿与蒙版联动、collect() 参数完整
+  4 应用图像源反相：Gray / Red 通道反相后的真实像素，默认不反相保持原行为
+  5 非交互 PDB：invert-source 参数写入并生效
+"""
+import array
+import importlib.util
+import os
+import sys
+
+import gi
+gi.require_version('Gimp', '3.0')
+gi.require_version('Gtk', '3.0')
+gi.require_version('Gdk', '3.0')
+from gi.repository import Gimp, Gio, GLib, Gdk, Gtk
+
+ROOT = os.environ.get("LB_REPO") or \
+    r"C:/Users/Administrator/WorkBuddy/2026-11-10-21-12-59/SuperMrWang"
+sys.path.insert(0, os.path.join(ROOT, "plugin", "_shared"))
+sys.path.insert(0, os.path.join(ROOT, "plugin", "blend"))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+FAIL = []
+OK = 0
+
+
+def ok(name, cond, detail=""):
+    global OK
+    if cond:
+        OK += 1
+        print("  pass  %s" % name)
+    else:
+        FAIL.append("%s  %s" % (name, detail))
+        print("  FAIL  %s   %s" % (name, detail))
+
+
+def pump(ms=80):
+    end = GLib.get_monotonic_time() + ms * 1000
+    ctx = GLib.MainContext.default()
+    while GLib.get_monotonic_time() < end:
+        while ctx.pending():
+            ctx.iteration(False)
+        import time
+        time.sleep(0.005)
+
+
+def load_mod(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    sys.modules[name] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+def fill(layer, rgba):
+    w, h = layer.get_width(), layer.get_height()
+    buf = array.array('f', bytes(w * h * 16))
+    for i in range(w * h):
+        for c in range(4):
+            buf[i * 4 + c] = rgba[c] / 255.0
+    mod.write_rgba(layer, (0, 0, w, h), buf)
+
+
+def pixel(layer, x=0, y=0):
+    arr = mod.read_rgba(layer, (x, y, 1, 1))
+    return [round(v * 255) for v in arr[:4]]
+
+
+def walk(w):
+    yield w
+    if isinstance(w, Gtk.Container):
+        for c in w.get_children():
+            for x in walk(c):
+                yield x
+
+
+def texts(w):
+    out = []
+    for x in walk(w):
+        if isinstance(x, Gtk.Label):
+            t = x.get_text()
+            if t:
+                out.append(t)
+    return out
+
+
+mod = load_mod(os.path.join(ROOT, "plugin", "blend", "blend.py"), "blend_ui_mod")
+BK = mod.blend_kernel
+
+# ---------------------------------------------------------------------------
+print("\n1 过程注册 / 算子与插件区分")
+pdb = Gimp.get_pdb()
+p_ai = pdb.lookup_procedure('lb-plugin-apply-image')
+p_ca = pdb.lookup_procedure('lb-plugin-calculations')
+ok("lb-plugin-apply-image 已注册", p_ai is not None)
+ok("lb-plugin-calculations 已注册", p_ca is not None)
+props_ai = [ps.name for ps in p_ai.create_config().list_properties()] if p_ai else []
+props_ca = [ps.name for ps in p_ca.create_config().list_properties()] if p_ca else []
+ok("apply PDB 追加 invert-source 参数", 'invert-source' in props_ai, str(props_ai))
+ok("calc PDB 保留 scope / load-selection",
+   'scope' in props_ca and 'load-selection' in props_ca, str(props_ca))
+
+src_py = open(os.path.join(ROOT, 'plugin', 'blend', 'blend.py'),
+              encoding='utf-8').read()
+op_ai = open(os.path.join(ROOT, 'ops', 'apply-image', 'apply-image.c'),
+             encoding='utf-8').read()
+op_ca = open(os.path.join(ROOT, 'ops', 'calculations', 'calculations.c'),
+             encoding='utf-8').read()
+ok("插件菜单标签带 (UI)（Apply Image）",
+   '_("Apply Image (UI)…")' in src_py)
+ok("插件菜单标签带 (UI)（Calculations）",
+   '_("Calculations (UI)…")' in src_py)
+ok("算子菜单标签保持原名（Apply Image）",
+   '"gimp:menu-label", _("Apply Image")' in op_ai)
+ok("算子菜单标签保持原名（Calculations）",
+   '"gimp:menu-label", _("Calculations")' in op_ca)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import menu_map as MM
+blend_grp = [g for g in MM.tree() if g['name'] == 'Blend'][0]
+pairs = {it['zh']: it for it in blend_grp['items'] if it.get('kind') == 'pair'}
+p1 = pairs.get('Apply Image')
+p2 = pairs.get('Calculations')
+ok("menu_map：Apply Image UI 带 UI 且链插件页",
+   p1 is not None and p1['ui'][0]['zh'] == '应用图像（UI）…'
+   and p1['ui'][0]['href'] == 'plugins/apply-image.html'
+   and p1['op'][0]['zh'] == 'Apply Image'
+   and p1['op'][0]['href'] == 'ops/apply-image.html',
+   str(p1))
+ok("menu_map：Calculations UI 带 UI 且链插件页",
+   p2 is not None and p2['ui'][0]['zh'] == '计算（UI）…'
+   and p2['ui'][0]['href'] == 'plugins/calculations.html'
+   and p2['op'][0]['zh'] == 'Calculations'
+   and p2['op'][0]['href'] == 'ops/calculations.html',
+   str(p2))
+
+# ---------------------------------------------------------------------------
+print("\n2 应用图像对话框（PS 版式）")
+img = Gimp.Image.new(40, 30, Gimp.ImageBaseType.RGB)
+lay_a = Gimp.Layer.new(img, "Background", 40, 30,
+                       Gimp.ImageType.RGBA_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
+img.insert_layer(lay_a, None, 0)
+lay_b = Gimp.Layer.new(img, "Overlay", 40, 30,
+                       Gimp.ImageType.RGBA_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
+img.insert_layer(lay_b, None, 0)
+img2 = Gimp.Image.new(20, 10, Gimp.ImageBaseType.RGB)
+lay_o = Gimp.Layer.new(img2, "Other", 20, 10,
+                       Gimp.ImageType.RGBA_IMAGE, 100.0, Gimp.LayerMode.NORMAL)
+img2.insert_layer(lay_o, None, 0)
+
+dlg, ctx = mod.build_dialog('apply', img, 'lb-plugin-apply-image')
+dlg.show_all()
+pump(120)
+ok("标题是「应用图像」", dlg.get_title() == mod._('Apply Image'), dlg.get_title())
+tk = texts(dlg)
+for need in ('APPLY IMAGE', mod._('Apply Image'), mod._('Image'), mod._('Channel'),
+             mod._('Invert'), mod._('Blend mode'), mod._('Opacity'),
+             mod._('Preserve transparency'), mod._('Scale'), mod._('Offset'),
+             mod._('Mask').upper(), mod._('Target channel'), mod._('Output')):
+    ok("对话框有「%s」" % need, any(need == t for t in tk), str(tk[:12]))
+try:
+    order = [tk.index(x) for x in (mod._('Image'), mod._('Channel'),
+                                   mod._('Blend mode'),
+                                   mod._('Preserve transparency'), mod._('Scale'),
+                                   mod._('Mask').upper(), mod._('Target channel'))]
+    ok("PS 顺序：源 → 通道 → 混合 → 缩放/补偿 → 蒙版 → 结果",
+       order == sorted(order), str(order))
+except ValueError:
+    ok("PS 顺序：源 → 通道 → 混合 → 缩放/补偿 → 蒙版 → 结果", False, str(tk))
+
+c = ctx['collect']()
+ok("默认值：正片叠底 / 不透明度 100 / 缩放 1 / 补偿 0",
+   c['blend'] == 2 and abs(c['opacity'] - 100.0) < 1e-6
+   and abs(c['scale'] - 1.0) < 1e-6 and abs(c['offset']) < 1e-6, str(c))
+ok("默认源图层 = 当前图像第一层（Overlay）",
+   c['src_layer'] is not None and c['src_layer'].get_name() == 'Overlay',
+   str(c['src_layer'].get_name() if c['src_layer'] else None))
+ok("默认通道 RGB→RGB / 不反相 / 无蒙版 / 写回本层",
+   c['tch'] == 0 and c['sch'] == 0 and not c['inv_src']
+   and not c['use_mask'] and not c['inv_mask'] and not c['keep_transp']
+   and c['result'] == 0, str(c))
+ok("源下拉列出当前图像与其他打开图像",
+   len(ctx['src'].images) >= 2
+   and ctx['src'].images[0].get_id() == img.get_id()
+   and ctx['src'].img_c.get_active() == 0,
+   str([im.get_id() for im in ctx['src'].images]))
+ctx['src'].img_c.set_active(1)
+pump(60)
+ok("换源图 → 图层下拉刷新成 Other",
+   ctx['src'].lay_c.get_active_text() == 'Other',
+   str(ctx['src'].lay_c.get_active_text()))
+ctx['src'].img_c.set_active(0)
+pump(60)
+ok("换回本图 → 图层下拉恢复",
+   ctx['src'].lay_c.get_active_text() in ('Overlay', 'Background'),
+   str(ctx['src'].lay_c.get_active_text()))
+
+ok("乘底时缩放/补偿不可用",
+   not ctx['scale'].get_sensitive() and not ctx['offset'].get_sensitive())
+ctx['blend_c'].set_active(BK.BLEND_INDEX['linear-dodge'])
+pump(30)
+ok("加法时缩放/补偿可用",
+   ctx['scale'].get_sensitive() and ctx['offset'].get_sensitive())
+ctx['blend_c'].set_active(BK.BLEND_INDEX['subtract'])
+pump(30)
+ok("减法时缩放/补偿可用",
+   ctx['scale'].get_sensitive() and ctx['offset'].get_sensitive())
+ctx['blend_c'].set_active(BK.BLEND_INDEX['normal'])
+pump(30)
+ok("切回正常时缩放/补偿又不可用",
+   not ctx['scale'].get_sensitive() and not ctx['offset'].get_sensitive())
+
+ok("蒙版未勾选时蒙版控件禁用",
+   not ctx['mask'].picker.img_c.get_sensitive()
+   and not ctx['mask'].chan.get_sensitive()
+   and not ctx['mask'].inv.get_sensitive())
+ctx['mask'].use.set_active(True)
+pump(30)
+ok("勾选蒙版后蒙版控件启用",
+   ctx['mask'].picker.img_c.get_sensitive()
+   and ctx['mask'].picker.lay_c.get_sensitive()
+   and ctx['mask'].chan.get_sensitive()
+   and ctx['mask'].inv.get_sensitive())
+ctx['mask'].use.set_active(False)
+pump(30)
+ok("取消蒙版后又禁用",
+   not ctx['mask'].picker.img_c.get_sensitive()
+   and not ctx['mask'].inv.get_sensitive())
+
+ctx['blend_c'].set_active(BK.BLEND_INDEX['linear-dodge'])
+ctx['opacity'].set_value(65)
+ctx['scale'].set_value(1.5)
+ctx['offset'].set_value(-20)
+ctx['target_c'].set_active(1)
+ctx['schan'].set_active(3)
+ctx['inv_src'].set_active(True)
+ctx['keep'].set_active(True)
+ctx['mask'].use.set_active(True)
+ctx['mask'].inv.set_active(True)
+ctx['mask'].chan.set_active(2)
+ctx['res_c'].set_active(1)
+pump(30)
+c2 = ctx['collect']()
+ok("collect() 反映全部改动（含 invert-source / 蒙版 / 目标通通）",
+   c2['blend'] == BK.BLEND_INDEX['linear-dodge']
+   and abs(c2['opacity'] - 65.0) < 1e-6
+   and abs(c2['scale'] - 1.5) < 1e-6 and abs(c2['offset'] + 20) < 1e-6
+   and c2['tch'] == 1 and c2['sch'] == 3 and c2['inv_src']
+   and c2['keep_transp'] and c2['use_mask'] and c2['inv_mask']
+   and c2['mch'] == 2 and c2['result'] == 1,
+   str({k: c2[k] for k in ('blend', 'opacity', 'scale', 'offset', 'tch',
+                           'sch', 'inv_src', 'keep_transp', 'use_mask',
+                           'mch', 'result')}))
+dlg.destroy()
+pump(30)
+
+# ---------------------------------------------------------------------------
+print("\n3 计算对话框（PS 版式）")
+dlg, ctx = mod.build_dialog('calc', img, 'lb-plugin-calculations')
+dlg.show_all()
+pump(120)
+ok("标题是「计算」", dlg.get_title() == mod._('Calculations'), dlg.get_title())
+tk = texts(dlg)
+for need in ('CALCULATIONS', mod._('Calculations'), mod._('Source 1').upper(),
+             mod._('Source 2').upper(), mod._('Image'), mod._('Channel'), mod._('Invert'),
+             mod._('Blend mode'), mod._('Opacity'), mod._('Scale'),
+             mod._('Offset'), mod._('Mask').upper(), mod._('Write to'), mod._('Range'),
+             mod._('Load result as selection')):
+    ok("计算对话框有「%s」" % need, any(need == t for t in tk),
+       str(tk[:14]))
+try:
+    order = [tk.index(x) for x in (mod._('Source 1').upper(), mod._('Source 2').upper(),
+                                   mod._('Blend mode'), mod._('Scale'),
+                                   mod._('Mask').upper(), mod._('Write to'),
+                                   mod._('Load result as selection'))]
+    ok("PS 顺序：源 1 → 源 2 → 混合 → 缩放 → 蒙版 → 结果",
+       order == sorted(order), str(order))
+except ValueError:
+    ok("PS 顺序：源 1 → 源 2 → 混合 → 缩放 → 蒙版 → 结果", False, str(tk))
+
+c = ctx['collect']()
+ok("计算默认值：两源 Gray、正片叠底、100%、选区结果",
+   c['ch1'] == 0 and c['ch2'] == 0 and not c['inv1'] and not c['inv2']
+   and c['blend'] == 2 and abs(c['opacity'] - 100.0) < 1e-6
+   and c['result'] == 0 and c['scope'] == 0 and not c['load_selection'],
+   str(c))
+ok("两个源默认图层 = 当前第一层",
+   c['s1_layer'].get_name() == 'Overlay'
+   and c['s2_layer'].get_name() == 'Overlay')
+ctx['src1'].img_c.set_active(1)
+pump(60)
+ok("源 1 换图不影响源 2",
+   ctx['src1'].lay_c.get_active_text() == 'Other'
+   and ctx['src2'].lay_c.get_active_text() in ('Overlay', 'Background'),
+   "%s / %s" % (ctx['src1'].lay_c.get_active_text(),
+                ctx['src2'].lay_c.get_active_text()))
+ok("源 2 也能看到其他图像",
+   len(ctx['src2'].images) >= 2)
+
+ok("计算：乘底时缩放/补偿不可用",
+   not ctx['scale'].get_sensitive() and not ctx['offset'].get_sensitive())
+ctx['blend_c'].set_active(BK.BLEND_INDEX['subtract'])
+pump(30)
+ok("计算：减法时缩放/补偿可用",
+   ctx['scale'].get_sensitive() and ctx['offset'].get_sensitive())
+ok("计算：蒙版未勾选时禁用",
+   not ctx['mask'].picker.img_c.get_sensitive()
+   and not ctx['mask'].chan.get_sensitive())
+ctx['mask'].use.set_active(True)
+pump(30)
+ok("计算：勾选蒙版后启用",
+   ctx['mask'].picker.img_c.get_sensitive()
+   and ctx['mask'].chan.get_sensitive()
+   and ctx['mask'].inv.get_sensitive())
+
+ctx['src2'].img_c.set_active(0)
+ctx['chan2'].set_active(1)
+ctx['inv2'].set_active(True)
+ctx['inv1'].set_active(True)
+ctx['opacity'].set_value(42)
+ctx['scale'].set_value(1.25)
+ctx['offset'].set_value(12)
+ctx['res_c'].set_active(2)
+ctx['range_c'].set_active(1)
+ctx['load_sel'].set_active(True)
+ctx['mask'].inv.set_active(True)
+pump(30)
+c2 = ctx['collect']()
+ok("计算 collect() 反映全部改动",
+   c2['ch2'] == 1 and c2['inv2'] and c2['inv1']
+   and c2['blend'] == BK.BLEND_INDEX['subtract']
+   and abs(c2['opacity'] - 42.0) < 1e-6
+   and abs(c2['scale'] - 1.25) < 1e-6 and abs(c2['offset'] - 12.0) < 1e-6
+   and c2['result'] == 2 and c2['scope'] == 1 and c2['load_selection']
+   and c2['use_mask'] and c2['inv_mask'],
+   str({k: c2[k] for k in ('ch2', 'inv2', 'inv1', 'blend', 'opacity',
+                           'scale', 'offset', 'result', 'scope',
+                           'load_selection', 'use_mask', 'inv_mask')}))
+dlg.destroy()
+pump(30)
+
+# ---------------------------------------------------------------------------
+print("\n4 应用图像源反相（真实像素）")
+im = Gimp.Image.new(8, 8, Gimp.ImageBaseType.RGB)
+im.undo_disable()
+tgt = Gimp.Layer.new(im, "T", 8, 8, Gimp.ImageType.RGBA_IMAGE, 100.0,
+                     Gimp.LayerMode.NORMAL)
+im.insert_layer(tgt, None, 0)
+src = Gimp.Layer.new(im, "S", 8, 8, Gimp.ImageType.RGBA_IMAGE, 100.0,
+                     Gimp.LayerMode.NORMAL)
+im.insert_layer(src, None, 0)
+fill(src, (204, 102, 51, 255))
+
+
+def run_ai(inv=False, **kw):
+    p = dict(blend=BK.BLEND_INDEX['normal'], opacity=100.0, scale=1.0,
+             offset=0.0, tch=0, sch=BK.CH_GRAY, src_layer=src,
+             inv_src=inv, use_mask=False, mask_layer=None, mch=0,
+             inv_mask=False, keep_transp=False, result=0)
+    p.update(kw)
+    mod.run_apply_image(im, tgt, p)
+
+
+fill(tgt, (51, 51, 51, 255))
+run_ai(inv=False)
+ok("Gray 源不反相：正常混合出源亮度",
+   abs(pixel(tgt)[0] - round(0.2126 * 204 + 0.7152 * 102 + 0.0722 * 51)) <= 2,
+   str(pixel(tgt)))
+fill(tgt, (51, 51, 51, 255))
+run_ai(inv=True, sch=BK.CH_GRAY)
+g_luma = 0.2126 * 204 + 0.7152 * 102 + 0.0722 * 51
+ok("Gray 源反相：正常混合出 255 − 亮度",
+   abs(pixel(tgt)[0] - round(255 - g_luma)) <= 2, str(pixel(tgt)))
+fill(tgt, (51, 51, 51, 255))
+run_ai(inv=True, sch=BK.CH_RED)
+ok("Red 源反相：204 → 51",
+   abs(pixel(tgt)[0] - 51) <= 2, str(pixel(tgt)))
+fill(tgt, (51, 51, 51, 255))
+run_ai(inv=True, sch=BK.CH_BLUE)
+ok("Blue 源反相：51 → 204",
+   abs(pixel(tgt)[0] - 204) <= 2, str(pixel(tgt)))
+# 缺 inv_src 键时按 False（旧调用兼容）
+fill(tgt, (51, 51, 51, 255))
+p_old = dict(blend=BK.BLEND_INDEX['normal'], opacity=100.0, tch=0,
+             sch=BK.CH_GRAY, src_layer=src, use_mask=False,
+             mask_layer=None, mch=0, inv_mask=False, keep_transp=False,
+             result=0)
+mod.run_apply_image(im, tgt, p_old)
+ok("旧参数字典（无 inv_src）按不反相处理",
+   abs(pixel(tgt)[0] - round(g_luma)) <= 2, str(pixel(tgt)))
+
+# ---------------------------------------------------------------------------
+print("\n5 非交互 PDB（invert-source 生效）")
+if p_ai is not None:
+    fill(tgt, (51, 51, 51, 255))
+    cfg = p_ai.create_config()
+    cfg.set_property('run-mode', Gimp.RunMode.NONINTERACTIVE)
+    cfg.set_property('image', im)
+    cfg.set_core_object_array('drawables', [tgt])
+    cfg.set_property('blend', BK.BLEND_INDEX['normal'])
+    cfg.set_property('opacity', 100.0)
+    cfg.set_property('target-channel', 0)
+    cfg.set_property('source-channel', BK.CH_GRAY)
+    cfg.set_property('source-image', -1)
+    cfg.set_property('source-layer', 'S')
+    cfg.set_property('invert-source', True)
+    res = p_ai.run(cfg)
+    ok("PDB 返回 SUCCESS", res.index(0) == Gimp.PDBStatusType.SUCCESS,
+       str(res.index(0)))
+    ok("PDB 反相源生效（255 − 亮度）",
+       abs(pixel(tgt)[0] - round(255 - g_luma)) <= 2, str(pixel(tgt)))
+else:
+    ok("PDB 过程可用", False, "未注册")
+
+im.delete()
+img.delete()
+img2.delete()
+print("\n%s  %d 条通过" % ("全部通过" if not FAIL else "失败 %d 条" % len(FAIL),
+                          OK))
+for f in FAIL:
+    print("  -", f)

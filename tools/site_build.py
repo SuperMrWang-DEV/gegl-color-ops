@@ -3487,6 +3487,45 @@ PLUGIN_SPECS = [
                   "再解回无雾画面）。两组参数落在同一个算子里，先去雾再清晰度，"
                   "预览与成品是同一段代码。",
              pdb="lb-plugin-clarity-dehaze(image, drawables, settings, output)"),
+        dict(key="apply-image", ops=[],
+             name="gegl-color-ops-plugin-apply-image.zip",
+             src_dir=os.path.join(ROOT, "plugin", "blend"),
+             py="blend.py",
+             files=["blend_kernel.py", "blend_core.dll"],
+             menu="应用图像（Apply Image，UI）",
+             menus="    SuperMrWang → Blend → Apply Image → 应用图像（UI）…\n"
+                   "    图层右键 → SuperMrWang → Blend → Apply Image → 应用图像（UI）…",
+             desc="应用图像：Photoshop 的「图像 → 应用图像」做成插件，PS 版式四区"
+                  "（源 / 混合 / 蒙版 / 结果）。源可以是任意打开图像的图层与通道"
+                  "（灰度 / R / G / B / Alpha / 图层蒙版，可反相），26 种混合模式、"
+                  "不透明度、缩放 / 补偿（仅加法与减法可调），蒙版可指向第三张图的通道；"
+                  "结果写回当前图层或新建灰度层。与单层滤镜 lb:apply-image 算子分属"
+                  "两套入口（菜单名带「（UI）」）。",
+             shared=["lb_style.py"],
+             pdb="lb-plugin-apply-image(image, drawable, blend, opacity, scale, "
+                 "offset, target-channel, source-channel, source-image, "
+                 "source-layer, use-mask, mask-image, mask-layer, mask-channel, "
+                 "invert-mask, preserve-transparency, result, invert-source)"),
+        dict(key="calculations", ops=[],
+             name="gegl-color-ops-plugin-calculations.zip",
+             src_dir=os.path.join(ROOT, "plugin", "blend"),
+             py="blend.py",
+             files=["blend_kernel.py", "blend_core.dll"],
+             menu="计算（Calculations，UI）",
+             menus="    SuperMrWang → Blend → Calculations → 计算（UI）…\n"
+                   "    图层右键 → SuperMrWang → Blend → Calculations → 计算（UI）…",
+             desc="计算：Photoshop 的「图像 → 计算」做成插件，PS 版式五区"
+                  "（源 1 / 源 2 / 混合 / 蒙版 / 结果）。两个通道源各自选图、层、通道"
+                  "与反相，26 种混合模式、不透明度、缩放 / 补偿（仅加法与减法），"
+                  "蒙版取第三张图的通道；结果可以落成选区、新建 Alpha 通道、新建灰度"
+                  "图层或写入图层 Alpha，并可同时载入为选区。与单层滤镜 "
+                  "lb:calculations 算子分属两套入口（菜单名带「（UI）」）。",
+             shared=["lb_style.py"],
+             pdb="lb-plugin-calculations(image, drawable, source1-channel, "
+                 "invert-source1, source1-image, source1-layer, source2-channel, "
+                 "invert-source2, source2-image, source2-layer, blend, opacity, "
+                 "scale, offset, use-mask, mask-image, mask-layer, mask-channel, "
+                 "invert-mask, result, scope, load-selection)"),
         dict(key="split-tone", ops=[],
              name="gegl-color-ops-plugin-split-tone.zip",
              src_dir=os.path.join(ROOT, "plugin", "split-tone"),
@@ -3695,6 +3734,14 @@ def build_plugin_zips(out_dir):
                            "_shared\\levels_ui.py：\n%s\n"
                            % (len(_names),
                               "\n".join("       " + n for n in _names)))
+            # 应用图像 / 计算：.py 旁边还要 blend_kernel.py 与 dll 加速库，
+            # 不点名用户只拷 blend.py 进去，点菜单直接找不到 blend_kernel。
+            files_more = ""
+            _extra_files = list(sp.get("files") or [])
+            if _extra_files:
+                files_more = ("\n     注意：还要把同目录的 %s 一起拷进同一个插件目录"
+                              "（或同一个子目录），漏了会 ImportError 或变慢。\n"
+                              % "、".join(_extra_files))
             readme = """gegl-color-ops · {py}（GIMP 3 Python 插件）
 =====================================================
 
@@ -3706,7 +3753,7 @@ def build_plugin_zips(out_dir):
         Windows:  %APPDATA%\\GIMP\\3.x\\plug-ins\\
         Linux:    ~/.config/GIMP/3.x/plug-ins/
         macOS:    ~/Library/Application Support/GIMP/3.x/plug-ins/
-{py_more}
+{py_more}{files_more}
   2) modules-windows-x64 里的 .dll{lin_hint}{mac_hint}
      →  GEGL 的模块目录（注意不是上面那个）
         Windows:  %LOCALAPPDATA%\\gegl-0.4\\plug-ins
@@ -3744,7 +3791,7 @@ def build_plugin_zips(out_dir):
 GPL-3.0-or-later
 """.format(py=sp["py"], desc=sp["desc"], menus=sp["menus"], pdb=sp["pdb"],
            repo=REPO, listing="\n".join(listing), extra=extra,
-           py_more=py_more,
+           py_more=py_more, files_more=files_more,
            stem=os.path.splitext(sp["py"])[0],
            shared_list="\n".join("    _shared/" + f
                                  for f in ["lb_i18n.py", "lb_dialog.py"] +
@@ -3966,8 +4013,12 @@ GPL-3.0-or-later
         name = "gegl-color-ops-plugins-%s.zip" % plat
         path = os.path.join(out_dir, name)
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+            _seen_arc = set()
             for sp in PLUGIN_SPECS:
                 for _src, _arc in spec_paths(sp):
+                    if _arc in _seen_arc:
+                        continue
+                    _seen_arc.add(_arc)
                     _zip_add_file(z, _src, "plugins/" + _arc)
             for f in mods:
                 _zip_add_file(z, os.path.join(src_of[plat], f),
@@ -4093,9 +4144,14 @@ GPL-3.0-or-later
                 if os.path.exists(mo):
                     _zip_add_file(z, mo, "%s/locale/%s/LC_MESSAGES/gegl-color-ops.mo"
                                   % (plat, lang))
-        # 插件是纯 Python，跨平台通用，整包只放一份
+        # 插件是纯 Python，跨平台通用，整包只放一份（同一份文件被多个
+        # 入口共用时按文件名去重，zip 里不留重名条目）
+        _seen_py = set()
         for sp in PLUGIN_SPECS:
             for f in spec_files(sp):
+                if f in _seen_py:
+                    continue
+                _seen_py.add(f)
                 _zip_add_file(z, os.path.join(sp["src_dir"], f), "plugins/" + f)
         # 与整包/单插件包同一套：手写 shared ∪ 扫源码，新模块不会漏
         _all_shared = {"lb_dialog.py"}
