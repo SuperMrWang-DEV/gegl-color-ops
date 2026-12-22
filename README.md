@@ -3427,6 +3427,12 @@ RAW 编辑器的八段混色器拆出洋红段后，id 里的 `seven` 就和实�
   仅对业界公开的格式与色空间规范沿用其标准名称（如 `.cube` LUT、Adobe RGB），属于
   对规范名称的指示性引用，不表示与本项目存在任何隶属关系。
 - **截图都是 GIMP**。`ops/*/assets/` 下的图是在 GIMP 里运行本项目算子的界面。
+- **无关联声明**：本项目是独立自研的开源 GIMP 插件集合，与文档中提及的 TK9、
+  Lumenzia、ARCPanel、ADP Pro、Lumi32、Raya Pro、The Pro Panel、Zone System
+  Express、Artisan One、Art Panel Pro、TK Grayscale、TK Magic Mixer 等商业 Photoshop
+  插件及其作者 / 发行方**无任何隶属、授权、背书、合作或关联关系**，也未使用其源代码、
+  脚本、动作、预设、图标、文档或界面截图。文中提及这些名称仅用于说明所参照的功能类别
+  或做客观的算法与功能对照，不构成「免费替代」「平替」或破解版之意。
 
 All code in this repository is original: algorithms are re-implemented from published
 mathematics and observable behaviour, without copying any commercial software's source
@@ -3435,6 +3441,16 @@ dialog titles, documentation and site copy are written in this project's own ter
 no third-party logos, icons or UI screenshots are used. Standard format and colour-space
 names (such as `.cube` LUT or Adobe RGB) are cited nominatively as specification names
 only. This project is not affiliated with, endorsed by, or authorised by any vendor.
+
+**No affiliation.** SuperMrWang is an independent, self-developed open-source GIMP
+plug-in collection. It is not affiliated with, endorsed by, licensed by, or sponsored
+by the authors or publishers of any commercial Photoshop plug-in named in this
+documentation — including TK9, Lumenzia, ARCPanel, ADP Pro, Lumi32, Raya Pro,
+The Pro Panel, Zone System Express, Artisan One, Art Panel Pro, TK Grayscale and
+TK Magic Mixer — and uses none of their source code, scripts, actions, presets,
+icons, documentation or UI screenshots. Product names appear only to identify the
+referenced functional category or to give an objective technical comparison; they do
+not imply a free replacement, clone or cracked version.
 
 如认为此处有不当使用，请开 issue，核实后会调整措辞或移除相关内容。
 

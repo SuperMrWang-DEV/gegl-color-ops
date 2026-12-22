@@ -5208,7 +5208,10 @@ PLUGIN_EN["pixel-value-mask"] = dict(
      progressive-narrowing workflow where faint shadow weights matter. To reproduce
      TK9's exact power curves, replace <code>range_curve()</code> and switch the
      preset table to <code>L1–L6 / D1–D6 / M1–M3</code> exponents — the sources,
-     calculator and four outputs can all be reused.</p>""",
+     calculator and four outputs can all be reused.</p>
+  <p class="lb-dim">No affiliation: this project is unaffiliated with, unlicensed by and
+     unendorsed by TK9 or its authors / publishers, and uses none of their code, scripts,
+     actions, presets, icons or documentation; names appear for technical comparison only.</p>""",
 )
 
 PLUGIN_EN["combo"] = dict(
@@ -5246,6 +5249,9 @@ PLUGIN_EN["combo"] = dict(
       <p>The 74-check regression <code>tools/check_combo_ui.py</code> covers all 55
          buttons, real layer / selection / mask / transform / image / colour effects,
          button clicks, and the non-interactive PDB.</p>
+      <p class="lb-dim">No affiliation: this project is unaffiliated with, unlicensed by
+         and unendorsed by TK9 or its authors / publishers. "TK9-Combo-style" names a
+         workflow category only, not an official port or a free replacement.</p>
     </div>
   </div>""",
 )

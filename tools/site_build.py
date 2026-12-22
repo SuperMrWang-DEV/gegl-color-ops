@@ -416,10 +416,11 @@ def foot_html(version, root=""):
         r=root, v=version,
         tag=t("GIMP 3 的 GEGL 色彩算子集", "a GEGL colour operator set for GIMP 3"),
         note=t("源码与文档同仓库，GPL-3.0-or-later。算法按公开公式与可观察行为自行实现，"
-               "非官方移植；与各商业软件厂商及 GIMP 官方均无隶属关系。",
+               "非官方移植；与各商业软件厂商及 GIMP 官方均无隶属、授权或背书关系。",
                "Source and docs live in one repository, GPL-3.0-or-later. Most "
                "algorithms were matched to observed behaviour rather than ported "
-               "from source; this project is not affiliated with any vendor or the GIMP team."),
+               "from source; this project is not affiliated with, endorsed by, or "
+               "authorised by any vendor or the GIMP team."),
         repo=t("仓库", "Repository"),
         issue=t("问题反馈", "Issues"),
         guide=t("安装指南", "Install guide"),
@@ -953,13 +954,16 @@ macOS    ~/Library/Application Support/GIMP/3.x/plug-ins</code></pre>
       <h3><span class="l-zh">全部原创，无厂商代码</span><span class="l-en">Original code, no vendor material</span></h3>
       <p><span class="l-zh">没有复制任何商业软件的源代码或二进制，没有反编译产物，也不调用任何厂商的专有接口或 SDK；
          菜单名与文案为本项目自定表述（<code>lb:</code>），不使用任何厂商 logo、图标或界面截图。
-         <code>.cube</code>、Adobe RGB 这类标准名称仅作指示性引用，不表示隶属关系。</span><span class="l-en">No vendor source code or binaries were copied, nothing was decompiled, and no
+         <code>.cube</code>、Adobe RGB 这类标准名称仅作指示性引用，不表示隶属关系。
+         本插件集与文档中提及的商业插件及其作者 / 发行方均无关联、无授权、无背书。</span><span class="l-en">No vendor source code or binaries were copied, nothing was decompiled, and no
          proprietary interface or SDK is called; names and copy are this project's own
          (<code>lb:</code>). No vendor logo, icon or UI screenshot is used — standard names such
-         as <code>.cube</code> or Adobe RGB are nominative references only.</span></p>
+         as <code>.cube</code> or Adobe RGB are nominative references only. This project is
+         unaffiliated with, unlicensed by and unendorsed by the commercial plug-ins named
+         in the documentation and their authors or publishers.</span></p>
     </article>
   </div>
-  <p class="prov-more"><a href="overview.html#legal"><span class="l-zh">完整说明（含商标声明与处理方式）</span><span class="l-en">The full statement, trademarks included</span> <span aria-hidden="true">→</span></a></p>
+  <p class="prov-more"><a href="overview.html#legal"><span class="l-zh">完整说明（含无关联声明、商标声明与处理方式）</span><span class="l-en">The full statement, including no affiliation and trademarks</span> <span aria-hidden="true">→</span></a></p>
 </section>"""
 
     # 首屏：文字通栏在上，两个方块（算子 / 插件）左右并排；1000 以下两张卡
@@ -1211,6 +1215,20 @@ macOS    ~/Library/Application Support/gegl-0.4/plug-ins</code></pre>
      used. Standard names of industry-published formats and colour spaces (such as
      <code>.cube</code> LUTs or Adobe RGB) are cited nominatively only and imply no
      affiliation. Site screenshots show this project's own operators running in GIMP.</span></p>
+      <p id="no-affiliation"><span class="l-zh"><b>无关联声明</b>：本项目是独立自研的开源 GIMP 插件集合，
+     与文档中提及的 TK9、Lumenzia、ARCPanel、ADP Pro、Lumi32、Raya Pro、The Pro Panel、
+     Zone System Express、Artisan One、Art Panel Pro、TK Grayscale、TK Magic Mixer
+     等商业 Photoshop 插件及其作者 / 发行方<b>无任何隶属、授权、背书、合作或关联关系</b>，
+     也未使用其源代码、脚本、动作、预设、图标、文档或界面截图。文中提及这些名称仅用于说明
+     所参照的功能类别或做客观的算法与功能对照，不构成「免费替代」「平替」或破解版之意。</span><span class="l-en"><b>No affiliation.</b> SuperMrWang is an independent, self-developed open-source
+     GIMP plug-in collection. It is not affiliated with, endorsed by, licensed by, or
+     sponsored by the authors or publishers of any commercial Photoshop plug-in named in
+     this documentation — including TK9, Lumenzia, ARCPanel, ADP Pro, Lumi32, Raya Pro,
+     The Pro Panel, Zone System Express, Artisan One, Art Panel Pro, TK Grayscale and
+     TK Magic Mixer — and uses none of their source code, scripts, actions, presets,
+     icons, documentation or UI screenshots. Product names appear only to identify the
+     referenced functional category or to give an objective technical comparison; they
+     do not imply a free replacement, clone or cracked version.</span></p>
       <p class="prov-final"><span class="l-zh">所有代码均为原创，依据公开数学与可观察行为自行实现，不使用任何厂商专有接口或
      SDK；名称与文案为本项目自定表述，标准格式与色空间名称仅作指示性引用，不构成隶属关系。
      如认为此处有不当使用，请开 issue，核实后会调整措辞或移除相关内容。</span><span class="l-en">All code here is original, written from published mathematics and observable
