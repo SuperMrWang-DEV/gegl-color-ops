@@ -3093,7 +3093,7 @@ BRIEF = {
     "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
     "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "combo": "把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色六组共 55 个按钮，点一下就执行，每步可撤销。",
-    "pixel-value-mask": "TK9 风格像素值蒙版：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha 生成自羽化蒙版，可组合并输出为图层蒙版、选区、通道或灰度层。",
+    "pixel-value-mask": "水漫金山式像素值蒙版（TK9 风格 UI）：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha，用黑白点水位与 smoothstep 岸坡生成自羽化蒙版；算法与 TK9 的幂次自乘不同，详见页面对照表。",
     "point-color": "RAW 编辑器的点颜色：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围（各 0…100）与平滑度圈出同气质的一片颜色，只对这片颜色做三轴偏移；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "apply-image": "PS「应用图像」版式插件：源图像 / 图层 / 通道（可反相）→ 混合模式 / 不透明度 / 缩放补偿（仅加法与减法）→ 第三张图做蒙版 → 写回当前图层或新建灰度层；跨图跨层、结果落到像素，区别于只作用于单层的 lb:apply-image 算子。",
     "calculations": "PS「计算」版式插件：两个通道源各自选图 / 图层 / 通道 / 反相，混合后落入选区、新建 Alpha 通道、灰度层或写入图层 Alpha，还能同时载入选区；区别于单层的 lb:calculations 算子。",
@@ -3255,7 +3255,7 @@ BRIEF_EN = {
     "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
     "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "combo": "A one-click panel of common GIMP actions: layer, selection, mask, transform, image and colour — 55 buttons in six groups, each an undo group.",
-    "pixel-value-mask": "TK9-style pixel-value masks: luminosity, channels, hue, saturation, vibrance and alpha with self-feathering, a second-mask calculator, and four output targets.",
+    "pixel-value-mask": "Flood-level (waterline) pixel-value masks with a TK9-style UI: luminosity, channels, hue, saturation, vibrance and alpha, a second-mask calculator and four outputs — uses black/white points and smoothstep, not TK9's power-of-x multiplication.",
     "point-color": "RAW-editor Point Color: pick one colour, select similar pixels with independent hue / saturation / lightness range windows (0…100 each) and smoothness, then shift hue / saturation / lightness only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "apply-image": "A Photoshop-layout Apply Image plug-in: source image / layer / channel (with invert) → blend mode / opacity / scale & offset (Add and Subtract only) → mask from a third image → write back to the current layer or to a new grey layer; cross-image and cross-layer, result lands in pixels — unlike the single-layer lb:apply-image operator.",
     "calculations": "A Photoshop-layout Calculations plug-in: each of the two sources picks image / layer / channel / invert, then the blended result goes to a selection, a new alpha channel, a grey layer or the layer alpha, optionally loading it as the selection too — unlike the single-layer lb:calculations operator.",
@@ -5852,8 +5852,8 @@ PAGES.append(dict(
     slug='pixel-value-mask',
     title='像素值蒙版（Pixel Value Masks）',
     title_en='Pixel Value Masks (UI)',
-    brief='TK9 风格像素值蒙版：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha 生成自羽化蒙版，可组合并输出为图层蒙版、选区、通道或灰度层。',
-    brief_en='TK9-style pixel-value masks: luminosity, channels, hue, saturation, vibrance and alpha with self-feathering, a second-mask calculator, and four output targets.',
+    brief='水漫金山式像素值蒙版（TK9 风格 UI）：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha，用黑白点水位与 smoothstep 岸坡生成自羽化蒙版；算法与 TK9 的幂次自乘不同，详见页面对照表。',
+    brief_en='Flood-level (waterline) pixel-value masks with a TK9-style UI: luminosity, channels, hue, saturation, vibrance and alpha, a second-mask calculator and four outputs — uses black/white points and smoothstep, not TK9\'s power-of-x multiplication.',
     tag=('蒙版', 't-mask'),
     tag_en='Mask',
     count='8 种源 · 12 个预设 · 4 种输出',
@@ -5862,28 +5862,32 @@ PAGES.append(dict(
     menus=['SuperMrWang → Mask → 像素值蒙版（Pixel Value Masks）…'],
     menus_en=['SuperMrWang → Mask → Pixel Value Masks…'],
     pdb='lb-plugin-pixel-value-mask(image, drawable, params, output)',
-    lede="""TK9 Multi-Mask 的像素值蒙版复刻：不再只按固定阈值切亮度，而是把图像读成
-   浮点像素，按源值 + 黑白点 + 自羽化曲线生成 8/16 位精度都跟图像走的渐变蒙版。
-   源不限于明度，红/绿/蓝通道、色相、饱和度、自然饱和度、alpha 都能当蒙版依据；
-   第二组蒙版可用加 / 减 / 交 / 并 / 差组合，结果可输出到图层蒙版、选区、
-   Alpha 通道或新建灰度图层。""",
+    lede="""<b>先说清楚算法</b>：这是「水漫金山法」（水位法 / waterline）的像素值蒙版，
+   借鉴了 TK9 Multi-Mask 的 SOURCE → MASK → MODIFY → OUTPUT 界面流程与源分类，
+   <b>但核心数学与 TK9 不同</b>。我们把像素值当成地形高度：黑点是起淹水位，
+   白点是终淹水位，羽化是岸坡的 smoothstep 过渡；低于黑点全黑、高于白点全白。
+   TK9 的 Lights / Darks 系列则是与自身反复 Apply Image → Multiply 的幂次相乘
+   （L1 = x、L2 = x²、L3 = x³；Dn = (1−x)^n），全程连续、没有硬断点。
+   这里的 Lights 1–3 / Darks 1–3 只是靠移动黑白点做的近似，不是 TK9 的精确幂次。
+   两者都是自羽化的像素值蒙版，但响应曲线与数值差别很大，见下方对照表。""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>源与范围</h3><span class="pill">Mask</span></div>
+      <div class="dl-head"><h3>源与范围（水位法）</h3><span class="pill">Mask</span></div>
       <p><b>源</b>：明度（Rec709）、红 / 绿 / 蓝通道、色相、饱和度、自然饱和度、
-         alpha。<br>
+         alpha。这一步与 TK9 的源分类思路一致。<br>
          <b>范围预设</b>：全范围、深暗部、暗部、中间调、亮部、深亮部，以及
-         Lights 1–3 / Darks 1–3 十二档；也可直接拖黑点 / 白点 / 羽化自定。</p>
-      <p><b>曲线</b>：斜坡（黑→白）把两断点之间拉成 0…255，区间（band）
-         在中间调两端渐隐；羽化用 smoothstep 做自羽化，避免硬边。强度与伽马
-         再调对比，模糊半径 0–8 px 平滑蒙版。</p>
+         Lights 1–3 / Darks 1–3 共十二档；也可直接拖黑点 / 白点 / 羽化自定。</p>
+      <p><b>曲线</b>：斜坡（ramp）只把 <code>black…white</code> 之间的水位差
+         拉成 0…255，水位之外直接截平；区间（band）是两端渐隐的梯形。
+         羽化用 <code>t·(1−soft) + smoothstep(t)·soft</code> 柔化岸坡。
+         强度与伽马再调对比，模糊半径 0–8 px 平滑蒙版。</p>
       <p>右上角「源预览 / 蒙版预览」实时显示源值与最终蒙版，画布上同时挂一条
          临时灰度预览层；关闭对话框即移除，原图层像素不动。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>计算器与输出</h3><span class="pill">PDB</span></div>
       <p><b>蒙版计算器</b>：第二组蒙版可选独立源与范围，再与蒙版 A 做
-         相加、相减、相交、并集或差值。</p>
+         相加、相减、相交、并集或差值（对应 TK9 的 Mask Calculator 思路）。</p>
       <p><b>输出</b>：图层蒙版（覆盖已有蒙版）、选区（走临时图层 alpha，
          不经过通道以免 gamma 漂移）、Alpha 通道、新建灰度图层。</p>
       <p><code>lb-plugin-pixel-value-mask(image, drawable, params, output)</code>
@@ -5893,7 +5897,42 @@ PAGES.append(dict(
       <p><code>tools/check_pixel_value_mask_ui.py</code> 的 69 条回归覆盖
          8 种源值、曲线与修改、6 种组合、4 种输出、控件联动与非交互 PDB。</p>
     </div>
-  </div>""",
+  </div>
+
+  <h3>与 TK9 Multi-Mask 的算法差异</h3>
+  <p>下表用 50% 灰（Zone V，源值 x = 0.5）作统一标尺。TK9 一列为其 Lights /
+     Darks 幂次公式与实测值，本插件一列由 <code>range_curve()</code> 带入各预设
+     参数直接算出：</p>
+  <div class="table-wrap"><table class="plug-table">
+    <thead><tr><th>项目</th><th>本插件：水漫金山法</th><th>TK9 Multi-Mask</th></tr></thead>
+    <tbody>
+      <tr><td><b>核心公式</b></td>
+          <td><code>clamp((x−black)/(white−black))</code> 再混 smoothstep；
+              <code>black</code> 以下恒为 0，<code>white</code> 以上恒为 1</td>
+          <td><code>Ln = x^n</code>，<code>Dn = (1−x)^n</code>（反复 Apply Image → Multiply 自相交），
+              中间调 <code>max(0, 1−x^n−(1−x)^n)</code> + Levels 压缩 / 扩展</td></tr>
+      <tr><td><b>低值端行为</b></td>
+          <td>黑点以下干净归零，有明确的水位线</td>
+          <td>无阈值、全程连续，暗部也带微弱选择强度（长尾）</td></tr>
+      <tr><td><b>Lights 1 / 2 / 3</b><br>（50% 灰）</td>
+          <td>0% / 0% / 0%<br>（黑点分别为 0.50 / 0.625 / 0.75，正好把中灰挡在水位下）</td>
+          <td>50% / 25% / 12.5%<br>（x、x²、x³）</td></tr>
+      <tr><td><b>Darks 1 / 2 / 3</b><br>（50% 灰）</td>
+          <td>约 30% / 15% / 0%<br>（白点 0.75 / 0.625 / 0.50 再反相）</td>
+          <td>50% / 25% / 12.5%<br>（(1−x)、(1−x)²、(1−x)³）</td></tr>
+      <tr><td><b>Midtones</b><br>（50% 灰）</td>
+          <td>100%<br>（band 0.25…0.75 在正中达到满值）</td>
+          <td>M1 24% / M2 50% / M3 84%<br>（数字越大蒙版越宽，与 Lights 相反）</td></tr>
+      <tr><td><b>预设含义</b></td>
+          <td>移动水位窗口做区间选择；Lights/Darks 只是命名上的近似</td>
+          <td>层级由自乘次数 n 决定，L1 与 D1 严格互补（和为 1）</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>什么时候用哪个</b>：需要「只要这一档亮度以上 / 这一区间」的干净范围、
+     或想用黑点白点精确定位高光与阴影时，水位法更直观；需要 TK9 那种
+     逐层收窄、暗部仍保留极轻权重的多层叠加工作流时，本插件的预设不能等价替代。
+     若要精确复刻 TK9 幂次曲线，只需替换 <code>range_curve()</code> 并把预设表
+     改为 <code>L1–L6 / D1–D6 / M1–M3</code> 的幂次参数，源、计算器与四种输出均可复用。</p>""",
 ))
 
 for _p in PAGES:

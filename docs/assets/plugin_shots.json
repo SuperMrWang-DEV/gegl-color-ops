@@ -120,12 +120,12 @@
     "zh": "TK9 Combo 风格的六组按钮：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色，共 55 个一键操作。"
   },
   "pixel-value-mask": {
-    "en": "TK9-style self-feathering mask from luminosity ranges, with live source and mask previews.",
+    "en": "Flood-level (waterline) self-feathering mask from luminosity ranges, with live source and mask previews.",
     "h": 984,
     "title": "像素值蒙版（Pixel Value Masks）",
     "title_en": "Pixel Value Masks (UI)",
     "w": 782,
-    "zh": "按明度范围生成自羽化蒙版，右侧实时显示源预览与蒙版预览"
+    "zh": "水漫金山法按明度水位生成自羽化蒙版，右侧实时显示源预览与蒙版预览"
   },
   "convert": {
     "en": "selection to channel: the round selection becomes a black-and-white channel",

@@ -3147,10 +3147,12 @@ PLUGIN_SPECS = [
              src_dir=os.path.join(ROOT, "plugin", "pixel-value-mask"),
              py="pixel-value-mask.py", menu="Pixel Value Masks",
              menus="    SuperMrWang → Mask → 像素值蒙版（Pixel Value Masks）…",
-             desc="像素值蒙版：TK9 Multi-Mask 风格，按明度 / 红绿蓝通道 / 色相 / "
-                  "饱和度 / 自然饱和度 / alpha 生成 12 档预设自羽化蒙版，"
-                  "支持黑白点与羽化自定、第二蒙版加减交并差组合，"
-                  "输出为图层蒙版 / 选区 / Alpha 通道 / 新灰度层。",
+             desc="像素值蒙版：水漫金山（水位法）自羽化蒙版，借 TK9 Multi-Mask 的 "
+                  "SOURCE→MASK→MODIFY→OUTPUT 流程与源分类，但核心算法为黑白点水位 + "
+                  "smoothstep 岸坡，与 TK9 的幂次自乘不同（详见插件页对照表）。按明度 / "
+                  "红绿蓝通道 / 色相 / 饱和度 / 自然饱和度 / alpha 生成 12 档预设，"
+                  "支持第二蒙版加减交并差组合，输出为图层蒙版 / 选区 / Alpha 通道 / "
+                  "新灰度层。",
              shared=["lb_style.py", "lb_i18n.py"],
              pdb="lb-plugin-pixel-value-mask(image, drawable, params, output)"),
         dict(key="combo", ops=[],

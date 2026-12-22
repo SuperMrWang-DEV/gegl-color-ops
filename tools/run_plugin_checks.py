@@ -72,7 +72,7 @@ SUITES = [
     ("check_blend_ui", "gimp"),
     # Combo：GIMP 常用图层 / 选区 / 蒙版 / 变换 / 图像操作一键面板
     ("check_combo_ui", "gimp"),
-    # 像素值蒙版：TK9 Multi-Mask 风格的自羽化蒙版 + 计算器 + 四种输出
+    # 像素值蒙版：水漫金山（水位法）自羽化蒙版 + 计算器 + 四种输出
     ("check_pixel_value_mask_ui", "gimp"),
     # 「以插件界面编辑」入口：要真插件进程才能拿 Gimp.get_pdb()
     ("check_edit_filter", "python"),

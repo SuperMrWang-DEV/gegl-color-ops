@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""回归：像素值蒙版（TK9 Multi-Mask 风格）。
+"""回归：像素值蒙版（水漫金山 / 水位法，TK9 风格 UI）。
 
     "D:/fastsoftware/GIMP 3/bin/gimp-console-3.2.exe" -i -c -d -f \
         --batch-interpreter=python-fu-eval \

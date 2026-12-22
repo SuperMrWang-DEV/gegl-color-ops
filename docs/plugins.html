@@ -48,7 +48,7 @@
   <ul class="facts">
     <li><span class="l-zh"><b>69</b> 个插件</span><span class="l-en"><b>69</b> plug-ins</span></li>
     <li><span class="l-zh"><b>69</b> 个 PDB 过程</span><span class="l-en"><b>69</b> PDB procedures</span></li>
-    <li><span class="l-zh"><b>10307</b> 条插件回归断言</span><span class="l-en"><b>10307</b> plug-in regression assertions</span></li>
+    <li><span class="l-zh"><b>—</b> 条插件回归断言</span><span class="l-en"><b>—</b> plug-in regression assertions</span></li>
     <li><span class="l-zh"><b>0</b> 编译 · 纯 Python</span><span class="l-en"><b>0</b> to compile · pure Python</span></li>
   </ul>
 </section>
@@ -137,7 +137,7 @@
 <tr><td><a href="plugins/color-range.html"><b><span class="l-zh">Color Range（色彩范围，UI）</span><span class="l-en">Color Range (UI)</span></b></a></td><td><code>lb-plugin-color-range</code></td><td class="nowrap"><span class="l-zh">蒙版</span><span class="l-en">Mask</span></td><td><span class="l-zh">色彩范围的定制对话框：选什么颜色，下面就只显示那种颜色的参数，高光 192 / 阴影 64 / 中间调 64–192 各自归位。</span><span class="l-en">A custom Colour Range dialog: pick what to target and only that target's parameters appear.</span></td></tr>
 <tr><td><a href="plugins/channel-to-mask.html"><b><span class="l-zh">Channel to Mask（通道转图层蒙版）</span><span class="l-en">Channel to Mask</span></b></a></td><td><code>lb-plugin-channel-to-mask</code></td><td class="nowrap"><span class="l-zh">蒙版</span><span class="l-en">Mask</span></td><td><span class="l-zh">选中通道面板里的一条通道，右键图层就把它挂成图层蒙版：多选图层一次挂齐，可反相。</span><span class="l-en">Pick a channel in the Channels dock, right-click a layer and it becomes that layer's mask — several layers at once, invertible.</span></td></tr>
 <tr><td><a href="plugins/max-min.html"><b><span class="l-zh">最大 / 最小值（Max / Min，UI）</span><span class="l-en">Max / Min (UI)</span></b></a></td><td><code>lb-plugin-max-min</code></td><td class="nowrap"><span class="l-zh">蒙版</span><span class="l-en">Mask</span></td><td><span class="l-zh">形态学的最大值（膨胀）与最小值（腐蚀）：扩边、收边、去亮点暗点，半径 1–100、方形或圆盘可选。</span><span class="l-en">Morphological maximum (dilate) and minimum (erode): grow or shrink a mask, kill specks, radius 1–100, square or disc.</span></td></tr>
-<tr><td><a href="plugins/pixel-value-mask.html"><b><span class="l-zh">像素值蒙版（Pixel Value Masks）</span><span class="l-en">Pixel Value Masks (UI)</span></b></a></td><td><code>lb-plugin-pixel-value-mask</code></td><td class="nowrap"><span class="l-zh">蒙版</span><span class="l-en">Mask</span></td><td><span class="l-zh">TK9 风格像素值蒙版：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha 生成自羽化蒙版，可组合并输出为图层蒙版、选区、通道或灰度层。</span><span class="l-en">TK9-style pixel-value masks: luminosity, channels, hue, saturation, vibrance and alpha with self-feathering, a second-mask calculator, and four output targets.</span></td></tr>
+<tr><td><a href="plugins/pixel-value-mask.html"><b><span class="l-zh">像素值蒙版（Pixel Value Masks）</span><span class="l-en">Pixel Value Masks (UI)</span></b></a></td><td><code>lb-plugin-pixel-value-mask</code></td><td class="nowrap"><span class="l-zh">蒙版</span><span class="l-en">Mask</span></td><td><span class="l-zh">水漫金山式像素值蒙版（TK9 风格 UI）：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha，用黑白点水位与 smoothstep 岸坡生成自羽化蒙版；算法与 TK9 的幂次自乘不同，详见页面对照表。</span><span class="l-en">Flood-level (waterline) pixel-value masks with a TK9-style UI: luminosity, channels, hue, saturation, vibrance and alpha, a second-mask calculator and four outputs — uses black/white points and smoothstep, not TK9's power-of-x multiplication.</span></td></tr>
     </tbody>
   </table></div>
 <h2 id="g-distort" class="plug-group"><span class="tag t-distort"><span class="l-zh">Distort</span><span class="l-en">Distort</span></span>
@@ -233,7 +233,7 @@
     <a href="guide.html"><span class="l-zh">安装指南</span><span class="l-en">Install guide</span></a>
     <a href="overview.html"><span class="l-zh">总览</span><span class="l-en">Overview</span></a>
     <a href="overview.html#legal"><span class="l-zh">来源与版权</span><span class="l-en">Provenance</span></a>
-    <span class="muted">61c38b32</span>
+    <span class="muted">2e6ad6c6</span>
   </div>
 </footer>
 <script>

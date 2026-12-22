@@ -5127,23 +5127,30 @@ PLUGIN_EN["calculations"] = dict(
 
 
 PLUGIN_EN["pixel-value-mask"] = dict(
-    lede="""A TK9 Multi-Mask-style pixel-value mask builder for GIMP: read the layer as
-   floating-point pixels and build a self-feathering mask from luminance, R/G/B
-   channels, hue, saturation, vibrance or alpha, with black/white points and
-   smoothstep feathering. Combine a second mask and send the result to a layer
-   mask, selection, alpha channel or a new grayscale layer.""",
+    lede="""<b>First, the algorithm</b>: this is a <b>flood-level (waterline)</b> pixel-value
+   mask builder. It borrows TK9 Multi-Mask's SOURCE → MASK → MODIFY → OUTPUT
+   workflow and source categories, <b>but the core math is different from TK9</b>.
+   Pixel values are treated as terrain height: black point = water start, white
+   point = water end, feather = smoothstep slope along the shore. Everything below
+   black is 0, everything above white is 1. TK9's Lights / Darks series instead
+   uses repeated Apply Image → Multiply self-intersection (<code>Ln = x^n</code>,
+   <code>Dn = (1−x)^n</code>), continuous everywhere with no hard cutoff. Our
+   Lights 1–3 / Darks 1–3 are only waterline approximations, not TK9's exact
+   power curves. Both produce self-feathering pixel-value masks, but their
+   response curves differ substantially — see the comparison table below.""",
     body="""<div class="dl-grid">
     <div class="dl primary-dl">
-      <div class="dl-head"><h3>Sources &amp; ranges</h3><span class="pill">Mask</span></div>
+      <div class="dl-head"><h3>Sources &amp; ranges (waterline)</h3><span class="pill">Mask</span></div>
       <p><b>Source</b> — luminosity (Rec709), red / green / blue channel, hue,
-         saturation, vibrance, alpha.<br>
+         saturation, vibrance, alpha. The source taxonomy follows TK9's idea.<br>
          <b>Presets</b> — full range, deep shadows, shadows, midtones, highlights,
          deep highlights, plus Lights 1–3 and Darks 1–3; or drag the black point,
          white point and feather sliders yourself.</p>
-      <p><b>Curve</b> — ramp stretches the range between the two points to 0…255;
-         band gives a trapezoid that fades out at both ends. Feather uses
-         smoothstep for self-feathering instead of hard thresholds. Strength and
-         gamma tune contrast, and blur radius 0–8 px smooths the result.</p>
+      <p><b>Curve</b> — ramp stretches only <code>black…white</code> to 0…255 and
+         clips flat outside that waterline; band gives a trapezoid fading out at
+         both ends. Feather blends <code>t·(1−soft) + smoothstep(t)·soft</code> to
+         soften the shore. Strength and gamma tune contrast, and blur radius 0–8 px
+         smooths the result.</p>
       <p>Source and Mask thumbnails update live, along with a temporary grayscale
          preview layer on the canvas; closing the dialog removes it without
          touching the original layer pixels.</p>
@@ -5151,7 +5158,8 @@ PLUGIN_EN["pixel-value-mask"] = dict(
     <div class="dl">
       <div class="dl-head"><h3>Calculator &amp; output</h3><span class="pill">PDB</span></div>
       <p><b>Mask Calculator</b> — a second mask with its own source and range can
-         be added, subtracted, intersected, unioned or differenced with mask A.</p>
+         be added, subtracted, intersected, unioned or differenced with mask A
+         (the same idea as TK9's Mask Calculator).</p>
       <p><b>Output</b> — layer mask (replaces an existing mask), selection (via a
          temporary layer's alpha to avoid channel gamma drift), alpha channel, or
          a new grayscale layer.</p>
@@ -5163,7 +5171,44 @@ PLUGIN_EN["pixel-value-mask"] = dict(
          covers all 8 sources, curves and modifications, 6 combinations, 4 outputs,
          widget linkage and the non-interactive PDB.</p>
     </div>
-  </div>""",
+  </div>
+
+  <h3>How this differs from TK9 Multi-Mask</h3>
+  <p>Using 50% gray (Zone V, source value x = 0.5) as a common yardstick: the TK9
+     column lists its power formulas and measured values; this plugin's column is
+     computed directly from <code>range_curve()</code> with each preset's parameters:</p>
+  <div class="table-wrap"><table class="plug-table">
+    <thead><tr><th>Item</th><th>This plugin: flood-level</th><th>TK9 Multi-Mask</th></tr></thead>
+    <tbody>
+      <tr><td><b>Core formula</b></td>
+          <td><code>clamp((x−black)/(white−black))</code> mixed with smoothstep;
+              flat 0 below <code>black</code>, flat 1 above <code>white</code></td>
+          <td><code>Ln = x^n</code>, <code>Dn = (1−x)^n</code> (repeated Apply Image → Multiply),
+              midtones <code>max(0, 1−x^n−(1−x)^n)</code> + Levels compression/expansion</td></tr>
+      <tr><td><b>Low end</b></td>
+          <td>Clean zero below the black point, with an explicit waterline</td>
+          <td>No threshold, continuous everywhere, shadows keep a faint long tail</td></tr>
+      <tr><td><b>Lights 1 / 2 / 3</b><br>(at 50% gray)</td>
+          <td>0% / 0% / 0%<br>(black points 0.50 / 0.625 / 0.75 put mid-gray below the line)</td>
+          <td>50% / 25% / 12.5%<br>(x, x², x³)</td></tr>
+      <tr><td><b>Darks 1 / 2 / 3</b><br>(at 50% gray)</td>
+          <td>~30% / 15% / 0%<br>(white points 0.75 / 0.625 / 0.50, then inverted)</td>
+          <td>50% / 25% / 12.5%<br>((1−x), (1−x)², (1−x)³)</td></tr>
+      <tr><td><b>Midtones</b><br>(at 50% gray)</td>
+          <td>100%<br>(band 0.25…0.75 peaks at full value in the center)</td>
+          <td>M1 24% / M2 50% / M3 84%<br>(higher number = wider mask, opposite to Lights)</td></tr>
+      <tr><td><b>Preset meaning</b></td>
+          <td>Moves a tonal window; Lights/Darks names are approximations only</td>
+          <td>Level set by self-multiplication exponent n; L1 and D1 sum to exactly 1</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>Which to use</b>: the flood-level method is more intuitive when you want a
+     clean "everything above / inside this tonal window" selection with exact black
+     and white points. It is <i>not</i> an equivalent substitute for TK9's layered
+     progressive-narrowing workflow where faint shadow weights matter. To reproduce
+     TK9's exact power curves, replace <code>range_curve()</code> and switch the
+     preset table to <code>L1–L6 / D1–D6 / M1–M3</code> exponents — the sources,
+     calculator and four outputs can all be reused.</p>""",
 )
 
 PLUGIN_EN["combo"] = dict(

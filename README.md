@@ -280,7 +280,9 @@ GEGL 算子只接住了像素计算那一半；**输入选择**（任意打开�
 - **蒙版来源**：通道（任意打开图像的图层 / 通道）、图层蒙版（下拉列出所有打开图像里带蒙版的图层）、
   选区（当前活动选区，没有选区时按全选 = 蒙版全白）；PDB 追加 `mask-source`（0 通道 / 1 图层蒙版 / 2 选区）
 - **像素值蒙版（Pixel Value Masks）**：`SuperMrWang → Mask → 像素值蒙版…`，
-  复刻 TK9 Multi-Mask：8 种源（明度 / RGB / 色相 / 饱和度 / 自然饱和度 / alpha）、
+  借 TK9 Multi-Mask 的 UI 流程与源分类，**核心算法为「水漫金山法」（黑白点水位 +
+  smoothstep 岸坡），与 TK9 的幂次自乘不同，详见插件页对照表**：
+  8 种源（明度 / RGB / 色相 / 饱和度 / 自然饱和度 / alpha）、
   12 档预设 + 黑白点与自羽化、第二蒙版加减交并差计算器、4 种输出；
   预览与正式执行共用浮点像素计算，PDB `lb-plugin-pixel-value-mask(image, drawable, params, output)`
 - **组合面板（Combo）**：`SuperMrWang → Tools → Combo`，六组共 55 个一键按钮
