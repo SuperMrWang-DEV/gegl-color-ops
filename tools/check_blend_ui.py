@@ -648,6 +648,13 @@ ok("勾选蒙版后出现蒙版缩略图（默认通道 Gray=源亮度）",
    'mask' in th5 and th5['mask']['surf'] is not None
    and abs(th5['mask']['buf'][0] - luma5) <= 2,
    str(th5['mask']['buf'][:4] if th5['mask']['buf'] else None))
+_mcol = pv5.cols['mask']
+ok("蒙版列真正显示：子控件可见且分配了缩略图高度",
+   _mcol.get_mapped()
+   and all(ch.get_visible() for ch in _mcol.get_children())
+   and _mcol.get_allocated_height() >= mod.THUMB_H,
+   "h=%s kids=%s" % (_mcol.get_allocated_height(),
+                     [ch.get_visible() for ch in _mcol.get_children()]))
 mk.kind_c.set_active(1)
 pump(320)
 txts = [mk.mask_c.get_model()[i][0]

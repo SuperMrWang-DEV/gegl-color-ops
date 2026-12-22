@@ -5042,7 +5042,7 @@ PLUGIN_EN["apply-image"] = dict(
          <code>invert-source</code>, and the live preview (temp layer updates / toggle
          removal / cleanup on close, real layer untouched; right-hand vertical preview
          card, mask source list / selection handling and mask / source-channel / result
-         thumbnails; 116 checks in all).</p>
+         thumbnails; 117 checks in all).</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>

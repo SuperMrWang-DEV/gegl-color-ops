@@ -2892,7 +2892,7 @@ touch plugin/blend/.disabled        # 停用 Python 插件
     -b "exec(open(r'<repo>/tools/check_blend_plugin.py').read())" --quit
 ```
 
-PS 版式对话框、实时预览与「插件 / 算子」区分的回归（116 条，真 GIMP）：`tools/check_blend_ui.py`
+PS 版式对话框、实时预览与「插件 / 算子」区分的回归（117 条，真 GIMP）：`tools/check_blend_ui.py`
 ——过程注册与 `(UI)` 菜单标签、menu_map 插件页 / 算子页两条链接、源 → 混合 → 缩放 /
 蒙版 → 结果的分区顺序、默认值与控件联动（缩放补偿只在加法 / 减法可用、蒙版勾选才
 启用）、源通道反相的真实像素（Gray / Red / Blue）、非交互 PDB 带 `invert-source`。

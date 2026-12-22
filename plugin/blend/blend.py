@@ -951,12 +951,18 @@ class _Preview:
 
     def _show_col(self, key, on):
         col = self.cols.get(key)
-        if col is not None:
-            try:
-                if bool(col.get_visible()) != bool(on):
-                    col.set_visible(bool(on))
-            except Exception:
-                pass
+        if col is None:
+            return
+        try:
+            if on:
+                # 蒙版列建好时 hide + no_show_all，dlg.show_all() 会连它的子控件
+                # 一起跳过；只 set_visible(True) 的话子控件仍是隐藏的，整列高度 1。
+                col.set_no_show_all(False)
+                col.show_all()
+            else:
+                col.hide()
+        except Exception:
+            pass
 
     def _refresh_mask_thumb(self, p, rect):
         """蒙版缩略图：蒙版启用时显示实际用的蒙版（反相之后）。"""
