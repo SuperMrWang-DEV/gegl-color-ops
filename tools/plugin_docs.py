@@ -3093,6 +3093,7 @@ BRIEF = {
     "agx": "Blender / darktable 风格的 AgX 色调映射：原色内缩 → 对数曝光 + S 曲线（toe / 线性段 / shoulder）→ 饱和度与色相保护 → 外扩；高光平滑褪色、不会出现逐通道曲线的硬偏色，非破坏活滤镜。",
     "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "combo": "把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色六组共 55 个按钮，点一下就执行，每步可撤销。",
+    "pixel-value-mask": "TK9 风格像素值蒙版：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha 生成自羽化蒙版，可组合并输出为图层蒙版、选区、通道或灰度层。",
     "point-color": "RAW 编辑器的点颜色：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围（各 0…100）与平滑度圈出同气质的一片颜色，只对这片颜色做三轴偏移；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "apply-image": "PS「应用图像」版式插件：源图像 / 图层 / 通道（可反相）→ 混合模式 / 不透明度 / 缩放补偿（仅加法与减法）→ 第三张图做蒙版 → 写回当前图层或新建灰度层；跨图跨层、结果落到像素，区别于只作用于单层的 lb:apply-image 算子。",
     "calculations": "PS「计算」版式插件：两个通道源各自选图 / 图层 / 通道 / 反相，混合后落入选区、新建 Alpha 通道、灰度层或写入图层 Alpha，还能同时载入选区；区别于单层的 lb:calculations 算子。",
@@ -3187,6 +3188,7 @@ TITLE_EN = {
     "agx": "AgX (UI)",
     "replace-color": "Replace Color (UI)",
     "combo": "Combo…",
+    "pixel-value-mask": "Pixel Value Masks (UI)",
     "point-color": "Point Color (UI)",
     "apply-image": "Apply Image (UI)",
     "calculations": "Calculations (UI)",
@@ -3253,6 +3255,7 @@ BRIEF_EN = {
     "agx": "Blender / darktable-style AgX tone mapping: primaries inset → per-channel log exposure + S-curve (toe / linear / shoulder) → saturation and hue restoration → outset; highlights roll off smoothly without the colour skew of per-channel curves, as a live non-destructive filter.",
     "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "combo": "A one-click panel of common GIMP actions: layer, selection, mask, transform, image and colour — 55 buttons in six groups, each an undo group.",
+    "pixel-value-mask": "TK9-style pixel-value masks: luminosity, channels, hue, saturation, vibrance and alpha with self-feathering, a second-mask calculator, and four output targets.",
     "point-color": "RAW-editor Point Color: pick one colour, select similar pixels with independent hue / saturation / lightness range windows (0…100 each) and smoothness, then shift hue / saturation / lightness only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "apply-image": "A Photoshop-layout Apply Image plug-in: source image / layer / channel (with invert) → blend mode / opacity / scale & offset (Add and Subtract only) → mask from a third image → write back to the current layer or to a new grey layer; cross-image and cross-layer, result lands in pixels — unlike the single-layer lb:apply-image operator.",
     "calculations": "A Photoshop-layout Calculations plug-in: each of the two sources picks image / layer / channel / invert, then the blended result goes to a selection, a new alpha channel, a grey layer or the layer alpha, optionally loading it as the selection too — unlike the single-layer lb:calculations operator.",
@@ -3441,6 +3444,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "replace-color": "Color",
         "point-color": "Color",
         "combo": "Tools",
+        "pixel-value-mask": "Mask",
         "apply-image": "Blend",
         "calculations": "Blend",
         "color-equalizer": "Color",
@@ -3491,6 +3495,7 @@ DEPS = {
     "replace-color": ["lb:replace-color"],
     "point-color": ["lb:point-color"],
     "combo": [],
+    "pixel-value-mask": [],
     "apply-image": [],
     "calculations": [],
     "color-equalizer": ["lb:lch-pull"],
@@ -5838,6 +5843,55 @@ PAGES.append(dict(
          拼合图像、复制图像这类图像级动作会忽略 drawable。</p>
       <p><code>tools/check_combo_ui.py</code> 的 74 条回归覆盖 55 个按钮、真实图层 /
          选区 / 蒙版 / 变换 / 图像 / 颜色效果、按钮点击链与非交互 PDB。</p>
+    </div>
+  </div>""",
+))
+
+PAGES.append(dict(
+    key='pixel-value-mask',
+    slug='pixel-value-mask',
+    title='像素值蒙版（Pixel Value Masks）',
+    title_en='Pixel Value Masks (UI)',
+    brief='TK9 风格像素值蒙版：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha 生成自羽化蒙版，可组合并输出为图层蒙版、选区、通道或灰度层。',
+    brief_en='TK9-style pixel-value masks: luminosity, channels, hue, saturation, vibrance and alpha with self-feathering, a second-mask calculator, and four output targets.',
+    tag=('蒙版', 't-mask'),
+    tag_en='Mask',
+    count='8 种源 · 12 个预设 · 4 种输出',
+    area='Mask',
+    menu='SuperMrWang → Mask → 像素值蒙版（Pixel Value Masks）…',
+    menus=['SuperMrWang → Mask → 像素值蒙版（Pixel Value Masks）…'],
+    menus_en=['SuperMrWang → Mask → Pixel Value Masks…'],
+    pdb='lb-plugin-pixel-value-mask(image, drawable, params, output)',
+    lede="""TK9 Multi-Mask 的像素值蒙版复刻：不再只按固定阈值切亮度，而是把图像读成
+   浮点像素，按源值 + 黑白点 + 自羽化曲线生成 8/16 位精度都跟图像走的渐变蒙版。
+   源不限于明度，红/绿/蓝通道、色相、饱和度、自然饱和度、alpha 都能当蒙版依据；
+   第二组蒙版可用加 / 减 / 交 / 并 / 差组合，结果可输出到图层蒙版、选区、
+   Alpha 通道或新建灰度图层。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>源与范围</h3><span class="pill">Mask</span></div>
+      <p><b>源</b>：明度（Rec709）、红 / 绿 / 蓝通道、色相、饱和度、自然饱和度、
+         alpha。<br>
+         <b>范围预设</b>：全范围、深暗部、暗部、中间调、亮部、深亮部，以及
+         Lights 1–3 / Darks 1–3 十二档；也可直接拖黑点 / 白点 / 羽化自定。</p>
+      <p><b>曲线</b>：斜坡（黑→白）把两断点之间拉成 0…255，区间（band）
+         在中间调两端渐隐；羽化用 smoothstep 做自羽化，避免硬边。强度与伽马
+         再调对比，模糊半径 0–8 px 平滑蒙版。</p>
+      <p>右上角「源预览 / 蒙版预览」实时显示源值与最终蒙版，画布上同时挂一条
+         临时灰度预览层；关闭对话框即移除，原图层像素不动。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>计算器与输出</h3><span class="pill">PDB</span></div>
+      <p><b>蒙版计算器</b>：第二组蒙版可选独立源与范围，再与蒙版 A 做
+         相加、相减、相交、并集或差值。</p>
+      <p><b>输出</b>：图层蒙版（覆盖已有蒙版）、选区（走临时图层 alpha，
+         不经过通道以免 gamma 漂移）、Alpha 通道、新建灰度图层。</p>
+      <p><code>lb-plugin-pixel-value-mask(image, drawable, params, output)</code>
+         的 params 为空格分隔的 <code>key=value</code>，例如
+         <code>source=luminosity mode=ramp black=0.5 white=1.0</code>；
+         output 为 0 图层蒙版 / 1 选区 / 2 通道 / 3 新灰度层。</p>
+      <p><code>tools/check_pixel_value_mask_ui.py</code> 的 69 条回归覆盖
+         8 种源值、曲线与修改、6 种组合、4 种输出、控件联动与非交互 PDB。</p>
     </div>
   </div>""",
 ))

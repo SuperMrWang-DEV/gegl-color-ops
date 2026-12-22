@@ -3142,6 +3142,17 @@ PLUGIN_SPECS = [
                   "也可写入本层。",
              shared=["lb_style.py", "live_canvas.py"],
              pdb="lb-plugin-point-color(image, drawable, params, output)"),
+        dict(key="pixel-value-mask", ops=[],
+             name="gegl-color-ops-plugin-pixel-value-mask.zip",
+             src_dir=os.path.join(ROOT, "plugin", "pixel-value-mask"),
+             py="pixel-value-mask.py", menu="Pixel Value Masks",
+             menus="    SuperMrWang → Mask → 像素值蒙版（Pixel Value Masks）…",
+             desc="像素值蒙版：TK9 Multi-Mask 风格，按明度 / 红绿蓝通道 / 色相 / "
+                  "饱和度 / 自然饱和度 / alpha 生成 12 档预设自羽化蒙版，"
+                  "支持黑白点与羽化自定、第二蒙版加减交并差组合，"
+                  "输出为图层蒙版 / 选区 / Alpha 通道 / 新灰度层。",
+             shared=["lb_style.py", "lb_i18n.py"],
+             pdb="lb-plugin-pixel-value-mask(image, drawable, params, output)"),
         dict(key="combo", ops=[],
              name="gegl-color-ops-plugin-combo.zip",
              src_dir=os.path.join(ROOT, "plugin", "combo"),

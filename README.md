@@ -279,6 +279,10 @@ GEGL 算子只接住了像素计算那一半；**输入选择**（任意打开�
   原图层像素不动
 - **蒙版来源**：通道（任意打开图像的图层 / 通道）、图层蒙版（下拉列出所有打开图像里带蒙版的图层）、
   选区（当前活动选区，没有选区时按全选 = 蒙版全白）；PDB 追加 `mask-source`（0 通道 / 1 图层蒙版 / 2 选区）
+- **像素值蒙版（Pixel Value Masks）**：`SuperMrWang → Mask → 像素值蒙版…`，
+  复刻 TK9 Multi-Mask：8 种源（明度 / RGB / 色相 / 饱和度 / 自然饱和度 / alpha）、
+  12 档预设 + 黑白点与自羽化、第二蒙版加减交并差计算器、4 种输出；
+  预览与正式执行共用浮点像素计算，PDB `lb-plugin-pixel-value-mask(image, drawable, params, output)`
 - **组合面板（Combo）**：`SuperMrWang → Tools → Combo`，六组共 55 个一键按钮
   （图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色），每步一个 undo group；PDB 用 `action` 字符串调用
 - 源可以是任意打开图像的任意图层；通道含 Gray/R/G/B/Alpha/图层蒙版

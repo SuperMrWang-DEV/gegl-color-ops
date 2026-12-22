@@ -471,6 +471,8 @@ def _build():
                "Cut Out (Local)", "cutout"),
             PL("lb-plugin-luminosity-mask", "明度蒙版（7 条通道）",
                "Luminosity Masks (7 channels)", "luminosity"),
+            PL("lb-plugin-pixel-value-mask", "像素值蒙版（Pixel Value Masks）…",
+               "Pixel Value Masks…", "pixel-value-mask"),
             PL("lb-plugin-bg-eraser", "背景橡皮擦", "Background Eraser", "bg-eraser"),
             PL("lb-plugin-select-subject", "选择主体（AI）",
                "Select Subject (AI)", "select-subject"),

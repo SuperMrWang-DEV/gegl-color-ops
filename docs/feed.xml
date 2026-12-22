@@ -47,6 +47,17 @@
     <summary>USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</summary>
   </entry>
   <entry>
+    <title>插件 · 像素值蒙版（Pixel Value Masks）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/pixel-value-mask.html"/>
+    <id>tag:github.com,2026:plugin-pixel-value-mask</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>TK9 Multi-Mask 的像素值蒙版复刻：不再只按固定阈值切亮度，而是把图像读成
+   浮点像素，按源值 + 黑白点 + 自羽化曲线生成 8/16 位精度都跟图像走的渐变蒙版。
+   源不限于明度，红/绿/蓝通道、色相、饱和度、自然饱和度、alpha 都能当蒙版依据；
+   第二组蒙版可用加 / 减 / 交 / 并 / 差组合，结果可输出到图层蒙版、选区、
+   Alpha 通道或新建灰度图</summary>
+  </entry>
+  <entry>
     <title>插件 · 组合面板（Combo）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/combo.html"/>
     <id>tag:github.com,2026:plugin-combo</id>

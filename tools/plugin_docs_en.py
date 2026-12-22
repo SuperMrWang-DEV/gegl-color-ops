@@ -5126,6 +5126,46 @@ PLUGIN_EN["calculations"] = dict(
 )
 
 
+PLUGIN_EN["pixel-value-mask"] = dict(
+    lede="""A TK9 Multi-Mask-style pixel-value mask builder for GIMP: read the layer as
+   floating-point pixels and build a self-feathering mask from luminance, R/G/B
+   channels, hue, saturation, vibrance or alpha, with black/white points and
+   smoothstep feathering. Combine a second mask and send the result to a layer
+   mask, selection, alpha channel or a new grayscale layer.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Sources &amp; ranges</h3><span class="pill">Mask</span></div>
+      <p><b>Source</b> — luminosity (Rec709), red / green / blue channel, hue,
+         saturation, vibrance, alpha.<br>
+         <b>Presets</b> — full range, deep shadows, shadows, midtones, highlights,
+         deep highlights, plus Lights 1–3 and Darks 1–3; or drag the black point,
+         white point and feather sliders yourself.</p>
+      <p><b>Curve</b> — ramp stretches the range between the two points to 0…255;
+         band gives a trapezoid that fades out at both ends. Feather uses
+         smoothstep for self-feathering instead of hard thresholds. Strength and
+         gamma tune contrast, and blur radius 0–8 px smooths the result.</p>
+      <p>Source and Mask thumbnails update live, along with a temporary grayscale
+         preview layer on the canvas; closing the dialog removes it without
+         touching the original layer pixels.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Calculator &amp; output</h3><span class="pill">PDB</span></div>
+      <p><b>Mask Calculator</b> — a second mask with its own source and range can
+         be added, subtracted, intersected, unioned or differenced with mask A.</p>
+      <p><b>Output</b> — layer mask (replaces an existing mask), selection (via a
+         temporary layer's alpha to avoid channel gamma drift), alpha channel, or
+         a new grayscale layer.</p>
+      <p><code>lb-plugin-pixel-value-mask(image, drawable, params, output)</code>
+         takes space-separated <code>key=value</code> params, e.g.
+         <code>source=luminosity mode=ramp black=0.5 white=1.0</code>;
+         output is 0 layer mask / 1 selection / 2 channel / 3 new layer.</p>
+      <p>The 69-check regression <code>tools/check_pixel_value_mask_ui.py</code>
+         covers all 8 sources, curves and modifications, 6 combinations, 4 outputs,
+         widget linkage and the non-interactive PDB.</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["combo"] = dict(
     lede="""A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
    transform / image / colour commands gathered into 55 one-click buttons. Each click
