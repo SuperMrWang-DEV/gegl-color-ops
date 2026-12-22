@@ -114,6 +114,8 @@ props_ca = [ps.name for ps in p_ca.create_config().list_properties()] if p_ca el
 ok("apply PDB 追加 invert-source 参数", 'invert-source' in props_ai, str(props_ai))
 ok("calc PDB 保留 scope / load-selection",
    'scope' in props_ca and 'load-selection' in props_ca, str(props_ca))
+ok("两个 PDB 都追加 mask-source（0 通道 / 1 图层蒙版 / 2 选区）",
+   'mask-source' in props_ai and 'mask-source' in props_ca)
 
 src_py = open(os.path.join(ROOT, 'plugin', 'blend', 'blend.py'),
               encoding='utf-8').read()
@@ -481,7 +483,7 @@ ok("预览区在对话框右侧（与主卡片并排，位于其后）",
 ok("预览缩略图竖直排列",
    tcol is not None
    and tcol.get_orientation() == Gtk.Orientation.VERTICAL
-   and len(tcol.get_children()) == 2)
+   and len(tcol.get_children()) == 3)
 th = pv3.thumbs
 ok("应用图像有两张缩略图（源通道 / 结果）",
    'src' in th and 'res' in th
@@ -545,6 +547,201 @@ pump(80)
 ok("计算对话框销毁 → 预览层清理干净", not pv_layers())
 ok("计算预览全程原图层像素不变", pixel(tgt3)[0] == 51, str(pixel(tgt3)))
 im3.delete()
+
+# ---------------------------------------------------------------------------
+print("\n7 蒙版来源：图层蒙版 / 选区 列表 + 蒙版缩略图预览")
+im5 = Gimp.Image.new(8, 8, Gimp.ImageBaseType.RGB)
+im5.undo_disable()
+tgt5 = Gimp.Layer.new(im5, "T5", 8, 8, Gimp.ImageType.RGBA_IMAGE, 100.0,
+                      Gimp.LayerMode.NORMAL)
+im5.insert_layer(tgt5, None, 0)
+src5 = Gimp.Layer.new(im5, "S5", 8, 8, Gimp.ImageType.RGBA_IMAGE, 100.0,
+                      Gimp.LayerMode.NORMAL)
+im5.insert_layer(src5, None, 0)
+fill(tgt5, (51, 51, 51, 255))
+fill(src5, (204, 102, 51, 255))
+msk = src5.create_mask(Gimp.AddMaskType.BLACK)
+src5.add_mask(msk)
+pump(60)
+luma5 = round(0.2126 * 204 + 0.7152 * 102 + 0.0722 * 51)
+ok("测试图层蒙版已挂上且为全黑",
+   src5.get_mask() is not None
+   and round(mod.read_rgba(src5.get_mask(), (0, 0, 1, 1))[0] * 255) == 0,
+   str([round(v * 255) for v in mod.read_rgba(src5.get_mask(), (0, 0, 1, 1))]))
+
+
+def run_ai5(**kw):
+    p = dict(blend=BK.BLEND_INDEX['normal'], opacity=100.0, scale=1.0,
+             offset=0.0, tch=0, sch=BK.CH_GRAY, src_layer=src5,
+             inv_src=False, use_mask=True, mask_layer=src5, mch=0,
+             mask_source=mod.MASK_LAYER, inv_mask=False, keep_transp=False,
+             result=0)
+    p.update(kw)
+    mod.run_apply_image(im5, tgt5, p)
+
+
+fill(tgt5, (51, 51, 51, 255))
+run_ai5()
+ok("蒙版来源=图层蒙版（全黑）→ 目标不变",
+   pixel(tgt5)[0] == 51, str(pixel(tgt5)))
+fill(tgt5, (51, 51, 51, 255))
+run_ai5(inv_mask=True)
+ok("图层蒙版 + 反相（全白）→ 正常混合出源亮度",
+   abs(pixel(tgt5)[0] - luma5) <= 2, str(pixel(tgt5)))
+
+def compute_ai5(**kw):
+    p = dict(blend=BK.BLEND_INDEX['normal'], opacity=100.0, scale=1.0,
+             offset=0.0, tch=0, sch=BK.CH_GRAY, src_layer=src5,
+             inv_src=False, use_mask=True, mask_layer=src5, mch=0,
+             mask_source=mod.MASK_LAYER, inv_mask=False, keep_transp=False,
+             result=0)
+    p.update(kw)
+    return mod.compute_apply_image(im5, tgt5, p)[1]
+
+
+def row5(out):
+    return [round(out[i * 4] * 255) for i in range(8)]
+
+
+# 选区测试走 compute_apply_image（纯函数）：写回路径的 shadow buffer 会被
+# GIMP 的活动选区裁剪，那是另一回事，这里只验蒙版本身。
+Gimp.Selection.none(im5)
+fill(tgt5, (51, 51, 51, 255))
+im5.select_rectangle(Gimp.ChannelOps.REPLACE, 0, 0, 4, 8)
+pump(40)
+r5 = row5(compute_ai5(mask_layer=None, mask_source=mod.MASK_SELECTION))
+ok("蒙版来源=选区：选区内混合（左 204→亮度），选区外不变 51",
+   all(abs(v - luma5) <= 2 for v in r5[:4]) and all(v == 51 for v in r5[4:]),
+   str(r5))
+r5 = row5(compute_ai5(mask_layer=None, mask_source=mod.MASK_SELECTION,
+                      inv_mask=True))
+ok("选区 + 反相：选区内不变 51，选区外混合",
+   all(v == 51 for v in r5[:4]) and all(abs(v - luma5) <= 2 for v in r5[4:]),
+   str(r5))
+Gimp.Selection.none(im5)
+pump(40)
+r5 = row5(compute_ai5(mask_layer=None, mask_source=mod.MASK_SELECTION))
+ok("没有选区 = 全选：蒙版全白 → 整幅混合",
+   all(abs(v - luma5) <= 2 for v in r5), str(r5))
+r5 = row5(compute_ai5())
+ok("图层蒙版（全黑）经 compute 也是整幅不变",
+   all(v == 51 for v in r5), str(r5))
+
+# 对话框：来源下拉 + 蒙版列表 + 蒙版缩略图
+fill(tgt5, (51, 51, 51, 255))
+dlg5, c5 = mod.build_dialog('apply', im5, 'lb-plugin-apply-image', tgt5)
+dlg5.show_all()
+pump(120)
+mk = c5['mask']
+ok("蒙版来源下拉：Channel / Layer mask / Selection 三项",
+   [mk.kind_c.get_model()[i][0] for i in range(3)]
+   == [mod._('Channel'), mod._('Layer mask'), mod._('Selection')],
+   str([mk.kind_c.get_model()[i][0] for i in range(3)]))
+ok("默认来源 = 通道：通道下拉可见、蒙版列表 / 选区标签隐藏",
+   mk.kind_c.get_active() == 0 and mk.chan.get_visible()
+   and not mk.mask_c.get_visible() and not mk.sel_lbl.get_visible())
+mk.use.set_active(True)
+pump(320)
+pv5 = c5['preview']
+th5 = pv5.thumbs
+ok("勾选蒙版后出现蒙版缩略图（默认通道 Gray=源亮度）",
+   'mask' in th5 and th5['mask']['surf'] is not None
+   and abs(th5['mask']['buf'][0] - luma5) <= 2,
+   str(th5['mask']['buf'][:4] if th5['mask']['buf'] else None))
+mk.kind_c.set_active(1)
+pump(320)
+txts = [mk.mask_c.get_model()[i][0]
+        for i in range(len(mk.mask_c.get_model()))]
+ok("切到图层蒙版：列表列出所有打开图像里带蒙版的图层（含 S5）",
+   mk.mask_c.get_visible() and not mk.chan.get_visible()
+   and any('S5' in t for t in txts), str(txts))
+ok("图层蒙版列表默认选中 S5", 'S5' in (mk.mask_c.get_active_text() or ''),
+   str(mk.mask_c.get_active_text()))
+ok("蒙版缩略图 = 图层蒙版（全黑）",
+   th5['mask']['surf'] is not None and th5['mask']['buf'][0] == 0,
+   str(th5['mask']['buf'][:4] if th5['mask']['buf'] else None))
+c5['mask'].inv.set_active(True)
+pump(320)
+
+
+def pv5_layers():
+    return [l for l in im5.get_layers()
+            if l.get_name() == mod.PREVIEW_LAYER_NAME]
+
+
+mul5 = round(51 * luma5 / 255.0)
+ok("蒙版反相后缩略图变全白，预览层 = 正片叠底结果",
+   th5['mask']['buf'][0] == 255
+   and len(pv5_layers()) == 1
+   and abs(pixel(pv5_layers()[0])[0] - mul5) <= 2,
+   "%s %s vs %s" % (th5['mask']['buf'][:4],
+                    [pixel(l) for l in pv5_layers()], mul5))
+c5['mask'].inv.set_active(False)
+mk.kind_c.set_active(2)
+pump(60)
+Gimp.Selection.none(im5)
+im5.select_rectangle(Gimp.ChannelOps.REPLACE, 0, 0, 4, 8)
+pump(40)
+pv5.refresh_now()
+pump(60)
+b5 = th5['mask']['buf']
+tw5 = th5['mask']['w']
+ok("切到选区：显示「当前选区」标签，缩略图左半白右半黑",
+   mk.sel_lbl.get_visible() and not mk.mask_c.get_visible()
+   and not mk.chan.get_visible()
+   and b5[0] == 255 and b5[(tw5 - 1) * 4] == 0,
+   "%s %s w=%d" % (b5[0], b5[(tw5 - 1) * 4], tw5))
+c5d = c5['collect']()
+ok("collect() 带上 mask_source=2（选区）",
+   c5d['mask_source'] == mod.MASK_SELECTION and c5d['mask_layer'] is None,
+   str((c5d.get('mask_source'), c5d.get('mask_layer'))))
+dlg5.destroy()
+pump(80)
+ok("关窗后临时预览层清理干净", not pv5_layers())
+
+# 计算对话框也带蒙版缩略图
+dlg6, c6 = mod.build_dialog('calc', im5, 'lb-plugin-calculations', tgt5)
+dlg6.show_all()
+pump(120)
+c6['mask'].use.set_active(True)
+c6['mask'].kind_c.set_active(1)
+pump(320)
+th6 = c6['preview'].thumbs
+ok("计算对话框：蒙版来源=图层蒙版，出现蒙版缩略图（全黑）",
+   'mask' in th6 and th6['mask']['surf'] is not None
+   and th6['mask']['buf'][0] == 0,
+   str(th6['mask']['buf'][:4] if th6['mask']['buf'] else None))
+ok("计算 collect() 带上 mask_source=1",
+   c6['collect']()['mask_source'] == mod.MASK_LAYER)
+dlg6.destroy()
+pump(60)
+
+# PDB：mask-source=2 选区
+if p_ai is not None:
+    fill(tgt5, (51, 51, 51, 255))
+    Gimp.Selection.none(im5)
+    im5.select_rectangle(Gimp.ChannelOps.REPLACE, 0, 0, 4, 8)
+    pump(40)
+    cfg = p_ai.create_config()
+    cfg.set_property('run-mode', Gimp.RunMode.NONINTERACTIVE)
+    cfg.set_property('image', im5)
+    cfg.set_core_object_array('drawables', [tgt5])
+    cfg.set_property('blend', BK.BLEND_INDEX['normal'])
+    cfg.set_property('opacity', 100.0)
+    cfg.set_property('target-channel', 0)
+    cfg.set_property('source-channel', BK.CH_GRAY)
+    cfg.set_property('source-image', -1)
+    cfg.set_property('source-layer', 'S5')
+    cfg.set_property('use-mask', True)
+    cfg.set_property('mask-source', 2)
+    res = p_ai.run(cfg)
+    ok("PDB mask-source=2：选区内混合、选区外不动",
+       res.index(0) == Gimp.PDBStatusType.SUCCESS
+       and abs(pixel(tgt5, 0, 0)[0] - luma5) <= 2
+       and pixel(tgt5, 7, 0)[0] == 51,
+       "%s / %s" % (pixel(tgt5, 0, 0), pixel(tgt5, 7, 0)))
+Gimp.Selection.none(im5)
+im5.delete()
 
 im.delete()
 img.delete()

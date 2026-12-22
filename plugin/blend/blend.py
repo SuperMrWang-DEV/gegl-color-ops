@@ -183,8 +183,8 @@ def read_selection_mask(image, rect):
         if sel is None:
             return None
         b = sel.bounds(image)
-        if not (b[0] and b[1]):                  # success, non_empty
-            return None
+        if not b[0] or not b[1]:                 # b[0]=成功, b[1]=non_empty
+            return None                          # (x1 可以是 0，不能拿 b[1] 当坐标)
         x, y, w, h = rect
         raw = sel.get_buffer().get(Gegl.Rectangle.new(x, y, w, h), 1.0,
                                    "Y float", Gegl.AbyssPolicy.NONE)
@@ -195,6 +195,65 @@ def read_selection_mask(image, rect):
         return m
     except Exception:
         return None                              # 选区读不到就按整幅算
+
+
+MASK_CHANNEL, MASK_LAYER, MASK_SELECTION = 0, 1, 2
+
+
+def _white_mask_rgba(w, h):
+    """全 1 蒙版（不限制任何像素）/ an all-ones mask that limits nothing."""
+    out = array.array('f', bytes(w * h * 16))
+    for i in range(0, w * h * 4, 4):
+        out[i] = out[i + 1] = out[i + 2] = out[i + 3] = 1.0
+    return out
+
+
+def read_mask_rgba(image, rect, layer, channel, source):
+    """读蒙版成 RGBA 浮点数组（长度 w*h*4），供混合内核使用。
+
+    source: 0 = 通道（图层 / 通道下拉）, 1 = 图层蒙版（layer 自己的蒙版，
+    没有蒙版时按全白 = 不限制）, 2 = 选区（当前 image 的活动选区；
+    没有选区时 GIMP 视为全选，蒙版全白）。
+    Read the mask as RGBA floats. source: 0 channel, 1 the layer's own mask
+    (missing mask = white), 2 the active selection (no selection = white)."""
+    x, y, w, h = rect
+    if source == MASK_SELECTION:
+        sel = read_selection_mask(image, rect)
+        out = array.array('f', bytes(w * h * 16))
+        if sel is None:
+            for i in range(0, w * h * 4, 4):
+                out[i] = out[i + 1] = out[i + 2] = out[i + 3] = 1.0
+            return out
+        for i in range(w * h):
+            v = sel[i]
+            j = i * 4
+            out[j] = out[j + 1] = out[j + 2] = v
+            out[j + 3] = 1.0
+        return out
+    if source == MASK_LAYER:
+        md = None
+        if layer is not None:
+            try:
+                md = layer.get_mask()
+            except Exception:
+                md = None
+        if md is None:
+            return _white_mask_rgba(w, h)
+        return read_rgba(md, rect)
+    if layer is None:
+        return _white_mask_rgba(w, h)
+    md, _mc = source_drawable(layer, channel)
+    return read_rgba(md, rect)
+
+
+def _invert_mask_rgba(mask):
+    """蒙版反相（只翻 RGB，alpha 保持 1）/ invert the mask RGB, alpha stays 1."""
+    out = array.array('f', mask)
+    for i in range(0, len(out), 4):
+        out[i] = 1.0 - out[i]
+        out[i + 1] = 1.0 - out[i + 1]
+        out[i + 2] = 1.0 - out[i + 2]
+    return out
 
 
 def load_grey_as_selection(image, rect, floats, name):
@@ -371,8 +430,8 @@ def compute_apply_image(image, drawable, p):
         aux = _invert_source_channel(aux, sch)
     mask = None
     if p['use_mask']:
-        mdrawable, mch = source_drawable(p['mask_layer'], p['mch'])
-        mask = read_rgba(mdrawable, rect)
+        mask = read_mask_rgba(image, rect, p['mask_layer'], p['mch'],
+                              p.get('mask_source', MASK_CHANNEL))
 
     out = blend_kernel.apply_image(inb, aux, mask, w * h,
                               p['blend'], p['tch'], sch,
@@ -421,9 +480,8 @@ def compute_calculations(image, drawable, p):
     b2 = read_rgba(d2, rect)
     mask = None
     if p['use_mask']:
-        md, mc = source_drawable(p['mask_layer'], p['mch'])
-        if md is not None:
-            mask = read_rgba(md, rect)
+        mask = read_mask_rgba(image, rect, p['mask_layer'], p['mch'],
+                              p.get('mask_source', MASK_CHANNEL))
 
     grey = blend_kernel.calculations(b1, b2, mask, iw * ih,
                                 c1, 1 if p['inv1'] else 0,
@@ -611,38 +669,106 @@ class _SourcePicker:
 
 
 class _MaskRow:
-    """PS 的 Mask 一栏：启用 + 图像 / 图层 / 通道 + 反相"""
+    """PS 的 Mask 一栏：启用 + 来源（通道 / 图层蒙版 / 选区）+ 反相。
+
+    图层蒙版列表自动收集所有打开图像里带蒙版的图层；选区用当前图像的活动
+    选区（没有选区时按全选 = 蒙版全白处理）。"""
 
     def __init__(self, image):
+        self.image = image
         self.use = _check(_("Enable mask"))
         self.use.set_tooltip_text(
-            _("Use one channel as a mask to limit the effect"))
+            _("Use a channel, a layer mask or the selection to limit the effect"))
+        self.kind_c = _combo([_("Channel"), _("Layer mask"), _("Selection")],
+                             0, 120)
+        self.kind_c.set_tooltip_text(
+            _("Mask source: a channel, a layer's mask, or the active selection"))
         self.picker = _SourcePicker(image)
         self.chan = _channel_combo()
+        self.mask_c = _combo([], -1, 250)
+        self.mask_c.set_tooltip_text(
+            _("Layer masks found in the open images"))
+        self.masks = []
+        self.sel_lbl = ST.label(_("Current selection"), cls='lb-dim')
+        self.sel_lbl.set_tooltip_text(
+            _("Uses the image's active selection; with no selection the mask "
+              "is fully white (whole image)"))
         self.inv = _check(_("Invert"))
         self.box = Gtk.Box.new(Gtk.Orientation.VERTICAL, 6)
         r1 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
         r1.add(_plabel("", 56))
         r1.add(self.use)
         self.box.add(r1)
-        r2 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 6)
+        r2 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 8)
         r2.add(_plabel("", 56))
-        r2.add(self.picker.img_c)
-        r2.add(self.picker.lay_c)
-        r2.add(self.chan)
+        r2.add(self.kind_c)
         r2.add(self.inv)
         self.box.add(r2)
+        r3 = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 6)
+        r3.add(_plabel("", 56))
+        r3.add(self.picker.img_c)
+        r3.add(self.picker.lay_c)
+        r3.add(self.chan)
+        r3.add(self.mask_c)
+        r3.add(self.sel_lbl)
+        self.box.add(r3)
+        for w in (self.mask_c, self.sel_lbl):
+            w.set_no_show_all(True)
+            w.hide()
+        self.kind_c.connect('changed', lambda *_a: self._on_kind())
         self.use.connect('toggled', lambda *_a: self.update())
+        self._reload_masks()
+        self.update()
+
+    def _reload_masks(self):
+        """收集所有打开图像里的图层蒙版，填进下拉。"""
+        self.masks = []
+        self.mask_c.get_model().clear()
+        for im in Gimp.get_images():
+            try:
+                iname = _SourcePicker._name(im)
+                layers = _all_layers(im)
+            except Exception:
+                continue
+            for lay in layers:
+                try:
+                    has = lay.get_mask() is not None
+                except Exception:
+                    has = False
+                if has:
+                    self.masks.append(lay)
+                    self.mask_c.append_text("%s · %s" % (iname, lay.get_name()))
+        self.mask_c.set_active(0 if self.masks else -1)
+
+    def _on_kind(self):
+        if self.kind_c.get_active() == MASK_LAYER:
+            self._reload_masks()
         self.update()
 
     def update(self):
         on = bool(self.use.get_active())
-        for w in (self.picker.img_c, self.picker.lay_c, self.chan, self.inv):
-            w.set_sensitive(on)
+        kind = self.kind_c.get_active()
+        chan_mode = (kind == MASK_CHANNEL)
+        self.kind_c.set_sensitive(on)
+        self.inv.set_sensitive(on)
+        for w in (self.picker.img_c, self.picker.lay_c, self.chan):
+            w.set_visible(chan_mode)
+            w.set_sensitive(on and chan_mode)
+        self.mask_c.set_visible(kind == MASK_LAYER)
+        self.mask_c.set_sensitive(on and kind == MASK_LAYER)
+        self.sel_lbl.set_visible(kind == MASK_SELECTION)
+        self.sel_lbl.set_sensitive(on and kind == MASK_SELECTION)
 
     def get(self):
+        kind = self.kind_c.get_active()
         _img, layer = self.picker.get()
-        return layer, self.chan.get_active()
+        if kind == MASK_LAYER:
+            idx = self.mask_c.get_active()
+            mlay = self.masks[idx] if 0 <= idx < len(self.masks) else None
+            return mlay, blend_kernel.CH_MASK, MASK_LAYER
+        if kind == MASK_SELECTION:
+            return None, 0, MASK_SELECTION
+        return layer, self.chan.get_active(), MASK_CHANNEL
 
 
 def _blend_row(card):
@@ -775,6 +901,7 @@ class _Preview:
         self.pending = False
         self.collect = None
         self.thumbs = {}
+        self.cols = {}
         self.active = []
         try:
             self.active = list(image.get_selected_layers() or [])
@@ -810,15 +937,43 @@ class _Preview:
         t = self.thumbs.get(key)
         if t is None:
             return
-        surf, buf, tw, th = packed
-        t['surf'], t['buf'], t['w'], t['h'] = surf, buf, tw, th
+        if packed is None:
+            t['surf'] = None
+            t['buf'] = None
+            t['w'] = t['h'] = 0
+        else:
+            surf, buf, tw, th = packed
+            t['surf'], t['buf'], t['w'], t['h'] = surf, buf, tw, th
         try:
             t['area'].queue_draw()
         except Exception:
             pass
 
+    def _show_col(self, key, on):
+        col = self.cols.get(key)
+        if col is not None:
+            try:
+                if bool(col.get_visible()) != bool(on):
+                    col.set_visible(bool(on))
+            except Exception:
+                pass
+
+    def _refresh_mask_thumb(self, p, rect):
+        """蒙版缩略图：蒙版启用时显示实际用的蒙版（反相之后）。"""
+        if not p['use_mask']:
+            self._set_thumb('mask', None)
+            self._show_col('mask', False)
+            return
+        w, h = rect[2], rect[3]
+        m = read_mask_rgba(self.image, rect, p['mask_layer'], p['mch'],
+                           p.get('mask_source', MASK_CHANNEL))
+        if p.get('inv_mask'):
+            m = _invert_mask_rgba(m)
+        self._set_thumb('mask', _surface_grey(m, w, h, blend_kernel.CH_GRAY))
+        self._show_col('mask', True)
+
     def _clear_thumbs(self):
-        for t in self.thumbs.values():
+        for key, t in self.thumbs.items():
             t['surf'] = None
             t['buf'] = None
             t['w'] = t['h'] = 0
@@ -826,6 +981,7 @@ class _Preview:
                 t['area'].queue_draw()
             except Exception:
                 pass
+        self._show_col('mask', False)
 
     # -- 调度 -----------------------------------------------------------------
     def schedule(self):
@@ -877,6 +1033,7 @@ class _Preview:
                                                        self.drawable, p)
             w, h = rect[2], rect[3]
             self._set_thumb('src', _surface_grey(aux, w, h, p['sch']))
+            self._refresh_mask_thumb(p, rect)
             self._set_thumb('res', _surface_rgb(out, w, h))
             if p['result'] == 0:
                 self._show_layer('copy', rect, out)
@@ -893,6 +1050,7 @@ class _Preview:
                 g2 = _invert_source_channel(g2, p['ch2'])
             self._set_thumb('s1', _surface_grey(g1, iw, ih, p['ch1']))
             self._set_thumb('s2', _surface_grey(g2, iw, ih, p['ch2']))
+            self._refresh_mask_thumb(p, rect)
             self._set_thumb('res',
                             _surface_grey(grey, iw, ih, blend_kernel.CH_RED))
             if p['result'] == 3:
@@ -1010,6 +1168,10 @@ def _add_preview_section(body, kind, image, drawable, dlg, triggers,
         col.add(area)
         tcol.add(col)
         pv.add_thumb(key, area)
+        pv.cols[key] = col
+    if 'mask' in pv.cols:
+        pv.cols['mask'].set_no_show_all(True)
+        pv.cols['mask'].hide()
 
     if not pv.enabled:
         chk.set_active(False)
@@ -1114,7 +1276,7 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
 
         def collect():
             _img, layer = src.get()
-            mlayer, mch = mask.get()
+            mlayer, mch, msrc = mask.get()
             return dict(blend=blend_c.get_active(),
                         opacity=opacity.get_value(),
                         scale=scale_n.get_value(),
@@ -1126,6 +1288,7 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
                         use_mask=bool(mask.use.get_active()),
                         mask_layer=mlayer,
                         mch=mch,
+                        mask_source=msrc,
                         inv_mask=bool(mask.inv.get_active()),
                         keep_transp=bool(keep.get_active()),
                         result=res_c.get_active())
@@ -1141,9 +1304,10 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
             body, 'apply', image, drawable, dlg,
             [src.img_c, src.lay_c, schan, inv_src, blend_c, opacity, keep,
              scale_n, offset_n, target_c, res_c,
-             mask.use, mask.picker.img_c, mask.picker.lay_c, mask.chan,
-             mask.inv],
-            [('src', _("Source channel")), ('res', _("Result preview"))],
+             mask.use, mask.kind_c, mask.mask_c, mask.picker.img_c,
+             mask.picker.lay_c, mask.chan, mask.inv],
+            [('src', _("Source channel")), ('mask', _("Mask preview")),
+             ('res', _("Result preview"))],
             ctx)
         return dlg, ctx
 
@@ -1201,7 +1365,7 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
         (s1, c1, i1), (s2, c2, i2) = srcs
         _i1, l1 = s1.get()
         _i2, l2 = s2.get()
-        mlayer, mch = mask.get()
+        mlayer, mch, msrc = mask.get()
         return dict(ch1=c1.get_active(), inv1=bool(i1.get_active()),
                     s1_layer=l1, ch2=c2.get_active(),
                     inv2=bool(i2.get_active()), s2_layer=l2,
@@ -1209,7 +1373,8 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
                     scale=scale_n.get_value(), offset=offset_n.get_value(),
                     use_mask=bool(mask.use.get_active()),
                     mask_layer=mlayer,
-                    mch=mch, inv_mask=bool(mask.inv.get_active()),
+                    mch=mch, mask_source=msrc,
+                    inv_mask=bool(mask.inv.get_active()),
                     scope=range_c.get_active(), result=res_c.get_active(),
                     load_selection=bool(load_sel.get_active()))
     ctx.update({
@@ -1225,9 +1390,10 @@ def build_dialog(kind, image, proc_name=None, drawable=None):
         [srcs[0][0].img_c, srcs[0][0].lay_c, srcs[0][1], srcs[0][2],
          srcs[1][0].img_c, srcs[1][0].lay_c, srcs[1][1], srcs[1][2],
          blend_c, opacity, scale_n, offset_n, res_c, range_c, load_sel,
-         mask.use, mask.picker.img_c, mask.picker.lay_c, mask.chan, mask.inv],
+         mask.use, mask.kind_c, mask.mask_c, mask.picker.img_c,
+         mask.picker.lay_c, mask.chan, mask.inv],
         [('s1', _("Source 1 channel")), ('s2', _("Source 2 channel")),
-         ('res', _("Result preview"))],
+         ('mask', _("Mask preview")), ('res', _("Result preview"))],
         ctx)
     return dlg, ctx
 
@@ -1307,6 +1473,7 @@ class PsBlend(Gimp.PlugIn):
                         use_mask=cfg.get_property('use-mask'),
                         mask_layer=mlay,
                         mch=cfg.get_property('mask-channel'),
+                        mask_source=cfg.get_property('mask-source'),
                         inv_mask=cfg.get_property('invert-mask'),
                         keep_transp=cfg.get_property('preserve-transparency'),
                         result=cfg.get_property('result'))
@@ -1337,6 +1504,7 @@ class PsBlend(Gimp.PlugIn):
                         use_mask=cfg.get_property('use-mask'),
                         mask_layer=mlay,
                         mch=cfg.get_property('mask-channel'),
+                        mask_source=cfg.get_property('mask-source'),
                         inv_mask=cfg.get_property('invert-mask'),
                         result=cfg.get_property('result'),
                         scope=cfg.get_property('scope'),
@@ -1426,6 +1594,10 @@ class PsBlend(Gimp.PlugIn):
                 "invert-source", _("Invert source"),
                 _("Invert the source channel before blending"),
                 False, GObject.ParamFlags.READWRITE)
+            procedure.add_int_argument(
+                "mask-source", _("Mask source"),
+                _("0 channel, 1 layer mask, 2 selection"),
+                0, 2, 0, GObject.ParamFlags.READWRITE)
         else:
             procedure.set_documentation(
                 _("Calculations: blend two channels from any open image "
@@ -1498,6 +1670,10 @@ class PsBlend(Gimp.PlugIn):
                 "load-selection", _("Load result as selection"),
                 _("Also load the computed grey as the image selection"),
                 False, GObject.ParamFlags.READWRITE)
+            procedure.add_int_argument(
+                "mask-source", _("Mask source"),
+                _("0 channel, 1 layer mask, 2 selection"),
+                0, 2, 0, GObject.ParamFlags.READWRITE)
         return procedure
 
 

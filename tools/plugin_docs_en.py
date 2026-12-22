@@ -4994,8 +4994,10 @@ PLUGIN_EN["apply-image"] = dict(
       <div class="dl-head"><h3>The four Photoshop sections</h3><span class="pill">Source / Blend / Mask / Result</span></div>
       <p>The dialog follows Photoshop's top-to-bottom order: <b>Source</b> (image · layer ·
          channel · Invert) → <b>Blend</b> (26 blend modes in Photoshop order · opacity ·
-         Preserve Transparency · scale / offset) → <b>Mask</b> (Enable mask · image / layer /
-         channel · invert; the three pickers only light up once the box is ticked) →
+         Preserve Transparency · scale / offset) → <b>Mask</b> (Enable mask · source: Channel / Layer mask / Selection · Invert; Channel
+         mode picks image / layer / channel, Layer mask mode lists every layer with a mask
+         across the open images, Selection mode uses the active selection — with no
+         selection the mask is fully white) →
          <b>Result</b> (target channel RGB / R / G / B / Alpha · output "Write to current
          layer" or "New grey layer").</p>
       <p>Mode names and order come straight from the same table the GEGL operator uses:
@@ -5006,9 +5008,9 @@ PLUGIN_EN["apply-image"] = dict(
       <p><b>Preview</b>: a vertical Preview card on the right of the dialog has "Preview on
          canvas" ticked by default — a temporary layer sits above the target layer on the
          canvas and follows any control change after ~0.14 s; unticking the box or closing
-         the dialog removes it without touching the real layer. Two thumbnails stacked
-         below show the source channel (after inversion) and the computed result, refreshed
-         with the controls.</p>
+         the dialog removes it without touching the real layer. Thumbnails stacked below show the source
+         channel (after inversion), the mask (only while enabled, after inversion) and the
+         computed result, refreshed with the controls.</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>How this differs from the operator</h3><span class="pill">lb:apply-image</span></div>
@@ -5030,15 +5032,17 @@ PLUGIN_EN["apply-image"] = dict(
       <div class="dl-head"><h3>State, PDB and regression</h3><span class="pill">check_blend_ui.py</span></div>
       <p>Non-interactively, call the PDB procedure directly: channels and target channels
          are integers 0…5 / 0…4 and blend mode 2 = Multiply, 9 = Linear Dodge (Add),
-         20 = Subtract (Photoshop order). <code>invert-source</code> is appended at the end
-         of the argument list so scripts passing positional arguments keep working.</p>
+         20 = Subtract (Photoshop order). <code>invert-source</code> and <code>mask-source</code>
+         (0 channel, 1 layer mask, 2 selection) are appended at the end of the argument list
+         so scripts passing positional arguments keep working.</p>
       <p><code>tools/check_blend_ui.py</code> covers: procedure registration and the
          "(UI)" label split, both menu_map links (plug-in vs operator page), Photoshop
          section order, defaults and control linkage, real pixels with an inverted source
          channel (Gray / Red / Blue), a non-interactive PDB run with
          <code>invert-source</code>, and the live preview (temp layer updates / toggle
          removal / cleanup on close, real layer untouched; right-hand vertical preview
-         card and source-channel / result thumbnails).</p>
+         card, mask source list / selection handling and mask / source-channel / result
+         thumbnails; 116 checks in all).</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>Output and transparency</h3><span class="pill">pixels in place</span></div>

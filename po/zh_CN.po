@@ -6606,3 +6606,27 @@ msgstr "把计算结果实时显示在图像上（临时图层，关闭对话框
 msgid "Result preview"
 msgstr "结果预览"
 
+
+msgid "Mask preview"
+msgstr "蒙版预览"
+
+msgid "Current selection"
+msgstr "当前选区"
+
+msgid "Use a channel, a layer mask or the selection to limit the effect"
+msgstr "用通道、图层蒙版或选区限制作用范围"
+
+msgid "Mask source: a channel, a layer's mask, or the active selection"
+msgstr "蒙版来源：通道、某个图层的蒙版，或当前活动选区"
+
+msgid "Layer masks found in the open images"
+msgstr "列出所有打开图像里带蒙版的图层"
+
+msgid "Uses the image's active selection; with no selection the mask is fully white (whole image)"
+msgstr "使用当前图像的活动选区；没有选区时蒙版全白（整幅图像）"
+
+msgid "Mask source"
+msgstr "蒙版来源"
+
+msgid "0 channel, 1 layer mask, 2 selection"
+msgstr "0 通道，1 图层蒙版，2 选区"

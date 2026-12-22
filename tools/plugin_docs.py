@@ -5659,7 +5659,7 @@ PAGES.append(dict(
     pdb='lb-plugin-apply-image(image, drawable, blend, opacity, scale, offset, '
         'target-channel, source-channel, source-image, source-layer, use-mask, '
         'mask-image, mask-layer, mask-channel, invert-mask, '
-        'preserve-transparency, result, invert-source)',
+        'preserve-transparency, result, invert-source, mask-source)',
     lede="""Photoshop 的「图像 → 应用图像」做成 GIMP 3 插件：源可以是任意打开图像
     的任意图层 / 通道（灰度、R、G、B、Alpha、图层蒙版），可先反相；配混合模式、
     不透明度、缩放 / 补偿（只在加法与减法时可用），还能拿第三张图当蒙版；结果
@@ -5669,7 +5669,7 @@ PAGES.append(dict(
       <div class="dl-head"><h3>PS 版式四区</h3><span class="pill">源 / 混合 / 蒙版 / 结果</span></div>
       <p>对话框按 Photoshop 的顺序分区：<b>源</b>（图像 · 图层 · 通道 · 反相）→
          <b>混合</b>（混合模式 26 种 PS 顺序 · 不透明度 · 保留透明区域 · 缩放 / 补偿）→
-         <b>蒙版</b>（启用蒙版 · 图像 / 图层 / 通道 · 反相，勾上才启用下面三个控件）→
+         <b>蒙版</b>（启用蒙版 · 来源三选一：通道 / 图层蒙版 / 选区 · 反相；通道模式选图像 / 图层 / 通道，图层蒙版模式从列表里挑任意打开图像带蒙版的图层，选区模式直接用当前活动选区，没有选区按全选处理）→
          <b>结果</b>（目标通道 RGB / R / G / B / Alpha · 输出「写入当前图层」或
          「新建灰度图层」）。</p>
       <p>混合模式的名称、顺序与 GEGL 算子同一张表：Normal、Darken、Multiply、
@@ -5678,8 +5678,8 @@ PAGES.append(dict(
          <b>Subtract</b> 时可编辑，其余模式自动变灰。</p>
       <p><b>预览</b>：对话框右侧是一列竖排「预览」卡片——顶部「画布实时预览」默认勾上，
          在主画布目标图层上方挂一条临时预览层，改任一控件约 0.14 秒后跟着变，关掉开关
-         或关窗即移除，原图层像素不动；下面自上而下两张缩略图分别显示源通道（反相之后）
-         和计算结果，改选项同步刷新。</p>
+         或关窗即移除，原图层像素不动；下面自上而下排列缩略图：源通道（反相之后）、
+         蒙版（启用时出现，显示反相之后的实际蒙版）和计算结果，改选项同步刷新。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:apply-image</span></div>
@@ -5730,7 +5730,7 @@ PAGES.append(dict(
         'source1-image, source1-layer, source2-channel, invert-source2, '
         'source2-image, source2-layer, blend, opacity, scale, offset, use-mask, '
         'mask-image, mask-layer, mask-channel, invert-mask, result, scope, '
-        'load-selection)',
+        'load-selection, mask-source)',
     lede="""Photoshop 的「图像 → 计算」做成 GIMP 3 插件：两个通道源各自可选任意
     打开图像的图层与通道（灰度 / R / G / B / Alpha / 图层蒙版，可分别反相），
     按 26 种混合模式与不透明度混合，再加第三张图的蒙版；结果可以是选区、新建
@@ -5740,14 +5740,14 @@ PAGES.append(dict(
       <div class="dl-head"><h3>PS 版式五区</h3><span class="pill">源 1 · 源 2 · 混合 · 蒙版 · 结果</span></div>
       <p>对话框按 Photoshop 从上到下排列：<b>源 1</b> 与 <b>源 2</b> 各有「图像 · 图层 ·
          通道 · 反相」两行，两个源互相独立可换图换层；<b>混合</b> 给 26 种模式、不透明度、
-         缩放 / 补偿（仅加法与减法可调）；<b>蒙版</b> 用第三张图的任意通道并支持反相；
+         缩放 / 补偿（仅加法与减法可调）；<b>蒙版</b> 来源可选通道（任意打开图像的图层 / 通道）、图层蒙版（列表列出所有打开图像带蒙版的图层）或当前选区，并支持反相；
          <b>结果</b> 一行选写入目标（选区 / 新建 Alpha 通道 / 新建灰度图层 / 写入图层
          Alpha）与范围（整幅图层 / 仅选区），下方还有「同时载入为选区」开关。</p>
       <p>与「应用图像」一样，混合模式下拉与中文名、通道下拉顺序都和 GEGL 算子同一张表。</p>
       <p><b>预览</b>：对话框右侧竖排「预览」卡片，顶部默认勾上「画布实时预览」，目标图层
          上方挂临时预览层随控件实时刷新（选区 / 新通道结果以灰度临时层显示，图层 Alpha
-         则是乘上灰度的目标副本）；下面自上而下三张缩略图分别是源 1 通道（反相之后）、
-         源 2 通道与结果。关掉开关或关窗即移除，原图层像素不动。</p>
+         则是乘上灰度的目标副本）；下面自上而下排列源 1 通道（反相之后）、源 2 通道、
+         蒙版（启用时出现，反相之后的实际蒙版）与结果四张缩略图。关掉开关或关窗即移除，原图层像素不动。</p>
     </div>
     <div class="dl">
       <div class="dl-head"><h3>和算子的分工</h3><span class="pill">lb:calculations</span></div>
