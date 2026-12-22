@@ -3142,6 +3142,17 @@ PLUGIN_SPECS = [
                   "也可写入本层。",
              shared=["lb_style.py", "live_canvas.py"],
              pdb="lb-plugin-point-color(image, drawable, params, output)"),
+        dict(key="combo", ops=[],
+             name="gegl-color-ops-plugin-combo.zip",
+             src_dir=os.path.join(ROOT, "plugin", "combo"),
+             py="combo.py", menu="Combo",
+             menus="    SuperMrWang → Tools → Combo → 组合面板…",
+             desc="Combo：把 GIMP 常用操作收进一个面板——图层 8 项、选区 7 项、"
+                  "蒙版 6 项、变换 4 项和图像 5 项，共 30 个按钮。点一下就作用于"
+                  "当前顶层图层，每步一个 undo group；同样可用 PDB 的 action 参数"
+                  "非交互调用。",
+             shared=["lb_style.py"],
+             pdb="lb-plugin-combo(image, drawable, action)"),
         dict(key="luminosity", ops=[],
              name="gegl-color-ops-plugin-luminosity-mask.zip",
              src_dir=os.path.join(ROOT, "plugin", "luminosity-mask"),

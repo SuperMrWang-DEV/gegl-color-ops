@@ -6636,3 +6636,258 @@ msgstr "通道预览"
 
 msgid "Enable mask to preview"
 msgstr "启用蒙版后预览"
+
+msgid "Transform"
+msgstr "变换"
+
+msgid "Combo"
+msgstr "组合面板"
+
+msgid "Click a button to act on the current layer; every step is one undo group."
+msgstr "点按钮即作用于当前图层；每一步都是一次可撤销操作。"
+
+msgid "Select a raster layer first"
+msgstr "请先选择一个栅格图层"
+
+msgid "Use a top-level layer (merge the group first)"
+msgstr "请使用顶层图层（先合并图层组）"
+
+msgid "Done: %s"
+msgstr "完成：%s"
+
+msgid "One-click GIMP actions on the current image / layer"
+msgstr "对当前图像 / 图层的一键 GIMP 操作"
+
+msgid "Combo…"
+msgstr "组合面板…"
+
+msgid "One-click panel of common GIMP layer / selection / mask / transform / image actions"
+msgstr "集成 GIMP 常用图层 / 选区 / 蒙版 / 变换 / 图像操作的一键面板"
+
+msgid "A TK9-Combo-style panel: click a button to run a common GIMP action on the current top-level layer; each action is one undo group. The same actions can be called non-interactively."
+msgstr "TK9 Combo 风格面板：点按钮即在当前顶层图层上执行常用 GIMP 操作，每步一次撤销分组；同样动作可非交互调用。"
+
+msgid "Action"
+msgstr "动作"
+
+msgid "Action key, e.g. duplicate-layer"
+msgstr "动作名，例如 duplicate-layer"
+
+msgid "Duplicate layer"
+msgstr "复制图层"
+
+msgid "Copy the current layer and place it above"
+msgstr "复制当前图层并放到上方"
+
+msgid "Merge down"
+msgstr "向下合并"
+
+msgid "Merge the current layer into the one below"
+msgstr "把当前图层合并到下方图层"
+
+msgid "Merge visible"
+msgstr "合并可见图层"
+
+msgid "Merge all visible layers into one"
+msgstr "把所有可见图层合并为一个"
+
+msgid "Flatten image"
+msgstr "拼合图像"
+
+msgid "Flatten the image onto the background colour"
+msgstr "把图像拼合到背景色上"
+
+msgid "New transparent layer"
+msgstr "新建透明图层"
+
+msgid "Add a transparent layer at the top of the image"
+msgstr "在图像顶部新建一个透明图层"
+
+msgid "Layer to image size"
+msgstr "图层扩到画布大小"
+
+msgid "Resize the layer to cover the whole canvas"
+msgstr "把图层放大到覆盖整幅画布"
+
+msgid "Crop layer to selection"
+msgstr "图层裁到选区"
+
+msgid "Shrink the layer to the active selection"
+msgstr "把图层缩小到当前选区范围"
+
+msgid "Delete layer"
+msgstr "删除图层"
+
+msgid "Remove the current layer (disabled for the last layer)"
+msgstr "删除当前图层（仅剩一层时不可用）"
+
+msgid "Select all"
+msgstr "全选"
+
+msgid "Select the whole image"
+msgstr "选中整幅图像"
+
+msgid "Select none"
+msgstr "取消选择"
+
+msgid "Clear the selection"
+msgstr "清除选区"
+
+msgid "Invert selection"
+msgstr "反选选区"
+
+msgid "Swap selected and unselected pixels"
+msgstr "交换选中与未选中的像素"
+
+msgid "Feather 8 px"
+msgstr "羽化 8 像素"
+
+msgid "Feather the selection by 8 px"
+msgstr "把选区羽化 8 像素"
+
+msgid "Grow 4 px"
+msgstr "扩大 4 像素"
+
+msgid "Grow the selection by 4 px"
+msgstr "把选区扩大 4 像素"
+
+msgid "Shrink 4 px"
+msgstr "缩小 4 像素"
+
+msgid "Shrink the selection by 4 px"
+msgstr "把选区缩小 4 像素"
+
+msgid "Selection to channel"
+msgstr "选区转通道"
+
+msgid "Save the active selection as a new channel"
+msgstr "把当前选区存成一条新通道"
+
+msgid "Add white mask"
+msgstr "添加白色蒙版"
+
+msgid "Add an all-white layer mask (nothing hidden)"
+msgstr "添加全白图层蒙版（不隐藏任何内容）"
+
+msgid "Add black mask"
+msgstr "添加黑色蒙版"
+
+msgid "Add an all-black layer mask (everything hidden)"
+msgstr "添加全黑图层蒙版（全部隐藏）"
+
+msgid "Add selection mask"
+msgstr "用选区添加蒙版"
+
+msgid "Turn the active selection into a layer mask"
+msgstr "把当前选区变成图层蒙版"
+
+msgid "Apply mask"
+msgstr "应用蒙版"
+
+msgid "Bake the mask into the layer pixels and remove it"
+msgstr "把蒙版烘进图层像素并移除"
+
+msgid "Delete mask"
+msgstr "删除蒙版"
+
+msgid "Discard the layer mask without changing pixels"
+msgstr "丢弃图层蒙版，不改像素"
+
+msgid "Show / hide mask"
+msgstr "显示 / 隐藏蒙版"
+
+msgid "Toggle mask display without changing pixels"
+msgstr "切换蒙版显示，不改像素"
+
+msgid "Rotate 90° CW"
+msgstr "顺时针旋转 90°"
+
+msgid "Rotate the current layer 90 degrees clockwise"
+msgstr "把当前图层顺时针旋转 90 度"
+
+msgid "Rotate 180°"
+msgstr "旋转 180°"
+
+msgid "Rotate the current layer 180 degrees"
+msgstr "把当前图层旋转 180 度"
+
+msgid "Flip horizontal"
+msgstr "水平翻转"
+
+msgid "Mirror the layer left to right"
+msgstr "左右镜像图层"
+
+msgid "Flip vertical"
+msgstr "垂直翻转"
+
+msgid "Mirror the layer top to bottom"
+msgstr "上下镜像图层"
+
+msgid "Duplicate image"
+msgstr "复制图像"
+
+msgid "Open a copy of the current image in a new window"
+msgstr "在新窗口打开当前图像的副本"
+
+msgid "Crop image to selection"
+msgstr "图像裁到选区"
+
+msgid "Crop the canvas to the active selection"
+msgstr "把画布裁到当前选区"
+
+msgid "Auto-crop image"
+msgstr "自动裁剪图像"
+
+msgid "Crop the canvas to the non-background content"
+msgstr "把画布裁到非背景内容"
+
+msgid "Fit canvas to layers"
+msgstr "画布适配图层"
+
+msgid "Resize the canvas so all layers fit"
+msgstr "调整画布大小使所有图层都装得下"
+
+msgid "Copy visible"
+msgstr "拷贝可见"
+
+msgid "Copy the merged visible pixels to the clipboard"
+msgstr "把合并后的可见像素复制到剪贴板"
+
+msgid "Unknown action: %s"
+msgstr "未知动作：%s"
+
+msgid " copy"
+msgstr " 副本"
+
+msgid "No layer below to merge into"
+msgstr "下方没有可合并的图层"
+
+msgid "%s failed: %s"
+msgstr "%s 失败：%s"
+
+msgid "No image open"
+msgstr "没有打开的图像"
+
+msgid "New layer"
+msgstr "新建图层"
+
+msgid "Only RGB / grayscale images are supported"
+msgstr "只支持 RGB / 灰度图像"
+
+msgid "No active selection"
+msgstr "没有活动选区"
+
+msgid "Selection does not intersect the layer"
+msgstr "选区与该图层没有交集"
+
+msgid "Cannot delete the only layer"
+msgstr "不能删除唯一的图层"
+
+msgid "Layer already has a mask"
+msgstr "图层已有蒙版"
+
+msgid "Layer has no mask"
+msgstr "图层没有蒙版"
+
+msgid "Nothing to copy"
+msgstr "没有可复制的内容"

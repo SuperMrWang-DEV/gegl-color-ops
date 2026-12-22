@@ -584,6 +584,7 @@ def _build():
         ("lb-plugin-tricks-faded", "褪色胶片(UI)…", "Faded film (UI)…", "tricks"),
         ("lb-plugin-super-palette", "超级色板…", "Super palette…", "super-palette"),
         ("lb-plugin-gradient-editor", "渐变编辑器…", "Gradient Editor…", "gradient-editor"),
+        ("lb-plugin-combo", "组合面板…", "Combo…", "combo"),
     ]
     groups.append({
         "name": "Tools", "en": "Tools", "paired": False,

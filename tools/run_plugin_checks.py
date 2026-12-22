@@ -70,6 +70,8 @@ SUITES = [
     ("check_point_color_ui", "gimp"),
     # 应用图像 / 计算：PS 版式对话框 + 插件/算子区分 + 源反相
     ("check_blend_ui", "gimp"),
+    # Combo：GIMP 常用图层 / 选区 / 蒙版 / 变换 / 图像操作一键面板
+    ("check_combo_ui", "gimp"),
     # 「以插件界面编辑」入口：要真插件进程才能拿 Gimp.get_pdb()
     ("check_edit_filter", "python"),
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）

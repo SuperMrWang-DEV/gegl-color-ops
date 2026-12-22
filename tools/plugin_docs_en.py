@@ -5126,6 +5126,39 @@ PLUGIN_EN["calculations"] = dict(
 )
 
 
+PLUGIN_EN["combo"] = dict(
+    lede="""A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
+   transform / image commands gathered into 30 one-click buttons. Each click acts on
+   the current top-level layer and forms one undo group, so Ctrl+Z steps back normally.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Five groups, 30 buttons</h3><span class="pill">Tools</span></div>
+      <p><b>Layer</b> — duplicate, merge down, merge visible, flatten, new transparent
+         layer, layer to image size, crop layer to selection, delete layer.<br>
+         <b>Selection</b> — all / none / invert, feather 8 px, grow / shrink 4 px,
+         selection to channel.<br>
+         <b>Mask</b> — add white / black / selection mask, apply / delete / toggle mask.<br>
+         <b>Transform</b> — rotate 90° / 180°, flip horizontal / vertical.<br>
+         <b>Image</b> — duplicate image, crop to selection, auto-crop, fit canvas to
+         layers, copy visible.</p>
+      <p>Every action is wrapped in <code>undo_group_start/end</code> and followed by a
+         display flush, so the built-in Undo/Redo history works as usual. The panel
+         stays open between clicks; a status line reports what just ran.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Scripting</h3><span class="pill">PDB</span></div>
+      <p><code>lb-plugin-combo(image, drawable, action)</code> takes the same action key
+         as the buttons (for example <code>duplicate-layer</code> or
+         <code>mask-white</code>) in non-interactive mode. Image-level actions such as
+         <code>flatten</code> and <code>duplicate-image</code> ignore the drawable.
+         Top-level raster layers only — merge a group before using the panel.</p>
+      <p>The 44-check regression <code>tools/check_combo_ui.py</code> covers all 30
+         buttons, real layer / selection / mask / transform / image effects, button
+         clicks, and the non-interactive PDB.</p>
+    </div>
+  </div>""",
+)
+
 PLUGIN_EN["point-color"] = dict(
     lede="""The RAW editor's Point Color: pick one colour with the eyedropper and three
    independent range sliders decide which pixels are close enough in hue / saturation /

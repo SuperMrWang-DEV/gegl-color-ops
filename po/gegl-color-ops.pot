@@ -11,6 +11,7 @@ msgstr ""
 #: ops/add-noise/add-noise.c:39
 #: ops/color-warp/color-warp.c:83
 #: ops/k-sharpen/k-sharpen.c:59
+#: ops/point-color/point-color.c:85
 #: ops/unsharp-mask/unsharp-mask.c:45
 msgid "Amount"
 msgstr ""
@@ -182,8 +183,9 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:91
 #: ops/calculations/calculations.c:101
-#: plugin/blend/blend.py:977
-#: plugin/blend/blend.py:1059
+#: plugin/blend/blend.py:777
+#: plugin/blend/blend.py:1557
+#: plugin/blend/blend.py:1643
 msgid "Blend mode"
 msgstr ""
 
@@ -195,23 +197,26 @@ msgstr ""
 #: ops/calculations/calculations.c:109
 #: ops/lens-correction/lens-correction.c:71
 #: ops/procedural-texture/procedural-texture.c:59
-#: plugin/blend/blend.py:984
-#: plugin/blend/blend.py:1066
+#: plugin/blend/blend.py:793
+#: plugin/blend/blend.py:1564
+#: plugin/blend/blend.py:1650
 msgid "Scale"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:100
 #: ops/calculations/calculations.c:110
-#: plugin/blend/blend.py:985
-#: plugin/blend/blend.py:1067
+#: plugin/blend/blend.py:796
+#: plugin/blend/blend.py:1565
+#: plugin/blend/blend.py:1651
 msgid "Add/Subtract only: result = (A ± B) / scale + offset"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:103
 #: ops/calculations/calculations.c:113
 #: ops/exposure/lb-exposure.c:57
-#: plugin/blend/blend.py:988
-#: plugin/blend/blend.py:1070
+#: plugin/blend/blend.py:797
+#: plugin/blend/blend.py:1568
+#: plugin/blend/blend.py:1654
 msgid "Offset"
 msgstr ""
 
@@ -222,8 +227,9 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:107
 #: ops/calculations/calculations.c:117
-#: plugin/blend/blend.py:980
-#: plugin/blend/blend.py:1062
+#: plugin/blend/blend.py:782
+#: plugin/blend/blend.py:1560
+#: plugin/blend/blend.py:1646
 msgid "Opacity"
 msgstr ""
 
@@ -232,7 +238,8 @@ msgid "Blend strength, 0 = untouched target, 100 = full blend"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:111
-#: plugin/blend/blend.py:991
+#: plugin/blend/blend.py:1283
+#: plugin/blend/blend.py:1571
 msgid "Target channel"
 msgstr ""
 
@@ -242,7 +249,7 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:115
 #: plugin/alpha-curves/alpha-curves.py:252
-#: plugin/blend/blend.py:994
+#: plugin/blend/blend.py:1574
 msgid "Source channel"
 msgstr ""
 
@@ -252,8 +259,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:119
 #: ops/calculations/calculations.c:121
-#: plugin/blend/blend.py:1003
-#: plugin/blend/blend.py:1073
+#: plugin/blend/blend.py:1583
+#: plugin/blend/blend.py:1657
 msgid "Use mask"
 msgstr ""
 
@@ -271,8 +278,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:125
 #: ops/calculations/calculations.c:124
-#: plugin/blend/blend.py:1012
-#: plugin/blend/blend.py:1082
+#: plugin/blend/blend.py:1592
+#: plugin/blend/blend.py:1666
 msgid "Mask channel"
 msgstr ""
 
@@ -282,8 +289,8 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:129
 #: ops/calculations/calculations.c:128
-#: plugin/blend/blend.py:1015
-#: plugin/blend/blend.py:1085
+#: plugin/blend/blend.py:1595
+#: plugin/blend/blend.py:1669
 msgid "Invert mask"
 msgstr ""
 
@@ -293,7 +300,8 @@ msgid "Use the inverted mask value"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:132
-#: plugin/blend/blend.py:1019
+#: plugin/blend/blend.py:1261
+#: plugin/blend/blend.py:1599
 msgid "Preserve transparency"
 msgstr ""
 
@@ -308,6 +316,7 @@ msgstr ""
 #: ops/min-mid-max/min-mid-max.c:48
 #: plugin/bg-eraser/bg-eraser.py:314
 #: plugin/bg-eraser/bg-eraser.py:457
+#: plugin/blend/blend.py:1285
 #: plugin/channel-mixer/channel-mixer.py:291
 #: plugin/clarity-dehaze/clarity-dehaze.py:338
 #: plugin/curves/curves.py:1328
@@ -315,6 +324,7 @@ msgstr ""
 #: plugin/lens-correction/lens-correction.py:382
 #: plugin/mesh-warp/mesh-warp.py:393
 #: plugin/mesh-warp/mesh-warp.py:1005
+#: plugin/point-color/point-color.py:806
 #: plugin/puppet-warp/puppet-warp.py:419
 #: plugin/puppet-warp/puppet-warp.py:747
 #: plugin/refine-mask/refine-mask.py:481
@@ -331,6 +341,7 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:485
 #: ops/match-color/match-color.c:939
+#: plugin/blend/blend.py:1243
 msgid "Source"
 msgstr ""
 
@@ -340,7 +351,9 @@ msgstr ""
 
 #: ops/apply-image/apply-image.c:490
 #: ops/apply-image/apply-image.c:495
-#: plugin/blend/blend.py:386
+#: plugin/blend/blend.py:459
+#: plugin/blend/blend.py:1213
+#: plugin/blend/blend.py:1225
 msgid "Apply Image"
 msgstr ""
 
@@ -583,7 +596,7 @@ msgid "Mask (alpha)"
 msgstr ""
 
 #: ops/apply-image/apply-image.c:85
-#: plugin/blend/blend.py:1000
+#: plugin/blend/blend.py:1580
 msgid "Source layer"
 msgstr ""
 
@@ -654,6 +667,8 @@ msgstr ""
 
 #: ops/bleach-bypass/bleach-bypass.c:93
 #: ops/orton/orton.c:74
+#: plugin/blend/blend.py:1259
+#: plugin/blend/blend.py:1346
 msgid "Blend"
 msgstr ""
 
@@ -781,7 +796,8 @@ msgid "Grey mask for layer masks, or alpha for direct transparency"
 msgstr ""
 
 #: ops/calculations/calculations.c:272
-#: plugin/blend/blend.py:1042
+#: plugin/blend/blend.py:1329
+#: plugin/blend/blend.py:1626
 msgid "Source 2"
 msgstr ""
 
@@ -791,9 +807,11 @@ msgstr ""
 
 #: ops/calculations/calculations.c:277
 #: ops/calculations/calculations.c:282
-#: plugin/blend/blend.py:448
-#: plugin/blend/blend.py:450
-#: plugin/blend/blend.py:485
+#: plugin/blend/blend.py:562
+#: plugin/blend/blend.py:564
+#: plugin/blend/blend.py:576
+#: plugin/blend/blend.py:1213
+#: plugin/blend/blend.py:1229
 msgid "Calculations"
 msgstr ""
 
@@ -947,6 +965,9 @@ msgstr ""
 
 #: ops/channel-range-to-alpha/channel-range-to-alpha.c:27
 #: plugin/_shared/levels_ui.py:504
+#: plugin/blend/blend.py:682
+#: plugin/blend/blend.py:1253
+#: plugin/blend/blend.py:1340
 #: plugin/histogram-scope/histogram-scope.py:714
 #: plugin/layer-to-selection/layer-to-selection.py:284
 #: plugin/levels/levels.py:388
@@ -1865,6 +1886,9 @@ msgstr ""
 
 #: ops/color-mask-select/color-mask-select.c:135
 #: ops/skin-mask/skin-mask.c:84
+#: plugin/blend/blend.py:696
+#: plugin/blend/blend.py:1251
+#: plugin/blend/blend.py:1333
 #: plugin/channel-to-mask/channel-to-mask.py:205
 #: plugin/color-range/color-range.py:282
 #: plugin/gray-mask/gray-mask.py:194
@@ -5085,6 +5109,110 @@ msgstr ""
 msgid "Multiply (haze)"
 msgstr ""
 
+#: ops/point-color/point-color.c:38
+#: ops/replace-color/replace-color.c:36
+msgid "Sample colour red"
+msgstr ""
+
+#: ops/point-color/point-color.c:40
+#: ops/replace-color/replace-color.c:38
+msgid "Red of the sampled colour, sRGB-encoded (0..1)"
+msgstr ""
+
+#: ops/point-color/point-color.c:42
+#: ops/replace-color/replace-color.c:40
+msgid "Sample colour green"
+msgstr ""
+
+#: ops/point-color/point-color.c:44
+#: ops/replace-color/replace-color.c:42
+msgid "Green of the sampled colour, sRGB-encoded (0..1)"
+msgstr ""
+
+#: ops/point-color/point-color.c:46
+#: ops/replace-color/replace-color.c:44
+msgid "Sample colour blue"
+msgstr ""
+
+#: ops/point-color/point-color.c:48
+#: ops/replace-color/replace-color.c:46
+msgid "Blue of the sampled colour, sRGB-encoded (0..1)"
+msgstr ""
+
+#: ops/point-color/point-color.c:50
+msgid "Hue range"
+msgstr ""
+
+#: ops/point-color/point-color.c:52
+msgid "How far around the sampled hue the selection reaches (0 = narrow, 100 = the whole hue circle)"
+msgstr ""
+
+#: ops/point-color/point-color.c:55
+msgid "Saturation range"
+msgstr ""
+
+#: ops/point-color/point-color.c:57
+msgid "How far around the sampled saturation the selection reaches (0 = narrow, 100 = all saturations)"
+msgstr ""
+
+#: ops/point-color/point-color.c:60
+msgid "Lightness range"
+msgstr ""
+
+#: ops/point-color/point-color.c:62
+msgid "How far around the sampled lightness the selection reaches (0 = narrow, 100 = all lightness)"
+msgstr ""
+
+#: ops/point-color/point-color.c:65
+msgid "Smoothness"
+msgstr ""
+
+#: ops/point-color/point-color.c:67
+msgid "Edge softness of the selection (0 = hard box, 100 = the whole window fades out)"
+msgstr ""
+
+#: ops/point-color/point-color.c:70
+msgid "Hue shift"
+msgstr ""
+
+#: ops/point-color/point-color.c:72
+msgid "Rotate hue of the selected colours (-100..100 maps to -180..+180 degrees)"
+msgstr ""
+
+#: ops/point-color/point-color.c:75
+msgid "Saturation shift"
+msgstr ""
+
+#: ops/point-color/point-color.c:77
+#: ops/replace-color/replace-color.c:59
+msgid "Scale saturation of the selected colours (-100 = grey, +100 = double)"
+msgstr ""
+
+#: ops/point-color/point-color.c:80
+msgid "Lightness shift"
+msgstr ""
+
+#: ops/point-color/point-color.c:82
+#: ops/replace-color/replace-color.c:64
+msgid "Move lightness of the selected colours towards black (-100) or white (+100)"
+msgstr ""
+
+#: ops/point-color/point-color.c:87
+msgid "Blend the shifted colours back towards the source"
+msgstr ""
+
+#: ops/point-color/point-color.c:363
+#: ops/point-color/point-color.c:369
+#: plugin/point-color/point-color.py:372
+#: plugin/point-color/point-color.py:477
+#: plugin/point-color/point-color.py:488
+msgid "Point Color"
+msgstr ""
+
+#: ops/point-color/point-color.c:364
+msgid "RAW-editor Point Color: select colours by independent hue / saturation / lightness range windows around a sampled colour, then shift hue, saturation and lightness only inside the selection, as a live filter"
+msgstr ""
+
 #: ops/procedural-texture/procedural-texture.c:43
 msgid "Formula for the red channel. x and y are pixel coordinates divided by Scale; u and v are 0–1 across the image. noise/cell/fbm/turb give you the randomness."
 msgstr ""
@@ -5213,30 +5341,6 @@ msgstr ""
 msgid "Sigma filter: averages only neighbours close to the centre pixel, so flat areas are smoothed and edges are left alone. Colour speckle can be removed without shifting hues."
 msgstr ""
 
-#: ops/replace-color/replace-color.c:36
-msgid "Sample colour red"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:38
-msgid "Red of the sampled colour, sRGB-encoded (0..1)"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:40
-msgid "Sample colour green"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:42
-msgid "Green of the sampled colour, sRGB-encoded (0..1)"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:44
-msgid "Sample colour blue"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:46
-msgid "Blue of the sampled colour, sRGB-encoded (0..1)"
-msgstr ""
-
 #: ops/replace-color/replace-color.c:50
 msgid "How far from the sampled colour the selection reaches (0 = only near-identical colours, 200 = very wide)"
 msgstr ""
@@ -5247,14 +5351,6 @@ msgstr ""
 
 #: ops/replace-color/replace-color.c:55
 msgid "Rotate the hue of the selected colours, in degrees"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:59
-msgid "Scale saturation of the selected colours (-100 = grey, +100 = double)"
-msgstr ""
-
-#: ops/replace-color/replace-color.c:64
-msgid "Move lightness of the selected colours towards black (-100) or white (+100)"
 msgstr ""
 
 #: ops/replace-color/replace-color.c:69
@@ -5795,13 +5891,14 @@ msgstr ""
 #: plugin/ai-inpaint/ai-inpaint.py:941
 #: plugin/bg-eraser/bg-eraser.py:237
 #: plugin/black-white/black-white.py:260
-#: plugin/blend/blend.py:672
+#: plugin/blend/blend.py:1214
 #: plugin/channel-mixer/channel-mixer.py:250
 #: plugin/color-scope/color-scope.py:512
 #: plugin/curves/curves.py:1118
 #: plugin/levels/levels.py:329
 #: plugin/mesh-warp/mesh-warp.py:319
 #: plugin/photo-filter/photo-filter.py:225
+#: plugin/point-color/point-color.py:478
 #: plugin/puppet-warp/puppet-warp.py:346
 #: plugin/refine-mask/refine-mask.py:386
 #: plugin/tricks/tricks.py:507
@@ -5817,6 +5914,7 @@ msgstr ""
 #: plugin/levels/levels.py:330
 #: plugin/mesh-warp/mesh-warp.py:320
 #: plugin/photo-filter/photo-filter.py:226
+#: plugin/point-color/point-color.py:479
 #: plugin/puppet-warp/puppet-warp.py:347
 #: plugin/refine-mask/refine-mask.py:387
 #: plugin/tricks/tricks.py:508
@@ -5880,6 +5978,7 @@ msgstr ""
 #: plugin/histogram-scope/histogram-scope.py:720
 #: plugin/levels/levels.py:899
 #: plugin/photo-filter/photo-filter.py:293
+#: plugin/point-color/point-color.py:699
 #: plugin/tricks/tricks.py:569
 msgid "Reset"
 msgstr ""
@@ -5895,8 +5994,8 @@ msgstr ""
 #: plugin/_shared/levels_ui.py:1256
 #: plugin/black-white/black-white.py:596
 #: plugin/channel-mixer/channel-mixer.py:656
-#: plugin/edit-filter/edit-filter.py:322
-#: plugin/edit-filter/edit-filter.py:327
+#: plugin/edit-filter/edit-filter.py:323
+#: plugin/edit-filter/edit-filter.py:328
 #: plugin/levels/levels.py:1096
 #: plugin/max-min/max-min.py:291
 #: plugin/photo-filter/photo-filter.py:505
@@ -6402,6 +6501,7 @@ msgid "SuperMrWang AI — ComfyUI"
 msgstr ""
 
 #: plugin/ai-inpaint/ai-inpaint.py:978
+#: plugin/combo/combo.py:306
 msgid "_Close"
 msgstr ""
 
@@ -6724,6 +6824,7 @@ msgstr ""
 #: plugin/layer-to-channel/layer-to-channel.py:297
 #: plugin/layer-to-selection/layer-to-selection.py:301
 #: plugin/mesh-warp/mesh-warp.py:1064
+#: plugin/point-color/point-color.py:817
 #: plugin/puppet-warp/puppet-warp.py:806
 #: plugin/refine-mask/refine-mask.py:769
 #: plugin/select-subject/select-subject.py:532
@@ -7308,6 +7409,7 @@ msgid "Add a layer mask instead of touching pixels"
 msgstr ""
 
 #: plugin/bg-eraser/bg-eraser.py:453
+#: plugin/blend/blend.py:1364
 msgid "Selection only"
 msgstr ""
 
@@ -7446,143 +7548,126 @@ msgstr ""
 msgid "0 = pure black and white, 1 = full tint."
 msgstr ""
 
-#: plugin/blend/blend.py:357
+#: plugin/blend/blend.py:424
+#: plugin/blend/blend.py:476
 msgid "No source layer"
 msgstr ""
 
-#: plugin/blend/blend.py:602
-msgid "启用蒙版"
+#: plugin/blend/blend.py:679
+msgid "Enable mask"
 msgstr ""
 
-#: plugin/blend/blend.py:603
-msgid "用一路通道作蒙版，限制作用范围"
+#: plugin/blend/blend.py:681
+msgid "Use a channel, a layer mask or the selection to limit the effect"
 msgstr ""
 
-#: plugin/blend/blend.py:606
-#: plugin/blend/blend.py:703
-#: plugin/blend/blend.py:775
-msgid "反相"
+#: plugin/blend/blend.py:682
+#: plugin/refine-mask/refine-mask.py:485
+#: plugin/refine-mask/refine-mask.py:716
+msgid "Layer mask"
 msgstr ""
 
-#: plugin/blend/blend.py:635
-msgid "混合模式"
+#: plugin/blend/blend.py:682
+#: plugin/color-range/color-range.py:249
+#: plugin/combo/combo.py:63
+#: plugin/refine-mask/refine-mask.py:487
+#: plugin/refine-mask/refine-mask.py:721
+msgid "Selection"
 msgstr ""
 
-#: plugin/blend/blend.py:640
-msgid "不透明度"
+#: plugin/blend/blend.py:685
+msgid "Mask source: a channel, a layer's mask, or the active selection"
 msgstr ""
 
-#: plugin/blend/blend.py:651
-msgid "缩放"
+#: plugin/blend/blend.py:690
+msgid "Layer masks found in the open images"
 msgstr ""
 
-#: plugin/blend/blend.py:653
-msgid "仅加法 / 减法：结果 = (A ± B) / 缩放 + 补偿值"
+#: plugin/blend/blend.py:692
+msgid "Current selection"
 msgstr ""
 
-#: plugin/blend/blend.py:654
-msgid "补偿值"
+#: plugin/blend/blend.py:694
+msgid "Uses the image's active selection; with no selection the mask is fully white (whole image)"
 msgstr ""
 
-#: plugin/blend/blend.py:657
-msgid "仅加法 / 减法：缩放之后按 8 bit 口径加上的值（−255…255）"
+#: plugin/blend/blend.py:801
+#: plugin/blend/blend.py:1569
+#: plugin/blend/blend.py:1655
+msgid "Add/Subtract only: value added after scaling (-255..255)"
 msgstr ""
 
-#: plugin/blend/blend.py:671
-#: plugin/blend/blend.py:683
-msgid "应用图像"
+#: plugin/blend/blend.py:1157
+msgid "Preview on canvas"
 msgstr ""
 
-#: plugin/blend/blend.py:671
-#: plugin/blend/blend.py:686
-msgid "计算"
+#: plugin/blend/blend.py:1160
+msgid "Show the computed result live on the image (temporary layer, removed when the dialog closes)"
 msgstr ""
 
-#: plugin/blend/blend.py:673
+#: plugin/blend/blend.py:1181
+msgid "Enable mask to preview"
+msgstr ""
+
+#: plugin/blend/blend.py:1215
 msgid "_OK"
 msgstr ""
 
-#: plugin/blend/blend.py:684
-msgid "PS 版式 · 写回当前图层（可撤销）"
+#: plugin/blend/blend.py:1226
+msgid "PS layout · write back to the current layer (undoable)"
 msgstr ""
 
-#: plugin/blend/blend.py:687
-msgid "PS 版式 · 结果落入选区 / 通道 / 灰度图层"
+#: plugin/blend/blend.py:1230
+msgid "PS layout · result to selection / channel / grey layer"
 msgstr ""
 
-#: plugin/blend/blend.py:695
-msgid "源"
+#: plugin/blend/blend.py:1246
+#: plugin/blend/blend.py:1335
+#: plugin/combo/combo.py:98
+#: plugin/cutout/cutout.py:530
+msgid "Image"
 msgstr ""
 
-#: plugin/blend/blend.py:698
-#: plugin/blend/blend.py:777
-msgid "图像"
+#: plugin/blend/blend.py:1273
+#: plugin/blend/blend.py:1357
+#: plugin/combo/combo.py:74
+msgid "Mask"
 msgstr ""
 
-#: plugin/blend/blend.py:705
-#: plugin/blend/blend.py:782
-msgid "通道"
+#: plugin/blend/blend.py:1278
+#: plugin/blend/blend.py:1361
+#: plugin/blend/blend.py:1602
+#: plugin/blend/blend.py:1673
+msgid "Result"
 msgstr ""
 
-#: plugin/blend/blend.py:711
-#: plugin/blend/blend.py:788
-msgid "混合"
+#: plugin/blend/blend.py:1329
+#: plugin/blend/blend.py:1625
+msgid "Source 1"
 msgstr ""
 
-#: plugin/blend/blend.py:713
-msgid "保留透明区域"
+#: plugin/blend/blend.py:1364
+msgid "Whole layer"
 msgstr ""
 
-#: plugin/blend/blend.py:725
-#: plugin/blend/blend.py:799
-msgid "蒙版"
+#: plugin/blend/blend.py:1365
+#: plugin/blend/blend.py:1684
+msgid "Load result as selection"
 msgstr ""
 
-#: plugin/blend/blend.py:730
-#: plugin/blend/blend.py:803
-msgid "结果"
+#: plugin/blend/blend.py:1367
+msgid "Write to"
 msgstr ""
 
-#: plugin/blend/blend.py:736
-msgid "目标通道"
+#: plugin/blend/blend.py:1369
+#: plugin/blend/blend.py:1680
+#: plugin/color-range/color-range.py:349
+#: plugin/color-range/color-range.py:362
+#: plugin/point-color/point-color.py:537
+msgid "Range"
 msgstr ""
 
-#: plugin/blend/blend.py:738
-#: plugin/clarity-dehaze/clarity-dehaze.py:222
-#: plugin/lens-correction/lens-correction.py:249
-#: plugin/split-tone/split-tone.py:223
-msgid "输出"
-msgstr ""
-
-#: plugin/blend/blend.py:771
-msgid "源 1"
-msgstr ""
-
-#: plugin/blend/blend.py:771
-msgid "源 2"
-msgstr ""
-
-#: plugin/blend/blend.py:806
-msgid "整幅图层"
-msgstr ""
-
-#: plugin/blend/blend.py:806
-msgid "仅选区"
-msgstr ""
-
-#: plugin/blend/blend.py:807
-msgid "同时载入为选区"
-msgstr ""
-
-#: plugin/blend/blend.py:809
-msgid "写入"
-msgstr ""
-
-#: plugin/blend/blend.py:811
-msgid "范围"
-msgstr ""
-
-#: plugin/blend/blend.py:868
+#: plugin/blend/blend.py:1446
 #: plugin/convert/convert.py:671
 #: plugin/luminosity-mask/luminosity-mask.py:245
 #: plugin/observe/observe.py:455
@@ -7591,164 +7676,150 @@ msgstr ""
 msgid "No image"
 msgstr ""
 
-#: plugin/blend/blend.py:971
+#: plugin/blend/blend.py:1551
 msgid "Apply Image: blend a layer from any open image onto this one, per channel, with mask and opacity"
 msgstr ""
 
-#: plugin/blend/blend.py:973
+#: plugin/blend/blend.py:1553
 msgid "Replicates Image > Apply Image from the classic image editor."
 msgstr ""
 
-#: plugin/blend/blend.py:974
+#: plugin/blend/blend.py:1554
 msgid "Apply Image (UI)…"
 msgstr ""
 
-#: plugin/blend/blend.py:978
-#: plugin/blend/blend.py:1060
+#: plugin/blend/blend.py:1558
+#: plugin/blend/blend.py:1644
 msgid "0 = Normal .. 25 = Luminosity (PS order)"
 msgstr ""
 
-#: plugin/blend/blend.py:981
-#: plugin/blend/blend.py:1063
+#: plugin/blend/blend.py:1561
+#: plugin/blend/blend.py:1647
 msgid "Blend strength"
 msgstr ""
 
-#: plugin/blend/blend.py:989
-#: plugin/blend/blend.py:1071
-msgid "Add/Subtract only: value added after scaling (-255..255)"
-msgstr ""
-
-#: plugin/blend/blend.py:992
+#: plugin/blend/blend.py:1572
 msgid "0 RGB, 1 R, 2 G, 3 B, 4 Alpha"
 msgstr ""
 
-#: plugin/blend/blend.py:995
-#: plugin/blend/blend.py:1045
+#: plugin/blend/blend.py:1575
+#: plugin/blend/blend.py:1629
 msgid "0 Gray, 1 R, 2 G, 3 B, 4 Alpha, 5 mask"
 msgstr ""
 
-#: plugin/blend/blend.py:997
+#: plugin/blend/blend.py:1577
 msgid "Source image"
 msgstr ""
 
-#: plugin/blend/blend.py:998
+#: plugin/blend/blend.py:1578
 msgid "-1 = this image, else index of open images"
 msgstr ""
 
-#: plugin/blend/blend.py:1001
-#: plugin/blend/blend.py:1010
-#: plugin/blend/blend.py:1057
-#: plugin/blend/blend.py:1080
+#: plugin/blend/blend.py:1581
+#: plugin/blend/blend.py:1590
+#: plugin/blend/blend.py:1641
+#: plugin/blend/blend.py:1664
 msgid "Layer name; empty = first layer"
 msgstr ""
 
-#: plugin/blend/blend.py:1004
-#: plugin/blend/blend.py:1074
+#: plugin/blend/blend.py:1584
+#: plugin/blend/blend.py:1658
 msgid "Limit the effect with a mask"
 msgstr ""
 
-#: plugin/blend/blend.py:1006
-#: plugin/blend/blend.py:1076
+#: plugin/blend/blend.py:1586
+#: plugin/blend/blend.py:1660
 msgid "Mask image"
 msgstr ""
 
-#: plugin/blend/blend.py:1007
-#: plugin/blend/blend.py:1053
-#: plugin/blend/blend.py:1077
+#: plugin/blend/blend.py:1587
+#: plugin/blend/blend.py:1637
+#: plugin/blend/blend.py:1661
 msgid "-1 = this image"
 msgstr ""
 
-#: plugin/blend/blend.py:1009
-#: plugin/blend/blend.py:1079
+#: plugin/blend/blend.py:1589
+#: plugin/blend/blend.py:1663
 msgid "Mask layer"
 msgstr ""
 
-#: plugin/blend/blend.py:1013
-#: plugin/blend/blend.py:1083
+#: plugin/blend/blend.py:1593
+#: plugin/blend/blend.py:1667
 msgid "0 Gray .. 5 layer mask"
 msgstr ""
 
-#: plugin/blend/blend.py:1016
-#: plugin/blend/blend.py:1086
+#: plugin/blend/blend.py:1596
+#: plugin/blend/blend.py:1670
 msgid "Use the inverted mask"
 msgstr ""
 
-#: plugin/blend/blend.py:1020
+#: plugin/blend/blend.py:1600
 msgid "Leave transparent pixels alone"
 msgstr ""
 
-#: plugin/blend/blend.py:1022
-#: plugin/blend/blend.py:1089
-msgid "Result"
-msgstr ""
-
-#: plugin/blend/blend.py:1023
+#: plugin/blend/blend.py:1603
 msgid "0 composite, 1 new grey layer"
 msgstr ""
 
-#: plugin/blend/blend.py:1028
+#: plugin/blend/blend.py:1608
 msgid "Invert source"
 msgstr ""
 
-#: plugin/blend/blend.py:1029
+#: plugin/blend/blend.py:1609
 msgid "Invert the source channel before blending"
 msgstr ""
 
-#: plugin/blend/blend.py:1033
+#: plugin/blend/blend.py:1612
+#: plugin/blend/blend.py:1688
+msgid "Mask source"
+msgstr ""
+
+#: plugin/blend/blend.py:1613
+#: plugin/blend/blend.py:1689
+msgid "0 channel, 1 layer mask, 2 selection"
+msgstr ""
+
+#: plugin/blend/blend.py:1617
 msgid "Calculations: blend two channels from any open image into a selection, channel, grey layer or layer alpha"
 msgstr ""
 
-#: plugin/blend/blend.py:1035
+#: plugin/blend/blend.py:1619
 msgid "Replicates Image > Calculations from the classic image editor."
 msgstr ""
 
-#: plugin/blend/blend.py:1036
+#: plugin/blend/blend.py:1620
 msgid "Calculations (UI)…"
 msgstr ""
 
-#: plugin/blend/blend.py:1041
-msgid "Source 1"
-msgstr ""
-
-#: plugin/blend/blend.py:1044
+#: plugin/blend/blend.py:1628
 msgid "%s channel"
 msgstr ""
 
-#: plugin/blend/blend.py:1048
+#: plugin/blend/blend.py:1632
 msgid "Invert %s"
 msgstr ""
 
-#: plugin/blend/blend.py:1049
+#: plugin/blend/blend.py:1633
 msgid "Invert this channel first"
 msgstr ""
 
-#: plugin/blend/blend.py:1052
+#: plugin/blend/blend.py:1636
 msgid "%s image"
 msgstr ""
 
-#: plugin/blend/blend.py:1056
+#: plugin/blend/blend.py:1640
 msgid "%s layer"
 msgstr ""
 
-#: plugin/blend/blend.py:1090
+#: plugin/blend/blend.py:1674
 msgid "0 selection, 1 new channel, 2 grey layer, 3 layer alpha"
 msgstr ""
 
-#: plugin/blend/blend.py:1096
-#: plugin/color-range/color-range.py:349
-#: plugin/color-range/color-range.py:362
-msgid "Range"
-msgstr ""
-
-#: plugin/blend/blend.py:1097
+#: plugin/blend/blend.py:1681
 msgid "0 whole layer, 1 current selection only"
 msgstr ""
 
-#: plugin/blend/blend.py:1100
-msgid "Load result as selection"
-msgstr ""
-
-#: plugin/blend/blend.py:1101
+#: plugin/blend/blend.py:1685
 msgid "Also load the computed grey as the image selection"
 msgstr ""
 
@@ -8077,6 +8148,12 @@ msgstr ""
 msgid "两组参数落在同一个算子上：先去雾、再清晰度，一次算出，\n预览与成品是同一段代码。"
 msgstr ""
 
+#: plugin/clarity-dehaze/clarity-dehaze.py:222
+#: plugin/lens-correction/lens-correction.py:249
+#: plugin/split-tone/split-tone.py:223
+msgid "输出"
+msgstr ""
+
 #: plugin/clarity-dehaze/clarity-dehaze.py:224
 #: plugin/lens-correction/lens-correction.py:251
 #: plugin/split-tone/split-tone.py:225
@@ -8115,6 +8192,7 @@ msgstr ""
 #: plugin/curves/curves.py:1330
 #: plugin/curves/curves.py:2178
 #: plugin/lens-correction/lens-correction.py:374
+#: plugin/point-color/point-color.py:800
 #: plugin/split-tone/split-tone.py:325
 msgid "Live filter (re-editable)"
 msgstr ""
@@ -8128,6 +8206,7 @@ msgstr ""
 #: plugin/curves/curves.py:1331
 #: plugin/curves/curves.py:2181
 #: plugin/lens-correction/lens-correction.py:377
+#: plugin/point-color/point-color.py:803
 #: plugin/split-tone/split-tone.py:327
 msgid "Bake into this layer"
 msgstr ""
@@ -8135,6 +8214,7 @@ msgstr ""
 #: plugin/clarity-dehaze/clarity-dehaze.py:334
 #: plugin/curves/curves.py:2182
 #: plugin/lens-correction/lens-correction.py:378
+#: plugin/point-color/point-color.py:804
 #: plugin/split-tone/split-tone.py:328
 msgid "Write the result into the layer pixels"
 msgstr ""
@@ -8154,6 +8234,7 @@ msgstr ""
 #: plugin/clarity-dehaze/clarity-dehaze.py:338
 #: plugin/curves/curves.py:2184
 #: plugin/lens-correction/lens-correction.py:382
+#: plugin/point-color/point-color.py:806
 #: plugin/split-tone/split-tone.py:332
 msgid "Where the result goes"
 msgstr ""
@@ -8217,12 +8298,6 @@ msgstr ""
 
 #: plugin/color-range/color-range.py:242
 msgid "select by colour or tone, written into the layer alpha"
-msgstr ""
-
-#: plugin/color-range/color-range.py:249
-#: plugin/refine-mask/refine-mask.py:487
-#: plugin/refine-mask/refine-mask.py:721
-msgid "Selection"
 msgstr ""
 
 #: plugin/color-range/color-range.py:283
@@ -8352,6 +8427,355 @@ msgstr ""
 
 #: plugin/color-scope/color-scope.py:842
 msgid "Color Scope: %d clusters on “%s”."
+msgstr ""
+
+#: plugin/combo/combo.py:45
+msgid "Layer"
+msgstr ""
+
+#: plugin/combo/combo.py:46
+msgid "Duplicate layer"
+msgstr ""
+
+#: plugin/combo/combo.py:47
+msgid "Copy the current layer and place it above"
+msgstr ""
+
+#: plugin/combo/combo.py:48
+msgid "Merge down"
+msgstr ""
+
+#: plugin/combo/combo.py:49
+msgid "Merge the current layer into the one below"
+msgstr ""
+
+#: plugin/combo/combo.py:50
+msgid "Merge visible"
+msgstr ""
+
+#: plugin/combo/combo.py:51
+msgid "Merge all visible layers into one"
+msgstr ""
+
+#: plugin/combo/combo.py:52
+msgid "Flatten image"
+msgstr ""
+
+#: plugin/combo/combo.py:53
+msgid "Flatten the image onto the background colour"
+msgstr ""
+
+#: plugin/combo/combo.py:54
+msgid "New transparent layer"
+msgstr ""
+
+#: plugin/combo/combo.py:55
+msgid "Add a transparent layer at the top of the image"
+msgstr ""
+
+#: plugin/combo/combo.py:56
+msgid "Layer to image size"
+msgstr ""
+
+#: plugin/combo/combo.py:57
+msgid "Resize the layer to cover the whole canvas"
+msgstr ""
+
+#: plugin/combo/combo.py:58
+msgid "Crop layer to selection"
+msgstr ""
+
+#: plugin/combo/combo.py:59
+msgid "Shrink the layer to the active selection"
+msgstr ""
+
+#: plugin/combo/combo.py:60
+msgid "Delete layer"
+msgstr ""
+
+#: plugin/combo/combo.py:61
+msgid "Remove the current layer (disabled for the last layer)"
+msgstr ""
+
+#: plugin/combo/combo.py:64
+msgid "Select all"
+msgstr ""
+
+#: plugin/combo/combo.py:64
+msgid "Select the whole image"
+msgstr ""
+
+#: plugin/combo/combo.py:65
+msgid "Select none"
+msgstr ""
+
+#: plugin/combo/combo.py:65
+msgid "Clear the selection"
+msgstr ""
+
+#: plugin/combo/combo.py:66
+msgid "Invert selection"
+msgstr ""
+
+#: plugin/combo/combo.py:67
+msgid "Swap selected and unselected pixels"
+msgstr ""
+
+#: plugin/combo/combo.py:68
+msgid "Feather 8 px"
+msgstr ""
+
+#: plugin/combo/combo.py:68
+msgid "Feather the selection by 8 px"
+msgstr ""
+
+#: plugin/combo/combo.py:69
+msgid "Grow 4 px"
+msgstr ""
+
+#: plugin/combo/combo.py:69
+msgid "Grow the selection by 4 px"
+msgstr ""
+
+#: plugin/combo/combo.py:70
+msgid "Shrink 4 px"
+msgstr ""
+
+#: plugin/combo/combo.py:70
+msgid "Shrink the selection by 4 px"
+msgstr ""
+
+#: plugin/combo/combo.py:71
+msgid "Selection to channel"
+msgstr ""
+
+#: plugin/combo/combo.py:72
+msgid "Save the active selection as a new channel"
+msgstr ""
+
+#: plugin/combo/combo.py:75
+msgid "Add white mask"
+msgstr ""
+
+#: plugin/combo/combo.py:76
+msgid "Add an all-white layer mask (nothing hidden)"
+msgstr ""
+
+#: plugin/combo/combo.py:77
+msgid "Add black mask"
+msgstr ""
+
+#: plugin/combo/combo.py:78
+msgid "Add an all-black layer mask (everything hidden)"
+msgstr ""
+
+#: plugin/combo/combo.py:79
+msgid "Add selection mask"
+msgstr ""
+
+#: plugin/combo/combo.py:80
+msgid "Turn the active selection into a layer mask"
+msgstr ""
+
+#: plugin/combo/combo.py:81
+msgid "Apply mask"
+msgstr ""
+
+#: plugin/combo/combo.py:82
+msgid "Bake the mask into the layer pixels and remove it"
+msgstr ""
+
+#: plugin/combo/combo.py:83
+msgid "Delete mask"
+msgstr ""
+
+#: plugin/combo/combo.py:84
+msgid "Discard the layer mask without changing pixels"
+msgstr ""
+
+#: plugin/combo/combo.py:85
+msgid "Show / hide mask"
+msgstr ""
+
+#: plugin/combo/combo.py:86
+msgid "Toggle mask display without changing pixels"
+msgstr ""
+
+#: plugin/combo/combo.py:88
+msgid "Transform"
+msgstr ""
+
+#: plugin/combo/combo.py:89
+msgid "Rotate 90° CW"
+msgstr ""
+
+#: plugin/combo/combo.py:90
+msgid "Rotate the current layer 90 degrees clockwise"
+msgstr ""
+
+#: plugin/combo/combo.py:91
+msgid "Rotate 180°"
+msgstr ""
+
+#: plugin/combo/combo.py:92
+msgid "Rotate the current layer 180 degrees"
+msgstr ""
+
+#: plugin/combo/combo.py:93
+msgid "Flip horizontal"
+msgstr ""
+
+#: plugin/combo/combo.py:94
+msgid "Mirror the layer left to right"
+msgstr ""
+
+#: plugin/combo/combo.py:95
+msgid "Flip vertical"
+msgstr ""
+
+#: plugin/combo/combo.py:96
+msgid "Mirror the layer top to bottom"
+msgstr ""
+
+#: plugin/combo/combo.py:99
+msgid "Duplicate image"
+msgstr ""
+
+#: plugin/combo/combo.py:100
+msgid "Open a copy of the current image in a new window"
+msgstr ""
+
+#: plugin/combo/combo.py:101
+msgid "Crop image to selection"
+msgstr ""
+
+#: plugin/combo/combo.py:102
+msgid "Crop the canvas to the active selection"
+msgstr ""
+
+#: plugin/combo/combo.py:103
+msgid "Auto-crop image"
+msgstr ""
+
+#: plugin/combo/combo.py:104
+msgid "Crop the canvas to the non-background content"
+msgstr ""
+
+#: plugin/combo/combo.py:105
+msgid "Fit canvas to layers"
+msgstr ""
+
+#: plugin/combo/combo.py:106
+msgid "Resize the canvas so all layers fit"
+msgstr ""
+
+#: plugin/combo/combo.py:107
+msgid "Copy visible"
+msgstr ""
+
+#: plugin/combo/combo.py:108
+msgid "Copy the merged visible pixels to the clipboard"
+msgstr ""
+
+#: plugin/combo/combo.py:118
+msgid "Select a raster layer first"
+msgstr ""
+
+#: plugin/combo/combo.py:124
+msgid "Use a top-level layer (merge the group first)"
+msgstr ""
+
+#: plugin/combo/combo.py:147
+#: plugin/combo/combo.py:406
+msgid "Unknown action: %s"
+msgstr ""
+
+#: plugin/combo/combo.py:163
+msgid " copy"
+msgstr ""
+
+#: plugin/combo/combo.py:170
+msgid "No layer below to merge into"
+msgstr ""
+
+#: plugin/combo/combo.py:185
+msgid "Only RGB / grayscale images are supported"
+msgstr ""
+
+#: plugin/combo/combo.py:186
+msgid "New layer"
+msgstr ""
+
+#: plugin/combo/combo.py:196
+#: plugin/combo/combo.py:226
+#: plugin/combo/combo.py:264
+msgid "No active selection"
+msgstr ""
+
+#: plugin/combo/combo.py:203
+msgid "Selection does not intersect the layer"
+msgstr ""
+
+#: plugin/combo/combo.py:208
+msgid "Cannot delete the only layer"
+msgstr ""
+
+#: plugin/combo/combo.py:230
+msgid "Layer already has a mask"
+msgstr ""
+
+#: plugin/combo/combo.py:237
+#: plugin/combo/combo.py:243
+msgid "Layer has no mask"
+msgstr ""
+
+#: plugin/combo/combo.py:273
+msgid "Nothing to copy"
+msgstr ""
+
+#: plugin/combo/combo.py:274
+msgid "Done: %s"
+msgstr ""
+
+#: plugin/combo/combo.py:287
+msgid "%s failed: %s"
+msgstr ""
+
+#: plugin/combo/combo.py:305
+#: plugin/combo/combo.py:312
+msgid "Combo"
+msgstr ""
+
+#: plugin/combo/combo.py:313
+msgid "One-click GIMP actions on the current image / layer"
+msgstr ""
+
+#: plugin/combo/combo.py:314
+msgid "Click a button to act on the current layer; every step is one undo group."
+msgstr ""
+
+#: plugin/combo/combo.py:376
+msgid "Combo…"
+msgstr ""
+
+#: plugin/combo/combo.py:378
+msgid "One-click panel of common GIMP layer / selection / mask / transform / image actions"
+msgstr ""
+
+#: plugin/combo/combo.py:380
+msgid "A TK9-Combo-style panel: click a button to run a common GIMP action on the current top-level layer; each action is one undo group. The same actions can be called non-interactively."
+msgstr ""
+
+#: plugin/combo/combo.py:386
+msgid "Action"
+msgstr ""
+
+#: plugin/combo/combo.py:386
+msgid "Action key, e.g. duplicate-layer"
+msgstr ""
+
+#: plugin/combo/combo.py:395
+msgid "No image open"
 msgstr ""
 
 #: plugin/convert/convert.py:154
@@ -8807,10 +9231,6 @@ msgstr ""
 msgid "Put a flat colour layer under the cut-out"
 msgstr ""
 
-#: plugin/cutout/cutout.py:530
-msgid "Image"
-msgstr ""
-
 #: plugin/cutout/cutout.py:531
 msgid "Put a picture under the cut-out, scaled to cover the canvas"
 msgstr ""
@@ -9020,27 +9440,27 @@ msgstr ""
 msgid "This layer has more than one SuperMrWang filter. Pick the one to open:"
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:306
+#: plugin/edit-filter/edit-filter.py:307
 msgid "Edit as Plug-in..."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:312
+#: plugin/edit-filter/edit-filter.py:313
 msgid "Reopen the SuperMrWang plug-in dialog for the filter on this layer. Double-clicking a filter in the filter list only opens GIMP's generic operator options; this entry finds the operator on the layer and calls the matching plug-in instead."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:316
+#: plugin/edit-filter/edit-filter.py:317
 msgid "Reopen the plug-in dialog for a filter already on the layer."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:332
+#: plugin/edit-filter/edit-filter.py:333
 msgid "This layer has no SuperMrWang filter yet. Run one of the plug-ins first."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:345
+#: plugin/edit-filter/edit-filter.py:346
 msgid "%s cannot be reopened as a plug-in yet: its dialog has no way to read this filter back. Use the filter's own options."
 msgstr ""
 
-#: plugin/edit-filter/edit-filter.py:350
+#: plugin/edit-filter/edit-filter.py:351
 msgid "Plug-in %s is not installed."
 msgstr ""
 
@@ -10361,6 +10781,67 @@ msgstr ""
 msgid "Keep the original luminance, so the image does not get darker."
 msgstr ""
 
+#: plugin/point-color/point-color.py:489
+msgid "Pick a colour · select by H/S/L ranges · shift inside"
+msgstr ""
+
+#: plugin/point-color/point-color.py:499
+#: plugin/point-color/point-color.py:502
+msgid "Sample colour"
+msgstr ""
+
+#: plugin/point-color/point-color.py:509
+msgid "Pick a colour (the chooser has an eyedropper to sample the canvas)"
+msgstr ""
+
+#: plugin/point-color/point-color.py:518
+msgid "Left: sampled colour; right: that colour after the current shifts"
+msgstr ""
+
+#: plugin/point-color/point-color.py:537
+msgid "Shift"
+msgstr ""
+
+#: plugin/point-color/point-color.py:575
+msgid "%s → %s · H%d S%d L%d"
+msgstr ""
+
+#: plugin/point-color/point-color.py:580
+msgid "%s · unchanged"
+msgstr ""
+
+#: plugin/point-color/point-color.py:582
+msgid " · amount %d%%"
+msgstr ""
+
+#: plugin/point-color/point-color.py:702
+msgid "Back to defaults (sample red, ranges 30 / 60 / 50, smoothness 50, shifts 0, amount 100%)"
+msgstr ""
+
+#: plugin/point-color/point-color.py:779
+msgid "Point Color (UI)…"
+msgstr ""
+
+#: plugin/point-color/point-color.py:781
+msgid "Point Color: select colours by hue / saturation / lightness range windows around a sampled colour and shift them"
+msgstr ""
+
+#: plugin/point-color/point-color.py:783
+msgid "RAW-editor-style Point Color as a live, re-editable filter. Pick a sample colour, set the hue / saturation / lightness ranges and smoothness, then shift hue, saturation and lightness only inside the selection; the swatch shows sample → result and the canvas updates live."
+msgstr ""
+
+#: plugin/point-color/point-color.py:792
+msgid "Parameters"
+msgstr ""
+
+#: plugin/point-color/point-color.py:793
+msgid "State string \"p1 sample_r sample_g sample_b range_hue range_sat range_light smoothness shift_hue shift_sat shift_light amount\"; used only when the plug-in runs non-interactively."
+msgstr ""
+
+#: plugin/point-color/point-color.py:801
+msgid "Attach the result as a live filter: pixels stay untouched and re-running the dialog reads the values back"
+msgstr ""
+
 #: plugin/puppet-warp/puppet-warp.py:212
 msgid "Puppet warp"
 msgstr ""
@@ -10569,11 +11050,6 @@ msgstr ""
 #: plugin/refine-mask/refine-mask.py:477
 #: plugin/refine-mask/refine-mask.py:710
 msgid "Decontaminate"
-msgstr ""
-
-#: plugin/refine-mask/refine-mask.py:485
-#: plugin/refine-mask/refine-mask.py:716
-msgid "Layer mask"
 msgstr ""
 
 #: plugin/refine-mask/refine-mask.py:486
