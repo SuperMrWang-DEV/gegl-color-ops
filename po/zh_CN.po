@@ -7151,3 +7151,57 @@ msgid "Unknown output: %s"
 msgstr "未知输出：%s"
 msgid "Gamma"
 msgstr "伽马"
+
+msgid "Blend Range Curve"
+msgstr "混合范围曲线"
+
+msgid "Blend Range Curve…"
+msgstr "混合范围曲线（Blend Range Curve）…"
+
+msgid "Affinity-style Blend Ranges: shape visibility with a curve"
+msgstr "Affinity 风格混合范围：用曲线塑造可见度"
+
+msgid "Affinity-style blend ranges: shape layer visibility with a curve"
+msgstr "Affinity 风格混合范围：用曲线控制图层可见度"
+
+msgid "Horizontal axis is the source tone, vertical axis is visibility. Left-click to add / drag a point, right-click to remove it."
+msgstr "横轴为源色调，纵轴为可见度。左键加点或拖动，右键删除控制点。"
+
+msgid "Source & Preset"
+msgstr "源与预设"
+
+msgid "Visibility Curve"
+msgstr "可见度曲线"
+
+msgid "Modify & Output"
+msgstr "修改与输出"
+
+msgid "Smooth curve"
+msgstr "平滑曲线"
+
+msgid "Identity (all visible)"
+msgstr "恒等（全部可见）"
+
+msgid "Blend If sliders (linear)"
+msgstr "混合颜色带滑杆（线性）"
+
+msgid "Blend If (smooth)"
+msgstr "混合颜色带（平滑）"
+
+msgid "Shadows & highlights"
+msgstr "暗部与亮部"
+
+msgid "Gray (Luminance)"
+msgstr "灰度（明度）"
+
+msgid "Space-separated key=value: source / curve / smooth / invert / blur / preset"
+msgstr "空格分隔的 key=value：source / curve / smooth / invert / blur / preset"
+
+msgid "Invalid curve: %s"
+msgstr "非法曲线：%s"
+
+msgid "Unknown preset: %s"
+msgstr "未知预设：%s"
+
+msgid "Build a mask from an editable tonal visibility curve of the active layer, and send it to a layer mask, selection, alpha channel or a new grayscale layer."
+msgstr "按当前图层可编辑的色调可见度曲线生成蒙版，可输出到图层蒙版、选区、Alpha 通道或新建灰度图层。"

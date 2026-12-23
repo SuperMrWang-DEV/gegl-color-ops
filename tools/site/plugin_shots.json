@@ -127,6 +127,14 @@
     "w": 782,
     "zh": "水漫金山法按明度水位生成自羽化蒙版，右侧实时显示源预览与蒙版预览"
   },
+  "blend-range-curve": {
+    "en": "Affinity-style Blend Ranges with an editable tonal visibility curve (Smooth Blend If preset), live source and mask previews.",
+    "h": 790,
+    "title": "混合范围曲线（Blend Range Curve）",
+    "title_en": "Blend Range Curve (UI)",
+    "w": 760,
+    "zh": "可编辑的色调可见度曲线（Blend If 平滑预设），右侧实时显示源预览与蒙版预览"
+  },
   "convert": {
     "en": "selection to channel: the round selection becomes a black-and-white channel",
     "h": 323,

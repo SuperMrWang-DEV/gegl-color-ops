@@ -5214,6 +5214,82 @@ PLUGIN_EN["pixel-value-mask"] = dict(
      actions, presets, icons or documentation; names appear for technical comparison only.</p>""",
 )
 
+PLUGIN_EN["blend-range-curve"] = dict(
+    lede="""Inspired by Affinity's "Blend Ranges": an editable one-dimensional curve
+   controls the visibility of the active layer's pixels — horizontal axis is the
+   source tone, vertical axis is visibility. Photoshop's four Blend If sliders are
+   just one polyline special case: given l1 / l2 / r1 / r2 the control points are
+   <code>(0,0) → (l1,0) → (l2,1) → (r1,1) → (r2,0) → (1,0)</code>. In Smooth mode
+   the shared curve kernel (Fritsch–Carlson monotone cubic Hermite) takes over,
+   enabling multi-segment, asymmetric or midtone-lifting shapes the four sliders
+   cannot express. This first release is <b>Source-only</b> (single curve) and
+   evaluates the current layer alone, without a Target/underlying curve.""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>Curve editor</h3><span class="pill">Mask</span></div>
+      <p><b>Source</b> — grey (Rec709 luminance), red / green / blue channel, alpha.<br>
+         <b>Presets</b> — identity, Blend If sliders (linear / smooth), Lights 1–3,
+         Darks 1–3, Midtones, shadows &amp; highlights: 11 presets; editing the
+         curve switches to Custom.</p>
+      <p><b>Mouse</b> — left-click empty space to add a point, drag to move X / Y;
+         the two end points are locked to X = 0 / 1 and can only move vertically,
+         while interior points are clamped between their neighbours to prevent
+         fold-backs. Right-click an interior point to delete it. Up to 32 points,
+         matching the curve operators' limit.</p>
+      <p><b>Linear / Smooth</b> — linear mode is piecewise-linear interpolation,
+         pointwise equivalent to the four Blend If sliders. Smooth mode calls
+         <code>_shared/curve_math.py</code> <code>build()</code> / <code>sample()</code>,
+         sharing the same algorithm as <code>common/curve.h</code> on the C side
+         with a 1024-entry LUT.</p>
+      <p>Source and Mask thumbnails update live along with a temporary grayscale
+         preview layer on the canvas; closing the dialog removes it without
+         touching the original layer pixels.</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>Modify, output &amp; scripting</h3><span class="pill">PDB</span></div>
+      <p><b>Invert mask</b> flips the curve output vertically; <b>blur radius</b>
+         0–8 px applies a separable box blur to soften the mask edges. Output
+         goes to a <b>layer mask</b> (replaces an existing mask), <b>selection</b>
+         (via a temporary layer's alpha to avoid channel gamma drift), <b>alpha
+         channel</b>, or a <b>new grayscale layer</b>.</p>
+      <p><code>lb-plugin-blend-range-curve(image, drawable, params, output)</code>
+         takes space-separated <code>key=value</code>: <code>source</code> /
+         <code>curve</code> / <code>smooth</code> / <code>invert</code> /
+         <code>blur</code> / <code>preset</code>; <code>curve</code> is a
+         semicolon-separated point string such as <code>0,0;0.5,0;1,1</code>, e.g.
+         <code>preset=blend-if</code> or
+         <code>source=red smooth=1 curve=0,0;0.6,0;1,1</code>.</p>
+      <p>The 65-check regression <code>tools/check_blend_range_curve_ui.py</code>
+         covers the four-slider↔polyline equivalence, smooth LUT parity with the
+         shared kernel, 5 sources, 11 presets, 4 outputs, real GTK event chains
+         (add / drag / locked endpoints / right-click delete), and the
+         non-interactive PDB.</p>
+    </div>
+  </div>
+  <div class="table-wrap"><table class="plug-table">
+    <thead><tr><th>Form</th><th>Control points</th><th>Evaluation</th><th>Use case</th></tr></thead>
+    <tbody>
+      <tr><td>PS four sliders (linear)</td><td>6-point fixed polyline</td>
+          <td>Piecewise linear</td>
+          <td>Classic Blend If: shadow / highlight fade, protecting midtones</td></tr>
+      <tr><td>Affinity-style smooth curve</td><td>2–32 editable points</td>
+          <td>Fritsch–Carlson monotone cubic Hermite</td>
+          <td>Multi-segment, asymmetric or midtone-lifting shapes</td></tr>
+      <tr><td>vs. Pixel Value Masks</td><td>Y axis = visibility</td>
+          <td>Same shared curve kernel</td>
+          <td>Pixel Value Masks uses a flood-level + mask calculator; this is a single editable curve</td></tr>
+    </tbody>
+  </table></div>
+  <p>Next step: add the Target (underlying layer) curve so
+     <code>alpha = f(source tone) × g(target tone)</code> completes the dual-curve
+     blend range.</p>
+  <p class="lb-dim">No affiliation: this project is unaffiliated with, unlicensed by and
+     unendorsed by Affinity, Adobe or the authors / publishers of the commercial
+     plug-ins mentioned, and uses none of their code, UI artwork, icons or
+     documentation; names appear only for functional category and published
+     mathematical comparison.</p>""",
+)
+
 PLUGIN_EN["combo"] = dict(
     lede="""A TK9-Combo-style panel for GIMP: the everyday layer / selection / mask /
    transform / image / colour commands gathered into 55 one-click buttons. Each click

@@ -3094,6 +3094,7 @@ BRIEF = {
     "replace-color": "Photoshop 的替换颜色：取样色 + 模糊度在 CIELAB 里圈出一片相似颜色（smoothstep 软过渡），只对选区做色相环绕 / 饱和度倍率 / 明度向黑或白移动；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "combo": "把 GIMP 常用操作收进一个面板：图层 / 选区 / 蒙版 / 变换 / 图像 / 颜色六组共 55 个按钮，点一下就执行，每步可撤销。",
     "pixel-value-mask": "水漫金山式像素值蒙版（TK9 风格 UI）：按明度 / 通道 / 色相 / 饱和度 / 自然饱和度 / alpha，用黑白点水位与 smoothstep 岸坡生成自羽化蒙版；算法与 TK9 的幂次自乘不同，详见页面对照表。",
+    "blend-range-curve": "混合范围曲线（Blend Range Curve）：借鉴 Affinity「Blend Ranges」用曲线控制可见度的思路，横轴是源色调、纵轴是可见度；PS 四段滑杆只是折线特例，切平滑后由公共曲线内核求值，可做出多段、非对称与中间调抬升形状。第一版为 Source 单曲线。",
     "point-color": "RAW 编辑器的点颜色：吸管取一个颜色，按色相 / 饱和度 / 明度三条独立范围（各 0…100）与平滑度圈出同气质的一片颜色，只对这片颜色做三轴偏移；对话框上方色带显示取样色→结果色，非破坏活滤镜。",
     "apply-image": "PS「应用图像」版式插件：源图像 / 图层 / 通道（可反相）→ 混合模式 / 不透明度 / 缩放补偿（仅加法与减法）→ 第三张图做蒙版 → 写回当前图层或新建灰度层；跨图跨层、结果落到像素，区别于只作用于单层的 lb:apply-image 算子。",
     "calculations": "PS「计算」版式插件：两个通道源各自选图 / 图层 / 通道 / 反相，混合后落入选区、新建 Alpha 通道、灰度层或写入图层 Alpha，还能同时载入选区；区别于单层的 lb:calculations 算子。",
@@ -3189,6 +3190,7 @@ TITLE_EN = {
     "replace-color": "Replace Color (UI)",
     "combo": "Combo…",
     "pixel-value-mask": "Pixel Value Masks (UI)",
+    "blend-range-curve": "Blend Range Curve (UI)",
     "point-color": "Point Color (UI)",
     "apply-image": "Apply Image (UI)",
     "calculations": "Calculations (UI)",
@@ -3256,6 +3258,7 @@ BRIEF_EN = {
     "replace-color": "Photoshop-style Replace Color: a soft CIELAB selection around a sampled colour (fuzziness with smoothstep falloff), then hue rotation, saturation scaling and lightness shifts only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "combo": "A one-click panel of common GIMP actions: layer, selection, mask, transform, image and colour — 55 buttons in six groups, each an undo group.",
     "pixel-value-mask": "Flood-level (waterline) pixel-value masks with a TK9-style UI: luminosity, channels, hue, saturation, vibrance and alpha, a second-mask calculator and four outputs — uses black/white points and smoothstep, not TK9's power-of-x multiplication.",
+    "blend-range-curve": "Blend Range Curve: inspired by Affinity's curve-based Blend Ranges. The horizontal axis is the source tone and the vertical axis is visibility; Photoshop's four sliders are just one polyline special case, and Smooth mode evaluates the shared monotone cubic spline kernel. First release is Source-only (single curve).",
     "point-color": "RAW-editor Point Color: pick one colour, select similar pixels with independent hue / saturation / lightness range windows (0…100 each) and smoothness, then shift hue / saturation / lightness only inside that selection; the dialog swatch shows sample → result, as a live non-destructive filter.",
     "apply-image": "A Photoshop-layout Apply Image plug-in: source image / layer / channel (with invert) → blend mode / opacity / scale & offset (Add and Subtract only) → mask from a third image → write back to the current layer or to a new grey layer; cross-image and cross-layer, result lands in pixels — unlike the single-layer lb:apply-image operator.",
     "calculations": "A Photoshop-layout Calculations plug-in: each of the two sources picks image / layer / channel / invert, then the blended result goes to a selection, a new alpha channel, a grey layer or the layer alpha, optionally loading it as the selection too — unlike the single-layer lb:calculations operator.",
@@ -3445,6 +3448,7 @@ AREA = {"selection": "图层转换", "channel": "图层转换", "split": "图层
         "point-color": "Color",
         "combo": "Tools",
         "pixel-value-mask": "Mask",
+        "blend-range-curve": "Mask",
         "apply-image": "Blend",
         "calculations": "Blend",
         "color-equalizer": "Color",
@@ -3496,6 +3500,7 @@ DEPS = {
     "point-color": ["lb:point-color"],
     "combo": [],
     "pixel-value-mask": [],
+    "blend-range-curve": [],
     "apply-image": [],
     "calculations": [],
     "color-equalizer": ["lb:lch-pull"],
@@ -5937,6 +5942,82 @@ PAGES.append(dict(
      改为 <code>L1–L6 / D1–D6 / M1–M3</code> 的幂次参数，源、计算器与四种输出均可复用。</p>
   <p class="lb-dim">无关联声明：本项目与 TK9 及其作者 / 发行方无关联、无授权、无背书，
      未使用其代码、脚本、动作、预设、图标或文档；文中提及仅作算法与功能对照。</p>""",
+))
+
+PAGES.append(dict(
+    key='blend-range-curve',
+    slug='blend-range-curve',
+    title='混合范围曲线（Blend Range Curve）',
+    brief=BRIEF['blend-range-curve'],
+    brief_en=BRIEF_EN['blend-range-curve'],
+    tag=('蒙版', 't-mask'),
+    tag_en='Mask',
+    count='5 种源 · 11 个预设 · 4 种输出',
+    area='Mask',
+    menu='SuperMrWang → Mask → 混合范围曲线（Blend Range Curve）…',
+    menus=['SuperMrWang → Mask → 混合范围曲线（Blend Range Curve）…'],
+    menus_en=['SuperMrWang → Mask → Blend Range Curve…'],
+    pdb='lb-plugin-blend-range-curve(image, drawable, params, output)',
+    lede="""借鉴 Affinity「Blend Ranges」的思路：用一条可编辑的一维曲线控制当前层
+   像素的可见度——横轴是源色调，纵轴是该色调的可见度。Photoshop 的「混合颜色带」
+   四段滑杆只是这条曲线的一个折线特例：给定 l1 / l2 / r1 / r2，对应的控制点是
+   <code>(0,0) → (l1,0) → (l2,1) → (r1,1) → (r2,0) → (1,0)</code>。
+   切到「平滑曲线」后由本项目公共曲线内核（Fritsch–Carlson 单调三次 Hermite）
+   求值，可以做出四滑杆表达不了的多段、非对称与中间调抬升形状。第一版为
+   <b>Source 单曲线</b>，只按当前层像素求值，不含 Target 底层曲线。""",
+    body="""<div class="dl-grid">
+    <div class="dl primary-dl">
+      <div class="dl-head"><h3>曲线编辑器</h3><span class="pill">Mask</span></div>
+      <p><b>源</b>：灰度（Rec709 明度）、红 / 绿 / 蓝通道、alpha。<br>
+         <b>预设</b>：恒等、Blend If 滑杆（线性 / 平滑）、Lights 1–3、
+         Darks 1–3、Midtones、暗部与亮部，共 11 档；一改曲线即切到自定。</p>
+      <p><b>鼠标操作</b>：左键点空白处加点、拖动改 X / Y；两端点 X 锁死在 0 / 1
+         只能上下调，中间点被夹在左右邻居之间避免折回；右键点中间点删除。
+         最多 32 个控制点，与曲线算子的上限一致。</p>
+      <p><b>线性 / 平滑</b>：线性模式严格按折线插值，逐点等价于 PS 四滑杆；
+         平滑模式直接调用 <code>_shared/curve_math.py</code> 的
+         <code>build()</code> / <code>sample()</code>，与 C 侧
+         <code>common/curve.h</code> 同源，1024 项 LUT 求值。</p>
+      <p>右上角「源预览 / 蒙版预览」实时显示源灰度与最终蒙版，
+         画布上同步挂一条临时灰度预览层；关闭对话框即移除，不动原图层像素。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-head"><h3>修改、输出与脚本</h3><span class="pill">PDB</span></div>
+      <p>「反相蒙版」把曲线结果上下翻转；「模糊半径」0–8 px 做可分离盒式模糊，
+         柔化蒙版边缘。输出支持 <b>图层蒙版</b>（覆盖已有蒙版）、
+         <b>选区</b>（走临时层 alpha，避免通道 gamma 漂移）、
+         <b>Alpha 通道</b>、<b>新建灰度图层</b>四种。</p>
+      <p><code>lb-plugin-blend-range-curve(image, drawable, params, output)</code>
+         的 params 为空格分隔 <code>key=value</code>：<code>source</code> /
+         <code>curve</code> / <code>smooth</code> / <code>invert</code> /
+         <code>blur</code> / <code>preset</code>；<code>curve</code> 用
+         <code>0,0;0.5,0;1,1</code> 这样的分号分隔点串，例如
+         <code>preset=blend-if</code> 或
+         <code>source=red smooth=1 curve=0,0;0.6,0;1,1</code>。</p>
+      <p><code>tools/check_blend_range_curve_ui.py</code> 的 65 条回归覆盖
+         四滑杆↔折线逐点等价、平滑 LUT 与公共内核一致、5 种源值、11 个预设、
+         4 种输出、真实 GTK 事件链（加点 / 拖动 / 端点锁定 / 右键删点）与
+         非交互 PDB。</p>
+    </div>
+  </div>
+  <div class="table-wrap"><table class="plug-table">
+    <thead><tr><th>形态</th><th>控制点</th><th>求值方式</th><th>适用场景</th></tr></thead>
+    <tbody>
+      <tr><td>PS 四滑杆（线性）</td><td>6 点固定折线</td><td>逐段线性插值</td>
+          <td>经典 Blend If：暗部 / 高光淡变，保护中间调</td></tr>
+      <tr><td>Affinity 平滑曲线</td><td>2–32 点自由编辑</td>
+          <td>Fritsch–Carlson 单调三次 Hermite</td>
+          <td>多段、非对称、中间调抬升等四滑杆表达不了的形状</td></tr>
+      <tr><td>与像素值蒙版的区别</td><td>曲线纵轴=可见度</td>
+          <td>同一公共曲线内核</td>
+          <td>像素值蒙版是水位法 + 蒙版计算器；本插件是可编辑曲线 + 单曲线</td></tr>
+    </tbody>
+  </table></div>
+  <p>后续扩展方向：补 Target（底层）曲线，按
+     <code>alpha = f(源色调) × g(底层色调)</code> 实现完整的双曲线混合范围。</p>
+  <p class="lb-dim">无关联声明：本项目与 Affinity、Adobe 及上述商业插件的作者 / 发行方
+     无关联、无授权、无背书，未使用其代码、界面美术、图标或文档；文中提及仅作功能类别与
+     公开数学原理的客观对照。</p>""",
 ))
 
 for _p in PAGES:

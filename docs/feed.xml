@@ -47,6 +47,17 @@
     <summary>USM 的本质是把差值加回去，代价是过冲。PS 用「淡化」和去卷积兜，我们换成一条更便宜的办法：把结果夹回邻域的极值。</summary>
   </entry>
   <entry>
+    <title>插件 · 混合范围曲线（Blend Range Curve）</title>
+    <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/blend-range-curve.html"/>
+    <id>tag:github.com,2026:plugin-blend-range-curve</id>
+    <updated>2026-11-17T00:00:00Z</updated>
+    <summary>借鉴 Affinity「Blend Ranges」的思路：用一条可编辑的一维曲线控制当前层
+   像素的可见度——横轴是源色调，纵轴是该色调的可见度。Photoshop 的「混合颜色带」
+   四段滑杆只是这条曲线的一个折线特例：给定 l1 / l2 / r1 / r2，对应的控制点是
+   (0,0) → (l1,0) → (l2,1) → (r1,1) → (r2,0) → (1,0)。
+  </summary>
+  </entry>
+  <entry>
     <title>插件 · 像素值蒙版（Pixel Value Masks）</title>
     <link href="https://superMrwang-dev.github.io/gegl-color-ops/plugins/pixel-value-mask.html"/>
     <id>tag:github.com,2026:plugin-pixel-value-mask</id>

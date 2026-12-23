@@ -74,6 +74,8 @@ SUITES = [
     ("check_combo_ui", "gimp"),
     # 像素值蒙版：水漫金山（水位法）自羽化蒙版 + 计算器 + 四种输出
     ("check_pixel_value_mask_ui", "gimp"),
+    # 混合范围曲线：Affinity 曲线式 Blend If（Source 单曲线版）
+    ("check_blend_range_curve_ui", "gimp"),
     # 「以插件界面编辑」入口：要真插件进程才能拿 Gimp.get_pdb()
     ("check_edit_filter", "python"),
     # 降噪家族：四个 C 算子走 gegl 命令行，堆栈那一档要真 GIMP（跨图层）

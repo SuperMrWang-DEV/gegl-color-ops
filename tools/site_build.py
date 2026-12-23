@@ -3173,6 +3173,17 @@ PLUGIN_SPECS = [
                   "新灰度层。",
              shared=["lb_style.py", "lb_i18n.py"],
              pdb="lb-plugin-pixel-value-mask(image, drawable, params, output)"),
+        dict(key="blend-range-curve", ops=[],
+             name="gegl-color-ops-plugin-blend-range-curve.zip",
+             src_dir=os.path.join(ROOT, "plugin", "blend-range-curve"),
+             py="blend-range-curve.py", menu="Blend Range Curve",
+             menus="    SuperMrWang → Mask → 混合范围曲线（Blend Range Curve）…",
+             desc="混合范围曲线：借鉴 Affinity「Blend Ranges」用曲线控制可见度的思路，"
+                  "横轴源色调、纵轴可见度；PS 四段滑杆只是 6 点折线特例，平滑模式由公共"
+                  "曲线内核（Fritsch–Carlson 单调三次 Hermite）求值。第一版为 Source "
+                  "单曲线，5 种源、11 个预设、4 种输出，可鼠标加点拖动或右键删点。",
+             shared=["lb_style.py", "lb_i18n.py", "curve_math.py"],
+             pdb="lb-plugin-blend-range-curve(image, drawable, params, output)"),
         dict(key="combo", ops=[],
              name="gegl-color-ops-plugin-combo.zip",
              src_dir=os.path.join(ROOT, "plugin", "combo"),
